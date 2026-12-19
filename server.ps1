@@ -1,0 +1,271 @@
+# Engelsiz Meydan - tek pencere host
+# Tum servisleri gizli (penceresiz) baslatir, loglarini tek pencerede
+# birlestirip gosterir. Durdurmak icin bu pencerede Ctrl+C.
+# server_baslat.bat tarafindan cagrilir; dogrudan da calistirilabilir:
+#   powershell -ExecutionPolicy Bypass -File .\server.ps1
+$ErrorActionPreference = 'Continue'
+$Root = $PSScriptRoot
+$Bin = Join-Path $Root '.bin'
+$LogDir = Join-Path $Bin 'logs'
+New-Item -ItemType Directory -Force -Path $LogDir | Out-Null
+
+# --- Pencere kapanirsa / host olurse tum cocuklari da olduren Job Object ---
+$job = [IntPtr]::Zero
+try {
+  Add-Type -TypeDefinition @'
+using System;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+public static class EmJob {
+  [StructLayout(LayoutKind.Sequential)]
+  struct BASIC {
+    public long PerProcessUserTimeLimit;
+    public long PerJobUserTimeLimit;
+    public uint LimitFlags;
+    public UIntPtr MinimumWorkingSetSize;
+    public UIntPtr MaximumWorkingSetSize;
+    public uint ActiveProcessLimit;
+    public UIntPtr Affinity;
+    public uint PriorityClass;
+    public uint SchedulingClass;
+  }
+  [StructLayout(LayoutKind.Sequential)]
+  struct IO_COUNTERS {
+    public ulong ReadOperationCount, WriteOperationCount, OtherOperationCount;
+    public ulong ReadTransferCount, WriteTransferCount, OtherTransferCount;
+  }
+  [StructLayout(LayoutKind.Sequential)]
+  struct EXTENDED {
+    public BASIC BasicLimitInformation;
+    public IO_COUNTERS IoInfo;
+    public UIntPtr ProcessMemoryLimit;
+    public UIntPtr JobMemoryLimit;
+    public UIntPtr PeakProcessMemoryUsed;
+    public UIntPtr PeakJobMemoryUsed;
+  }
+  [DllImport("kernel32.dll", CharSet = CharSet.Auto)]
+  static extern IntPtr CreateJobObject(IntPtr a, string n);
+  [DllImport("kernel32.dll", CharSet = CharSet.Auto)]
+  static extern bool SetInformationJobObject(IntPtr h, int t, IntPtr info, uint len);
+  [DllImport("kernel32.dll", CharSet = CharSet.Auto)]
+  static extern bool AssignProcessToJobObject(IntPtr job, IntPtr proc);
+  [DllImport("kernel32.dll", SetLastError = true)]
+  static extern bool CloseHandle(IntPtr h);
+  public static IntPtr CreateKillOnCloseJob() {
+    IntPtr job = CreateJobObject(IntPtr.Zero, null);
+    if (job == IntPtr.Zero) return IntPtr.Zero;
+    EXTENDED info = new EXTENDED();
+    info.BasicLimitInformation.LimitFlags = 0x2000; // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    int len = Marshal.SizeOf(info);
+    IntPtr ptr = Marshal.AllocHGlobal(len);
+    Marshal.StructureToPtr(info, ptr, false);
+    SetInformationJobObject(job, 9, ptr, (uint)len);
+    Marshal.FreeHGlobal(ptr);
+    return job;
+  }
+  public static bool Assign(IntPtr job, Process p) {
+    try { return AssignProcessToJobObject(job, p.Handle); } catch { return false; }
+  }
+  public static void Close(IntPtr job) { if (job != IntPtr.Zero) CloseHandle(job); }
+}
+'@
+  $job = [EmJob]::CreateKillOnCloseJob()
+} catch {
+  Write-Host "[host] Job Object kurulamadi, kapatma Ctrl+C ile yapilacak: $($_.Exception.Message)"
+}
+
+function Test-PortListening([int]$Port) {
+  return [bool](Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue)
+}
+
+# @{Name; Proc; Logs=[out,err]; Port; Exited}
+$script:Procs = @()
+$script:Offsets = @{}   # key = log file path
+$script:Buffers = @{}   # key = log file path
+
+function Start-EmProcess {
+  param(
+    [string]$Name,
+    [string]$FilePath,
+    [string[]]$ArgumentList = @(),
+    [string]$WorkingDirectory = $Root,
+    [int]$Port = 0,
+    [hashtable]$EnvExtra = @{}
+  )
+  if ($Port -gt 0 -and (Test-PortListening $Port)) {
+    Write-Host "[host] $Name :$Port zaten acik, atlandi."
+    return $false
+  }
+  if (-not (Test-Path $FilePath)) {
+    Write-Host "[host] $Name bulunamadi: $FilePath"
+    return $false
+  }
+  $outLog = Join-Path $LogDir "$Name.out.log"
+  $errLog = Join-Path $LogDir "$Name.err.log"
+  # Log dosyalarını önceden oluştur (varsa kullan, yoksa oluştur)
+  foreach ($logFile in @($outLog, $errLog)) {
+    if (-not (Test-Path $logFile)) {
+      try { Set-Content -Path $logFile -Value '' -Encoding utf8 -ErrorAction Stop } catch { }
+    }
+  }
+  $oldEnv = @{}
+  foreach ($k in $EnvExtra.Keys) {
+    $oldEnv[$k] = [Environment]::GetEnvironmentVariable($k)
+    [Environment]::SetEnvironmentVariable($k, [string]$EnvExtra[$k])
+  }
+  try {
+    $proc = Start-Process -FilePath $FilePath -ArgumentList $ArgumentList `
+      -WorkingDirectory $WorkingDirectory -WindowStyle Hidden `
+      -RedirectStandardOutput $outLog -RedirectStandardError $errLog -PassThru -ErrorAction Stop
+  } catch {
+    Write-Host "[host] $Name baslatilamadi: $($_.Exception.Message)"
+    return $false
+  } finally {
+    foreach ($k in $EnvExtra.Keys) { [Environment]::SetEnvironmentVariable($k, $oldEnv[$k]) }
+  }
+  if ($job -ne [IntPtr]::Zero) { [void][EmJob]::Assign($job, $proc) }
+  $entry = @{ Name = $Name; Proc = $proc; Logs = @($outLog, $errLog); Port = $Port; Exited = $false }
+  $script:Procs += $entry
+  foreach ($l in $entry.Logs) { $script:Offsets[$l] = 0; $script:Buffers[$l] = "" }
+  $portText = if ($Port -gt 0) { " :$Port" } else { '' }
+  Write-Host "[host] $Name baslatildi (PID $($proc.Id))$portText"
+  return $true
+}
+
+function Show-NewLogLines {
+  foreach ($entry in $script:Procs) {
+    foreach ($log in $entry.Logs) {
+      if (-not (Test-Path $log)) { continue }
+      try {
+        $fs = [System.IO.FileStream]::new($log, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+      } catch { continue }
+      try {
+        if ($fs.Length -lt $script:Offsets[$log]) { $script:Offsets[$log] = 0; $script:Buffers[$log] = '' }
+        $fs.Seek($script:Offsets[$log], [System.IO.SeekOrigin]::Begin) | Out-Null
+        $reader = [System.IO.StreamReader]::new($fs, [System.Text.Encoding]::UTF8)
+        $text = $reader.ReadToEnd()
+        $script:Offsets[$log] = $fs.Position
+        $reader.Dispose()
+      } finally { $fs.Dispose() }
+      if ([string]::IsNullOrEmpty($text)) { continue }
+      $all = $script:Buffers[$log] + $text
+      $lines = $all -split "`r?`n"
+      $script:Buffers[$log] = $lines[-1]
+      for ($i = 0; $i -lt $lines.Count - 1; $i++) {
+        Write-Host ("[{0,-7}] {1}" -f $entry.Name, $lines[$i])
+      }
+    }
+  }
+}
+
+$global:EmStop = $false
+$cancelHandler = [System.ConsoleCancelEventHandler]{
+  param($sender, $eventArgs)
+  $eventArgs.Cancel = $true
+  $global:EmStop = $true
+}
+[System.Console]::Add_CancelKeyPress($cancelHandler)
+
+try {
+  # --- Veritabani (3306 bos ise bilinen konumlardan gizli baslat) ---
+  $dbStarted = $false
+  if (Test-PortListening 3306) {
+    Write-Host "[host] Veritabani :3306 zaten acik."
+    $dbStarted = $true
+  } elseif ((Test-Path "D:\programs\mariadb\bin\mariadbd.exe") -and (Test-Path "D:\tmp\opencode\mariadb-data")) {
+    $dbStarted = Start-EmProcess -Name 'db' -FilePath "D:\programs\mariadb\bin\mariadbd.exe" `
+      -ArgumentList @('--datadir=D:\tmp\opencode\mariadb-data') -WorkingDirectory "D:\programs\mariadb\bin" -Port 3306
+  }
+  if (-not $dbStarted -and -not (Test-PortListening 3306) -and (Test-Path "D:\xpan4l\mysql\bin\mysqld.exe")) {
+    $dbStarted = Start-EmProcess -Name 'db' -FilePath "D:\xpan4l\mysql\bin\mysqld.exe" `
+      -ArgumentList @('--defaults-file=D:\xpan4l\mysql\bin\my.ini') -WorkingDirectory "D:\xpan4l\mysql\bin" -Port 3306
+  }
+  if (-not $dbStarted -and -not (Test-PortListening 3306)) {
+    Write-Host "[host] UYARI: 3306 bos ve MariaDB/MySQL baslatilamadi; DB sorgulari hata verebilir."
+  }
+  for ($i = 0; $i -lt 20 -and -not (Test-PortListening 3306); $i++) { Start-Sleep -Milliseconds 500 }
+
+  # --- Go servisleri ---
+  [void](Start-EmProcess -Name 'app'    -FilePath (Join-Path $Bin 'app.exe')    -ArgumentList @('port=3001')  -WorkingDirectory (Join-Path $Root 'sites\app.topluyo.com\backend') -Port 3001)
+  [void](Start-EmProcess -Name 'apis'   -FilePath (Join-Path $Bin 'apis.exe')   -ArgumentList @('port=30301') -WorkingDirectory (Join-Path $Root 'sites\apis.topluyo.com\Build')    -Port 30301)
+  [void](Start-EmProcess -Name 'online' -FilePath (Join-Path $Bin 'online.exe') -ArgumentList @('port=3021')  -WorkingDirectory (Join-Path $Root 'sites\online.topluyo.com')     -Port 3021)
+  [void](Start-EmProcess -Name 'access' -FilePath (Join-Path $Bin 'access.exe') -ArgumentList @('port=3031')  -WorkingDirectory (Join-Path $Root 'sites\access.topluyo.com')     -Port 3031)
+  [void](Start-EmProcess -Name 'direct' -FilePath (Join-Path $Bin 'direct.exe') -ArgumentList @('port=3041')  -WorkingDirectory (Join-Path $Root 'sites\direct.topluyo.com')     -Port 3041)
+  [void](Start-EmProcess -Name 'cable'  -FilePath (Join-Path $Bin 'cable.exe')  -ArgumentList @('port=3051')  -WorkingDirectory (Join-Path $Root 'sites\cable.topluyo.com')      -Port 3051)
+  [void](Start-EmProcess -Name 'auth'   -FilePath (Join-Path $Bin 'auth.exe')   -ArgumentList @('port=3061') -WorkingDirectory (Join-Path $Root 'sites\auth.topluyo.com') -Port 3061 -EnvExtra @{ PORT = '3061' })
+
+  # --- Router :8080 ---
+  $node = (Get-Command node -ErrorAction SilentlyContinue)
+  if ($node) {
+    [void](Start-EmProcess -Name 'router' -FilePath $node.Source -ArgumentList @('router.js') -WorkingDirectory $Root -Port 8080)
+  } else {
+    Write-Host "[host] Node.js bulunamadi, router atlandi."
+  }
+
+  # --- Cloudflare tuneli ---
+  $cfExe = Join-Path $Bin 'cloudflared.exe'
+  if (-not (Test-Path $cfExe)) {
+    $cfCmd = (Get-Command cloudflared -ErrorAction SilentlyContinue)
+    if ($cfCmd) { $cfExe = $cfCmd.Source } else { $cfExe = $null }
+  }
+  $cfToken = $env:CLOUDFLARED_TOKEN
+  if (-not $cfToken) {
+    $tokenFile = Join-Path $Root '.cloudflared-token.txt'
+    if (Test-Path $tokenFile) { $cfToken = (Get-Content $tokenFile -Raw).Trim() }
+  }
+  if ($cfExe -and $cfToken) {
+    [void](Start-EmProcess -Name 'tunnel' -FilePath $cfExe -ArgumentList @('tunnel', 'run', '--token', $cfToken) -WorkingDirectory $Root)
+  } elseif ($cfExe) {
+    Write-Host "[host] cloudflared var ama token yok (.cloudflared-token.txt), tunel atlandi."
+  } else {
+    Write-Host "[host] cloudflared yok, tunel atlandi (yerel :8080 calisir)."
+  }
+
+  if ($script:Procs.Count -eq 0) {
+    Write-Host "[host] Baslatilacak servis yok (hepsi zaten calisiyor olabilir). Cikiliyor."
+    return
+  }
+
+  # --- Tarayici (istenirse) ---
+  if (-not $env:SERVER_NO_BROWSER) {
+    Start-Sleep -Seconds 3
+    Start-Process "https://engelsizmeydan.engelsizforum.com/"
+    Start-Process "https://dash.cloudflare.com/ae1a28c443ff0ca99a71ee5ff7dac698/workers/services/view/engelsizmeydan-edge/"
+  }
+
+  Write-Host ""
+  Write-Host "Tum servisler bu pencerede calisiyor. Durdurmak icin Ctrl+C."
+  Write-Host "Yerel: http://127.0.0.1:8080/   Public: https://engelsizmeydan.engelsizforum.com"
+  Write-Host ""
+
+  while (-not $global:EmStop) {
+    Show-NewLogLines
+    $allExited = $true
+    foreach ($entry in $script:Procs) {
+      if (-not $entry.Exited -and $entry.Proc.HasExited) {
+        $entry.Exited = $true
+        Show-NewLogLines
+        Write-Host ("[host] '{0}' kapandi (kod {1})." -f $entry.Name, $entry.Proc.ExitCode)
+      }
+      if (-not $entry.Proc.HasExited) { $allExited = $false }
+    }
+    if ($allExited) {
+      Write-Host "[host] Tum servisler kapandi, cikiliyor."
+      break
+    }
+    Start-Sleep -Milliseconds 200
+  }
+}
+finally {
+  [System.Console]::Remove_CancelKeyPress($cancelHandler)
+  Write-Host "`n[host] Durduruluyor..."
+  foreach ($entry in $script:Procs) {
+    try {
+      if (-not $entry.Proc.HasExited) { $entry.Proc.Kill(); $entry.Proc.WaitForExit(3000) | Out-Null }
+    } catch {}
+  }
+  Start-Sleep -Milliseconds 300
+  Show-NewLogLines
+  if ($job -ne [IntPtr]::Zero) { [EmJob]::Close($job) }
+  Write-Host "[host] Durduruldu."
+}
