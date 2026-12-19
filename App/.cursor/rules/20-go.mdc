@@ -1,0 +1,8 @@
+---
+description: Go backend kuralları
+globs: **/*.go
+alwaysApply: false
+---
+- Hata yönetimini koru, her hatayı ele al. Doğru status kodları: 401 yetkisiz, 403 yasak, 404 yok, 400/422 doğrulama.
+- Parametreli SQL. Input'u sınırda doğrula. Opsiyonel alanlar JSON'da null.
+- Secret/token loglama. go.mod dışında paket uydurma.

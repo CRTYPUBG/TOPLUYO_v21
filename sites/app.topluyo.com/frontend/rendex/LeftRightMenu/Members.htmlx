@@ -1,0 +1,67 @@
+@foreach( $Base.get("group.$member") , $i, $user)
+
+  <div flex-x center gap in-content 
+      {{ $user['team_id'] ? "team-member" : "" }}
+      user="{{$user["nick"]}}" 
+      member-id="{{$user["member_id"]}}" 
+      block ="{{$user["block"]}}"
+      order="{{ $order }}"
+      style="{{ $__order }}" 
+      href="{{base($group_nick."/@".$user["nick"])}}">
+    <img user-image alt="{{$user["name"]}}" src="{{val($user['image'],$app_image)}}">
+    <div flex-y space style="gap:2px;overflow:hidden;">
+      <b flex-x center gap {{ $blocked ? 'style="text-decoration:line-through 2px red;"':"" }}>
+        <div tp-badge="{{$user["badges"]}}"></div>
+        @if($user['team_name'])
+          <span mute>[{{trim(substr($user['team_name'],0,10))}}]</span>
+        @end
+        {{$user["name"]}}
+        @if($user['team_name'] && 0)
+          <div flex-x center tooltip-bottom="{{$user['team_name']}}">
+            [<img style="width:1.5em;height:1.5em;object-fit:contain;box-shadow: none;" src="{{ $user["team_image"] }}">]
+          </div>
+        @end
+      </b>
+      <div flex-x center>
+        <div flex-x style="gap:.25em;padding-right:.2em;">
+          @foreach($member_roles as $i=>$role_row)
+            @{{ if(!array_key_exists(trim($role_row), $role)) continue; }}
+            @{{ if(  @$role[ trim($role_row) ]["color"] == "" ) continue; }}
+            @if($role[ trim($role_row) ]["image"])
+            <div flex-x tooltip-bottom="{{ $role[ trim($role_row) ]["name"] }}" style="order:{{$role[ trim($role_row) ]["order"]}}">
+              <img style="width:1em;height:1em;object-fit:contain;box-shadow: none;" src="{{ $role[ trim($role_row) ]["image"] }}">
+              <none>{{ $role[ trim($role_row) ]["name"] }}</none>
+            </div>
+            @else
+              <div flex-x style="color:{{ $role[ trim($role_row) ]["color"] }};font-size:0.8em;font-weight:500;order:{{$role[ trim($role_row) ]["order"]}}">{{ $role[ trim($role_row) ]["name"] }}</div>
+            @end
+          @end foreach
+        </div>
+        
+        @if(count(split($user["title_ids"]))>0)
+          [
+        @end
+        <div flex-x style="gap:.1em">
+          @foreach(split($user["title_ids"]) as $i=>$title_row)
+            @{{ if(!array_key_exists(trim($title_row), $title)) continue; }}
+            @{{ if(  @$title[ trim($title_row) ]["color"] == "" ) continue; }}
+            @if($title[ trim($title_row) ]["image"])
+              <div flex-x tooltip-bottom="{{ $title[ trim($title_row) ]["name"] }}" style="order:{{$title[ trim($title_row) ]["order"]}}">
+                <img style="width:1em;height:1em;object-fit:contain;box-shadow: none;" src="{{ $title[ trim($title_row) ]["image"] }}">
+                <none>{{ $title[ trim($title_row) ]["name"] }}</none>
+              </div>
+            @else
+              <div flex-x style="color:{{ $title[ trim($title_row) ]["color"] }};font-size:0.8em;font-weight:500;order:{{$title[ trim($title_row) ]["order"]}}">{{ $title[ trim($title_row) ]["name"] }}</div>
+            @end
+          @end foreach
+        </div>
+        @if(count(split($user["title_ids"]))>0)
+          ]
+        @end
+      </div>
+    </div>
+
+    <none>{{$user["nick"]}}</none>
+    <none user-online-state>Çevrimdışı</none>
+  </div>
+@end KULLANICILAR

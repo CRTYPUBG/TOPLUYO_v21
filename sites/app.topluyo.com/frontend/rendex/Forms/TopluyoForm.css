@@ -1,0 +1,173 @@
+.topluyo-form-color-active{
+  position: relative;
+}
+.topluyo-form-color-active:after{
+  content:"";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjRkZGIiBzdHJva2U9IiMwMDAiPjxwYXRoIHN0cm9rZS13aWR0aD0iMzAiIGQ9Im0zODItMzY4IDMzOC0zMzhxMTYuMDktMTYgMzcuNTUtMTZRNzc5LTcyMiA3OTUtNzA2LjIxcTE2IDE1Ljc5IDE2IDM3LjVUNzk1LTYzMUw0MTktMjU1cS0xNS44MiAxNi0zNi45MSAxNlEzNjEtMjM5IDM0NS0yNTVMMTY3LTQzM3EtMTYtMTUuNzMtMTUuNS0zNy4zN1ExNTItNDkyIDE2Ny43OS01MDhxMTUuNzktMTYgMzcuNS0xNlQyNDMtNTA4bDEzOSAxNDBaIi8+PC9zdmc+);
+  background-size: contain;
+  background-position: center;
+}
+
+
+input[switch]:before{
+  background: #8883;
+}
+
+[auto-color-background][value="#000000"]{
+  background: var(--front);
+  color: var(--back);
+}
+[auto-color-background][value="#FF0000"]{
+  background: #FF0000;
+  color: #FFF;
+}
+[auto-color-background][value="#FF8800"]{
+  background: #FF8800;
+  color: #FFF;
+}
+.theme-dark [auto-color-background][value="#FFFF00"]{
+  background: #FFFF00;
+  color: #FFF;
+}
+.theme-light [auto-color-background][value="#FFFF00"]{
+  background: #AACC00;
+  color: #FFF;
+}
+.theme-dark [auto-color-background][value="#00FF00"]{
+  background: #00FF00;
+  color: #FFF;
+}
+.theme-light [auto-color-background][value="#00FF00"]{
+  background: #00CC00;
+  color: #FFF;
+}
+.theme-light [auto-color-background][value="#0000FF"]{
+  background: #0000FF;
+  color: #FFF;
+}
+.theme-dark [auto-color-background][value="#0000FF"]{
+  background: #0088FF;
+  color: #FFF;
+}
+[auto-color-background][value="#FF00FF"]{
+  background: #FF00FF;
+  color: #FFF;
+}
+[auto-color-background][value="#FF0088"]{
+  background: #FF0088;
+  color: #FFF;
+}
+
+
+
+
+
+
+
+
+[auto-color-front="#000000"]{
+  color: var(--front);
+  --color:var(--front);
+}
+[auto-color-front="#ff0000"]{
+  color: #FF0000;
+  --color:#FF0000;
+}
+[auto-color-front="#ff8800"]{
+  color: #FF8800;
+  --color:#FF8800;
+}
+.theme-dark [auto-color-front="#ffff00"]{
+  color: #FFFF00;
+  --color:#FFFF00;
+}
+.theme-light [auto-color-front="#ffff00"]{
+  color: #AACC00;
+  --color:#AACC00;
+}
+.theme-dark [auto-color-front="#00ff00"]{
+  color: #00FF00;
+  --color:#00FF00;
+}
+.theme-light [auto-color-front="#00ff00"]{
+  color: #00CC00;
+  --color:#00CC00;
+}
+.theme-light [auto-color-front="#0000ff"]{
+  color: #0000FF;
+  --color:#0000FF;
+}
+.theme-dark [auto-color-front="#0000ff"]{
+  color: #0088FF;
+  --color:#0088FF;
+}
+[auto-color-front="#ff00ff"]{
+  color: #FF00FF;
+  --color:#FF00FF;
+}
+[auto-color-front="#ff0088"]{
+  color: #FF0088;
+  --color:#FF0088;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+[auto-color="#000000"]{
+  --color:var(--front);
+  --color-text:var(--back);
+}
+[auto-color="#FF0000"],[auto-color="#ff0000"]{
+  --color:#FF0000;
+  --color-text:#FFF;
+}
+[auto-color="#FF8800"],[auto-color="#ff8800"]{
+  --color:#FF8800;
+  --color-text:#FFF;
+}
+.theme-dark [auto-color="#FFFF00"],.theme-dark [auto-color="#ffff00"]{
+  --color:#FFFF00;
+  --color-text:#000;
+}
+.theme-light [auto-color="#FFFF00"],.theme-light [auto-color="#ffff00"]{
+  --color:#AACC00;
+  --color-text:#000;
+}
+.theme-dark [auto-color="#00FF00"],.theme-dark [auto-color="#00ff00"]{
+  --color:#00FF00;
+  --color-text:#FFF;
+}
+.theme-light [auto-color="#00FF00"],.theme-light [auto-color="#00ff00"]{
+  --color:#00CC00;
+  --color-text:#FFF;
+}
+.theme-light [auto-color="#0000FF"],.theme-light [auto-color="#0000ff"]{
+  --color:#0000FF;
+  --color-text:#FFF;
+}
+.theme-dark [auto-color="#0000FF"],.theme-dark [auto-color="#0000ff"]{
+  --color:#0088FF;
+  --color-text:#FFF;
+}
+[auto-color="#FF00FF"],[auto-color="#ff00ff"]{
+  --color:#FF00FF;
+  --color-text:#FFF;
+}
+[auto-color="#FF0088"],[auto-color="#ff0088"]{
+  --color:#FF0088;
+  --color-text:#FFF;
+}

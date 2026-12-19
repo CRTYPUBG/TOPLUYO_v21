@@ -1,0 +1,68 @@
+<div id="install-2fa" code="{{$_}}" flex-y center gap>
+  <style>
+    #install-2fa-image-container{
+      padding: 3em;
+      background: white;
+      border-radius: .5em;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+  </style>
+  <div id="install-2fa-image-container"></div>
+
+  <br>
+  <div input-placeholder style="width:100%;font-size:1.5em;">
+    <label aria-label="{{ Lang('code') }}">
+      <input space type="number" value="" onkeyup="if(this.value.length==6){
+        Route.api({api:'/!api/user/2fa/verify',data:{code:this.value}}).then(e=>{
+          if(e.status=='success'){
+            Components.Question.hide()
+            documenter.alert.success(Lang('success'));
+            //$Base.set('#2faVerified',1);
+          }else{
+            documenter.alert.error(Lang('error'));
+          }
+        })
+      }">
+    </label>
+  </div>
+  <br>
+</div>
+
+
+
+<script>
+
+function TOTPUrl(secretCode, accountName, issuer) {
+  const params = new URLSearchParams({
+    secret: secretCode,
+    issuer: issuer,
+    algorithm: "SHA1",
+    digits: "6",
+    period: "30"
+  });
+  return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(accountName)}?${params.toString()}`;
+}
+
+documenter.when("#install-2fa",function(){
+  let code = this.getAttribute('code')
+  let url = TOTPUrl(code,$Base.get('user.email'),"topluyo.com")
+  let container = $("#install-2fa-image-container",this)
+
+  QrCreator.render({
+    text: url,
+    radius: 0,
+    ecLevel: 'H',
+    //fill: "#F2B233",
+    background: null,
+    size: 256,
+    minVersion: 1,
+    maxVersion: 40,
+    padding: 0
+  }, container);
+})
+
+</script>

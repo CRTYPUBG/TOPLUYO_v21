@@ -1,0 +1,23 @@
+/* Engelsiz Meydan ikon stilleri. Kullanim:
+   <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-house"/></svg> */
+:root{
+  --em-icon-stroke:1.75;
+  --em-amber:#F2B233;
+  --em-danger:#E5484D;
+  --em-success:#06C505;
+}
+.em-icon{
+  width:20px;height:20px;flex:none;
+  fill:none;stroke:currentColor;
+  stroke-width:var(--em-icon-stroke);
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.em-icon--sm{width:16px;height:16px}
+.em-icon--md{width:20px;height:20px}
+.em-icon--lg{width:24px;height:24px}
+.em-icon--xl{width:32px;height:32px}
+.em-icon--solid{fill:currentColor}
+.em-icon--amber{color:var(--em-amber)}
+.em-icon--danger{color:var(--em-danger)}
+.em-icon--success{color:var(--em-success)}
+@media (forced-colors:active){.em-icon{stroke:CanvasText}}

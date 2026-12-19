@@ -1,0 +1,243 @@
+<div tab-panel style="border-top: 1.5px solid var(--light);">
+  <div tab-title></div>
+  <div tab-menus>
+    <div tab-menu>
+      <div documenter-icon="profile"></div>
+      <div flex-y>
+        <div>{{ Lang('group profile') }}</div>
+        <div muted>{{ Lang('group image,name,nick,about_me') }}</div>
+      </div>
+    </div>
+    <div tab-menu>
+      <div documenter-icon="socials"></div>
+      <div flex-y>
+        <div>{{ Lang('accounts') }}</div>
+        <div muted>{{ Lang('social accounts') }}</div>
+      </div>
+    </div>
+    <div tab-menu>
+      <div documenter-icon="visibility_lock"></div>
+      <div flex-y>
+        <div>{{ Lang('group permissions') }}</div>
+        <div muted>{{ Lang('discovery,join,abuse,monatization') }}</div>
+      </div>
+    </div>
+    <div tab-menu><div documenter-icon="badge"></div>{{ Lang('badges') }}</div>
+  </div>
+  <div tab-areas>
+    <div tab-area>
+      <topluyo-form 
+        api="/!api/group/set/profile" 
+        ondone="
+          //$Base.set('user.image',response.data.image);
+          //$Base.set('user.name',response.data.name);
+          //$Base.set('user.nick',response.data.nick);
+          //$Base.set('user.about_us',response.data.about_us);
+        " 
+        x-success-message="{{ Lang('group profile updated' ) }}" 
+        style="font-size:1.125em;"
+      >
+        <input type="number" name="group_id" value="{{ Route.group_id }}" style="display:none">
+        <div flex-x center gap-1>
+          <div flex-cx favicon down style="font-size:6em;">
+            <img image-selector="group,256,40" src="{{ $Base.get($GROUP+'.image') }}" style="min-width: unset;">
+            <input style="display:none" type="text" name="image" value="{{ $Base.get($GROUP+'.image') }}">
+          </div>
+          <div flex-y space gap-1>
+            <div input-placeholder>
+              <label aria-label="{{ Lang('group name') }}">
+                <input name="name" placeholder="{{ Lang('group name') }}" value="{{ $Base.get($GROUP+'.name') }}">
+              </label>
+            </div>
+
+            <div input-placeholder>
+              <label disabled name="nick" aria-label="{{ Lang('group nick') }}">
+                <input disabled name="nick" placeholder="{{ Lang('group nick') }}" value="{{ $Base.get($GROUP+'.nick') }}">
+              </label>
+            </div>
+          </div>
+        </div>
+        <br>
+        <div input-placeholder>
+          <label aria-label="{{ Lang('group description') }}">
+            <textarea name="description" placeholder="{{ Lang('group description') }}" style="padding-top:1em;height: 7em;">{{ $Base.get($GROUP+'.description') }}</textarea>
+          </label>
+        </div>
+        <div flex-x style="font-size:.9em">
+          <space></space>
+          <div button down topluyo-modal-confirm-button>{{ Lang('save') }}</div>
+        </div>
+      </topluyo-form>    
+    </div>
+
+    
+    <div tab-area>
+      <topluyo-form flex-y gap
+        api="/!api/group/set/socials" 
+      >
+        <input type="number" name="group_id" value="{{ Route.group_id }}" style="display:none">
+        $> let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_steam","social_github","social_linkedin"]
+        @foreach( socials ; $i ;$social )
+          <div flex-x center gap>
+            <div documenter-icon="{{ $social.split('_')[1] }}"></div>
+            <div muted>{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}</div>
+            <input space type="text" name="{{$social}}" value="{{ $Base.get($GROUP+'.'+$social) }}" style="min-width: 100px;" placeholder="{{ $social.split('_')[1] }}">
+          </div>
+        @end
+        <div flex-x style="font-size:.9em">
+          <space></space>
+          <div button down topluyo-modal-confirm-button>{{ Lang('save') }}</div>
+        </div>
+      </topluyo-form>
+    </div>
+
+    <div tab-area>
+      <topluyo-form api="/!api/group/set/permissions" grid-form style="align-items:center;">
+        <input type="number" name="group_id" value="{{ Route.group_id }}" style="display:none">
+
+
+        <label>{{Lang('discover me')}}:</label>
+        <select type="number" name="discover_me" value="{{ $Base.get($GROUP+'.discover_me') }}">
+          <option value="1">{{Lang('yes')}}</option>
+          <option value="0">{{Lang('no')}}</option>
+        </select>
+
+        <label>{{Lang('membership method')}}:</label>
+        <select type="number" name="everyone_member" value="{{ $Base.get($GROUP+'.everyone_member') }}">
+          <option value="0">{{Lang('controlled membership (request, acceptance)')}}</option>
+          <option value="1">{{Lang('anyone can become a member')}}</option>
+        </select>
+
+        <label>{{Lang('abuse filter')}}:</label>
+        <select type="number" name="abuse_filter" value="{{ $Base.get($GROUP+'.abuse_filter') }}">
+          <option value="0">{{Lang('passive')}}</option>
+          <option value="1">{{Lang('active')}}</option>
+        </select>
+
+
+        <label>{{Lang('enable monetization')}}:</label>
+        <div>
+          <select type="number" name="enable_ads" value="{{ $Base.get($GROUP+'.enable_ads') }}">
+            <option value="0">{{Lang('passive')}}</option>
+            <option value="1">{{Lang('active')}}</option>
+          </select>
+          <div mute>{{Lang('enable monetization info')}}</div>
+        </div>
+        
+        <label></label>
+        <div flex-x>
+          <space></space>
+          <div button down topluyo-modal-confirm-button>{{ Lang('save') }}</div>
+        </div>
+
+      </topluyo-form>
+    </div>
+
+    <div tab-area>
+      <css>
+        topluyo-group{
+          border: 1px solid #8882;
+          display: block;
+          padding: .5em;
+          padding-top: 1em;
+          border-radius: .5em;
+          position: relative;
+          margin: .5em 0;
+        }
+        topluyo-group-title{
+          background: var(--back);
+          position: absolute;
+          left: .5em;
+          top: -.5em;
+          height: 1em;
+          z-index: 1;
+          line-height: 1em;
+          padding: 0 .5em;
+          font-weight: 700;
+        }
+      </css>
+     
+      <topluyo-group class="hide">
+        <topluyo-group-title>{{Lang('create badge')}}</topluyo-group-title>
+        <topluyo-form api="/!api/badge/add" onsubmit="console.log('WRITE HERE')" success-message="{{ Lang('badge created') }}" flex-y gap>
+          <input style="display:none" type="number" name="group_id" value="{{ $Base.get('group.id') }}">
+          <div flex-x gap-1>
+            <div flex-cx>
+              <img image-selector="badge,128,20" favicon down src="">
+              <input style="display:none" type="text" name="image" value="">
+            </div>
+            <div flex-y space gap>
+              <div flex-x gap>
+                <input space style="font-size:.8em;" name="name" placeholder="{{ Lang('badge name...') }}" slugify="[name=nick]">
+                <input space style="font-size:.8em;" name="nick" placeholder="{{ Lang('badge nick...') }}">
+              </div>
+              <div flex-x gap>
+                <input space style="font-size:.8em;" name="description" placeholder="{{ Lang('badge description...') }}">
+              </div>
+            </div>
+          </div>
+          <div space flex-x center gap>
+            <select name="level" style="font-size:.8em;">
+              <option value="1/5">1 {{ Lang('badge') }}/5 TURBO</option>
+              <option value="3/10">3 {{ Lang('badge') }}/10 TURBO</option>
+              <option value="7/20">7 {{ Lang('badge') }}/20 TURBO</option>
+              <option value="16/40">16 {{ Lang('badge') }}/40 TURBO</option>
+              <option value="40/80">40 {{ Lang('badge') }}/80 TURBO</option>
+            </select>
+            <button style="font-size:.8em;" topluyo-form-confirm-button>{{Lang("create")}}</button>
+          </div>
+        </topluyo-form>
+      </topluyo-group>
+
+
+      <div flex-x center gap>
+        <h2 style="margin: 0;" space>Rozetler</h2>
+        <div icon-button documenter-icon="plus" onclick="this.parent.prev.classList.toggle('hide')"></div>
+      </div>
+      
+
+      <div flex-y gap>
+        @foreach( $Base.get("=badge."+Route.group_id,[]) ; $key ; $val )
+          <div class="marktop-box" style="order:{{ $val['total'] }}">
+            <div flex-x gap >
+              <img src="{{ MARKTOP.fixurl($val['image']) }}" style="width: 3em;height: 3em;object-fit: contain;">
+              <div flex-y space>
+                <div flex-x gap center>
+                  <div>{{ $val['name'] }}</div>
+                  <!-- <div muted>[{{Route.group_nick}}:{{ $val['nick'] }}]</div> -->
+                </div>
+                <div muted>{{ $val['description'] }}</div>
+                <div flex-x gap style="font-size:.8em;margin-top:.5em;">
+                  <base-search space user-search list="" placeholder="arama" style="--border-radius:.7em;"></base-search>
+                  <button style="font-size:.8em;" onclick="if(this.prev.value){ Button.loader(this,Route.api({api:'/!api/badge/give',data:{user_id:this.prev.value.user_id,badge_id:{{$val['id']}}  }}).then(documenter.alert.status)) }">{{ Lang('badge give') }}</button>
+                  <div style="align-self:center;">{{ $val["used"] }}/{{$val["total"]}}</div>
+                </div>
+                <div muted style="word-break: break-all;">
+                  #{{ $val['user_ids'] }}
+                </div>
+              </div>
+            </div>
+          </div>
+        @end
+      </div>
+      <css>
+        row{
+          display: table-row-group;
+        }
+        row > *{
+          display: table-cell;
+          padding: .2em;
+          table-layout: fixed;
+          align-content: center;
+        }
+      </css>
+
+
+    </div>
+
+    <div tab-area>
+      
+    </div>
+
+  </div>
+</div>

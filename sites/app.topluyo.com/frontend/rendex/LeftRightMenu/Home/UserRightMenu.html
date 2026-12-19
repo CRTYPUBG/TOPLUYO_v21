@@ -1,0 +1,64 @@
+<div view="friends" $reload="friends" $rendex="UserRightMenu" style="height:100%;width:100%;overflow-y:auto;padding:0 .5em;">
+  <div flex-x center menu-title>
+    <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("online")) }} </div>
+    <space></space>
+    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+  </div>
+  <div $add="friends." $rendex="Friend.Item" view="online-friends">
+    @foreach($Base.get("friends",{}); $key ; $user)
+      {{ $Rendex["Friend.Item"]($user)}}
+    @end  
+  </div>
+
+  <div flex-x center menu-title>
+    <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("offline")) }} </div>
+    <space></space>
+    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+  </div>
+  <div $add="friends." $rendex="Friend.Item" view="offline-friends">
+    @foreach($Base.get("friends",{}); $key ; $user)
+      {{ $Rendex["Friend.Item"]($user)}}
+    @end  
+  </div>
+
+  <div flex-x center menu-title>
+    <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("friend want list")) }} </div>
+    <space></space>
+    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+  </div>
+  <div $add="friends." $rendex="Friend.Item" view="waiting-friends">
+    @foreach($Base.get("friends",{}); $key ; $user)
+      {{ $Rendex["Friend.Item"]($user)}}
+    @end  
+  </div>
+
+  
+
+</div>
+
+
+<css>
+  [view="online-friends"] [is-online="0"],
+  [view="online-friends"] [is-friend="0"]{
+    display:none;
+  }
+
+  [view="offline-friends"] [is-online="1"],
+  [view="offline-friends"] [is-friend="0"]{
+    display:none;
+  }
+
+  [view="waiting-friends"] [is-friend="1"]{
+    display:none;
+  }
+
+  [view="online-friends"] [documenter-icon="check"],
+  [view="offline-friends"] [documenter-icon="check"]{
+    display:none;
+  }
+
+  [view="online-friends"] [documenter-icon="waiting"],
+  [view="offline-friends"] [documenter-icon="waiting"]{
+    display:none;
+  }
+</css>

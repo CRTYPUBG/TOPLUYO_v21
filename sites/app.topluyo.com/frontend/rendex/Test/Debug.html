@@ -1,0 +1,25 @@
+<css>
+  body[debug=disabled] [enable-on-debug]{
+    display:none!important;
+  }
+  body.test *{
+    outline:1px solid #0F0;
+    outline-offset:-1px;
+    border-radius:0!important;
+  }
+</css>
+<script>
+  documenter.on("contextmenu","footer",function(e){
+    if(e.ctrlKey && e.shiftKey){
+      document.body.attr("debug",document.body.attr("debug")=="enabled"?"disabled":"enabled")
+      localStorage.setItem("debug-mode",document.body.attr("debug"))
+    }
+    if(document.body.attr("debug")=="enabled"){
+      document.body.classList.toggle("test")
+      e.preventDefault()
+    }
+  })
+  documenter.on("ready",function(){
+    document.body.attr("debug",localStorage.getItem("debug-mode") || "disabled" )
+  })
+</script>

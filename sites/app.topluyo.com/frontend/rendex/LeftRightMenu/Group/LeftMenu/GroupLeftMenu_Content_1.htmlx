@@ -1,0 +1,87 @@
+$> $$GROUP = $GROUP
+$> $_ = $Base.get($$GROUP)
+
+@if ($_==null)
+@foreach( ["application channels","text channels","voice channels"] ; i ; text )
+  <div flex-x center menu-title>
+    <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang(text)) }} </div>
+  </div>
+  <div class="loading-box">
+    User
+  </div>
+@end
+$> return _
+@end
+
+
+$> $_['$team'] = $_['$team'] || {}
+$> $_['$channel'] = $_['$channel'] || {}
+<div class="toggle-next" flex-x gap center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("teams")) }} </div>
+  <space></space>
+  <div new-team-button="2" menu-settings documenter-icon="plus" over down></div>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>
+</div>
+<div $add="group.$team." $rendex="Team.Item">
+@foreach($_['$team']; $key ;$team)
+  {{ $Rendex["Team.Item"]($team,$_)}}
+@end
+</div>
+
+
+
+<style>
+  [channels] [channel-type]{
+    display:none;
+  }
+  [visible-channel-20] [channel-type="20"],
+  [visible-channel--20] [channel-type="-20"],
+  [visible-channel-10] [channel-type="10"],
+  [visible-channel-0] [channel-type="0"],
+  [visible-channel-1] [channel-type="1"],
+  [visible-channel-2] [channel-type="2"]{
+    display:flex;
+  }
+
+</style>
+
+<div flex-x gap center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">UYGULAMA KANALLARI</div>
+  <space></space>
+  <div new-channel-button="20" menu-settings documenter-icon="plus" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,10),button:false})"></div>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+</div>
+<div $add="{{ $GROUP }}.$channel." $rendex="Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>
+@foreach($_['$channel']; $key ;$channel)
+  {{ $Rendex["Channel.Item"]($channel,$_)}}
+@end
+</div>
+
+
+
+
+<div flex-x gap center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">METIN KANALLARI</div>
+  <space></space>
+  <div new-channel-button="1" menu-settings documenter-icon="plus" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,1),button:false})"></div>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>
+</div>
+<div $add="{{ $GROUP }}.$channel." $rendex="Channel.Item" channels visible-channel-1 visible-channel-0>
+@foreach($_['$channel']; $key ;$channel)
+  {{ $Rendex["Channel.Item"]($channel,$_)}}
+@end
+</div>
+
+
+
+<div flex-x gap center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">SES KANALLARI</div>
+  <space></space>
+  <div new-channel-button="2" menu-settings documenter-icon="plus" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,2),button:false})"></div>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>
+</div>
+<div $add="{{ $GROUP }}.$channel." $rendex="Channel.Item" channels visible-channel-2>
+@foreach($_['$channel']; $key ;$channel)
+  {{ $Rendex["Channel.Item"]($channel,$_)}}
+@end
+</div>

@@ -1,0 +1,31 @@
+<div>
+  <div flex-x center gap hover down data-set-lang="tr" style="padding:.5em 1em;"><div documenter-icon="flag-tr"></div>Türkçe</div>
+  <div flex-x center gap hover down data-set-lang="az" style="padding:.5em 1em;"><div documenter-icon="flag-az"></div>Azərbaycanca</div>
+</div>
+
+<script>
+
+  documenter.on("click","[button-language-selector]",function(){
+    Components.Modal({
+      title:Lang("select language"),
+      text:$Rendex['LanguageSelector'](),
+      button:false
+    })
+  })
+
+  documenter.on("click","[data-set-lang]",function(){
+    Lang.lang = this.attr("data-set-lang")
+    Route.api({api:"/!api/user/lang/set",data:{lang:Lang.lang}}).then(e=>{documenter.alert.status(e)})
+    Components.Modal.hide()
+  })
+
+  $Base.on("user.lang",function(){
+    Lang.lang = $Base.get("user.lang")
+    document.documentElement.attr("lang",Lang.lang)
+    Route.refresh()
+    ContextMenu["#Refresh"]()
+    $Rendex['Footer.Notification.Panel']["#Refresh"]()
+    $Rendex['Footer.Message.Panel']["#Refresh"]()
+    Cookie.set("lang",Lang.lang)
+  })
+</script>

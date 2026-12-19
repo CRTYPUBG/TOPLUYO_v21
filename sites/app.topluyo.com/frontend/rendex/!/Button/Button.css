@@ -1,0 +1,28 @@
+button.loading, .button.loading,[button].loading,.loading{
+  color: transparent!important;
+  position: relative;
+}
+
+.loading * {
+  visibility: hidden;
+}
+
+button.loading:after, .button.loading:after, [button].loading:after,.loading:after{
+  content:"";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1em;
+  height: 1em;
+  border-radius: 100%;
+  border:2px solid var(--front);
+  clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0% 100%);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}

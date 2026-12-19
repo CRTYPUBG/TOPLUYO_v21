@@ -1,0 +1,642 @@
+package main
+
+import (
+	"bytes"
+	"compress/gzip"
+	"crypto/sha1"
+	"database/sql"
+	"embed"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"log"
+	"mime"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/dop251/goja"
+	_ "github.com/go-sql-driver/mysql"
+
+	//"html/template"
+	"app/rendex"
+)
+
+//go:embed all:public
+var publicFiles embed.FS
+
+var RELASE bool = false
+var VERSION string = "Asena-v2.16"
+
+func ReadText(path string) string {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		panic(err)
+	}
+	return string(data)
+}
+
+func GetPreferredLanguage(r *http.Request) string {
+	lang := r.Header.Get("Accept-Language")
+	if lang == "" {
+		return "tr"
+	}
+	if idx := strings.Index(lang, ","); idx != -1 {
+		lang = lang[:idx]
+	}
+	return lang
+}
+
+var db *sql.DB
+var views string
+var lang string
+var endpoints EndpointConfig
+
+type EndpointConfig struct {
+	API     string `json:"API_END_POINT"`
+	CDN     string `json:"CDN_END_POINT"`
+	Access  string `json:"ACCESS_END_POINT"`
+	Direct  string `json:"DIRECT_SOCKET_END_POINT"`
+	Online  string `json:"ONLINE_SOCKET_END_POINT"`
+	Onlines string `json:"ONLINES_SOCKET_END_POINT"`
+	Upload  string `json:"UPLOAD_END_POINT"`
+	Signal  string `json:"SIGNAL_SOCKET_END_POINT"`
+	Meet    string `json:"MEET_END_POINT"`
+}
+
+func loadEndpointConfig() (EndpointConfig, error) {
+	data, err := publicFiles.ReadFile("public/_end-points.json")
+	if err != nil {
+		return EndpointConfig{}, fmt.Errorf("read embedded public/_end-points.json: %w", err)
+	}
+
+	var config EndpointConfig
+	if err := json.Unmarshal(data, &config); err != nil {
+		return EndpointConfig{}, fmt.Errorf("parse embedded public/_end-points.json: %w", err)
+	}
+
+	for _, endpoint := range []struct {
+		name  string
+		value string
+	}{
+		{"API_END_POINT", config.API},
+		{"CDN_END_POINT", config.CDN},
+		{"ACCESS_END_POINT", config.Access},
+		{"DIRECT_SOCKET_END_POINT", config.Direct},
+		{"ONLINE_SOCKET_END_POINT", config.Online},
+		{"ONLINES_SOCKET_END_POINT", config.Onlines},
+		{"UPLOAD_END_POINT", config.Upload},
+		{"SIGNAL_SOCKET_END_POINT", config.Signal},
+		{"MEET_END_POINT", config.Meet},
+	} {
+		if strings.TrimSpace(endpoint.value) == "" {
+			return EndpointConfig{}, fmt.Errorf("endpoint %s is missing from public/_end-points.json", endpoint.name)
+		}
+	}
+
+	return config, nil
+}
+
+// @ main
+func main() {
+
+	PORT := argument("port")
+
+	if PORT == "3000" {
+		RELASE = true
+	}
+
+	RELASE = false
+
+	table("STARTING:" + PORT)
+	write("RELASE:", RELASE)
+	db, _ = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db")
+
+	viewsData, err := publicFiles.ReadFile("public/_views.js")
+	if err != nil {
+		log.Fatal("read embedded public/_views.js: ", err)
+	}
+	views = string(viewsData)
+	endpoints, err = loadEndpointConfig()
+	if err != nil {
+		log.Fatal("load endpoint configuration: ", err)
+	}
+	files, _ := filepath.Glob("../frontend/rendex/!Language/*.js")
+	for _, f := range files {
+		lang = lang + ReadText(f)
+	}
+
+	VERSION += time.Now().Format("_20060102_150405")
+
+	if err := Cache_Preload(); err != nil {
+		log.Fatal("preload embedded public files: ", err)
+	}
+	versioned := make([]string, 0)
+	for key, _ := range Caches {
+		if strings.HasPrefix(key, "_") {
+			versioned = append(versioned, key)
+		}
+	}
+
+	for _, key := range versioned {
+		val := Caches[key]
+		if strings.HasPrefix(key, "_") {
+			clone := CacheItem{
+				Data:     val.Data,
+				GzipData: val.GzipData,
+				Mime:     val.Mime,
+				Size:     val.Size,
+				Hash:     val.Hash,
+				LastUsed: val.LastUsed,
+				MaxAge:   true,
+			}
+			if strings.HasSuffix(key, ".js") {
+				Caches[strings.TrimSuffix(key, ".js")+"-"+VERSION+".js"] = &clone
+			}
+			if strings.HasSuffix(key, ".css") {
+				Caches[strings.TrimSuffix(key, ".css")+"-"+VERSION+".css"] = &clone
+			}
+		}
+	}
+
+	row("STATIC FILES")
+	for file, c := range Caches {
+		write(file, c.Mime)
+	}
+
+	row("VERSION: " + VERSION)
+	row("RUNNING: " + VERSION)
+	write("")
+
+	http.HandleFunc("/", MainPage)
+	http.ListenAndServe(":"+PORT, nil)
+}
+
+type Cache struct {
+	mu          sync.Mutex
+	CreatedTime time.Time
+	HTML        []byte
+}
+
+var pageCache = &Cache{}
+
+// var main_template *template.Template
+// var basic_template = template.Must(template.ParseFiles("public/index.html"))
+func MainPage(w http.ResponseWriter, r *http.Request) {
+
+	path := r.URL.Path
+	if path == "/" {
+		path = ""
+	} else {
+		path = strings.TrimSuffix(path, "/")
+		path = strings.TrimPrefix(path, "/")
+	}
+
+	static, ok := Caches[path]
+	if ok {
+
+		write(path)
+		// Headers
+		w.Header().Set("Content-Type", static.Mime)
+		if static.MaxAge {
+			w.Header().Set("Cache-Control", "public, max-age=12000, s-maxage=12000, stale-if-error=86400")
+		} else {
+			if RELASE {
+				w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=120, stale-if-error=86400")
+			}
+		}
+		//w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		//w.Header().Set("ETag", static.Hash)
+
+		// Gzip
+		if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") && len(static.GzipData) > 0 {
+			w.Header().Set("Content-Encoding", "gzip")
+			w.Write(static.GzipData)
+			return
+		}
+
+		w.Write(static.Data)
+		return
+	}
+
+	write(path)
+
+	data := map[string]string{
+		//"AppLanguage": GetPreferredLanguage(r),
+		"AppLanguage":     "tr",
+		"AppImage":        "/_logo.svg",
+		"PageTitle":       "Engelsiz Meydan",
+		"PageDescription": "Engelsiz Meydan - herkes için erişilebilir topluluk ve sohbet platformu.",
+		"VERSION":         VERSION,
+		//"AppVersion": "v2.0.2-Asena",
+		"AppVersion":               strconv.FormatInt(time.Now().Unix(), 10), //"v2.0-Asena",
+		"AppVersionTime":           strconv.FormatInt(time.Now().Unix(), 10),
+		"SW_VERSION":               "1.0.4",
+		"API_END_POINT":            endpoints.API,
+		"CDN_END_POINT":            endpoints.CDN,
+		"ACCESS_END_POINT":         endpoints.Access,
+		"DIRECT_SOCKET_END_POINT":  endpoints.Direct,
+		"ONLINE_SOCKET_END_POINT":  endpoints.Online,
+		"ONLINES_SOCKET_END_POINT": endpoints.Onlines,
+		"UPLOAD_END_POINT":         endpoints.Upload,
+		"SIGNAL_SOCKET_END_POINT":  endpoints.Signal,
+		"MEET_END_POINT":           endpoints.Meet,
+
+		"Content": "",
+	}
+
+	parts := strings.Split(path, "/")
+
+	if path == "" || path == "~auth" || path == "@~member" || path == "~pass" {
+
+		pageCache.mu.Lock()
+		//defer pageCache.mu.Unlock()
+		if time.Since(pageCache.CreatedTime) > 2*time.Minute {
+			populars := GetJson("http://localhost:30301/!api/group/popular", "{}")
+			if populars == nil {
+				populars = map[string]interface{}{}
+			}
+			data["Content"] = Render("#GoExplore", populars)
+			pageCache.CreatedTime = time.Now()
+			pageCache.HTML = []byte(rendex.Rendex["index"](data))
+		}
+		//html := pageCache.HTML
+		pageCache.mu.Unlock()
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		if RELASE {
+			w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=120, stale-if-error=86400")
+		}
+		w.WriteHeader(http.StatusOK)
+		w.Write(pageCache.HTML)
+		return
+
+	} else if strings.HasPrefix(path, "@") {
+		user := GetJson("http://localhost:30301/!api/user/info", "{\"nick\":\""+strings.TrimPrefix(path, "@")+"\"}")
+		u, ok := user.(map[string]interface{})
+		if ok {
+			name, _ := u["name"].(string)
+			nick, _ := u["nick"].(string)
+			about, _ := u["about_me"].(string)
+			data["PageTitle"] = name + " @" + nick
+			data["PageDescription"] = about
+			data["Content"] = Render("#GoUser", user)
+		} else {
+			w.WriteHeader(http.StatusNotFound)
+			w.Write([]byte("<h1>404 - File Not Found</h1>"))
+			return
+		}
+	} else if len(parts) == 1 {
+		group_nick := parts[0]
+		group := GetJson("http://localhost:30301/!api/group/get", "{\"nick\":\""+group_nick+"\"}")
+
+		u, ok := group.(map[string]interface{})
+		if ok {
+			name, _ := u["name"].(string)
+			nick, _ := u["nick"].(string)
+			about, _ := u["description"].(string)
+			data["PageTitle"] = name + " /" + nick
+			data["PageDescription"] = about
+			data["Content"] = Render("#GoGroup", group)
+		} else {
+			w.Header().Set("Asena-Drop", "60")
+			w.WriteHeader(http.StatusNotFound)
+			//w.Write([]byte("<h1>404 - File Not Found</h1>"))
+			//return
+		}
+	} else if len(parts) == 2 {
+		group_nick := parts[0]
+		channel_nick := parts[1]
+
+		group := GetJson("http://localhost:30301/!api/group/get", "{\"nick\":\""+group_nick+"\"}")
+		//channel :=
+		u, ok := group.(map[string]interface{})
+		if ok {
+			name, _ := u["name"].(string)
+
+			group_id_float, _ := u["id"].(float64)
+			group_id := int(group_id_float)
+
+			write(u["id"])
+			write(channel_nick, group_id)
+			channel := Single("SELECT * FROM `channel` WHERE `nick`=? AND `group_id`=? LIMIT 1", channel_nick, group_id)
+			if channel != nil {
+
+				data["PageTitle"] = channel["title"] + " | " + name
+				data["PageDescription"] = channel["description"]
+				data["Content"] = Render("#GoGroup", group)
+
+			} else {
+				w.WriteHeader(http.StatusNotFound)
+				//w.Write([]byte("<h1>404 - File Not Found</h1>"))
+				//return
+			}
+		} else {
+			w.WriteHeader(http.StatusNotFound)
+			//w.Write([]byte("<h1>404 - File Not Found</h1>"))
+			//return
+		}
+
+	} else {
+		write("NO ROUTER", path)
+	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if RELASE {
+		w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=120, stale-if-error=86400")
+	}
+	response := rendex.Rendex["index"](data)
+	w.Write([]byte(response))
+}
+
+func Render(source string, data interface{}) string {
+	vm := goja.New()
+
+	result, err := vm.RunString(
+		lang + ";" + views + `;_DATA=` + ToJson(data) + ";" +
+			`$Rendex['` + source + `'](_DATA)`)
+
+	if err != nil {
+		row("JS ERROR")
+		write(err)
+		return ""
+	}
+	return result.String()
+}
+
+func argument(key string, defaults ...string) string {
+	response := ""
+	for _, arg := range os.Args {
+		if strings.HasPrefix(arg, key+"=") {
+			response = strings.SplitN(arg, "=", 2)[1]
+			response = strings.Trim(response, "\"")
+			return response
+		}
+	}
+	if len(defaults) > 0 {
+		return defaults[0]
+	}
+	return ""
+}
+
+func write(values ...interface{}) {
+	originalFlags := log.Flags()
+	log.SetFlags(0)
+	log.Println(values...)
+	log.SetFlags(originalFlags)
+}
+
+func center(text string) string {
+	const width = 48
+	if len(text) >= width {
+		return text
+	}
+	padding := (width - len(text)) / 2
+	return strings.Repeat(" ", padding) +
+		text +
+		strings.Repeat(" ", width-len(text)-padding)
+}
+
+func table(name string) {
+	write("╔════════════════════════════════════════════════╗")
+	write("║" + center(name) + "║")
+	write("╚════════════════════════════════════════════════╝")
+}
+
+func row(name string) {
+	write("┌────────────────────────────────────────────────┐")
+	write("│" + center(name) + "│")
+	write("└────────────────────────────────────────────────┘")
+}
+
+func ToJson(data interface{}) string {
+	bytes, err := json.Marshal(data)
+	if err != nil {
+		return "{}"
+	}
+	return string(bytes)
+}
+
+func ToString(number int) string {
+	return strconv.Itoa(number)
+}
+
+func ToInt(number string) int {
+	intNumber, err := strconv.Atoi(number)
+	if err != nil {
+		return 0
+	}
+	return intNumber
+}
+
+func Select(query string, params ...any) []map[string]string {
+	rows, err := db.Query(query, params...)
+	result := make([]map[string]string, 0)
+	if err != nil {
+		return result
+	}
+	defer rows.Close()
+
+	cols, err := rows.Columns()
+	if err != nil {
+		return result
+	}
+
+	for rows.Next() {
+		// Her kolon için bir alan
+		rawValues := make([]any, len(cols))
+		valuePtrs := make([]any, len(cols))
+
+		for i := range rawValues {
+			valuePtrs[i] = &rawValues[i]
+		}
+
+		if err := rows.Scan(valuePtrs...); err != nil {
+			return result
+		}
+
+		rowMap := make(map[string]string)
+		for i, col := range cols {
+			val := rawValues[i]
+
+			if val == nil {
+				rowMap[col] = ""
+				continue
+			}
+
+			switch v := val.(type) {
+			case []byte:
+				rowMap[col] = string(v)
+			default:
+				rowMap[col] = fmt.Sprint(v)
+			}
+		}
+
+		result = append(result, rowMap)
+	}
+
+	return result
+}
+
+func Single(query string, params ...any) map[string]string {
+
+	// Get column names
+	rows, err := db.Query(query, params...)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+
+	cols, err := rows.Columns()
+	if err != nil {
+		return nil
+	}
+
+	rowMap := make(map[string]string)
+
+	// Prepare holders for each column
+	rawValues := make([]any, len(cols))
+	valuePtrs := make([]any, len(cols))
+	for i := range rawValues {
+		valuePtrs[i] = &rawValues[i]
+	}
+
+	// Scan first row only
+	if rows.Next() {
+		if err := rows.Scan(valuePtrs...); err != nil {
+			return nil
+		}
+
+		for i, col := range cols {
+			val := rawValues[i]
+			if val == nil {
+				rowMap[col] = ""
+				continue
+			}
+
+			switch v := val.(type) {
+			case []byte:
+				rowMap[col] = string(v)
+			default:
+				rowMap[col] = fmt.Sprint(v)
+			}
+		}
+	}
+
+	return rowMap
+}
+
+func First[T any](list []T) *T {
+	if len(list) == 0 {
+		return nil
+	}
+	return &list[0]
+}
+
+func Last[T any](list []T) *T {
+	if len(list) == 0 {
+		return nil
+	}
+	return &list[len(list)-1]
+}
+
+func GetJson(url string, params string) interface{} {
+	resp, err := http.Post(
+		url,
+		"application/json",
+		bytes.NewBufferString(params),
+	)
+	if err != nil {
+		return nil
+	}
+	defer resp.Body.Close()
+
+	var result map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil
+	}
+
+	if data, ok := result["data"].(interface{}); ok {
+		return data
+	}
+
+	return nil
+}
+
+// ================= STRUCTS =================
+type CacheItem struct {
+	Data     []byte
+	GzipData []byte
+	Mime     string
+	Size     int64
+	Hash     string
+	LastUsed time.Time
+	MaxAge   bool
+}
+
+var (
+	Caches = make(map[string]*CacheItem)
+)
+
+// ================= PRELOAD =================
+func Cache_Preload() error {
+	var cacheSize int64
+	err := fs.WalkDir(publicFiles, "public", func(file string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if entry.IsDir() {
+			return nil
+		}
+
+		rel := strings.TrimPrefix(file, "public/")
+		data, err := publicFiles.ReadFile(file)
+		if err != nil {
+			return err
+		}
+
+		h := sha1.Sum(data)
+		hash := hex.EncodeToString(h[:])
+
+		mimeType := mime.TypeByExtension(filepath.Ext(file))
+		if mimeType == "" {
+			mimeType = "application/octet-stream"
+		}
+
+		gz := Cache_GzipData(data)
+
+		Caches[rel] = &CacheItem{
+			Data:     data,
+			GzipData: gz,
+			Mime:     mimeType,
+			Size:     int64(len(data)),
+			Hash:     hash,
+			LastUsed: time.Now(),
+			MaxAge:   false,
+		}
+
+		write(rel, mimeType)
+		cacheSize += int64(len(data))
+
+		return nil
+	})
+	if err != nil {
+		return fmt.Errorf("walk embedded public files: %w", err)
+	}
+
+	log.Printf("Preloaded %d files | RAM %.2f MB\n", len(Caches), float64(cacheSize)/1024/1024)
+	return nil
+}
+
+// ================= HELPERS =================
+func Cache_GzipData(b []byte) []byte {
+	var buf strings.Builder
+	gz := gzip.NewWriter(&buf)
+	gz.Write(b)
+	gz.Close()
+	return []byte(buf.String())
+}

@@ -1,0 +1,27 @@
+[post-mention-helper] > div img{
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 100%;
+  object-fit: cover;
+}
+
+[post-mention-helper]{
+  max-height: 50vh;
+  overflow: auto;
+  position: absolute;
+  bottom: 100%;
+  width: calc(100% - 1em);
+  height: auto;
+  left: .5em;
+  border-radius: 0.5em;
+  background: var(--back);
+}
+
+[post-mention-helper] > div{
+  padding: .5em;
+}
+
+[post-mention-helper] [focus]{
+  background: var(--primary);
+  color: var(--primary-text);
+}

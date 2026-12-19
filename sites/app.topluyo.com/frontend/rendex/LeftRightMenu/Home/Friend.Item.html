@@ -1,0 +1,16 @@
+<div flex-x center menu-item user="{{$_.id}}"
+  is-friend="{{ $_.accept }}" $is-friend="friends.{{$_.id}}.accept"
+  is-online="{{ $_.online }}" $is-online="friends.{{$_.id}}.online"
+  $del="friends.{{$_.id}}"
+>
+  <img menu-icon src="{{ $_.image }}"  style="border-radius:1em;" />
+  <div menu-link onclick="App.Menu.ShowUserCard(this, $Base.get('friends.{{$_.id}}'))">{{ $_.name }}</div>
+  <!--<div documenter-icon="more" over down menu-settings onclick="Components.Book.show(this,ContextMenuFriend)"></div>-->
+  @if($_.direction==-1)
+    <div menu-settings documenter-icon="check" over down 
+      auto-color="#00FF00" style="color:var(--color);"
+      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$_.id}} }}))"></div>
+  @elseif( $_.accept==0 )
+    <div menu-settings documenter-icon="waiting"></div>
+  @end
+</div>

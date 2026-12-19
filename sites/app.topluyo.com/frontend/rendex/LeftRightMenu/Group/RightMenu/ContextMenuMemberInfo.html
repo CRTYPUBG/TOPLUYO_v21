@@ -1,0 +1,76 @@
+<div book="user" style="max-width:19em;min-width:19em;margin:.5em;" 
+  on-call="#member.background -> this.style.setProperty('--slide-background',value)"
+>
+  <div flex-x center gap>
+    <div flex-cx favicon style="font-size:4.5em;min-width:1em;" onclick="Components.Book.hide()">
+      <img $src="#member.image">
+    </div>
+    <div space flex-y onclick="Components.Book.hide()" down (on)="#member.nick -> this.setAttribute('href','/@'+value);" style="white-space: pre;text-overflow: ellipsis;overflow: hidden;">
+      <div bold style="text-overflow: ellipsis;width: 100%;overflow: hidden;"><div $html="#member.name"></div></div>
+      <div flex-x muted style="text-overflow: ellipsis;width: 100%;overflow: hidden;">@<div (on)="#member.nick -> this.innerText=value"></div></div>
+      <div context-menu-member-crews style="display: flex;flex-wrap: wrap;gap: .4em;font-size: .8em;white-space: normal;" $set="#member" $rendex="ContextMenuMemberInfo_Crews"></div>
+    </div>
+    <div icon-button documenter-icon="email" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#member.id'))"></div>
+  </div>
+
+  <style>
+    [context-menu-member-info-crew] img{
+      width:1.4em;
+      height:1.4em;
+      object-fit:contains;
+    }
+    
+    [context-menu-member-info-roles] [context-menu-member-info-role]{
+      border-radius:100px;
+      padding:.25em .5em;
+    }
+    [context-menu-member-info-roles] [context-menu-member-info-role][auto-color].selected{
+      background:var(--color);
+      color:var(--color-text);
+    }
+    [context-menu-member-info-roles] [context-menu-member-info-role][auto-color]{
+      color:var(--color);
+    }
+  </style>
+  
+  
+  <div context-menu-member-info-roles style="margin-top: 1.5em;display: flex;flex-wrap: wrap;gap: .4em;font-size: .8em;" $set="#member" $rendex="ContextMenuMemberInfo_Roles"></div>
+  
+  <div flex-x style="display:none;" $on="#member" $call="this.style.display='none'">
+    <space></space>
+    <div button style="font-size: .8em;" onclick="ContextMenuMemberInfo.SetRole(this)">{{Lang('save')}}</div>
+  </div>
+
+  <div user-menu-actions style="margin-top:.5em;border-top:1px solid #8884;padding-top:.3em;"></div>
+</div>
+
+
+<css>
+[book=user]{
+  overflow: hidden;
+}
+
+[book=user]:before{
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 6.2em;;
+  background: var(--slide-background);
+  z-index: -1;
+}
+
+
+
+[book=user]:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--back), transparent);
+  z-index: -1;
+}
+</css>

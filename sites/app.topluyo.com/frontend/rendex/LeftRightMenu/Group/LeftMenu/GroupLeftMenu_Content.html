@@ -1,0 +1,283 @@
+$> $$GROUP = $GROUP
+$> $_ = $Base.get($$GROUP)
+
+@if ($_==null)
+
+<div class="loading-box" style="border-radius: .7em;overflow: hidden;">
+  <div flex-x center gap>
+    <a href="/" flex-x center gap space down over style="outline:none;">
+      <img src="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">
+      <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>
+    </a>
+    <div hide-permission-group-0 icon-button documenter-icon="settings"></div>
+  </div>
+</div>
+
+
+@foreach( ["application channels","text channels","voice channels"] ; i ; text )
+  <div flex-x center menu-title>
+    <div single style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang(text)) }} </div>
+  </div>
+  <div class="loading-box">
+    User
+  </div>
+@end
+$> return _
+@end
+
+$> $_['$channel'] = $_['$channel'] || {}
+
+<style>
+  [channels] [channel-type]{
+    display:none;
+  }
+  [visible-channel-20] [channel-type="20"],
+  [visible-channel--20] [channel-type="-20"],
+  [visible-channel-10] [channel-type="10"],
+  [visible-channel-0] [channel-type="0"],
+  [visible-channel-1] [channel-type="1"],
+  [visible-channel-2] [channel-type="2"]{
+    display:flex;
+  }
+
+</style>
+
+<css>
+  [channels]{
+    display:flex;
+    flex-direction:column;
+  }
+  [channels] > * {
+    order:var(--order);
+  }
+  
+</css>
+
+
+<div
+  app_image_get_palette="{{ MARKTOP.fixurl($_.image) }}"
+  style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;">
+  <div flex-x center gap>
+    <a href="/{{ $_.nick }}" flex-x center gap space down over style="outline:none;">
+      <img src="{{ $Base.get($$GROUP+'.image') }}" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">
+      <h1 single space style="margin: 0;padding: 0;font-size: 1em;" $html="{{ $$GROUP }}.name">{{ $_.name }}</h1>
+    </a>
+    <div hide-permission-group-0 icon-button documenter-icon="settings" onclick="Components.Book.hide();Components.Modal({text:$Rendex['Form.Group'](),button:false})"></div>
+  </div>
+</div>
+
+<div flex-x gap center menu-title>
+  <div single style="opacity: .7;font-size: 0.8em;">{{Lang('application channels')}}</div>
+  <space></space>
+  <div hide-permission-channel-0 new-channel-button="20" menu-settings documenter-icon="plus" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,10),button:false})"></div>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+</div>
+<div $add="{{ $GROUP }}.$channel." $rendex="Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>
+@foreach( order(Object.values($_['$channel'])); $key ;$channel)
+  {{ $Rendex["Channel.Item"]($channel,$_)}}
+@end
+</div>
+
+
+
+
+<div flex-x gap center menu-title>
+  <div single style="opacity: .7;font-size: 0.8em;">{{Lang('text channels')}}</div>
+  <space></space>
+  <div hide-permission-channel-0 new-channel-button="1" menu-settings documenter-icon="plus" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,1),button:false})"></div>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>
+</div>
+<div $add="{{ $GROUP }}.$channel." $rendex="Channel.Item" channels visible-channel-1 visible-channel-0>
+@foreach( order(Object.values($_['$channel'])); $key ;$channel)
+  {{ $Rendex["Channel.Item"]($channel,$_)}}
+@end
+</div>
+
+
+
+<div flex-x gap center menu-title>
+  <div single style="opacity: .7;font-size: 0.8em;">{{Lang("voice channels")}}</div>
+  <space></space>
+  <div hide-permission-channel-0 new-channel-button="2" menu-settings documenter-icon="plus" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,2),button:false})"></div>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>
+</div>
+<div $add="{{ $GROUP }}.$channel." $rendex="Channel.Item" channels visible-channel-2>
+@foreach( order(Object.values($_['$channel'])); $key ;$channel)
+  {{ $Rendex["Channel.Item"]($channel,$_)}}
+@end
+</div>
+
+
+
+
+
+
+
+
+<script>
+
+
+function Distance(a, b) {
+    const dr = a.r - b.r;
+    const dg = a.g - b.g;
+    const db = a.b - b.b;
+
+    return Math.sqrt(dr * dr + dg * dg + db * db);
+}
+
+App.Image = {} 
+
+function GetPalette(img){
+  const canvas = document.createElement("canvas");
+  canvas.width = 32;
+  canvas.height = 32;
+
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, 32, 32);
+
+  const data = ctx.getImageData(0, 0, 32, 32).data;
+
+  const colors = new Map();
+
+  for (let i = 0; i < data.length; i += 4) {
+
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const a = data[i + 3];
+
+      if (a < 128) continue;
+
+      const hsl = RGBtoHSL(r, g, b);
+
+      // Gri, siyah, beyaz at
+      if (hsl.s < 0.25) continue;
+      if (hsl.l < 0.12) continue;
+      if (hsl.l > 0.90) continue;
+
+      // Quantize
+      const qr = r >> 4;
+      const qg = g >> 4;
+      const qb = b >> 4;
+
+      const key = `${qr}-${qg}-${qb}`;
+
+      if (!colors.has(key))
+          colors.set(key, {
+              count: 0,
+              r,
+              g,
+              b,
+              s: hsl.s
+          });
+
+      colors.get(key).count++;
+  }
+
+  const palette = [...colors.values()]
+      .sort((a, b) =>
+          b.count * b.s - a.count * a.s
+      );
+
+  let primary = palette[0];
+  const secondary =
+      palette.find(c => Distance(primary, c) > 90) || palette[1];
+
+  const text = App.Image.BestTextColor(primary);
+
+  
+  if(primary==null){
+    primary={r:222,g:17,b:186}
+  }
+
+  return {
+      primary: RGB(primary),
+      secondary: RGB(secondary),
+      text
+  };
+}
+
+function RGB(c) {
+  if(c==null){
+    return "transparent"
+  }
+  return `rgb(${c.r}, ${c.g}, ${c.b})`;
+}
+
+function RGBtoHSL(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
+
+    if (max !== min) {
+        const d = max - min;
+
+        s = l > 0.5
+            ? d / (2 - max - min)
+            : d / (max + min);
+
+        switch (max) {
+            case r:
+                h = (g - b) / d + (g < b ? 6 : 0);
+                break;
+
+            case g:
+                h = (b - r) / d + 2;
+                break;
+
+            case b:
+                h = (r - g) / d + 4;
+                break;
+        }
+
+        h *= 60;
+    }
+
+    return {
+        h,          // 0 - 360
+        s,          // 0 - 1
+        l           // 0 - 1
+    };
+}
+
+App.Image.GetPalette = function(url) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src =  url;
+
+  return new Promise((res)=>{
+    img.onload = () => {
+      res(GetPalette(img));
+    };
+  })
+}
+
+documenter.when("[app_image_get_palette]",function(el){
+  App.Image.GetPalette(el.getAttribute("app_image_get_palette")).then((e)=>{
+    for(let k in e){
+      el.style.setProperty("--"+k,e[k])
+    }
+  })
+})
+
+App.Image.BestTextColor = function(c) {
+    if(c==null){
+      return "var(--front)"
+    }
+    const l =
+        (0.299 * c.r +
+         0.587 * c.g +
+         0.114 * c.b) / 255;
+
+    return l > 0.55
+        ? "#111"
+        : "#fff";
+}
+</script>

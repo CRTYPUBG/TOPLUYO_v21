@@ -1,0 +1,11 @@
+[toggle-next-button] svg{
+  transition: transform .2s;
+  transform: scaleY(-1);
+}
+.toggle-next [toggle-next-button] svg{
+  transform: scaleY(1);
+}
+
+.toggle-next + * {
+  display: none!important;
+}

@@ -1,0 +1,13 @@
+$> Route.api([{"api": "/!api/market/library/list","idfy":"$app_library"}]).then(e=>{$("#Apps").innerHTML = $Rendex["Apps.List"]();$("#Apps").classList.remove('loading')})
+<div id="Apps" class="loading" style="width:100%;height:100%"></div>
+
+<rendex Apps.List>
+  <div style="display: flex;flex-direction: row;flex-wrap: wrap;gap: 1em;" padding-1>
+    @foreach($Base.get("$app_library") ; $i ; $app)
+      <div flex-y gap down pointer center style="width:5em;height:7em;" onclick="App.Market.show($Base.get('$app_library.{{$app.id}}'));Components.Modal.hide()">
+        <div favicon style="font-size:5em"><img src="{{$app['image']}}"></div>
+        <div muted style="text-align:center;height:2em;overflow:hidden;width: 100%;text-overflow: ellipsis;white-space: pre;">{{$app['name']}}</div>
+      </div>
+    @end
+  </div>
+</rendex>

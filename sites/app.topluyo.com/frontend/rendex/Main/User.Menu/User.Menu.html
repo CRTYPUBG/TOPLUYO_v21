@@ -1,0 +1,623 @@
+<rendex User.Menu.Header>
+  <div user-menu-header flex-x center gap>
+    <img src="{{ $_['image'] }}" />
+    <div flex-y style="min-width:0;line-height:1.2;">
+      <b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $_['name'] }}</b>
+      <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ '@' + $_['nick'] }}</div>
+    </div>
+  </div>
+</rendex>
+
+
+<rendex User.Profile.Card>
+  $> let u = $_ || {}
+  $> let badges = String(u.badges || '').split(',').filter(e => e.trim())
+  <div user-profile-card flex-y>
+    <div user-profile-banner onclick="Route.go('/@{{ u.nick }}');Components.Book.hide()">
+      <img src="{{ Components.CdnUrl(u.background || '') }}" onerror="this.style.display='none'"/>
+    </div>
+    <div user-profile-card-body flex-y gap>
+      <div flex-x center gap user-profile-card-id onclick="Route.go('/@{{ u.nick }}');Components.Book.hide()">
+        <img user-profile-avatar src="{{ Components.DefaultAvatar(u.id, u.image) }}" onerror="this.src='/_logo.svg'"/>
+        <div flex-y style="min-width:0;line-height:1.2;">
+          <b user-profile-name>{{ u.name }}</b>
+          <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ '@' + u.nick }}</div>
+        </div>
+      </div>
+      @if(badges.length)
+        <div user-profile-badges flex-x gap>
+          @foreach(badges ; $i ; $badge)
+            <span user-profile-badge>{{ $badge.trim() }}</span>
+          @end
+        </div>
+      @end
+      @if(u.about_me)
+        <div user-profile-about>{{ u.about_me }}</div>
+      @end
+      <button down user-profile-edit onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">
+        <div documenter-icon="edit"></div>
+        Profili Düzenle
+      </button>
+    </div>
+  </div>
+</rendex>
+
+
+<rendex User.Menu>
+  $> let target = $_ || {}
+  $> if(typeof App != 'undefined' && App.Menu) App.Menu.Target = target
+  $> let isMe = target.id != null && String(target.id) === String($Base.get('user.id'))
+  $> let accept = $Base.get("friends."+target.id+".accept",-1)
+  $> let direction = $Base.get("friends."+target.id+".direction",-1)
+  $> let blocked = !!$Base.get('blocked.'+target.id)
+
+  <div class="context-menu-item" onclick="Components.Book.hide();Route.go('/@'+App.Menu.Target.nick)">
+    <div documenter-icon="profile"></div>
+    {{ Lang('profile') }}
+  </div>
+
+  @if(!isMe)
+  <div class="context-menu-item" onclick="Components.Book.hide();App.Mention(App.Menu.Target.nick)">
+    <b style="width:1.25em;text-align:center;font-size:1.1em;">@</b>
+    {{ Lang('mention') }}
+  </div>
+  @end
+
+  @if(!isMe)
+  <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show(App.Menu.Target.id)">
+    <div documenter-icon="email"></div>
+    {{ Lang('send message') }}
+  </div>
+  @end
+
+  @if(!isMe)
+  <div class="context-menu-item" onclick="Components.Book.hide();App.Menu.Note(App.Menu.Target.id)">
+    <div documenter-icon="edit"></div>
+    {{ Lang('note') }}
+    <space></space>
+    <span menu-dot user-menu-note-dot="{{ App.Menu.NoteGet(App.Menu.Target.id) ? '1' : '0' }}"></span>
+  </div>
+  @end
+
+  <div class="context-menu-separator"></div>
+
+  <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">
+    <div documenter-icon="build"></div>
+    {{ Lang('apps') }}
+    <space></space>
+    <span menu-arrow>›</span>
+  </div>
+  <div class="context-menu-submenu" hidden></div>
+
+  @if(!isMe)
+  <div class="context-menu-item" menu-rendex="User.Menu.Groups" menu-param="{{ target.id }}" onclick="App.Menu.Toggle(this)">
+    <div documenter-icon="plus"></div>
+    {{ Lang('invite to server') }}
+    <space></space>
+    <span menu-arrow>›</span>
+  </div>
+  <div class="context-menu-submenu" hidden></div>
+  @end
+
+  @if(!isMe)
+    @if(accept==-1)
+      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
+        <div documenter-icon="person-add"></div>
+        {{ Lang('add friend') }}
+      </div>
+    @elseif(accept==0 && direction==1)
+      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
+        <div documenter-icon="times"></div>
+        {{ Lang('cancel add request') }}
+      </div>
+    @elseif(accept==0 && direction==-1)
+      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
+        <div documenter-icon="person-add"></div>
+        {{ Lang('accept friend') }}
+      </div>
+    @elseif(accept==1)
+      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
+        <div documenter-icon="user"></div>
+        {{ Lang('remove friend') }}
+      </div>
+    @end
+  @end
+
+  @if(!isMe)
+  <div class="context-menu-item" onclick="App.Menu.Ignore(App.Menu.Target.id, this);Components.Book.hide();">
+    <div documenter-icon="visibility_lock"></div>
+    <span user-menu-ignore-text="{{ App.Menu.Ignored(App.Menu.Target.id) ? '1' : '0' }}">{{ App.Menu.Ignored(App.Menu.Target.id) ? Lang('stop ignoring') : Lang('ignore') }}</span>
+  </div>
+  @end
+
+  @if(!isMe)
+    @if(!blocked)
+    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">
+      <div documenter-icon="block"></div>
+      {{ Lang('block this user') }}
+    </div>
+    @else
+    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">
+      <div documenter-icon="block"></div>
+      {{ Lang('unblock this user') }}
+    </div>
+    @end
+  @end
+
+  @if(Route.group_id)
+  <div class="context-menu-item" menu-rendex="User.Menu.Roles" menu-param="{{ target.id }}" onclick="App.Menu.Toggle(this)">
+    <div documenter-icon="verify"></div>
+    {{ Lang('roles') }}
+    <space></space>
+    <span menu-arrow>›</span>
+  </div>
+  <div class="context-menu-submenu" hidden></div>
+  @end
+
+  <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">
+    <div documenter-icon="copy"></div>
+    {{ Lang('copy user id') }}
+  </div>
+</rendex>
+
+
+<rendex User.Menu.Apps>
+  @foreach($Base.get('$app_library',{}) ; $i ; $app)
+    <div class="context-menu-item" onclick="App.Market.show($Base.get('$app_library.{{ $app['id'] }}'));Components.Book.hide();">
+      <img src="{{ $app['image'] }}" style="width:1.4em;height:1.4em;border-radius:.3em;object-fit:cover;"/>
+      {{ $app['name'] }}
+    </div>
+  @end
+  @if(Object.keys($Base.get('$app_library',{})).length==0)
+    <div class="context-menu-item" style="opacity:.5;pointer-events:none;">
+      {{ Lang('no app installed') }}
+    </div>
+  @end
+</rendex>
+
+
+<rendex User.Menu.Roles>
+  $> let group_id = Route.group_id
+  $> let role_ids = String($Base.get('groups.'+group_id+'.$member.'+$_1+'.role_ids','')).split(',')
+  $> let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r=>role_ids.includes(String(r.id)))
+  @foreach(roles ; $i ; $role)
+    <div class="context-menu-item" style="pointer-events:none;">
+      <span style="width:.9em;height:.9em;border-radius:50%;background:{{ $role['color'] }};flex:0 0 auto;"></span>
+      {{ $role['name'] }}
+    </div>
+  @end
+  @if(roles.length==0)
+    <div class="context-menu-item" style="opacity:.5;pointer-events:none;">
+      {{ Lang('no role') }}
+    </div>
+  @end
+</rendex>
+
+
+<rendex User.Menu.Groups>
+  @foreach($Base.get('mygroups',{}) ; $i ; $group)
+    <div class="context-menu-item" onclick="App.Menu.Invite({{ $_1 }}, {{ $group['id'] }})">
+      <img src="{{ $group['image'] }}" style="width:1.4em;height:1.4em;border-radius:.4em;object-fit:cover;"/>
+      {{ $group['name'] }}
+    </div>
+  @end
+</rendex>
+
+
+<script>
+App.Menu = App.Menu || {}
+
+// CDN::/ ile saklanan gorsel adreslerini gercek CDN adresine cevirir
+Components.CdnUrl = function(src){
+  if(!src) return ''
+  return src.startsWith('CDN::/') ? CDN_END_POINT + '/' + src.slice(6) : src
+}
+
+App.Menu.Target = null
+
+App.Menu.ShowUser = function(button, user){
+  let box = (typeof ContextMenu != 'undefined') ? ContextMenu.Member : null
+  if(!box || !user) return
+  box.innerHTML = $Rendex['User.Menu.Header'](user) + $Rendex['User.Menu'](user)
+  Components.Book.show(button, box)
+}
+
+App.Menu.ShowUserCard = function(button, user){
+  if(!user) return
+  let card = (typeof ContextMenu != 'undefined') ? ContextMenu.MemberInfo : null
+  if(!card) return
+  let actions = card.querySelector('[user-menu-actions]')
+  if(actions) actions.innerHTML = $Rendex['User.Menu'](user)
+  Components.Book.show(button, card)
+  $Base.set('#member', user)
+}
+
+App.Menu.ShowOwnProfile = function(button){
+  let user = $Base.get('user') || {}
+  let book = (typeof ContextMenu != 'undefined') ? ContextMenu.UserProfile : null
+  if(!book) return
+  let header = book.querySelector('[user-profile-header]')
+  if(header) header.innerHTML = $Rendex['User.Profile.Card'](user)
+  let actions = book.querySelector('[user-profile-actions]')
+  if(actions) actions.innerHTML = $Rendex['User.Menu'](user)
+  Components.Book.show(button, book, "right")
+}
+
+App.Menu.Toggle = function(el){
+  let box = el.nextElementSibling
+  if(!box || !box.classList || !box.classList.contains('context-menu-submenu')) return
+  let willOpen = box.hidden
+  box.hidden = !willOpen
+  if(willOpen){
+    el.setAttribute('menu-open','')
+    let name = el.getAttribute('menu-rendex')
+    if(name && box.getAttribute('menu-filled')!='1'){
+      box.innerHTML = $Rendex[name](el.getAttribute('menu-param') || '')
+      box.setAttribute('menu-filled','1')
+    }
+  }else{
+    el.removeAttribute('menu-open')
+  }
+}
+
+App.Mention = function(nick){
+  nick = nick || ''
+  let input = $("[message-home] [message-panel-text-input]") || $("#post-send-text-area") || $("[message-panel-text-input]")
+  if(input){
+    let mention = '@' + nick + ' '
+    let start = input.value.length
+    let end   = input.value.length
+    if(document.activeElement == input && typeof input.selectionStart == 'number'){
+      start = input.selectionStart
+      end   = input.selectionEnd
+    }
+    let before = input.value.substring(0, start)
+    let after  = input.value.substring(end)
+    let prefix = (before.length && !/\s$/.test(before)) ? ' ' : ''
+    input.value = before + prefix + mention + after
+    let pos = (before + prefix + mention).length
+    input.focus()
+    try { input.setSelectionRange(pos, pos) } catch(e) {}
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  }else{
+    Copier('@' + nick)
+    documenter.alert(Lang('copied'))
+  }
+}
+
+App.Menu.Invite = function(user_id, group_id){
+  let group = $Base.get('mygroups.' + group_id, {})
+  if(!group || !group.nick) return
+  let link = location.origin + '/' + group.nick
+  Route.api({api:'/!api/message/send',data:{
+    user_id: user_id,
+    message: Lang('invite message', group.name || group.nick, link)
+  }}).then(e=>{
+    documenter.alert.status(e)
+  })
+  Components.Book.hide()
+}
+
+App.Menu.NoteKey = function(id){ return 'user-note.' + id }
+
+App.Menu.NoteGet = function(id){
+  return localStorage.getItem(App.Menu.NoteKey(id)) || ''
+}
+
+App.Menu.Note = function(id){
+  let current = App.Menu.NoteGet(id)
+  Components.Modal({
+    text: '<div flex-y gap style="min-width:16em;"><b>' + Lang('note') + '</b>'
+      + '<div muted style="font-size:.8em;">' + Lang('note is only visible to you') + '</div>'
+      + '<textarea user-note-input style="min-height:6em;">' + current.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</textarea>'
+      + '<div flex-x gap><space></space><button down onclick="App.Menu.NoteSave(' + id + ', this)">' + Lang('save') + '</button></div></div>',
+    button: false
+  })
+}
+
+App.Menu.NoteSave = function(id, button){
+  let input = $('[user-note-input]')
+  let value = input ? input.value.trim() : ''
+  if(value){
+    localStorage.setItem(App.Menu.NoteKey(id), value)
+  }else{
+    localStorage.removeItem(App.Menu.NoteKey(id))
+  }
+  Components.Modal.hide && Components.Modal.hide()
+  documenter.alert(Lang('saved'))
+}
+
+App.Menu.IgnoreKey = function(){ return 'ignored-users' }
+
+App.Menu.IgnoreList = function(){
+  try{
+    let list = JSON.parse(localStorage.getItem(App.Menu.IgnoreKey()) || '[]')
+    return Array.isArray(list) ? list : []
+  }catch(e){ return [] }
+}
+
+App.Menu.Ignored = function(id){
+  return App.Menu.IgnoreList().map(String).includes(String(id))
+}
+
+App.Menu.Ignore = function(id){
+  let list = App.Menu.IgnoreList().map(String)
+  if(list.includes(String(id))){
+    list = list.filter(e=>e != String(id))
+  }else{
+    list.push(String(id))
+  }
+  localStorage.setItem(App.Menu.IgnoreKey(), JSON.stringify(list))
+  App.Menu.RefreshIgnoreStyle()
+}
+
+App.Menu.RefreshIgnoreStyle = function(){
+  let id = 'user-ignore-style'
+  let style = document.getElementById(id)
+  if(!style){
+    style = document.createElement('style')
+    style.id = id
+    document.head.appendChild(style)
+  }
+  let list = App.Menu.IgnoreList()
+  style.textContent = list.length ? list.map(e=>'[message-user-id="'+e+'"]').join(',') + '{ display:none !important; }' : ''
+}
+
+documenter.on("ready", function(){
+  App.Menu.RefreshIgnoreStyle()
+})
+</script>
+
+<css>
+  [user-menu-header]{
+    padding:.5em .8em .4em;
+    border-bottom:1px solid var(--border, #8884);
+    margin-bottom:.4em;
+    text-align:left;
+  }
+  [user-menu-header] img{
+    width:2.6em;
+    height:2.6em;
+    min-width:2.6em;
+    border-radius:50%;
+    object-fit:cover;
+  }
+  [user-menu-header] b{
+    max-width:11em;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    display:block;
+  }
+  .context-menu-separator{
+    height:1px;
+    background:var(--border, #8884);
+    margin:.35em .5em;
+  }
+  [menu-arrow]{
+    opacity:.6;
+    transition:transform .2s;
+  }
+  [menu-open] [menu-arrow]{
+    transform:rotate(90deg);
+  }
+  [menu-dot]{
+    width:.5em;
+    height:.5em;
+    border-radius:50%;
+    background:var(--primary);
+    display:none;
+  }
+  [menu-dot][user-menu-note-dot="1"]{
+    display:inline-block;
+  }
+  [user-profile-card]{
+    width:100%;
+  }
+  [user-profile-banner]{
+    height:4.2em;
+    background:linear-gradient(120deg, var(--primary, #F2B233), #c98a1e);
+    cursor:pointer;
+    overflow:hidden;
+  }
+  [user-profile-banner] img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  [user-profile-card-body]{
+    padding:0 .8em .8em;
+  }
+  [user-profile-card-id]{
+    margin-top:-1.8em;
+    cursor:pointer;
+    align-items:flex-end;
+  }
+  [user-profile-avatar]{
+    width:4em;
+    height:4em;
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid var(--background, #131210);
+    flex:0 0 auto;
+    background:#131210;
+  }
+  [user-profile-name]{
+    display:block;
+    font-size:1.1em;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  [user-profile-about]{
+    font-size:.85em;
+    opacity:.85;
+    max-height:4.5em;
+    overflow:hidden;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+  [user-profile-edit]{
+    width:100%;
+  }
+
+  /* ---- profil popup duzenlemeleri ---- */
+  /* Kart: banner kenarlara tam otursun */
+  #user-profile-book,
+  #user-profile-book [book]{
+    padding:0;
+    overflow:hidden;
+    border-radius:var(--radius-md, 12px);
+    background:var(--surface-1, #1d1a15);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  #user-profile-book [book]{
+    width:300px;
+    max-width:calc(100vw - 1em);
+  }
+  [user-profile-card]{
+    width:100%;
+    overflow:hidden;
+    border-radius:var(--radius-md, 12px) var(--radius-md, 12px) 0 0;
+  }
+  /* Banner: sabit yukseklik, kenarlara tam oturuk */
+  [user-profile-banner]{
+    height:96px;
+    margin:0;
+    background:linear-gradient(120deg, var(--primary, #F2B233), color-mix(in srgb, var(--primary, #F2B233) 60%, #000));
+    cursor:pointer;
+    overflow:hidden;
+  }
+  [user-profile-banner] img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  [user-profile-card-body]{
+    padding:0;
+  }
+  /* Avatar banner'a yari yariya binsin, isim blogu banner altindan baslasin */
+  [user-profile-card-id]{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:0 16px 12px;
+    margin:0;
+    cursor:pointer;
+  }
+  [user-profile-avatar]{
+    width:72px;
+    height:72px;
+    margin-top:-36px;
+    border-radius:50%;
+    object-fit:cover;
+    border:4px solid var(--surface-1, #1d1a15);
+    flex:none;
+    z-index:1;
+    position:relative;
+    background:var(--surface-1, #1d1a15);
+  }
+  [user-profile-card-id] > div:last-child{
+    min-width:0;
+    padding-top:8px;
+    line-height:1.2;
+  }
+  [user-profile-name]{
+    display:block;
+    font-size:16px;
+    font-weight:700;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  [user-profile-card-id] > div:last-child > div{
+    font-size:13px;
+    opacity:.7;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  [user-profile-edit]{
+    width:calc(100% - 32px);
+    margin:8px 16px 0;
+  }
+
+  /* ---- menu listeleri: hepsi tek tip ---- */
+  #user-profile-book [user-profile-actions]{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    padding:6px;
+  }
+  #user-profile-book .context-menu-item,
+  #user-profile-book [user-profile-box] > div:not([user-profile-actions]){
+    display:flex;
+    align-items:center;
+    gap:12px;
+    font-size:14px;
+    line-height:1.4;
+    min-height:40px;
+    padding:0 12px;
+    border-radius:.6em;
+    cursor:pointer;
+    margin:0;
+  }
+  #user-profile-book .context-menu-item:hover,
+  #user-profile-book [user-profile-box] > div:not([user-profile-actions]):hover{
+    background:var(--hover);
+  }
+  #user-profile-book [documenter-icon]{
+    width:1.4em;
+    height:1.4em;
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  #user-profile-book [documenter-icon] svg{
+    width:1.2em;
+    height:1.2em;
+  }
+  #user-profile-book .context-menu-item [menu-arrow]{
+    margin-left:auto;
+  }
+  [user-profile-badges]{
+    flex-wrap:wrap;
+  }
+  [user-profile-badge]{
+    font-size:.7em;
+    background:#ffffff14;
+    border:1px solid #ffffff1a;
+    border-radius:1em;
+    padding:.1em .6em;
+    white-space:nowrap;
+  }
+  #user-profile-book [user-profile-box]{
+    background:#ffffff0d;
+    border-radius:.8em;
+    margin:.35em .5em;
+    padding:.2em;
+    overflow:hidden;
+  }
+  #user-profile-book [user-profile-box] .context-menu-item{
+    border-radius:.6em;
+  }
+  #user-profile-book [user-profile-box-danger]{
+    color:#e5484d;
+  }
+  #user-profile-book .context-menu-separator{
+    display:none;
+  }
+  .context-menu-submenu:not([hidden]){
+    margin-left:.6em;
+    border-left:1px solid var(--border, #8884);
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+  .context-menu-submenu .context-menu-item{
+    font-size:.95em;
+  }
+</css>

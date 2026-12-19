@@ -1,0 +1,26 @@
+[tooltip-ui-up]{
+  position:fixed;
+  background-color:var(--back);
+  color:var(--front);
+  padding:.5em 1em;
+  border-radius:.2em;
+  z-index:1000;
+  white-space:nowrap;
+  text-align:center;
+  box-shadow: 0 0 0 1px #888;
+}
+
+[tooltip-ui-up]:before{
+  content: "";
+  width: 1em;
+  height: 1em;
+  top: 0px;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  position: absolute;
+  border-radius: 0 .2em 0 0;
+  z-index: 1000;
+  clip-path: polygon(-10% -10%, 110% -10%, 110% 110%);
+  background: var(--back);
+  box-shadow: 0 0 0 1px #888;
+}

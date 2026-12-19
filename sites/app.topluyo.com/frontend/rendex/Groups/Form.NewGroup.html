@@ -1,0 +1,42 @@
+<topluyo-form flex-y gap-1
+  style="padding:2em;padding-top:1em;"
+  topluyo-form method="post"
+  api="/!api/group/add" 
+  ondone="
+    if(response.message=='group created'){
+      Components.Question.hide();
+      Route.go('/'+response.data)
+      Route.api({'api': '/!api/group/list','idfy':'mygroups'})
+    }
+    if(response.status=='error' && response.message=='user not found'){
+      Components.Question.hide();
+      Components.Question({title:Lang('register'),text:$Rendex['Login'](),button:false})
+    }
+  " 
+>
+  <style>
+    .topluyo-modal-footer{
+      display:none;
+    }
+    .topluyo-modal-title{
+      padding-left:2em;
+    }
+
+  </style>
+  <div input-placeholder>
+    <label aria-label="{{ Lang('group name') }}">
+      <input name="name" placeholder="{{ Lang('group name') }}">
+    </label>
+  </div>
+
+  <div input-placeholder>
+    <label aria-label="{{ Lang('group description') }}">
+      <input name="description" placeholder="{{ Lang('group description') }}">
+    </label>
+  </div>
+
+
+  <button button down topluyo-modal-confirm-button>{{ Lang('create new group') }}</button>
+  
+
+</topluyo-form>

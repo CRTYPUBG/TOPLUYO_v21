@@ -1,0 +1,10 @@
+
+[footer-search-panel-hint] a{
+  padding: .5em;
+}
+[footer-search-panel-hint] a img{
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 100%;
+}

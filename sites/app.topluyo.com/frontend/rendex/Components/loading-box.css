@@ -1,0 +1,20 @@
+.loading-box, [loading-box]:not([loading-box=loading-box]), [\$\$loading-box]:not([loading-box=loading-box]) {
+  animation-duration: 1.8s;
+  animation-fill-mode: forwards;
+  animation-iteration-count: infinite;
+  animation-name: loading-box;
+  animation-timing-function: linear;
+  background: linear-gradient(to right, #8881 8%, #8882 38%, #8881 54%);
+  background-size: 500px 100%;
+  position: relative;
+  color: transparent;
+}
+
+.loading-box *, [loading-box]:not([loading-box=loading-box]) *, [\$\$loading-box]:not([loading-box]) *{
+  visibility: hidden;
+}
+
+@keyframes loading-box{
+    0%{ background-position: -250px 0; }
+    100%{ background-position: 250px 0; }
+}

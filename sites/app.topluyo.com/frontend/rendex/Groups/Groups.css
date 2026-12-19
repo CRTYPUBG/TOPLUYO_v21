@@ -1,0 +1,30 @@
+
+
+.groups::-webkit-scrollbar{
+  width: 4px;
+}
+.groups .group{
+  width:2.5em;
+  height:2.5em;
+  min-width:2.5em;
+  min-height:2.5em;
+  
+  display:flex;
+  align-items:center;
+  justify-content: center;
+  position:relative;
+  margin-bottom:.5rem;
+  border-radius:.5rem;
+  background: var(--light, #ffffff);
+}
+
+.groups .group svg{
+  width: 50%;
+  height:50%;
+}
+.groups .group img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  border-radius:.5em;
+}

@@ -1,0 +1,52 @@
+<style>
+  [channels] [channel-type]{
+    display:none;
+  }
+  [visible-channel-20] [channel-type="20"],
+  [visible-channel--20] [channel-type="-20"],
+  [visible-channel-10] [channel-type="10"],
+  [visible-channel-0] [channel-type="0"],
+  [visible-channel-1] [channel-type="1"],
+  [visible-channel-2] [channel-type="2"]{
+    display:flex;
+  }
+
+</style>
+
+<div flex-x gap center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">{{Lang('application channels')}}</div>
+  <space></space>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+</div>
+<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>
+@foreach($_; $key ;$channel)
+  {{ $Rendex["Favorites_Channel.Item"]($channel,$_)}}
+@end
+</div>
+
+
+
+
+<div flex-x gap center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">{{Lang('text channels')}}</div>
+  <space></space>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>
+</div>
+<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-1 visible-channel-0>
+@foreach($_; $key ;$channel)
+  {{ $Rendex["Favorites_Channel.Item"]($channel,$_)}}
+@end
+</div>
+
+
+
+<div flex-x gap center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">{{Lang('voice channels')}}</div>
+  <space></space>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>
+</div>
+<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-2>
+@foreach($_; $key ;$channel)
+  {{ $Rendex["Favorites_Channel.Item"]($channel,$_)}}
+@end
+</div>

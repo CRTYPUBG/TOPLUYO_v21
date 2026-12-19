@@ -1,0 +1,24 @@
+$> let $groups = $_ || {}
+@foreach( order(Object.values($groups)) ;__ ;$gr)
+  <a down href="{{base($gr['nick'])}}"  class="group"
+    $del="mygroups.{{$gr['id']}}"
+    href-path="group"
+    title="{{$gr["name"]}}" 
+    style="--order:{{ $gr['order'] }}"
+    group-id="{{ $gr['id'] }}"
+    oncontextmenu="Components.Book.show(this,ContextMenuGroup,'right');event.preventDefault();"
+  >
+    <img src="{{$gr["image"]}}" alt="{{$gr["name"]}}">
+  </a>
+@end
+
+<css>
+  .group-list{
+    display:flex;
+    flex-direction:column;
+  }
+  .group-list [group-id]{
+    order:var(--order);
+  }
+
+</css>

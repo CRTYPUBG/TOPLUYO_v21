@@ -1,0 +1,26 @@
+.soundbar-parent{
+  display: none;
+  position: absolute;
+  top: 110%;
+  left: 0;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  background: var(--back);
+  padding: .5em;
+  border-radius: .5em;
+  box-shadow: 0 0 3px black;
+}
+
+.soundbar {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 8px;
+  height: 100px;
+  border-radius: 8px;
+  outline: none ;
+}
+
+[user]:active .soundbar-parent,[user]:focus .soundbar-parent{
+  display: flex;
+}

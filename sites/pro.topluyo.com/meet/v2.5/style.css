@@ -1,0 +1,141 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
+body{
+  font-family: "Nunito", system-ui;
+  font-optical-sizing: auto;
+  font-weight:500;
+  font-size:14px;
+  --light:#8882;
+}
+
+
+
+.down, [down]{
+  transition:all .2s;
+}
+.down:active, [down]:active{
+  transform:scale(.95);
+}
+.flex-x,[flex-x]{
+  display:flex;
+  flex-direction:row;
+}
+.flex-cx,[flex-cx]{
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content: center;
+}
+.flex-sx,[flex-sx]{
+  display:flex;
+  flex-direction:row;
+  justify-content: space-between;
+}
+.flex-ex,[flex-ex]{
+  display:flex;
+  flex-direction:row;
+}
+.flex-ex>*, [flex-ex]>*{
+  flex-basis: 100%;
+}
+.flex-y,[flex-y]{
+  display:flex;
+  flex-direction:column;
+}
+.flex-cy,[flex-cy]{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content: center;
+}
+.center,[center]{
+  align-items:center;
+}
+.space ,[space],.flex-1,[flex-1],space{flex:1;}
+.gap,[gap]{gap:0.5em}
+.gap-1,[gap-1]{gap:1em}
+.padding, [padding]{padding:0.5em}
+[over]:hover{
+  background: #8884;
+  cursor: pointer;
+}
+[over]{
+  border-radius: .5em;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  margin:0;
+  padding:0;
+  user-select:none;
+}
+h1{font-size:1.5em}
+h2{font-size:1.25em}
+h3{font-size:1.125em}
+h4,h5,h6{font-size:1em}
+
+[active]:not([active=null]){
+  background-color: var(--primary);
+  color:var(--primary-text);
+}
+
+
+[button]{
+  background-color: var(--primary);
+  color:var(--primary-text);
+  padding: .5em 1em;
+  border-radius: .5em;
+  cursor: pointer;
+}
+
+[muted]:not(video),[mute]{
+  font-size: .8em;
+  opacity: .8;
+}
+
+
+[select]{
+  background: var(--back);
+  color: var(--front);
+  border: 2px solid var(--light);
+  border-radius: .5em;
+  outline: none;
+}
+
+/* ============================================================
+   TOPLUYO AURORA - meet interface
+   ============================================================ */
+body{
+  --accent:#F2B233;
+  --accent-2:#D99A1B;
+  --surface-2: color-mix(in srgb, var(--back) 82%, var(--front) 6%);
+  --border: color-mix(in srgb, var(--front) 12%, transparent);
+  --hover: color-mix(in srgb, var(--front) 8%, transparent);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  letter-spacing: .15px;
+}
+[over]:hover{ background: var(--hover); }
+[over]{ border-radius: var(--radius-sm); }
+[button]{
+  background: var(--accent);
+  color: #1A1508;
+  box-shadow: 0 1px 2px rgba(4,6,14,.2), inset 0 1px 0 rgba(255,255,255,.18);
+  font-weight: 700;
+  transition: filter .2s, transform .15s;
+}
+[button]:hover{ filter: brightness(1.08); }
+[button]:active{ transform: scale(.97); }
+[active]:not([active=null]){ background: var(--accent); color: #1A1508; }
+[select]{
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+::-webkit-scrollbar{ width:.55em; height:.55em; }
+::-webkit-scrollbar-track{ background: transparent; }
+::-webkit-scrollbar-thumb{ background: color-mix(in srgb, var(--front) 22%, transparent); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover{ background: var(--accent); }
+::selection{ background: color-mix(in srgb, var(--accent) 38%, transparent); }

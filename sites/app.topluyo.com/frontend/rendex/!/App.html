@@ -1,0 +1,26 @@
+<script>
+setTimeout(e=>{
+  if(window.IS_APP) document.body.classList("IS_APP");
+  if(window.IS_MOBILE_APP) document.body.classList("IS_MOBILE_APP");
+},500)
+
+function isMobile(){
+  return window.innerWidth <= 600 ? true : false
+}
+
+
+window.addEventListener("resize",function(){
+  document.body.style.setProperty("--window-width",window.innerWidth)
+  document.body.style.setProperty("--window-height",window.innerHeight)
+})
+documenter.on("ready",function(){
+  document.body.style.setProperty("--window-width",window.innerWidth)
+  document.body.style.setProperty("--window-height",window.innerHeight)
+})
+</script>
+
+<css>
+  .electron-app [hide-on-app]{
+    display:none!important;
+  }
+</css>

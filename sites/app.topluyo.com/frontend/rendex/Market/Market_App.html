@@ -1,0 +1,296 @@
+@if($_==null)
+<div flex-y padding-1>
+
+  <div flex-x center gap>
+    <div favicon style="font-size:5.8em;">
+      <img src=""/>
+    </div>
+    <div flex-y gap space>
+      <div flex-x center gap>
+        <div loading-box>APPLICATION NAME</div>
+      </div>
+      <b mute loading-box>APPLICATION DESCRIPTION</b>
+      <div flex-x center gap style="font-size: .75em;line-height:0">
+        <img favicon style="font-size:1em;" src=""/>
+        <b loading-box>MARKET NICK</b>
+      </div>
+    </div>
+  </div>
+
+</div>
+$> return _
+@end
+
+$> $Base.set("#current_app",$_)
+<div flex-y gap style="width:100%;" padding-1>
+
+  <div flex-x center gap>
+    <div padding flex-x center gap down over href="{{ base("~market/type/",$_.app_type_id) }}">
+      <div documenter-icon="{{ App.Market.Types[$_.app_type_id] }}"></div>
+      {{Lang(App.Market.Types[+$_.app_type_id])}}
+    </div>
+    <div padding flex-x center gap down over href="{{ base("~market/publisher/",$_.publisher_id) }}">
+      <img favicon style="font-size:1em;" src="{{$_.publisher_image}}" />
+      <b>{{ $_.publisher_nick }}</b>
+    </div>
+  </div>
+
+  <div flex-x center gap>
+    <div favicon style="font-size:5.8em;">
+      <img src="{{$_['app_type_id']==13 ? $_['icon'] : $_['image']}}" />
+    </div>
+    <div flex-y gap space>
+      <div flex-x center gap>
+        @if($_.verify)
+        <div style="color:var(--primary)" documenter-icon="verify"></div>
+        @end
+        <div>{{$_['name']}}</div>
+      </div>
+      <div flex-x center gap style="font-size: .75em;line-height:0">
+        @if($_.rate!=-1)
+        <div style="color:var(--primary)" documenter-icon="star"></div>
+        <b style="color:var(--primary);font-weight:bold;"> {{ ($_.rate).toFixed(1) }} </b>
+        @end
+        <img favicon style="font-size:1em;" src="{{$_.publisher_image}}" />
+        <b underline href="{{ base("/@"+$_.publisher_nick) }}">{{ $_.publisher_nick }}</b>
+        <div flex-cx gap>
+          <div documenter-icon="download"></div>
+          {{ $_.install_count }}
+        </div>
+      </div>
+      <div flex-x center gap style="font-size:.75em;">
+        @if($_.app_type_id!=1 && $_.app_type_id!=13)
+          <button down flex-x center gap onclick="App.Market.show($Base.get('$market.{{$_.id}}'))">
+            <div documenter-icon="play"></div>
+            {{ Lang('run app') }}
+          </button>
+        @end
+        @if($Base.get('user'))
+          @if($_.app_type_id!=1)
+            <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/market/library/add',data:{app_id:{{$_.id}} }}).then(documenter.alert.status))">
+              <div documenter-icon="library-add"></div>
+              {{ Lang('add app into library') }}
+            </button>
+          @end
+        @end
+
+        @if($Base.get('user') && ($_.verify || $_.publisher_id == $Base.get('user.id')))
+          $> console.log($_)
+          $> debugger
+          @if($_.app_type_id==1)
+            $> // THEME
+            <button down flex-x center gap onclick="
+              $('[my_topluyo_theme]').innerHTML=Decoder.HTML($Data['#current_app'].css)
+              Components.Question({
+                title:Lang('are you sure?'),
+                text:$Rendex['Market_Theme_Install'](),
+                footer: ''
+              },()=>{
+                console.log('action')
+              },()=>{
+                $('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';
+              })
+            ">
+              <div documenter-icon="library-add"></div>
+              {{ Lang('install theme') }}
+            </button>
+
+            <rendex Market_Theme_Install>
+              <div flex-x gap style="padding-bottom:1em;">
+                <space></space>
+                <div button down onclick="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();">
+                  {{ Lang('cancel') }} 
+                  (<div on-countdown-second="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();" countdown-second="10"></div>s)
+                </div>
+                <div button down onclick="localStorage.setItem('my_topluyo_theme',Decoder.HTML($Data['#current_app'].css));Components.Question.hide();">{{ Lang('accept') }}</div>
+              </div>
+            </rendex>
+
+          @elseif($_.app_type_id==13)
+            @if($_.price==0)
+              <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/user/set/slide',data:{app_id: {{$_.id}} }}))">
+                <div documenter-icon="play"></div>
+                {{ Lang('setup slide') }}
+              </button>
+            @end
+          @elseif($_.app_type_id==11)
+            $> // Bot
+            <button down flex-x center gap onclick="
+              if($Base.get('mygroups')==null){
+                return Components.Modal.alert({text:Lang('you have not a group')})
+              }
+              Components.Question.action({
+                title:Lang('install bot'),
+                text:$Rendex['Market_Bot_Install'](),
+                api:'/!api/market/app/install',
+                data:()=>({app_id: {{$_.id}}, group_id: parseInt($('#install_app_group_id').value) }),
+                button: Lang('install bot')
+              })
+            ">
+              <div documenter-icon="library-add"></div>
+              {{ Lang('add bot into group') }}
+            </button>
+            
+            <rendex Market_Bot_Install>
+              <div input-placehoder="select">
+                <label name="install_app_group_id">{{Lang('group name')}}</label>
+                <select id="install_app_group_id" name="install_app_group_id" type="number" style="background: var(--back);width:100%">
+                  @foreach($Base.get('mygroups',{}) ; $i ; $item)
+                    <option value="{{$item.id}}">{{ $item.name }}</option>
+                  @end
+                </select>
+              </div>
+            </rendex>
+          @else
+            <button down flex-x center gap onclick="
+              if($Base.get('$mygroups')==null){
+                return Components.Modal.alert({text:Lang('you have not a group')})
+              }
+              Components.Question.action({
+                title:Lang('install app'),
+                text:$Rendex['Market_App_Install'](),
+                api:'/!api/market/app/install',
+                data:()=>({app_id: {{$_.id}}, group_id: parseInt($('#install_app_group_id').value) }),
+                button: Lang('install app')
+              })
+            ">
+              <div documenter-icon="library-add"></div>
+              {{ Lang('add app into group') }}
+            </button>
+
+              
+            <rendex Market_App_Install>
+              <div input-placehoder="select">
+                <label name="install_app_group_id">{{Lang('group name')}}</label>
+                <select id="install_app_group_id" name="install_app_group_id" type="number" style="background: var(--back);width:100%">
+                  @foreach($Base.get('$mygroups',{}) ; $i ; $item)
+                    <option value="{{$item.id}}">{{ $item.name }}</option>
+                  @end
+                </select>
+              </div>
+            </rendex>
+          @end
+        @end
+
+
+        @if($Base.get('user.id')==$_.publisher_id)
+          <button down flex-x center gap onclick="Components.Modal({
+            title:Lang('update application'),
+            text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+{{$_.id}})),
+            button:false
+          })">
+            <div documenter-icon="edit"></div>
+            {{ Lang('edit') }}
+          </button>
+        @end
+
+      </div>
+    </div>
+  </div>
+  <div></div>
+
+  @if($_.app_type_id!=13)
+    <div header>{{Lang('app about')}}</div>
+    <a href="{{$_.link}}" underline style="color:#4AF">{{$_.link}}</a>
+    <div style="line-break: auto;white-space: pre-line;" markdown>{{$_['description']}}</div>
+  @end
+
+  @if($_.app_type_id==13)
+    <div header>{{Lang('background show ground')}}</div>
+    <div page="user" style="width: 36em;max-width: 100%;" flex-y gap>
+      <div flex-x center gap style="--slide-background:{{ $_.css }}" slide-position="right" book="user">
+        <div favicon style="font-size:4.5em;">
+          <img src="{{ $Base.get('user.image', '/_logo.svg') }}">
+        </div>
+        <div flex-y space style="font-size:1.25em">
+          <div flex-x center gap-1>
+            <div style="font-weight:bold;">{{ $Base.get("user.name","Polat Alemdar") }}</div>
+            <div set-tp-badge="#user.badges"></div>
+          </div>
+          <div flex-x center gap-1 muted>
+            <div flex-x center>
+              @<div>{{ $Base.get("user.nick","fiyakalı_karizma_40") }}</div>
+            </div>
+            <div flex-x center>
+              #<div>{{ $Base.get("user.id","1453") }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  @end
+
+<style>
+
+[star]{
+  color:var(--front);
+  opacity:.5;
+}
+[rate="1"] [star="1"],
+[rate="2"] [star="1"],[rate="2"] [star="2"],
+[rate="3"] [star="1"],[rate="3"] [star="2"],[rate="3"] [star="3"],
+[rate="4"] [star="1"],[rate="4"] [star="2"],[rate="4"] [star="3"],[rate="4"] [star="4"],
+[rate="5"] [star="1"],[rate="5"] [star="2"],[rate="5"] [star="3"],[rate="5"] [star="4"],[rate="5"] [star="5"]{
+  color:var(--primary);
+  opacity:1;
+}
+
+</style>
+
+  <div>
+
+    @if( $Base.get('user') )
+      <topluyo-form padding
+        api="/!api/market/comment/add"
+        ondone="if(response.status=='success'){ topluyo_form.remove() }"
+      >
+        <div muted style="text-transform:uppercase;font-weight:bold;">{{ Lang('comment') }}</div>
+        <div flex-x gap>
+          <input type="number" name="app_id" value="{{$_.id}}" style="display:none;">
+          <img favicon style="font-size:4em;" src="{{ $Base.get('user.image') }}">
+          <div flex-y style="gap:0.2em;">
+            <input type="number" name="rate" value="5" style="display:none;">
+            <div flex-x center style="font-size:1.2em;" rate="5">
+              @foreach( [1,2,3,4,5] ; $i ; $star )
+                <div documenter-icon="star" star="{{$star}}" style="cursor:pointer;" 
+                    onclick="this.parent.attr('rate',{{$star}});this.parent.prev.value={{$star}}"></div>
+              @end
+            </div>
+            <div flex-x gap center space>
+              <input  style="font-size:0.8em;" space name="text" type="text" value="">
+              <button style="font-size:0.8em;" topluyo-form-confirm-button>{{Lang('comment')}}</button>
+            </div>
+          </div>
+        </div>
+      </topluyo-form>
+    @end
+
+    <div padding muted style="text-transform:uppercase;font-weight:bold;">{{ Lang('comments') }}</div>
+    $> $Base.define("$market_comment."+$_.id)
+    $> Route.api({api:'/!api/market/comment/list', data:{app_id:$_.id }, "idfy": "$market_comment."+$_.id })
+    <div $set="$market_comment.{{$_.id}}" $rendex="Market_App_Comment" flex-y gap>
+      @if( Object.values($Base.get("$market_comment."+$_.id,{}))!=0)
+        {{ $Rendex["Market_App_Comment"]($Base.get("$market_comment."+$_.id)) }}
+      @else
+        <div loading-box>Comment</div>
+      @end
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+
+<script>
+  App.Market = App.Market || {}
+
+  App.Market.show = function(item){
+    console.log(item)
+    var link = item.link;
+    $(".content").innerHTML = "<iframe src='"+link+"'></iframe>"
+  }
+
+</script>

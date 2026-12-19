@@ -1,0 +1,12 @@
+<topluyo-form api="/!api/group/set/home" padding-1 style="display: block;width: 100%;height: 100%;padding-top:0">
+  <input type="number" name="group_id" value="{{ Route.group_id }}" style="display:none">
+  <textarea name="home" style="width:100%;height:100%;resize:none">{{ $Base.get($GROUP+".home") }}</textarea>
+</topluyo-form>
+<style>
+  .topluyo-modal-header{
+  }
+  .topluyo-modal-footer{
+    padding: 1em;
+    padding-top: 0;
+  }
+</style>

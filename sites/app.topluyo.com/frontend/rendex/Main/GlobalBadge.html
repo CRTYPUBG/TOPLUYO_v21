@@ -1,0 +1,28 @@
+<css>
+   [tp-badge]{
+    display:flex;
+    flex-direction:row;
+    gap:.2em;
+  }
+  [tp-badge] img{
+    width:1.2em;height:1.2em;
+  }
+  [tp-badge]:empty{
+    display:none;
+  }
+</css>
+<script>
+
+  App.Badges = {}
+
+  Route.api({api:"/!api/badge/all"}).then(e=>App.Badges=idfy(e.data))
+
+  documenter.when("[tp-badge]",function(el){
+    if(el.getAttribute("tp-badge")==null) return
+    let _badges = el.getAttribute("tp-badge")
+    if(_badges=="undefined") return
+    _badges = _badges.split(",").map(e=>e.trim()).filter(e=>e!="")
+
+    el.innerHTML = _badges.filter(e=>App.Badges[e]).map(e=>`<div style="display:flex;" tooltip-bottom='${App.Badges[e].name}'><img src='${App.Badges[e].image}'></div>`).join("")
+  })
+</script>

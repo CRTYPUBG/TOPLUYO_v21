@@ -1,0 +1,35 @@
+.context-menu {
+  background: var(--back);
+  border: 1px solid #8888;
+  border-radius: 8px;
+  padding: 8px 0;
+  margin: 0 8px;
+  min-width: 180px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  animation: bam .2s forwards;
+}
+
+.context-menu-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--front);
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.context-menu-item:hover {
+  background: var(--light);
+  opacity: 0.9;
+}
+
+.context-menu-item svg {
+  opacity: 0.8;
+}
+
+.context-menu-item:hover svg {
+  opacity: 1;
+}

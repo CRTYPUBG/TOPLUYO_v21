@@ -1,0 +1,13 @@
+@foreach($Base.get("blocked",{}); $i; $blocked)
+  <div flex-x gap center $del="blocked.{{$blocked.id}}">
+    <img src="{{$blocked.image}}" favicon style="font-size: 3em;filter: grayscale(1);box-shadow: none;">
+    <div flex-y space>
+      <div>{{$blocked.name}}</div>
+      <div muted>@{{$blocked.nick}}</div>
+    </div>
+    <div over down padding auto-color="#FF0000" style="color:var(--color)"
+      documenter-icon="person-cancel"
+      onclick="Button.loader(this,Route.api({api:'/!api/user/unblock',data:{user_id:{{$blocked.id}} }}))"
+    ></div>
+  </div>
+@end

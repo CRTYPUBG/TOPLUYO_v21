@@ -1,0 +1,6 @@
+@foreach( $_ ; $key ; $user)
+  <div padding in-content flex-x center gap hover {{ $key==0 ? "focus" : "" }}>
+    <img src="{{ $user['image'] }}">
+    <b post-mentin-helper-nick>{{ $user['nick'] }}</b>
+  </div>
+@end

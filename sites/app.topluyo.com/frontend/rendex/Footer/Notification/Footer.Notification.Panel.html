@@ -1,0 +1,185 @@
+<div view="Footer.Notification.Panel" Footer-Notification-Panel style="padding: 0.4em;width: calc(0.4em + 320px);height: 400px;max-width: 100%;max-height: calc(-4em + 100vh);">
+  <div book flex-y style="height:100%;padding:0;overflow:hidden;">
+    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">
+      <div muted down soft-button onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',0)">
+        {{ Lang('notifications') }}
+        <div notification-list-badge circle></div>
+      </div>
+      <space></space>
+      <div muted down soft-button flex-x gap onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',1)">
+        {{ Lang('friend want list') }}
+        <div friend-want-list-badge circle></div>
+      </div>
+    </div>
+    <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>
+    
+    <div showing-tab-panel="0" space style="overflow:auto;">
+      <div space use-rendex="$notification -> Footer.Notification.Panel.Preview -> created-at"></div>
+      <div space use-rendex="$waiting_list -> Footer-Notification-FriendAcceptList -> created-at"></div>
+    </div>
+  </div>
+</div>
+
+<css>
+  [showing-tab-panel="0"] > :not(:nth-child(1)) { display: none; }
+  [showing-tab-panel="1"] > :not(:nth-child(2)) { display: none; }
+  [showing-tab-panel="2"] > :not(:nth-child(3)) { display: none; }
+  [showing-tab-panel="3"] > :not(:nth-child(4)) { display: none; }
+</css>
+
+
+<rendex Footer.EnableNotificationRequest>
+  @if($Base.get("user/notification/info.notification","off")=="off")
+  <div id="notification-info" style="border-bottom: 1px solid #8884;font-size: .8em;display: flex;align-items: center;justify-content: space-between;padding: .5em 1em;">
+    <b muted>{{ Lang('enable notification when offline') }}</b>
+    <button down onclick="InitNotification()">{{ Lang('enable notifications') }}</button>
+  </div>
+  @end
+</rendex>
+
+<rendex Footer.Notification.Panel.Preview>
+  <div>
+    <div flex-x center style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">
+      <div space></div>
+      <div down soft-button muted onclick="Route.api({api:'/!api/notification/read/all',data:{}})">{{ Lang('read all notifications') }}</div>
+    </div>
+  </div>
+  <div Footer-Notification-Panel-Preview flex-y>
+    $> let notificationCount = Object.values($Base.get("$notification")).filter(e=>e.readed==0).length
+    $> $('[notification-list-badge]').innerHTML = Components.Badge.Fix( notificationCount )
+    @foreach($_ ; $_id ; $preview)
+      $> console.log($preview)
+      <div flex-x center down info gap 
+        {{ $preview['readed']==1 ? 'notification-readed' : '' }}
+        href="{{$preview['link']}}"
+        style="order:var(--order);"
+        set-created-at="$notification.{{$_id}}.created_at"
+        json="{{ attr(JSON.stringify($preview)) }}"
+        @if($preview["readed"]==0)
+        onclick="Route.api({api:'/!api/notification/read',data:{id:{{$preview['id']}} }})"
+        @end
+      >
+        <img info-image src="{{$preview['image']}}" style="font-size:2.4em" icon>
+        <div info-texts space>
+          @if($preview['type']=="mention")
+            $> let parameters = JSON.parse( $preview['parameters'] )
+            $> debugger
+            <div single info-title>{{ marktext($preview['text'].split("\n")[0]) }}</div>
+            <div single info-text>{{ mark(Lang('$0 mentioned you in $1',parameters[0],parameters[1])) }}</div>
+            <div info-text>{{TimeDiff($preview['created_at'])}}</div>
+          @end
+          @if($preview['type']=="turbo_gift")
+            $> let parameters = JSON.parse( $preview['parameters'] )
+            <div single info-title>{{ mark(Lang('$0 earned you turbo',parameters[0])) }}</div>
+            <div info-text>{{TimeDiff($preview['created_at'])}}</div>
+          @end
+          @if($preview['type']=="friend_join")
+            $> let parameters = JSON.parse( $preview['parameters'] )
+            <div single info-title>{{ mark(Lang('your friend $0 joined',parameters[0])) }}</div>
+            <div info-text>{{TimeDiff($preview['created_at'])}}</div>
+          @end
+          @if($preview['type']=="member_joined")
+            $> let parameters = JSON.parse( $preview['parameters'] )
+            <div single info-title>{{ mark(Lang('$0 joined your $1 group',parameters[0],parameters[1])) }}</div>
+            <div info-text>{{TimeDiff($preview['created_at'])}}</div>
+          @end
+          @if($preview['type']=="turbo_transfer")
+            $> let parameters = JSON.parse( $preview['parameters'] )
+            <div single info-title>{{ mark($preview['text']) }}</div>
+            <div single info-text>{{ mark(Lang('$0 send you $1 TURBO',parameters[0],parameters[1])) }}</div>
+            <div info-text>{{TimeDiff($preview['created_at'])}}</div>
+          @end
+          @if($preview['type']=="member_accept")
+            $> let parameters = JSON.parse( $preview['parameters'] )
+            <div single info-title>{{ mark(parameters[0]) }}</div>
+            <div single info-text>{{ mark(Lang('your membership to group $0 has been accepted',parameters[0])) }}</div>
+            <div info-text>{{TimeDiff($preview['created_at'])}}</div>
+          @end
+        </div>
+      </div>
+    @end
+  </div>
+</rendex>
+
+<css>
+  [notification-readed]{
+    opacity:.3;
+  }
+</css>
+
+<rendex Footer-Notification-FriendAcceptList>
+  <div flex-y>
+    $> let friendWantCount = Object.values($Base.get("$waiting_list")).filter(e=>e.direction==-1).length
+    $> $('[friend-want-list-badge]').innerHTML = Components.Badge.Fix( friendWantCount )
+    @foreach($Base.get("$waiting_list",{}); $key ; $user)
+      <div flex-x center info gap style="cursor:default;background:transparent;order:var(--order);" created-at="{{$user['created_at']}}">
+        <img info-image src="{{$user['image']}}" style="font-size:2.4em" icon 
+          set-primary-outline="{{$user['online']}}">
+        <div info-texts space>
+          <div underline single href="/@{{$user['nick']}}" info-title>{{$user['name']}} @{{ $user['nick'] }} #{{ $user['id'] }}</div>
+          <div info-text>{{TimeDiff($user['created_at'])}}</div>
+        </div>
+        <div flex-sx>
+          @if($user['direction']==-1)
+            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: {{$user['id']}} }}))"></div>
+            <div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$user['id']}} }}))"></div>
+          @else
+            <!--<div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$user['id']}} }}))"></div>-->
+            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: {{$user['id']}} }}))"></div>
+          @end
+        </div>
+      </div>
+    @end
+  </div>
+</rendex>
+
+
+
+
+<script>
+
+$Rendex['Footer.Notification.Panel']["#Refresh"] = function(){
+  $('[view="Footer.Notification.Panel"]')?.remove()
+  _=documenter.render($Rendex['Footer.Notification.Panel']())
+  $Rendex['Footer.Notification.Panel'].Panel = _
+  Components.Book($("#button-notification"),_)
+}
+documenter.on("ready",function(){
+  $Rendex['Footer.Notification.Panel']["#Refresh"]()
+})
+
+$Rendex['Footer.Notification.Panel.Preview'].Update = function(){
+  //$("[footer-notification-panel-container]").innerHTML = $Rendex['Footer.Notification.Panel.Preview']($Base.get('$notification'))
+  //Orderify( $("[Footer-Notification-Panel-Preview]"), "created-at")
+}
+
+documenter.when("[Footer-Notification-Panel-Preview]",function(el){
+  Orderify( el, "created-at")
+})
+
+documenter.on("click","#button-notification",function(){
+  $Rendex['Footer.Notification.Panel.Preview'].Update()
+})
+
+
+function UpdateBadges(){
+  let notificationCount = Object.values($Base.get("$notification",[])).filter(e=>e.readed==0).length
+  let friendWantCount = Object.values($Base.get("$waiting_list",[])).filter(e=>e.direction==-1).length
+  if($('[notification-list-badge]')) $('[notification-list-badge]').innerHTML = Components.Badge.Fix( notificationCount )
+  if($('[friend-want-list-badge]')) $('[friend-want-list-badge]').innerHTML = Components.Badge.Fix( friendWantCount )
+  if($('[badge="notifications"]')) $('[badge="notifications"]').innerHTML = Components.Badge.Fix( friendWantCount + notificationCount )
+}
+$Base.on("$notification*,$waiting_list*", function(){
+  UpdateBadges()
+})
+$Base.ondel("$notification*,$waiting_list*", function(){
+  UpdateBadges()
+})
+
+$Base.on("all_notification_readed",function(){
+  $Base.list("$notification._").map((e)=>$Base.set(e[0]+".readed",1))
+})
+
+
+
+</script>

@@ -1,0 +1,60 @@
+<div market="market" style="padding:0 .5em;height: 100%;overflow: auto;">
+
+
+  <div flex-x gap center menu-title>
+    <div style="opacity: .7;font-size: 0.8em;">{{ Lang('market') }}</div>
+    <space></space>
+    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+  </div>
+  <div flex-y>
+    @foreach( App.Market.Types ; $i ; $type )
+      <div item flex-x gap center menu menu-channel user-count="0">
+        <div menu-icon documenter-icon="{{$type}}"></div>
+        <a menu-link padding flex-x center space gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}">
+          {{Lang($type)}}
+        </a>
+      </div>
+    @end
+  </div>
+
+
+
+
+  <div flex-x gap center menu-title>
+    <div style="opacity: .7;font-size: 0.8em;">{{ Lang('my apps') }}</div>
+    <space></space>
+    <div menu-settings documenter-icon="plus" over down onclick="Components.Modal({
+      title:Lang('upload application'),
+      text:$Rendex['Form.Publish'](),
+      button:false
+    })"></div>
+    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+  </div>
+  <div flex-y>
+    @foreach( $Base.get("$myapps",{}) ; $i ; $app )
+      <div item flex-x gap center menu menu-channel user-count="0">
+        <img src="{{ $app.icon }}" menu-icon>
+        <a menu-link padding flex-x center space gap down over href="{{ base("~market/app/",$app.id) }}">
+          {{ $app.name }}
+        </a>
+        <div menu-settings documenter-icon="edit" over down
+        onclick="Components.Modal({
+          title:Lang('update application'),
+          text:$Rendex['Form.Publish']($Base.get('$myapps.'+{{$i}})),
+          button:false
+        })"></div>
+      </div>
+    @end
+  </div>
+
+
+
+  <div flex-x gap center menu-title>
+    <div style="opacity: .7;font-size: 0.8em;">{{ Lang('my library') }}</div>
+    <space></space>
+    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+  </div>
+  <div $set="$app_library" $rendex="LeftMenu_Market_Library">
+    {{ $Rendex['LeftMenu_Market_Library']($Base.get('$app_library')) }}
+  </div>
+</div>

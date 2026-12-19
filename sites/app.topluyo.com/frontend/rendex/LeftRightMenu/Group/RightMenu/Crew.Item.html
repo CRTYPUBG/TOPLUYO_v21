@@ -1,0 +1,32 @@
+$> $$CREW = $_1
+<div flex-y style="order:{{ $Base.get($$CREW+$_['id']+".order") }}" $del="{{ $$CREW }}{{ $_['id'] }}">
+  <div flex-x center menu-title 
+    $on="{{$$CREW}}{{$_.id}}.$member.{{$Base.get('user.id')}}" 
+    $call="this.attr('im-here', $Base.get('{{$$CREW}}{{$_.id}}.$member.{{$Base.get('user.id')}}',0)?'1':'0')"
+    {{ ($Base.get($$CREW+$_.id+".$member."+$Base.get('user.id'),0) ? 'im-here="1"':'im-here="0"') }}
+  >
+    <img menu-icon $src="{{$$CREW}}{{$_.id}}.image" src="{{$_['image']}}">
+    <div menu-link flex-x space center space class="menu-link" 
+      $auto-color-front="{{$$CREW}}{{$_.id}}.color" 
+      auto-color-front="{{ Color.nearest($_['color']).toLowerCase() }}" 
+      $html="{{$$CREW}}{{$_.id}}.name"
+    >{{ $_['name'] }}</div>
+    @if($Base.get("group.$member." + $Base.get("user.id",0) + ".crew_ids" ,"").split(",").includes( $Base.get('user.id',0).toString() ))
+      <!-- Kişi Bu Rolde -->
+    @end
+
+    <div hide-permission-is-member-0 show-when="[im-here=1]" style="opacity:.8;color:#A22" documenter-icon="person-cancel" over down menu-settings onclick="Route.api({'api':'/!api/crew/leave',data:{crew_id: {{ $_.id }} } })"></div>
+    <div hide-permission-is-member-0 show-when="[im-here=0]" style="opacity:.8;color:#2A2" documenter-icon="person-add" over down menu-settings onclick="Route.api({'api':'/!api/crew/join',data:{crew_id: {{ $_.id }} } })"></div>
+    
+    <div hide-permission-role-0 documenter-icon="more" crew-id="{{ $_['id'] }}" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Crew)"></div>
+    
+    <div toggle-next-button flex-cx over menu-settings documenter-icon="double_arrow_down" documenter-icon="double_arrow_down"></div>
+  </div>
+  $> let source = $$CREW + $_.id + ".$member."
+  <div flex-y $add="{{source}}" $rendex="Member.Item">
+    $> $list = $Base.get($$CREW+$_['id'] +".$member",{})
+    @foreach( $list ; $i ; $user )
+      {{ $Rendex["Member.Item"]($user, source) }}
+    @end
+  </div>
+</div>

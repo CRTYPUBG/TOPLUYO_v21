@@ -1,0 +1,9 @@
+Contact: mailto:security@topluyo.com
+Contact: https://topluyo.com/@hasandelibas
+Contact: https://instagram.com/topluyocom
+Contact: https://x.com/Topluyo
+Encryption: https://topluyo.com/.well-known/pgp-key.txt
+Policy: https://topluyo.com/Hack/Gizlilik-Politikas%C4%B1
+volunteer: https://topluyo.com/Hack/
+Preferred-Languages: tr, en
+Canonical: https://topluyo.com/.well-known/security.txt

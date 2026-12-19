@@ -1,0 +1,108 @@
+<div view="LeftMenu_Market" style="padding:0 .5em;height: 100%;overflow: auto;">
+
+
+  <div flex-x gap center menu-title save-class="market">
+    <div style="opacity: .7;font-size: 0.8em;">{{ Lang('market') }}</div>
+    <space></space>
+    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+  </div>
+  <div flex-y>
+    @foreach( App.Market.Types ; $i ; $type )
+      <div item flex-x gap center menu menu-channel user-count="0">
+        <div menu-icon documenter-icon="{{$type}}"></div>
+        <a menu-link padding flex-x center space gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}">
+          {{Lang($type)}}
+        </a>
+      </div>
+    @end
+  </div>
+
+
+
+
+  <div flex-x gap center menu-title save-class="myapps">
+    <div style="opacity: .7;font-size: 0.8em;">{{ Lang('my apps') }}</div>
+    <space></space>
+    <div menu-settings documenter-icon="plus" over down onclick="Components.Modal({
+      title:Lang('upload application'),
+      text:$Rendex['Form.Publish'](),
+      button:false
+    })"></div>
+    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+  </div>
+  <div flex-y $add="$myapps." $rendex>
+    @foreach( $Base.get("$myapps",{}) ; $i ; $app )
+      {{ $Rendex['LeftMenuMarket_MyAppItem']($app) }}
+    @end
+    <rendex LeftMenuMarket_MyAppItem>
+      <div item flex-x gap center menu menu-channel user-count="0" (on)="$myapps.{{$_.id}}.hide -> this.attr('app-hide',value)">
+        <img $src="$myapps.{{$_.id}}.icon" src="{{ $_.icon }}" menu-icon>
+        <a $html="$myapps.{{$_.id}}.name" menu-link padding flex-x center space gap down over href="{{ base("~market/app/",$_.id) }}">
+          {{ $_.name }}
+        </a>
+        <div menu-settings documenter-icon="edit" over down
+        onclick="Components.Modal({
+          title:Lang('update application'),
+          text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+{{$_.id}})),
+          button:false
+        })"></div>
+      </div>
+    </rendex>
+  </div>
+
+  <css>
+    [app-hide="0"]{
+      order:1;
+    }
+    [app-hide="1"]{
+      order:2;
+    }
+    [app-hide="1"] img,[app-hide="1"] a{
+      opacity:.25;
+    }
+  </css>
+
+
+  <div flex-x gap center menu-title save-class="mylibrary">
+    <div style="opacity: .7;font-size: 0.8em;">{{ Lang('my library') }}</div>
+    <space></space>
+    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+  </div>
+  <div>
+    <div $add="$app_library." $rendex="LeftMenu_Market.Item">
+      @foreach($Base.get('$app_library',{}); $i ; $item)
+        {{ $Rendex['LeftMenu_Market.Item']($item) }}
+      @end
+      <rendex LeftMenu_Market.Item>
+        <div flex-x gap center menu menu-channel user-count="0" $del="$app_library.{{$_.id}}">
+          <img src="{{ $_.icon }}" menu-icon>
+          <a menu-link padding flex-x center space gap down over $html="$app_library.{{$_.id}}.name" href="{{ base("~market/app/",$_.id) }}">
+            {{ $_.name }}
+          </a>
+          <!--
+          <div menu-settings over down documenter-icon="more" onclick="Components.Book.show(this,ContextMenu.LibraryItem);$Base.set('#app_library',{{$_.id}})"></div>
+          -->
+        </div>
+      </rendex>
+    </div>
+  </div>
+</div>
+
+<rendex ContextMenuLibraryItem>
+  <div id="context-menu-member" class="context-menu">
+    
+    <div hide-permission-channel-0 class="context-menu-item" 
+      auto-color="#FF0000" style="color:var(--color)"
+      onclick="Components.Question.alert.action({
+        text : Lang('are you sure delete application from library'),
+        api  : '/!api/market/library/del',
+        data : {app_id: $Base.get('#app_library') }
+      })"
+    >
+    
+      <div documenter-icon="delete" ></div>
+      {{ Lang('delete') }}
+    </div>
+  </div>
+
+</rendex>

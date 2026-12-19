@@ -1,0 +1,102 @@
+Components.Post = Components.Post || {}
+
+
+Components.Post.searchNickName = "";
+Components.Post.searchDebounce = documenter.debounce(function(){
+  let search = Components.Post.searchNickName
+  if(search.trim()==""){
+    Components.Post.searchHintElement.innerHTML = ""
+  }else{
+    Route.api({api:"/!api/public/search",data:{ text : search}}).then(e=>{   
+      if(e.data.length>0){
+        Components.Post.searchHintElement.innerHTML = $Rendex['Post.MentionHelper'](e.data)
+      }else{
+        Components.Post.searchHintElement.innerHTML = "<div padding>"+Lang("user not found")+"</div>"
+      }
+    })
+  }
+},1000)
+
+
+Components.Post.onEnter = function(event){
+  if(Components.Post.searchHintElement.style.display=="none") return
+
+  if(event.keyCode==40){
+    let el = $("[post-mention-helper] [focus]")
+    if(el.next){
+      el.removeAttribute("focus")
+      el.next.setAttribute("focus","focus")
+    }
+    event.preventDefault()
+  }
+
+  if(event.keyCode==38){
+    let el = $("[post-mention-helper] [focus]")
+    if(el.prev){
+      el.removeAttribute("focus")
+      el.prev.setAttribute("focus","focus")
+    }
+    event.preventDefault()
+  }
+
+
+  if(event.keyCode==13){
+    if(Components.Post.searchHintElement.style.display!="none"){
+      let el = $("[post-mention-helper] [focus] [post-mentin-helper-nick]")
+      if(el){
+        Components.Post.MentionFix(el.innerText)
+        event.preventDefault()
+        event.stopPropagation()
+        return false;
+      }
+    }
+  }
+}
+
+
+
+documenter.on("input","[send-post-textarea]",function(event){
+  debugger
+  Components.Post.searchHintElement = $("[post-mention-helper]")
+
+  this.onkeydown = Components.Post.onEnter
+
+  const textarea = this
+  const cursorPos = textarea.selectionStart;
+  Components.Post.currentCursorPosition = cursorPos
+  const text = textarea.value.substring(0, cursorPos);
+  //const match = text.match(/@([\w]*)$/); // Detects "@word"
+  const match = text.match(/@([\p{L}\p{N}_]*)$/u);
+
+  if (match) {
+    const mention = match[1]; // "x" from "@x"
+    Components.Post.searchNickName = mention
+    Components.Post.searchDebounce()
+    console.log("mention:",mention)
+    Components.Post.searchHintElement.style.display=null
+    //showMentionHelper(mention);
+  } else {
+    Components.Post.searchHintElement.style.display="none"
+    //hideMentionHelper();
+  }
+})
+
+
+documenter.on("click","[post-mention-helper] > div",function(event){
+  event.preventDefault()
+  Components.Post.MentionFix($("[post-mentin-helper-nick]",this).innerText)
+})
+
+
+Components.Post.MentionFix = function(mention) {
+  let newCursorPos = Components.Post.currentCursorPosition + mention.length - Components.Post.searchNickName.length
+  
+  let _text = $("[send-post-textarea]").value.substr(0,Components.Post.currentCursorPosition-Components.Post.searchNickName.length) + 
+    mention + " " + $("[send-post-textarea]").value.substr(Components.Post.currentCursorPosition);
+
+  $("[send-post-textarea]").value = _text
+
+  Components.Post.searchHintElement.style.display="none"
+  $("[send-post-textarea]").setSelectionRange(newCursorPos, newCursorPos);
+  $("[send-post-textarea]").focus();
+}

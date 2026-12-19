@@ -1,0 +1,19 @@
+$> $$PATH = $_1
+<div flex-x center menu-item 
+  $del="{{$$PATH}}{{$_.id}}" 
+  one="{{$$PATH}}{{$_.id}}" 
+  $online="$online.{{$_.id}}.id" 
+  online="{{$Base.get('$online.'+$_.id,'null')}}" 
+  user="{{$_.id}}"
+  $nick="=member.{{$_.id}}.name" nick="{{$_.nick}}"
+>
+  <img menu-icon $src="=member.{{$_.id}}.image" src="{{ $_.image }}" style="border-radius:1em;" />
+  <div menu-link flex-x center gap
+    onclick="App.Menu.ShowUserCard(this, $Base.get('{{$$GROUP}}.$member.{{$_.id}}'))">
+    <div $html="=member.{{$_.id}}.name">{{ $_.name }}</div>
+    <div tp-badge="{{$_.badges}}"></div>
+  </div>
+  <div documenter-icon="more" over down menu-settings onclick="
+    App.Menu.ShowUser(this, $Base.get('{{$$GROUP}}.$member.{{$_.id}}'));
+  "></div>
+</div>

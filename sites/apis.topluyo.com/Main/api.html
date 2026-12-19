@@ -1,0 +1,238 @@
+<script src="//hasandelibas.github.io/documenter/documenter.js"></script>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<header body-class="show-menu theme-dark">
+  <div title="">📦 topluyo.com/!api</div>
+  <div class="space"></div>
+  USER-KEY:
+  <input type="password" id="user-api-key">
+<style>
+  body{
+    --primary:#F2B233;
+    --primary-text:#1A1508;
+    font-size:15px;
+    font-family:"Ubuntu Mono", monospace!important;
+  }
+  h1,h2,h3{
+    display:flex;
+  }
+  input,textarea,[response]{
+    font-size:14px!important;
+    border-radius:6px!important;
+    xbackground:#23241f!important;
+    box-shadow:none!important;
+  }
+  api{
+    position:relative;
+    font-size:.8em;
+    max-height:40vh;
+    grid-template-rows: 1fr;
+  }
+  
+  [button]{
+    user-select:none;
+    font-size:14px!important;
+    border-radius:6px!important;
+  }
+
+  [copy]{
+    position:absolute;
+    right:.5em;
+    top:.5em;
+    z-index:99;
+  }
+  [response]{
+    background: #8882;
+    box-shadow: inset 0px 0px 0px 2px #8882;
+    opacity: .8;
+    padding: 0.5em;
+    height: 100%;
+    resize: none;
+    margin:0;
+    overflow:auto;
+  }
+  [password]{
+    text-security: circle;
+    -moz-text-security: circle;
+    -webkit-text-security: circle;
+  }
+</style>
+
+
+<script>
+  documenter.on("click","[code=curl]",function(){
+    let root = this.parent.parent.parent
+    let url  = "https://"+ location.hostname + $("[url]",root).value
+    let body = $("[body]",root).value
+    let responseDiv = $("[response]",root)
+    const auth = $("#user-api-key").value;
+
+responseDiv.innerHTML =   `curl $'${url}' \\
+  -H 'Authorization: Bearer <span password> ${auth}</span> '  \\
+  -H 'Content-Type: application/json' \\
+  --data '${body}'
+`
+    
+  });
+  documenter.on("click","[request]",function(){
+    let root = this.parent.parent.parent
+    let url  = $("[url]",root).value
+    let body = $("[body]",root).value
+    let responseDiv = $("[response]",root)
+    const auth = $("#user-api-key").value;
+
+    
+    const start = performance.now();
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + auth
+      },
+      body: body,
+    })
+    .then(res => res.text())
+    .then(e=>{
+      this.prev.innerHTML = "<b style='float:right;opacity:.8;'>"+(performance.now()-start).toFixed(1)+" ms</b>"
+      //responseDiv.innerText = e
+      responseDiv.innerHTML = JSON.stringify( JSON.parse(e), "\n", 2 ).split("<").join("&lt;")
+    })
+    .catch(console.error);
+  });
+
+    
+  function CopyToClipboard(text) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        console.log("Text copied to clipboard successfully!");
+      }).catch(err => {
+        console.error("Failed to copy text: ", err);
+      });
+    } else {
+      // Fallback for older browsers
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";  // Prevent scrolling to bottom
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+
+      try {
+        document.execCommand("copy");
+        console.log("Text copied using fallback method.");
+      } catch (err) {
+        console.error("Fallback copy failed: ", err);
+      }
+
+      document.body.removeChild(textarea);
+    }
+  }
+
+
+  documenter.on("click","[copy]",function(){
+    let code = documenter.render($("[response]",this.parent).outerHTML)
+    $$("[password]",code).map(e=>e.removeAttribute('password'))
+    
+    CopyToClipboard(code.innerText)
+    documenter.message("Copied!");
+  })
+
+  documenter.on("ready",function(){
+    document.body.setAttribute("spellcheck", "false");
+  })
+
+
+  documenter.on("click","[button=test]",function(){
+    let apiDiv = this.parent.next
+    
+    if(apiDiv.tagName == "API") {
+      let codeDiv = this.parent.next.next 
+      if(codeDiv.style.display=="none"){
+        codeDiv.style.display=null
+        apiDiv.style.display="none"
+      }else{
+        codeDiv.style.display="none"
+        apiDiv.style.display=null
+      }
+      return
+    }
+
+    let codeDiv = this.parent.next 
+
+    console.log(codeDiv.innerText)
+
+    let code = codeDiv.innerText.split("\n")
+    let urlCode = code.splice(0,1)[0]
+    let bodyCode = code.join("\n").trim()
+    
+let html = `
+
+<api grid-2 gap>
+  <div flex-y gap>
+    <input url value="${urlCode}">
+    <textarea body style="height:auto;resize:none;">${bodyCode}</textarea>
+    <div flex-x center gap>
+      <div button code="curl">cURL</div>
+      <space></space>
+      <div button request>Run</div>
+    </div>
+  </div>
+  <div copy button>Copy</div>
+  <pre response></pre>
+</api>
+
+
+` 
+    html = documenter.render(html)
+    codeDiv.parent.insertBefore(html, codeDiv)
+
+    setAutoHeight($("textarea",html))
+
+    codeDiv.style.display="none"
+
+  })
+
+  function setAutoHeight(textarea) {
+    // Reset the height so that shrinking works properly
+    textarea.style.height = 'auto';
+    
+    // Set the height to match the scroll height
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }
+</script>
+
+
+
+</header>
+
+
+//@CODE
+
+
+# /!apis  <space></space><div button="test">Test</div>
+```
+/!apis
+[{
+  "api": "/!api/test/ip"
+},{
+  "api": "/!api/user/id"
+},{
+  "api": "/!api/user/info"
+},{
+  "api": "/!api/group/list"
+},{
+  "api": "/!api/group/popular"
+},{
+  "api": "/!api/channel/list",
+  "data": {"group_id":1}
+},{
+  "api": "/!api/member/list",
+  "data": {"group_id":1}
+}]
+``` 
+
+
+
+<br><br><br>
+
+<div style="text-align:center;border-top:1px solid var(--light);padding:1em;opacity:.7;margin-top:1em;">Topluyo Ekibi =) </div>

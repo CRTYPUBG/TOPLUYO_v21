@@ -1,0 +1,37 @@
+
+/* [markdown]  */
+  [markdown]{
+    white-space: break-spaces;
+    overflow-wrap: anywhere;
+  }
+  [markdown] strong{ color: var(--primary); }
+  [markdown] code{font-family:monospace;}
+  [markdown] pre,[markdown] code{
+    user-select:text;
+    cursor:text;
+  }
+  [markdown] a{text-decoration:underline;}
+  [youtube-iframe],[kick-iframe],[video-iframe]{
+    width:100%;
+  }
+  .content [youtube-iframe],.content [kick-iframe],.content [video-iframe], .content [image-iframe]{
+    display: inline-block;
+    width: 50%;
+    aspect-ratio: 1 / 1;
+    max-height: 300px;
+    border-radius: 1em;
+    margin-right: 1em;
+    margin-bottom: 1em;
+    vertical-align: top;
+    float: left;
+  }
+  [markdown]::after {
+    content: "";
+    display: block;
+    clear: both;
+  }
+
+  [image-iframe]{
+    width:100%;
+    object-fit: cover;
+  }

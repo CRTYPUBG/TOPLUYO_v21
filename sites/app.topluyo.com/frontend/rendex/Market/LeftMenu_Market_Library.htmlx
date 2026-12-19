@@ -1,0 +1,5 @@
+<div $add="$app_library." $rendex="Channel.Item">
+  @foreach($Base.get('$app_library',{}); $i ; $item)
+    {{ $Rendex['LeftMenu_Market_Library_Item']($item) }}
+  @end
+</div>

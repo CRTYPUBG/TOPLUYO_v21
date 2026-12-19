@@ -1,0 +1,279 @@
+<style css>
+
+[user-social-accounts]{
+  x-border-top: 1px solid #8882;
+  x-border-bottom: 1px solid #8882;
+  padding-top: .5em;
+  padding-bottom: .5em;
+  display: flex;
+  gap: .32em;
+  flex-wrap: wrap;
+}
+[user-social-accounts]:empty{
+  display:none;
+}
+[user-social-account]{
+  border-radius: .5em;
+  border-radius: 5em;
+  display: inline-flex;
+  overflow: hidden;
+  font-size: 2em;
+  margin-right:.05em;
+  position:relative;
+  --color:white;
+  color: var(--color);
+}
+[user-social-account]:not(.loading-box):before{
+  content: "";
+  background: var(--color);
+  width: 96%;
+  height: 96%;
+  position: absolute;
+  z-index: -1;
+  border-radius: 100%;
+  left: 2%;
+  top: 2%;
+}
+
+[user-social-account="instagram"] {color: #E1306C;}
+[user-social-account="x"],
+[user-social-account="social_x"] {color: var(--front);}
+[user-social-account="youtube"] {color: #FF0000;}
+[user-social-account="tiktok"] {color: #FF0050;}
+[user-social-account="kick"] {color: #53FC18;  --color:black;}
+[user-social-account="twitch"] {color: #9146FF;}
+[user-social-account="steam"] {color: #1B2838;}
+[user-social-account="github"] {color: #333333;}
+[user-social-account="linkedin"] {color: #0077B5;}
+[user-social-account="website"] {color: #06BEB6;}
+
+
+</style>
+
+<style>
+  [book="user"]{
+    background-image: var(--slide-background);
+    background-size: cover;
+    background-position: center;
+    border-radius: .8em;
+    padding: .8em;
+    outline: 1px solid #8882;
+  }
+</style>
+
+
+<div page="user" style="padding-top:2em;padding-left: 1em;padding-right: 1em;padding-bottom:2em;width:100%;max-width:36em;margin:0 auto;align-self:center;" flex-y gap>
+  <div flex-x center gap book="user"
+    (on)="#user.background -> this.style.setProperty('--slide-background', value ? 'url(' + Components.CdnUrl(value) + ')' : 'none');"
+  >
+    <div favicon style="font-size:4.5em;">
+      <img
+        (on)="#user.image -> this.src = Components.DefaultAvatar($Data['#user.nick'], value);"
+        onerror="this.onerror=null;this.src=Components.DefaultAvatar($Data['#user.nick'],'')"
+      >
+    </div>
+    <div flex-y space style="font-size:1.25em">
+      <div flex-x center gap-1>
+        <div set-html="#user.name" style="font-weight:bold;"></div>
+        <div set-tp-badge="#user.badges"></div>
+      </div>
+      <div flex-x center gap-1 muted>
+        <div flex-x center>
+          @<div set-html="#user.nick"></div>
+        </div>
+        <div flex-x center>
+          #<div set-html="#user.id"></div>
+        </div>
+      </div>
+    </div>
+    <div flex-cy>
+      <div icon-button down documenter-icon="more" 
+        hide-user-0
+        onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"
+      ></div>
+    </div>
+  </div>
+  
+  <div user-social-accounts>
+    $> $_ = $_ || {}
+    $> let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
+    @foreach( socials ; $i ;$social )
+      @if( $_[$social] )
+        <a down user-social-account="{{$social.split('_')[1]}}" href="{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" flex-x center gap>
+          <div documenter-icon="{{ $social.split('_')[1] }}"></div>
+        </a>
+      @end
+    @end
+    @if( $_["social_instagram"]==null )
+      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">
+        <div documenter-icon="instagram"></div>
+      </div>
+      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">
+        <div documenter-icon="instagram"></div>
+      </div>
+      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">
+        <div documenter-icon="instagram"></div>
+      </div>
+      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">
+        <div documenter-icon="instagram"></div>
+      </div>
+    @end
+  </div>
+
+  @if( $_.about_me )
+    <div muted>{{ Lang('user about') }}</div>
+    <div markdown>{{ $_['about_me'] }}</div>
+  @end
+
+  $> Route.api({api:"/!api/user/groups",data:{owner_id: $_.id },setify:'#user_groups' })
+  <div $set="#user_groups" $rendex="User.Home_Groups">
+    <div muted flex-x center gap>
+      {{ Lang('user groups') }}
+    </div>
+    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>
+    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>
+    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>
+    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>
+  </div>
+  
+</div>
+
+
+
+
+<rendex ContextMenuUserAction>
+  <div id="context-menu-user-action" class="context-menu" $set="#user" $rendex="ContextMenuUserAction_Content">
+
+  </div>
+</rendex>
+
+
+<rendex ContextMenuUserAction_Content>
+  {{ $Rendex['User.Menu']($Base.get('#user')) }}
+  <div class="context-menu-separator"></div>
+  <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Send_Turbo_To_User']()">
+    <div documenter-icon="turbo"></div>
+    {{ Lang('send turbo') }}
+  </div>
+</rendex>
+
+
+<rendex User.Home_Groups>
+  <div flex-y>
+    <div muted>{{ Lang('user groups') }}</div>
+    @foreach( $Base.get('#user_groups',{}); $i ; $group )
+      <a padding over flex-x center gap href="/{{ $group.nick }}" style="border-radius:.6em;color:inherit;text-decoration:none;">
+        <img src="{{ Components.CdnUrl($group.image || '') || '/_logo.svg' }}" onerror="this.src='/_logo.svg'" favicon style="font-size:2em">
+        <div>{{ $group.name }}</div>
+        <div space></div>
+      </a>
+    @end
+  </div>
+</rendex>
+
+
+<rendex Send_Turbo_To_User /@_/transfer>
+
+
+  <div flex-x center gap>
+    <div favicon style="font-size:4.5em;">
+      <img $src="user.image" src="{{ $Base.get('#user.image') }}">
+    </div>
+    <div flex-y space style="font-size:1.25em">
+      <div flex-x center gap-1>
+        <div $html="user.name" style="font-weight:bold;">{{ $Base.get('#user.name') }}</div>
+        <div tp-badge="{{ $Base.get('#user.badges') }}"></div>
+      </div>
+      <div flex-x center gap-1 muted>
+        <div flex-x center>
+          @<div>{{ $Base.get('#user.nick') }}</div>
+        </div>
+        <div flex-x center>
+          #<div>{{ $Base.get('#user.id') }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <br>
+  <topluyo-form api="/!api/turbo/transfer" flex-y gap>
+    <input type="number" name="user_id" value="{{$Base.get('#user.id')}}" style="display:none;">
+    <div flex-x gap center>
+      <input name="quantity" type="number" min="0.01" step="0.01" value="0.01">
+      TURBO
+    </div>
+    <input type="text" name="message" placeholder="{{Lang('write your message')}}">
+    <div button topluyo-modal-confirm-button>{{ Lang('send turbo') }}</div>    
+  </topluyo-form>
+  <br>
+  
+
+  $> Components.Question.info({title:Lang('send turbo'),text:_,footer:""})
+</rendex>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<rendex #GoUser>
+  
+<div style="padding-top:2em;padding-left: 1em;padding-right: 1em;max-width: 100%;width:36em;margin:auto;" flex-y gap>
+  <div flex-x center gap>
+    <div favicon style="font-size:4.5em;">
+      <img src="{{$_.image}}">
+    </div>
+    <div flex-y space style="font-size:1.25em">
+      <div flex-x center gap-1>
+        <div style="font-weight:bold;">{{$_.name}}</div>
+        <div tp-badge="{{$_.badges}}"></div>
+      </div>
+      <div flex-x center gap-1 muted>
+        <div flex-x center>
+          @<div>{{$_.nick}}</div>
+        </div>
+        <div flex-x center>
+          #<div>{{$_.id}}</div>
+        </div>
+      </div>
+    </div>
+    <div flex-cy>
+      <div icon-button down documenter-icon="more" 
+        hide-user-0
+        onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"
+      ></div>
+    </div>
+  </div>
+  
+  <div user-social-accounts>
+    $> let _socialLinkStarts = {"instagram" : "https://instagram.com/","x"         : "https://x.com/","youtube"   : "https://youtube.com/@","tiktok"    : "https://tiktok.com/@","kick"      : "https://kick.com/","twitch"    : "https://twitch.tv/","steam"     : "","github"    : "https://github.com/","linkedin"  : "","website"   : ""}
+    $> let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
+    @foreach( socials ; $i ;$social )
+      @if( $_[$social] )
+        <a down user-social-account="{{$social.split('_')[1]}}" href="{{ _socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" flex-x center gap>
+          <div documenter-icon="{{ $social.split('_')[1] }}"></div>
+        </a>
+      @end
+    @end
+  </div>
+
+  @if( $_.about_me )
+    <div muted>{{ Lang('user about') }}</div>
+    <div>{{ $_['about_me'] }}</div>
+  @end
+</div>
+
+</rendex>

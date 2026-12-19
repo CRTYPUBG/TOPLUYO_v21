@@ -1,0 +1,1 @@
+kill -9 $(netstat -tulnp 2>/dev/null | grep ':6000' | awk '{print $7}' | cut -d'/' -f1)

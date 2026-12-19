@@ -1,0 +1,41 @@
+<rendex Post.BotHelper>
+  @foreach( $_ ; $key ; $command)
+    <div padding in-content flex-x center gap hover {{ $key==0 ? "focus" : "" }}>
+      <img src="{{ $command['image'] }}">
+      <div>
+        <b post-helper-replace>{{ $command['command'] }}</b>
+        <div muted>{{ $command['description'] || "&nbsp;"  }}</div>
+      </div>
+    </div>
+  @end
+</rendex>
+
+<script>
+  Components.Post = Components.Post || {}
+
+
+
+  Components.Post.getCommands = function(){
+    let bots = Object.values( $Group.$member ).filter(e=>e.nick).filter(e=>e.nick.startsWith("bot") || e.nick.endsWith("bot"))
+    let commands = []
+    bots.map(e=>{
+      let lines = e.about_me.split("\n")
+      for(let line of lines){
+        if(line.startsWith("!")){
+          let command  = line.split("-")[0]
+          let description = line.substr(command.length + 1)
+          let image  = e.image
+          commands.push({
+            image,command,description,
+            nick:e.nick
+          })
+        }
+      }
+    })
+    return commands
+  }
+
+
+
+
+</script>

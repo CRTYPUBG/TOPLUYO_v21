@@ -1,0 +1,40 @@
+/*
+permission_group="1" 
+permission_role="1" 
+permission_member="1" 
+permission_channel="1" 
+permission_room="1" 
+permission_post="1" 
+permission_team="1" 
+permission_block="0"
+*/
+
+body[page="group"][permission-is-member="0"] [hide-permission-is-member-0],
+body[permission-group="0"] [hide-permission-group-0],
+body[permission-role="0"] [hide-permission-role-0],
+body[permission-member="0"] [hide-permission-member-0],
+body[permission-channel="0"] [hide-permission-channel-0],
+body[permission-room="0"] [hide-permission-room-0],
+body[permission-post="0"] [hide-permission-post-0],
+body[permission-team="0"] [hide-permission-team-0],
+body[permission-block="0"] [hide-permission-block-0],
+body[user="0"] [hide-user-0]{
+  display: none;
+}
+
+
+
+body[page="group"][permission-is-member="1"] [hide-permission-is-member-1],
+body[permission-group="1"] [hide-permission-group-1],
+body[permission-role="1"] [hide-permission-role-1],
+body[permission-member="1"] [hide-permission-member-1],
+body[permission-channel="1"] [hide-permission-channel-1],
+body[permission-room="1"] [hide-permission-room-1],
+body[permission-post="1"] [hide-permission-post-1],
+body[permission-team="1"] [hide-permission-team-1],
+body[permission-block="1"] [hide-permission-block-1],
+body[user="1"] [hide-user-1]{
+  display: none;
+}
+
+

@@ -1,0 +1,15 @@
+<script>
+
+  documenter.on("ready",function(){
+    if(location.host=="alfa.topluyo.com"){
+      Components.Question({
+        title:"Uyarı",
+        text:"Şuanda alfa versiyonu yani (test sürümünü) kullanıyorsunuz,<br> stabil versiyonu kullanmak için <a href='topluyo.com' underline onclick='window.location = \"https://topluyo.com/\"'>topluyo.com</a> kullanın.",
+        button:"topluyo.com' a geç"
+      },function(){
+        window.location = "https://topluyo.com/"
+      })
+    }
+  })
+
+</script>

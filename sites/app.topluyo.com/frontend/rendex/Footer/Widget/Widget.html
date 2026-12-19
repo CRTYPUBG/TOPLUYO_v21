@@ -1,0 +1,351 @@
+$> let code = $_.code
+<div widget="{{code}}" icon-button xonclick="Components.Book.show(this,$('[widget-panel={{code}}]'));Components.Book.book = null">
+  <div widget-icon flex-cx>
+    <div class="loading" style="width:1em;height:1em;"></div>
+  </div>
+  <div widget-badge=""></div>
+  <div widget-panel="{{code}}" style="display:none;padding:.5em;width:320px;height:280px;">
+    <div book bam flex-y style="overflow: hidden;padding: 0;width: 100%;height: 100%;">
+      <div style="padding: .25em;gap: .25em;" flex-x gap>
+        <div widget-title space></div> 
+        <div over hover onclick="this.parent.parent.parent.style.display='none'"  documenter-icon="minimize"></div>
+        <div over hover onclick="this.parent.parent.parent.remove();$('[widget={{code}}]').remove();$Rendex.Widget.Remove('{{code}}');" documenter-icon="close"></div>
+      </div>
+      <div widget-container space flex-x>
+        <iframe widget-iframe="{{code}}" src="{{$_.url}}" 
+          style="width: 100%;height: 100%;background: transparent;"
+          allowtransparency="true"
+          frameborder="0"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<rendex AddWidgetMenu>
+  <div>
+    <div class="context-menu">
+      <div class="context-menu-item" onclick="$Rendex.Widget.Add()"> Link </div>
+      <div class="context-menu-item" onclick="$Rendex.Widget.Add('https://rapor.topluyo.com/')"> Rapor </div>
+      <div class="context-menu-item" onclick="$Rendex.Widget.Add('https://app.kodluyo.com/85aee418366eea141af9d922cf741e51/chat/')"> Kick Chat </div>
+    </div>
+  </div>
+</div>
+
+</div>
+</rendex>
+
+<css>
+  [icon-button][widget]{
+    border-radius:.25em;
+  }
+  [widget-container] iframe{
+    border:none;
+  }
+  [widget-badge]{
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    border-radius: .5em;
+    background: var(--primary);
+    color: var(--primary-text);
+    font-size: .6em;
+    font-weight: 500;
+    min-width: 1.4em;
+    min-height: 1.4em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+  [widget-badge]:empty{
+    opacity:0
+  }
+  [widget-panel]{
+    position: fixed;
+    z-index: 100;
+  }
+  [widget-title]{
+    font-weight: bold;
+    opacity: .8;
+    cursor: move;
+    white-space: pre;
+    overflow: hidden;
+  }
+</css>
+
+
+<script>
+
+  $Rendex.Widget.Random = function(){ return "w_" + parseInt(Math.random()*2**32).toString(16); }
+
+  
+  window.addEventListener('message', function(event) {
+    let data = event.data
+    let iframe = Components.IframeMessaging.FindIframe(event)
+    console.log(data)
+    if(iframe && iframe.hasAttribute('widget-iframe')){
+      let icon = $("[widget='"+iframe.attr('widget-iframe') +"']")
+      let panel  = $("[widget-panel='"+iframe.attr('widget-iframe') +"']")
+      if (icon){
+        if(data.action=="<widget/title"){
+          $("[widget-title]",panel ).textContent = data.data
+        }
+        if(data.action=="<widget/icon"){
+          
+          
+          const container = $("[widget-icon]", icon);
+          container.innerHTML = ""
+          const img = document.createElement("img");
+          img.style.width = "2em";
+          img.style.height = "2em";
+          const url = data.data;
+          
+          
+
+          if (typeof url === "string") {
+              const isHttpUrl = /^https?:\/\//i.test(url);
+              const isBase64Image = /^data:image\/(?:png|jpeg|gif|webp|bmp|avif);base64,[a-zA-Z0-9+/]*={0,2}$/i.test(url);
+
+              if (isHttpUrl) {
+                  try {
+                      const parsedUrl = new URL(url);
+                      if (["http:", "https:"].includes(parsedUrl.protocol)) {
+                          const img = document.createElement("img");
+                          img.style.width = "2em";
+                          img.style.height = "2em";
+                          img.src = parsedUrl.href;
+                          container.appendChild(img);
+                      }
+                  } catch {
+                      // Geçersiz URL
+                  }
+              } else if (isBase64Image) {
+                  // Ekstra Güvenlik: Base64'ü Blob'a çevirip tarayıcının güvenli alanında işleme
+                  try {
+                      const [header, base64Data] = url.split(',');
+                      const mimeMatch = header.match(/:(.*?);/);
+                      const mimeType = mimeMatch ? mimeMatch[1] : 'image/png';
+
+                      // SVG gibi istenmeyen türleri kesin olarak engelle
+                      const allowedTypes = ["image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp", "image/avif"];
+                      if (!allowedTypes.includes(mimeType)) {
+                          throw new Error("Yasaklı görsel formatı!");
+                      }
+
+                      // Base64'ü binary veriye çevir
+                      const byteCharacters = atob(base64Data);
+                      const byteNumbers = new Array(byteCharacters.length);
+                      for (let i = 0; i < byteCharacters.length; i++) {
+                          byteNumbers[i] = byteCharacters.charCodeAt(i);
+                      }
+                      const byteArray = new Uint8Array(byteNumbers);
+                      const blob = new Blob([byteArray], { type: mimeType });
+                      const blobUrl = URL.createObjectURL(blob);
+
+                      const img = document.createElement("img");
+                      img.style.width = "2em";
+                      img.style.height = "2em";
+
+                      // Görselin gerçekten decode edilebilir (bozuk veya script içermeyen geçerli bir resim) olduğunu doğrula
+                      img.onload = () => {
+                          container.appendChild(img);
+                      };
+                      img.onerror = () => {
+                          URL.revokeObjectURL(blobUrl);
+                          console.error("Görsel yüklenemedi veya geçersiz format.");
+                      };
+
+                      img.src = blobUrl;
+                  } catch (e) {
+                      console.error("Güvenli olmayan veya hatalı görsel verisi:", e);
+                  }
+              }
+          }
+
+
+        }
+        if(data.action=="<widget/badge"){
+          $("[widget-badge]",icon).textContent = data.data
+        }
+      }
+    }
+  })
+
+  documenter.on("click","[widget]",function(){
+    let code = this.attr("widget")
+    let panel = $('[widget-panel='+code+']')
+    toggle(panel)
+  })
+
+  
+  window.widgets = JSON.parse( localStorage.getItem("widgets") || "{}" )
+
+
+
+// URL'nin yalnızca http: veya https: protokolü içerdiğini doğrulayan güvenlik kontrolü
+  function isValidHttpUrl(string) {
+    try {
+      const parsedUrl = new URL(string, window.location.origin);
+      return parsedUrl.protocol === "http:" || parsedUrl.protocol === "https:";
+    } catch (_) {
+      return false; 
+    }
+  }
+
+  function CreateWidget(data){
+    //! URL Güvenlik Kontrolü
+    if (!data || !data.url || !isValidHttpUrl(data.url)) {
+      console.error("Geçersiz veya güvensiz Widget URL'si:", data?.url);
+      return;
+    }
+
+    let widget = documenter.render($Rendex['Widget'](data))
+    let panel  = $("[widget-panel]",widget)
+    document.body.appendChild( panel )
+    if(data.pos){
+      panel.style.left   = data.pos.left
+      panel.style.right  = data.pos.right
+      panel.style.top    = data.pos.top 
+      panel.style.bottom = data.pos.bottom
+    }else{
+      panel.style.left   = 0;
+      panel.style.bottom = "3em"
+    }
+    $(".widgets").appendChild( widget )
+    Move($("[widget-title]",panel) ,panel ,document.body, function(){
+      widgets[data.code].pos = {left:panel.style.left,top:panel.style.top,right:panel.style.right,bottom:panel.style.bottom}
+      SaveWidget()
+    })
+  }
+
+  $Rendex.Widget.Remove = function(code){
+    delete(widgets[code])
+    SaveWidget();
+  }
+
+  $Rendex.Widget.Add = function(url){
+    if(!url){
+      url = prompt("?","https://mixedchat.netlify.app/?font=Nunito&kick=topluyo&twitch=topluyo")
+    }
+    if(!url) return
+
+    // Temizleme ve Protokol Kontrolü
+    url = url.trim();
+    if (!isValidHttpUrl(url)) {
+      alert("Güvenlik Uyarısı: Sadece http:// veya https:// ile başlayan geçerli bağlantılar ekleyebilirsiniz.");
+      return;
+    }
+
+    let code = $Rendex.Widget.Random()
+    widgets[code] = {code,url}
+    SaveWidget()
+    CreateWidget(widgets[code])
+  }
+
+  function SaveWidget(){
+    localStorage.setItem( "widgets", JSON.stringify(widgets) )
+  }
+
+  documenter.on("click","#button-widget",function(){
+    Components.Book.show(this,documenter.render($Rendex["AddWidgetMenu"]()))
+    //let url = prompt("url?","https://topluyo.com/!app/bozkurt/v2")
+  })
+
+  documenter.on("ready",function(){
+    for( let [url,widget] of Object.entries(widgets)){
+      CreateWidget(widget)
+    }
+  })
+
+
+  function Move(title, panel, deck, callback) {
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    title.style.touchAction = "none";
+
+    title.addEventListener("pointerdown", (e) => {
+      console.log("widget move")
+      dragging = true;
+
+      const rect = panel.getBoundingClientRect();
+
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+
+      title.setPointerCapture(e.pointerId);
+    });
+
+    title.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+
+      const deckRect = deck.getBoundingClientRect();
+
+      let x = e.clientX - deckRect.left - offsetX;
+      let y = e.clientY - deckRect.top - offsetY;
+
+      // sınırlar (taşmayı engelle)
+      x = Math.max(0, Math.min(x, deckRect.width - panel.offsetWidth));
+      y = Math.max(0, Math.min(y, deckRect.height - panel.offsetHeight));
+
+      panel.style.left = x + "px";
+      panel.style.top = y + "px";
+      panel.style.right = "auto";
+      panel.style.bottom = "auto";
+    });
+
+    function snapToEdges() {
+      const deckRect = deck.getBoundingClientRect();
+      const rect = panel.getBoundingClientRect();
+
+      const leftDist = rect.left - deckRect.left;
+      const rightDist = deckRect.right - rect.right;
+      const topDist = rect.top - deckRect.top;
+      const bottomDist = deckRect.bottom - rect.bottom;
+
+      const minX = leftDist < rightDist ? "left" : "right";
+      const minY = topDist < bottomDist ? "top" : "bottom";
+
+      if (minX === "left") {
+        const percent = (leftDist / deckRect.width) * 100;
+        panel.style.left = percent + "%";
+        panel.style.right = "auto";
+      } else {
+        const percent = (rightDist / deckRect.width) * 100;
+        panel.style.right = percent + "%";
+        panel.style.left = "auto";
+      }
+
+      if (minY === "top") {
+        const percent = (topDist / deckRect.height) * 100;
+        panel.style.top = percent + "%";
+        panel.style.bottom = "auto";
+      } else {
+        const percent = (bottomDist / deckRect.height) * 100;
+        panel.style.bottom = percent + "%";
+        panel.style.top = "auto";
+      }
+    }
+
+    function stop(e) {
+      if (!dragging) return;
+      dragging = false;
+      title.releasePointerCapture(e.pointerId);
+      snapToEdges();
+      if(typeof callback == "function") callback()
+    }
+
+    title.addEventListener("pointerup", stop);
+    title.addEventListener("pointercancel", stop);
+  }
+  window.Move = Move
+
+  window.toggle = function(el){
+    if(el.style.display=="none"){
+      el.style.display=null
+    }else{
+      el.style.display="none"
+    }
+  }
+</script>

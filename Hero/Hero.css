@@ -1,0 +1,106 @@
+.em-hero {
+  --em-amber: #F2B233;
+  --em-ink: #131210;
+  --em-text: #F4EFE6;
+  --em-muted: rgba(244, 239, 230, 0.72);
+  --em-hero-ease: cubic-bezier(.22, 1, .36, 1);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 80px 16px;
+  text-align: center;
+  color: var(--em-text);
+  background: var(--em-ink);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+}
+
+.em-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(242, 178, 51, .4);
+  border-radius: 999px;
+  color: var(--em-amber);
+  font-size: 14px;
+  text-decoration: none;
+}
+.em-hero__badge:hover { background: rgba(242, 178, 51, .1); }
+
+.em-hero__title {
+  margin: 0;
+  max-width: 16ch;
+  font-size: clamp(40px, 8vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 400;
+}
+.em-hero__lead { display: block; }
+
+.em-hero__rotator {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  padding-bottom: .1em;
+  font-weight: 600;
+  color: var(--em-amber);
+}
+.em-hero__sizer { visibility: hidden; }
+
+.em-hero__word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: transform .7s var(--em-hero-ease), opacity .5s ease;
+}
+.em-hero__word.is-active { opacity: 1; transform: translateY(0); }
+.em-hero__word.is-before { transform: translateY(-100%); }
+
+.em-hero__text {
+  margin: 0;
+  max-width: 42rem;
+  font-size: clamp(17px, 2.2vw, 20px);
+  line-height: 1.6;
+  color: var(--em-muted);
+}
+
+.em-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.em-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.em-btn--primary { background: var(--em-amber); color: var(--em-ink); border: 1px solid var(--em-amber); }
+.em-btn--primary:hover { filter: brightness(1.08); }
+.em-btn--ghost { background: transparent; color: var(--em-text); border: 1px solid rgba(244, 239, 230, .3); }
+.em-btn--ghost:hover { background: rgba(244, 239, 230, .08); }
+.em-btn:focus-visible, .em-hero__badge:focus-visible {
+  outline: 3px solid var(--em-amber);
+  outline-offset: 3px;
+}
+
+@media (min-width: 1024px) { .em-hero { padding: 140px 16px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .em-hero__word { transition: none; }
+}

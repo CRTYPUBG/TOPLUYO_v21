@@ -1,0 +1,11 @@
+{
+    "/":            "tcp:3001",
+    "/!api":        "tcp:3011",
+    "/!upload":     "tcp:3011",
+    "/!online":     "tcp:3021",
+    "/!access":     "tcp:3031",
+    "/!direct":     "tcp:3041",
+    "/!cable":      "tcp:3051",
+    "/!cdn":        "tcp:4001",
+    "/!pro":        "tcp:4003"
+}

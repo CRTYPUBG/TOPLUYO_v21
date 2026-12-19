@@ -1,0 +1,20 @@
+<div id="context-menu-role" class="context-menu">
+  <div class="context-menu-item" onclick="Components.Question({
+    title: Lang('update role'),
+    text : $Rendex['Form.Role.Edit']($Base.get($$GROUP+'.$role.'+Components.Book.book.button.attr('role-id'))),
+    button: Lang('update')
+  });Components.Book.hide()">
+    <div documenter-icon="edit"></div>
+    {{ Lang('edit role') }}
+  </div>
+  <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({
+    title: Lang('are you sure?'),
+    text : Lang('are you sure delete $0 role?', $Base.get($$GROUP+'.$role.'+Components.Book.book.button.attr('role-id')+'.name') ),
+    button: Lang('delete'),
+    api: '/!api/role/del',
+    data: { 'role_id': parseInt(Components.Book.book.button.attr('role-id')) }
+  });Components.Book.hide()">
+    <div documenter-icon="delete"></div>
+    {{ Lang('delete role') }}
+  </div>
+</div>

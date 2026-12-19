@@ -1,0 +1,47 @@
+<div view="profile.share" flex-y gap>
+
+
+  <h2>Profil</h2>
+  
+  <div flex-x gap>
+    <input style="font-size:18px" value="topluyo.com/@{{$_['user_nick']}}">
+    <div onclick="Copier( 'topluyo.com/@{{$_['user_nick']}}' ); Tooltip(Lang('copied')+'✅',this);">
+      <div light icon-button style="border-radius:.5em">
+        <div documenter-icon="copy"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  
+  <h2>Video Animasyonları</h2>
+  
+  
+  <div flex-x>
+    <iframe style="max-height:40px;border: none;aspect-ratio: 8;border-radius: 1000px;" src="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@{{$_['user_nick']}}"></iframe>
+  </div>
+
+  <div flex-x gap>
+    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@{{$_['user_nick']}}">
+    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@{{$_['user_nick']}}' ); Tooltip(Lang('copied')+'✅',this);">
+      <div light icon-button style="border-radius:.5em">
+        <div documenter-icon="copy"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div flex-x>
+    <iframe style="max-height:40px;border: none;aspect-ratio: 8;border-radius: 1000px;" src="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/{{$_['group_nick']}}"></iframe>
+  </div>
+  <div flex-x gap>
+    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/{{$_['group_nick']}}">
+    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/{{$_['group_nick']}}' ); Tooltip(Lang('copied')+'✅',this);">
+      <div light icon-button style="border-radius:.5em">
+        <div documenter-icon="copy"></div>
+      </div>
+    </div>
+  </div>
+
+    
+</div>

@@ -1,0 +1,56 @@
+<div flex-y>
+  <style>
+    [current-device=true]{
+      order:-1;
+    }
+
+
+  </style>
+  @foreach($_ ; $i ; $device)
+    <div $del="#devices.{{$i}}" flex-x gap style="margin-top:1.5em;" current-device="{{ $device.token == Cookie.get('auth_session') ? "true" : "false" }}">
+      <div flex-y gap center>
+        <div documenter-icon="{{ JSON.parse($device.info.split("\n")[0])['browser'].toLowerCase() }}"></div>
+        @if( (device=JSON.parse($device.info.split("\n")[0])['device']) && documenter.icons[device] )
+          <div documenter-icon="{{ JSON.parse($device.info.split("\n")[0])['device']?.toLowerCase() }}"></div>
+        @end
+        <div padding over down style="font-size:.9em;color:var(--color)" auto-color="#FF0000" documenter-icon="power" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{token:'{{$device.token}}'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.{{$i}}')})) })">EXIT</div>
+      </div>
+      <div flex-y gap-1 space>
+        <div flex-x center gap>
+          <div style="padding-left:.8em;opacity:.8">{{ JSON.parse($device.info.split("\n")[0])['os'] }}</div>
+          <!-- <div>{{ $device.info.split("\n")[1] }}</div> -->
+          <div muted>{{ TimeDiff($device.expire) }}</div>
+          @if( $device.token == Cookie.get('auth_session') )
+            <div auto-color="#00FF00" style="font-weight:bold;color:var(--color)">{{Lang('this device')}}</div>
+            <div button onclick="
+              Button.loader(this,Route.api([
+                {api:'/!api/user/logout',data:{other:'{{$device.token}}'} },
+                {api:'/!api/user/devices',idfy:'#devices'}
+              ]))
+            ">{{ Lang('logout other devices') }}</div>
+          @end
+        </div>
+        <div flex-x center gap>
+          <div input-placeholder space>
+            <label aria-label="{{ Lang('ip address') }}">
+              <input type="password" style="padding: .5em 1em;" disabled placeholder="{{ Lang('ip address') }}" value="{{ $device.ip }}">
+            </label>
+          </div>
+          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="eye" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">Hide/Show</div>
+          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="copy" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)">Copy</div>
+        </div>
+
+        <div flex-x center gap>
+          <div input-placeholder space>
+            <label aria-label="{{ Lang('client key') }}">
+              <input type="password" style="padding: .5em 1em;" disabled placeholder="{{ Lang('client key') }}" value="{{ $device.token }}">
+            </label>
+          </div>
+          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="eye" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">Hide/Show</div>
+          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="copy" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)">Copy</div>
+        </div>
+      </div>
+
+    </div>
+  @end
+</div>

@@ -1,0 +1,10 @@
+<div flex-y>
+  <div muted>{{ Lang('user groups') }}</div>
+  @foreach( $Base.get('#user_groups',{}); $i ; $group )
+    <div padding over flex-x center gap href="/{{ $group.nick }}">
+      <img src="{{$group.image}}" favicon style="font-size:2em">
+      <div>{{ $group.name }}</div>
+      <div space></div>
+    </div>
+  @end
+</div>

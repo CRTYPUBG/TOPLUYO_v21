@@ -1,0 +1,21 @@
+$> $$PATH = $_1
+<div flex-x center menu-item 
+  $del="{{$$PATH}}{{$_.id}}" 
+  one="{{$$PATH}}{{$_.id}}" 
+  $online="$online.{{$_.id}}.id" 
+  online="{{$Base.get('$online.'+$_.id,'null')}}" 
+  user="{{$_.id}}"
+  $nick="=member.{{$_.id}}.name" nick="{{$_.nick}}"
+>
+  <img menu-icon $src="=member.{{$_.id}}.image" src="{{ $_.image }}" style="border-radius:1em;" />
+  <div menu-link $html="=member.{{$_.id}}.name" 
+    onclick="App.Menu.ShowUserCard(this, $Base.get('{{$$PATH}}{{$_.id}}'))">{{ $_.name }}</div>
+
+  <div menu-settings documenter-icon="times" over down 
+    auto-color="#FF0000" style="color:var(--color);"
+    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/reject',data:{ group_id: Route.group_id ,user_id: {{$_.id}} }}).then(documenter.alert.status))"></div>
+
+  <div menu-settings documenter-icon="check" over down 
+    auto-color="#00FF00" style="color:var(--color);"
+    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/accept',data:{ group_id: Route.group_id ,user_id: {{$_.id}} }}).then(documenter.alert.status))"></div>
+</div>

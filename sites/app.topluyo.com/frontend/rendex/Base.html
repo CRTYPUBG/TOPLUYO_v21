@@ -1,0 +1,107 @@
+<div markdown padding-1>
+# $Base  
+```md
+$Base.list  (pattern)   ->   [ [key,value], ... ]
+$Base.on    (pattern, function(source,parameters,oldValue,newValue))
+$Base.ondel (pattern, function(source,parameters,oldValue))
+```
+
+# $Base.list(pattern)
+List key and values
+```js
+$Base.list("path._").map(e=>{
+  console.log(e[0],"is",e[1])
+})
+```
+
+# $Base.ondel(pattern, function(source,parameters,oldValue))
+```
+$Base.ondel("path._", function(source,parameters,oldValue){
+  console.log(parameters[0])
+})
+```
+# $Base.on(pattern, function(source,parameters,oldValue,newValue))
+
+Belirtilen `pattern` ile eşleşen event’leri dinler ve eşleşme olduğunda `handler` fonksiyonunu çalıştırır.
+
+## Handler Parametreleri
+
++ **source** → Event’i tetikleyen kaynak (socket, client, service vb.)
++ **parameters** → Pattern’den parse edilen parametreler
++ **oldValue** → Önceki değer
++ **newValue** → Yeni değer
+
+## Kullanım
+
+## `.` ve `/` Aynıdır
+Aşağıdaki iki kullanım eşdeğerdir:
+```js
+$Base.on("system.user.1", handler)
+$Base.on("system/user/1", handler)
+```
+
+## ``_`` Bölümü Yakala
+```
+$Base.on("user._.profile", function(source, params, oldValue, newValue) {
+  console.log(params[0])
+})
+```
+
+## `:key` Bölümü isimle ve yakala
+```js
+$Base.on("group/:group_id/user/:user_id", function(source, params, oldValue, newValue) {
+  console.log(source, "değeri değişti", oldValue, newValue)
+  console.log(params.group_id)
+  console.log(params.user_id)
+})
+```
+
+## ``*`` Geriye Kalanı Yakalara
+```js
+$Base.on("files.*", function(source, params, oldValue, newValue) {
+  console.log(params[0])
+})
+```
+
+
+
+# [on-call-xxx="SOURCE -> ACTION"]
+```
+<div on-call="member.background -> this.style.setProperty('-image',value)"></div>
+```
+
+
+# HTML Özellikleri
+
+## (on)="path -> event"
+Bu özellik başlangıçta ve değişiklik olduğunda tetiklenir.
+
+```
+&lt;div (on)="member.background -> this.style.setProperty('-image',value)">&lt;/div>
+```
+
+
+# Gereklilikler Düşünceler
+
+```md
+Değişiklik olduktan sonra
+div (on)     = "groups.1.style -> this.innerText=d('groups.1.style') " 
+Balangıçta ve değişiklik olduktan sonra
+div ((on))     = "groups.1.style -> this.innerText=d('groups.1.style') " 
+İçerik değişirse html'yi değiştir
+div [html]   = "groups.1.id"
+Başlangıçta ve içerik değişirse html'yi değiştir
+div [[html]]   = "groups.1.id"
+
+
+Burası düşünülecek
+div [style]  = "groups.1.style"
+div (rendex) = "groups -> Groups -> id"
+```
+
+
+
+</div>
+
+
+

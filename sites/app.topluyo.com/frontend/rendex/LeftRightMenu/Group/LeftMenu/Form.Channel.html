@@ -1,0 +1,603 @@
+<topluyo-form flex-y padding
+  channel-type="{{ $_?$_['type']:$_1 }}"
+  api="/!api/channel/{{ $_ ? 'set' : 'add' }}" 
+  ondone="Components.Modal.hide()" 
+  success-message="{{ Lang('channel '+ ($_?'updated':'created') ) }}"
+  style="max-width: 480px; margin: auto;"
+>
+  <style>
+    .topluyo-modal-container{
+      width: 480px!important;
+    }
+  </style>
+
+  <style>
+    topluyo-form label{
+      margin-top:1em;
+    }
+    
+  </style>
+  <input style="display:none" type="number" name="group_id" value="{{ $Base.get('group.id') }}">
+  @if ( $_ )
+  <input style="display:none" type="number" name="channel_id" value="{{ $_['id'] }}">
+  @end
+  <div flex-x gap-1>
+    <div flex-cx>
+      <img image-selector="channel,128,100" favicon down src="{{ $_ ? $_['image'] : '' }}">
+      <input style="display:none" type="text" name="image" value="{{ $_ ? $_['image'] : '' }}">
+    </div>
+    <div flex-y space gap>
+      <input name="title" slugify="[name=nick]" placeholder="{{ Lang('channel name...') }}" value="{{$_?$_['title']:''}}">
+      <input name="nick" disabled value="#{{$_?$_['nick']:''}}" style="font-size:.7em;">
+      <div flex-sx gap topluyo-form-color value="{{$_?$_['color']:''}}">
+        <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>
+        <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>
+        <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>
+        <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>
+        <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>
+        <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>
+        <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>
+        <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>
+      </div>
+      <input type="color" name="color" style="display:none;">
+    </div>
+  </div>
+
+
+  <div input-placeholder style="font-size:.8em;">
+    <label aria-label="{{ Lang('channel description') }}">
+      <input name="description" placeholder="{{ Lang('channel description') }}" value="{{$_?$_['description']:''}}">
+    </label>
+  </div>
+
+  <label muted channel-type-box name="type">{{ Lang('channel type:') }}</label>
+  <select type="number" channel-type-box channel-dropdown-type name="type" value="{{ $_?($_['type']==20?10:$_['type']):$_1 }}">
+    <!-- <div value="-20">📄 market uygulaması</div> -->
+    <option value="1">💬 {{ Lang('channel type:message')}} </option>
+    <option value="2">🔊 {{ Lang('channel type:voice')}}</option>
+    <option value="10">🖥️ {{ Lang('channel type:website application')}}</option>
+    <option value="0">📄 {{ Lang('channel type:page')}}</option>
+    <!--<div value="3">⬆️ soru-cevap [İLERDE]</div>-->
+  </select>
+
+
+  <style>
+    [channel-type="0"] [name=data],
+    [channel-type="1"] [name=data],
+    [channel-type="2"] [name=data],
+    [channel-type="3"] [name=data]{
+      display:none!important;
+    }
+
+    [channel-type="-20"] [name=data],
+    [channel-type="-20"] [name=type]{
+      display:none!important;
+    }
+  </style>
+  <script>
+    documenter.on("click","[channel-type-box] [value]",function(){
+      this.parent.parent.parent.attr("channel-type",this.attr('value'))
+    })
+  </script>
+  
+
+  
+  <div name="data" input-placeholder style="font-size:.8em;">
+    <label aria-label="{{ Lang('source url') }}">
+      <input name="data" placeholder="{{ Lang('source url') }}" value="{{$_?$_['data']:''}}">
+    </label>
+  </div>
+
+  
+
+  
+  <style>
+    [topluyo-form-multiple-select]{
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4em;
+      font-size: .8em;
+      margin-top:2em;
+      position:relative;
+      min-height:2em;
+      min-height: 3.3em;
+    }
+    [topluyo-form-multiple-select] [label]{
+      position: absolute;
+      margin: 0;
+      top: -1em;
+      font-size: .8em;
+      background: var(--back);
+      padding: 0 .6em;
+      left: .6em;
+    }
+
+    [topluyo-form-multiple-select] [topluyo-form-multiple-option]{
+      border-radius:100px;
+      padding:.25em .5em;
+    }
+    [topluyo-form-multiple-select] [topluyo-form-multiple-option][auto-color].selected{
+      background:var(--color);
+      color:var(--color-text);
+    }
+    [topluyo-form-multiple-select] [topluyo-form-multiple-option][auto-color]{
+      color:var(--color);
+    }
+
+
+    
+    /* CUSTOM CSS */
+    [topluyo-form-multiple-select]{
+      border:2px solid #8884;
+      border-radius:1em;
+      padding:.5em;
+    }
+
+  </style>
+
+  
+  <div topluyo-form-multiple-select>
+    <div label>{{ Lang('channel read roles')}} </div>
+    <input name="read_role_ids" value="{{$_?$_['read_role_ids']:''}}" style="display:none;">
+    <div topluyo-form-multiple-option="-1" class="" hover down auto-color="#000000">{{ Lang('role everyone') }}</div>
+    <div topluyo-form-multiple-option="0" class="" hover down auto-color="#000000">{{ Lang('role members') }}</div>
+
+    @foreach($Group.$role; $i ; $role)
+      <div 
+        topluyo-form-multiple-option="{{$role['id']}}"
+        class=""
+        hover down auto-color="{{Color.nearest($role['color'])}}" 
+        style="order:{{$role['order']}};"
+      >
+        {{ $role['name'] }}
+      </div>
+    @end
+  </div>
+
+  
+  <div topluyo-form-multiple-select>
+    <div label>{{ Lang('channel write roles')}} </div>
+    <input name="write_role_ids" value="{{$_?$_['write_role_ids']:''}}" style="display:none;">
+    <div topluyo-form-multiple-option="-1" class="" hover down auto-color="#000000">{{ Lang('role everyone') }}</div>
+    <div topluyo-form-multiple-option="0" class="" hover down auto-color="#000000">{{ Lang('role members') }}</div>
+    @foreach($Group.$role; $i ; $role)
+      <div 
+        topluyo-form-multiple-option="{{$role['id']}}"
+        class=""
+        hover down auto-color="{{Color.nearest($role['color'])}}" 
+        style="order:{{$role['order']}};"
+      >
+        {{ $role['name'] }}
+      </div>
+    @end
+  </div>
+
+
+  
+  <div topluyo-form-multiple-select>
+    <div label>{{ Lang('channel control roles')}} </div>
+    <input name="control_role_ids" value="{{$_?$_['control_role_ids']:''}}" style="display:none;">
+    @foreach($Group.$role; $i ; $role)
+      <div 
+        topluyo-form-multiple-option="{{$role['id']}}"
+        class=""
+        hover down auto-color="{{Color.nearest($role['color'])}}" 
+        style="order:{{$role['order']}};"
+      >
+        {{ $role['name'] }}
+      </div>
+    @end
+  </div>
+
+
+  <rendex Components.UserList>
+
+    <div flex-y gap user-list-component>
+      <input name="{{ $_.name }}" value="{{ $_.users.map(e=>e.id).join(',') }}" style="display:none;">
+      <base-search user-search user-search-add-next list="" placeholder="arama" style="--border-radius:.7em;"></base-search>
+      <!-- <input placeholder="{{ Lang('search') }}"> -->
+      @foreach( $_.users ; i ; user )
+        {{ $Rendex["Components.UserList.Item"](user) }}
+      @end
+    </div>
+  </rendex>
+
+  <rendex Components.UserList.Item>
+    <div user-id="{{$_.id}}" flex-x center gap>
+      <img src="{{$_.image}}" style="width: 1.5em;height: 1.5em;border-radius: 10%;object-fit: cover;">
+      <space>{{$_.nick}}</space>
+      <div round over documenter-icon="close" muted padding
+        onclick="let parent=this.parent.parent; this.parent.remove();Components.UserList.Update(parent)"
+      ></div>
+    </div>
+  </rendex>
+  
+  
+  <div topluyo-form-multiple-select>
+    <div label>{{ Lang('channel readeable users') }}</div>
+    <div user-list="read_plus_users" name="read_plus_user_ids">{{ $Rendex['Components.UserList']({name:"read_plus_user_ids",users:[]}) }}</div>
+  </div>
+
+  <div topluyo-form-multiple-select>
+    <div label>{{ Lang('channel blocked users') }}</div>
+    <div user-list="read_minus_users" name="read_minus_user_ids">{{ $Rendex['Components.UserList']({name:"read_minus_user_ids",users:[]}) }}</div>
+  </div>
+
+  $> that.Details()
+
+  
+
+  <br>
+  <button button down topluyo-modal-confirm-button>{{ $_ ? Lang('update') : Lang('create') }}</button>
+</topluyo-form>
+
+<css>
+  [user-list]{
+    width:100%;
+  }
+</css>
+
+<css>
+  [base-search]{
+
+  }
+</css>
+
+<script>
+class BaseSearch extends HTMLElement {
+  constructor() {
+    super();
+    this._list = []
+    this._index = 0
+  }
+
+  connectedCallback() {
+    this.innerHTML = "";
+    this.input = document.createElement("input");
+    this.input.contentEditable="true"
+    this.input.setAttribute("spellcheck","false")
+    this.input.style.outline="none"
+    this.appendChild(this.input);
+
+    this.image = document.createElement("img")
+    this.searchICON = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4NCI+PHBhdGggZD0iTTM4MC0zMjBxLTEwOSAwLTE4NC41LTc1LjVUMTIwLTU4MHEwLTEwOSA3NS41LTE4NC41VDM4MC04NDBxMTA5IDAgMTg0LjUgNzUuNVQ2NDAtNTgwcTAgNDQtMTQgODN0LTM4IDY5bDIyNCAyMjRxMTEgMTEgMTEgMjh0LTExIDI4cS0xMSAxMS0yOCAxMXQtMjgtMTFMNTMyLTM3MnEtMzAgMjQtNjkgMzh0LTgzIDE0Wm0wLTgwcTc1IDAgMTI3LjUtNTIuNVQ1NjAtNTgwcTAtNzUtNTIuNS0xMjcuNVQzODAtNzYwcS03NSAwLTEyNy41IDUyLjVUMjAwLTU4MHEwIDc1IDUyLjUgMTI3LjVUMzgwLTQwMFoiLz48L3N2Zz4="
+    this.image.src = this.searchICON
+    this.appendChild(this.image)
+    this.image.setAttribute("base-search-selected-image","base-search-selected-image")
+
+    this.input.onpointerdown = (event)=>{
+      this.setAttribute("focus","true")
+      this.input.oninput()
+      this.renderFocus()
+    }
+    this.input.onblur = ()=>{
+      this.setAttribute("focus","false")
+      this.setAttribute("position","none")  
+    }
+    this.input.onfocus = ()=>{
+      this.setAttribute("focus","true")
+    }
+    this.input.oninput = (event)=>{
+      if(this.oninput) {
+        this.oninput(event)
+      }
+      //this.input.textContent
+      if(this.input.value.trim()==""){
+        this.setAttribute("position","none")  
+      }else{
+        this.setAttribute("position","up")
+      }
+    }
+    this.input.onkeydown = (event)=>{
+      if(this.input.value.trim()!="") this.setAttribute("position","up")
+      if(event.keyCode==40){
+        this._index++;
+        this.renderFocus()
+        event.preventDefault()
+      }
+
+      if(event.keyCode==38){
+        this._index--;
+        this.renderFocus()
+        event.preventDefault()
+      }
+
+
+      if(event.keyCode==13){
+        if(this.value){
+          this.renderSelect()
+        }
+        this.setAttribute("position","none")
+        event.preventDefault()
+      }
+    }
+
+    this.container = document.createElement("base-search-container")
+    this.appendChild(this.container)
+    this.setAttribute("position","none")
+    
+    this.renderItems()
+
+    this.input.placeholder = this.getAttribute("placeholder") || "";
+  }
+
+  renderItems(){
+    this.container.innerHTML = ""
+    this.list.map((item,i)=>{
+      let element;
+      if(this.onitem){
+        element = this.onitem(item,i)
+      }else{
+        element = document.createElement("base-search-item")
+        element.setAttribute("search-id", item.id)
+        let img = document.createElement("img")
+        img.src = item.image
+        let name = document.createElement("base-search-item-name")
+        name.textContent = item.nick
+        element.append(img,name)
+      }
+
+      element.onpointermove = ()=>{
+        this._index = i
+        this.renderFocus()
+      }
+      element.onpointerdown = ()=>{
+        this._index = i
+        this.renderSelect()
+        this.setAttribute("position","none")
+      }
+      this.container.appendChild(element)
+    })
+  }
+  renderFocus(){
+    Array.from(this.container.children).map(e=>{
+      e.removeAttribute("base-search-item-over")
+    })
+    if(this._index<0) this._index=0
+    if(this._index>this.container.children.length-1) this._index=this.container.children.length-1;
+    if(this.list.length==0) return
+    if(this._index==-1) return
+    this.container.children[this._index].setAttribute("base-search-item-over","base-search-item-over")
+    this.container.children[this._index].scrollIntoViewIfNeeded(this.container)
+  }
+
+  renderSelect(){
+    
+    if(this.value){
+      this.input.value = this.value.name
+    }else{
+      this.input.value = ""
+    }
+    // Only allow http/https/blob/data or relative image URLs.
+    const rawImage = (this.value && this.value.image) || this.searchICON
+    try {
+      const imageUrl = new URL(rawImage, location.href)
+      if(["http:","https:","blob:","data:"].includes(imageUrl.protocol)){
+        this.image.src = imageUrl.href
+      }else{
+        this.image.src = this.searchICON
+      }
+    }catch(e){
+      this.image.src = this.searchICON
+    }
+    
+    if(this.onselected){
+      this.onselected(this.value)
+    }
+  }
+  
+
+  set list(val){
+    this.__list = val
+    this._list = val
+    this._index = 0
+    this.renderItems()
+    this.renderFocus()
+  }
+  get list(){
+    return this._list
+  }
+
+  get value(){
+    if(this._index==-1) return null
+    if(this._index<0) {
+      this._index=0;
+    }
+    if(this._index>this.list.length-1){
+      this._index=this.list.length-1;
+    }
+    if(this.list.length==0) return null
+    return this.list[this._index]
+  }
+
+  clear(){
+    this._index=-1
+    this.input.value = ""
+    this.image.src = this.searchICON
+  }
+  
+  reset(){
+    this._index=-1
+  }
+}
+customElements.define("base-search", BaseSearch);
+</script>
+
+
+<css>
+  
+  base-search{
+    display:block;
+    position:relative;
+  }
+  base-search input:before{
+    content:"";
+    background-size: cover;
+    position: absolute;
+    left:.5em;
+    top:.5em;
+    width:1.5em;
+    height:1.5em;
+  }
+  base-search input{
+    font-size: 1em!important;
+    height: 2.5em!important;
+    line-height: 2.5em!important;
+    display: block!important;
+    width: 100%!important;
+    padding: .25em!important;
+    padding-left: 2.75em!important;
+    font-family: inherit!important;
+    margin: 0!important;
+    border: none!important;
+    outline: none!important;
+    background: transparent!important;
+    box-shadow: none!important;
+    width:100%;
+    border: 2px solid #8882 !important;
+    border-radius: 0 !important;
+  }
+  base-search-container{
+    position: absolute;
+    background: var(--back,#FFF);
+    width: 100%;
+    height:7.5em;
+    overflow-y: auto;
+    left:0;
+    z-index:2;
+  }
+  base-search[position=none] base-search-container{
+    display:none;
+  }
+  base-search[position=none] input{
+    border-radius: var(--border-radius,0)!important;
+  }
+  base-search[position=up] base-search-container{
+    bottom: 100%;
+    border-left:2px solid var(--primary,#888);
+    border-top:2px solid var(--primary,#888);
+    border-right:2px solid var(--primary,#888);
+    border-radius: var(--border-radius,0) var(--border-radius,0) 0 0!important;
+  }
+
+  base-search[position=down] base-search-container{
+    top: 100%;
+    border-left:2px solid var(--primary,#888);
+    border-bottom:2px solid var(--primary,#888);
+    border-right:2px solid var(--primary,#888);
+    border-radius: 0 0 var(--border-radius,0) var(--border-radius,0) !important;
+  }
+  base-search[focus=true] input{
+    border: 2px solid var(--primary,#8882) !important;
+  }
+  base-search[position=down] input{
+    border-radius: var(--border-radius,0) var(--border-radius,0) 0 0 !important
+  }
+  base-search[position=up] input{
+    border-radius: 0 0 var(--border-radius,0) var(--border-radius,0) !important
+  }
+  base-search-item{
+    display:flex;
+    gap:.5em;
+    align-items:center;
+    padding:.25em;
+    cursor:default;
+    user-select:none;
+  }
+  base-search-item[base-search-item-over]{
+    background:#8884;
+  }
+  base-search img{
+    width:2em;
+    height:2em;
+    object-fit:cover;
+    border-radius:10%;
+  }
+  base-search [base-search-selected-image]{
+    position:absolute;
+    left:.25em;top:.25em;
+  }
+  base-search-item:hover{
+    background:#8881;
+  }
+</css>
+
+<script>
+
+
+//  /!api/public/search
+
+  documenter.when("base-search[user-search]",function(el){
+    el.debounce = documenter.debounce(function(){
+      if(el.input.value.trim()==""){
+        return el.list=[]
+      }
+      Route.api({api:"/!api/public/search",data:{text: el.input.value}}).then(data=>{
+        if(data.status!="error"){
+          el.list = data.data.map(user=>{
+            user.id = user.user_id
+            return user
+          })
+        }else{
+          el.list = []
+        }
+      })
+    },500)
+    
+    el.oninput = (val)=>{ 
+      el.debounce() 
+    }
+  })
+
+  documenter.when("base-search[user-search-add-next]",function(el){
+    
+    el.onselected = function(val){
+      if(val==null) return
+      el.parent.append(documenter.render($Rendex["Components.UserList.Item"](el.value)))
+      el.clear()
+      Components.UserList.Update(el.parent)
+    }
+
+  })
+
+
+
+  that.Details = function(){
+    $Base.once("#channel-details",function(s,p,o,n){
+      for(let i in n){
+        userList = $("[user-list='"+i+"']")
+        if(userList){
+          let name = userList.getAttribute("name")
+          userList.innerHTML = $Rendex["Components.UserList"]({name,users:n[i]})
+        }
+      }
+    })
+  }
+  
+  Components.UserList = function(name,users){
+    $("[user-list='"+name+"']").innerHTML = $Rendex['Components.UserList'](users)
+  }
+  
+  Components.UserList.Update = function(el){
+    let closest = el.closest("[user-list-component]")
+    $("input[name]",closest).value = $$("[user-id]",closest).map(e=>e.getAttribute("user-id")).join(",")
+  }
+
+  documenter.when("[topluyo-form-multiple-select]",function(el){
+    let input = $("input",this)
+    let value = input.value
+    let values= value.split(",").map(e=>e.trim()).filter(e=>e!="")
+    $$("[topluyo-form-multiple-option]",this).map(e=>{
+      let val = e.attr("topluyo-form-multiple-option")
+      e.className = values.includes(val) ? "selected" : ""
+    })
+  })
+
+  documenter.on("click", "[topluyo-form-multiple-option]", function(){
+    this.classList.toggle("selected")
+    let input = $("input",this.parent)
+    input.value = $$("[topluyo-form-multiple-option]",this.parent).filter(e=>e.classList.contains("selected")).map(e=>e.attr("topluyo-form-multiple-option"))
+  })
+
+
+</script>

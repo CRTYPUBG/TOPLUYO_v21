@@ -1,0 +1,15 @@
+{{/*  $_ -> posts $_1 -> show user  */}}
+
+@foreach($_ ; $key; $post)  
+  <div class="post" user-nick="{{ $post['nick'] }}" post-id="{{ $post['id'] }}" post-time="{{ $post['created_at'] }}" can-edit="{{ $post['can_control'] }}">
+    @if($_1)
+      <a class='post-user' in-content flex-x center gap href="{{ base(concat("/@",$post['nick'])) }}">
+        <img src="{{ $post['image'] }}"/>
+        <span>{{ $post['nick'] }}</span>
+        <div tp-badge="{{ $post['badges'] }}"></div>
+      </a>
+      <time></time>
+    @end
+    <div markdown>{{ $post['text'] }}</div>
+  </div>
+@end

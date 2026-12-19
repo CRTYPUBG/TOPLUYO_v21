@@ -1,0 +1,100 @@
+$> $$GROUP = $GROUP
+$> $_ = $Base.get($$GROUP)
+
+@if ($_==null)
+@foreach( ["founder","online","roles","crews","offline"] ; i ; text )
+  <div flex-x center menu-title>
+    <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang(text)) }} </div>
+  </div>
+  <div class="loading-box">
+    User
+  </div>
+@end
+$> return _
+@end
+
+<div flex-x center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("founder")) }} </div>
+  <space></space>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+</div>
+<div>
+  @if( $Base.get($$GROUP+".>founder") )
+    $> $Base.set($$GROUP+".$member."+ $Base.get($$GROUP+".>founder").id , $Base.get($$GROUP+".>founder") )
+    {{ $Rendex["Member.Item"]( $Base.get($$GROUP+".$member."+ $Base.get($$GROUP+".>founder").id), $$GROUP+".$member." ) }}
+  @end
+</div>
+
+<div flex-x center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("online")) }} </div>
+  <space></space>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+</div>
+<div hide-offlines flex-y $add="{{$$GROUP}}.$member." $rendex="Member.Item">
+@foreach($Base.get($$GROUP+".$member",{}); $key ;$user)
+  @if($user['id'] != $Base.get($$GROUP+".>founder.id"))
+    {{ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }}
+  @end
+@end
+</div>
+
+<div flex-x center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("roles")) }} </div>
+  <space></space>
+  
+  <div hide-permission-role-0 down over menu-settings documenter-icon="plus" onclick="Components.Question({
+    title: Lang('create new role'),
+    text : $Rendex['Form.Role.New'](),
+    button: Lang('create')
+  })"></div>
+
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+</div>
+$> let source = $$GROUP + ".$role."
+<div flex-y $add="{{ source }}" $rendex="Role.Item">
+@foreach($_['$role'] || {}; $key ;$role)
+  {{ $Rendex["Role.Item"]($role, source )}}
+@end
+</div>
+
+<div flex-x center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("crews")) }} </div>
+  <space></space>
+  <div hide-permission-role-0 down over menu-settings documenter-icon="plus" onclick="Components.Question({
+    title: Lang('create new crew'),
+    text : $Rendex['Form.Crew'](),
+    button: Lang('create')
+  })"></div>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+</div>
+$> source = $$GROUP + ".$crew."
+<div flex-y $add="{{ source }}" $rendex="Crew.Item">
+@foreach($_['$crew'] || {}; $key ;$crew)
+  {{ $Rendex["Crew.Item"]($crew, source )}}
+@end
+</div>
+
+<div flex-x center menu-title hide-permission-member-0>
+  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("group join list")) }} </div>
+  <space></space>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+</div>
+<div flex-y $add="{{$GROUP}}.$joinlist." $rendex="Waiter.Item" hide-permission-member-0>
+@foreach( $_['$joinlist'] || {} ; $key ;$user)
+  {{ $Rendex["Waiter.Item"]($user, $$GROUP + ".$joinlist.") }}
+@end
+</div>
+
+<div flex-x center menu-title>
+  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("offline")) }} </div>
+  <space></space>
+  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+</div>
+<!-- BURADA FARKLI BIR OLAY OLACAK -->
+<div hide-onlines flex-y $add="{{$$GROUP}}.$member." $rendex="Member.Item">
+@foreach($Base.get($$GROUP+".$member",{}); $key ;$user)
+  @if($user['id'] != $Base.get($$GROUP+".>founder.id"))
+    {{ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }}
+  @end
+@end
+</div>

@@ -1,0 +1,12 @@
+body[page="group"] [hide-page-group],
+body[page="user"] [hide-page-user],
+body[page="main"] [hide-page-main],
+body[page="static"] [hide-page-static],
+body[page="static"][user="1"] [hide-page-static-and-user-1]{
+  display:none;
+}
+
+
+body[page="main"][user="1"] [hide-page-main-and-user-1]{
+  display: none;
+}

@@ -1,0 +1,1550 @@
+<script src="//hasandelibas.github.io/documenter/documenter.js"></script>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<header body-class="show-menu theme-dark">
+  <div title="">📦 topluyo.com/!api</div>
+  <div class="space"></div>
+  USER-KEY:
+  <input type="password" id="user-api-key">
+<style>
+  body{
+    --primary:#F2B233;
+    --primary-text:#1A1508;
+    font-size:15px;
+    font-family:"Ubuntu Mono", monospace!important;
+  }
+  h1,h2,h3{
+    display:flex;
+  }
+  input,textarea,[response]{
+    font-size:14px!important;
+    border-radius:6px!important;
+    xbackground:#23241f!important;
+    box-shadow:none!important;
+  }
+  api{
+    position:relative;
+    font-size:.8em;
+    max-height:40vh;
+    grid-template-rows: 1fr;
+  }
+  
+  [button]{
+    user-select:none;
+    font-size:14px!important;
+    border-radius:6px!important;
+  }
+
+  [copy]{
+    position:absolute;
+    right:.5em;
+    top:.5em;
+    z-index:99;
+  }
+  [response]{
+    background: #8882;
+    box-shadow: inset 0px 0px 0px 2px #8882;
+    opacity: .8;
+    padding: 0.5em;
+    height: 100%;
+    resize: none;
+    margin:0;
+    overflow:auto;
+  }
+  [password]{
+    text-security: circle;
+    -moz-text-security: circle;
+    -webkit-text-security: circle;
+  }
+</style>
+
+
+<script>
+  documenter.on("click","[code=curl]",function(){
+    let root = this.parent.parent.parent
+    let url  = "https://"+ location.hostname + $("[url]",root).value
+    let body = $("[body]",root).value
+    let responseDiv = $("[response]",root)
+    const auth = $("#user-api-key").value;
+
+responseDiv.innerHTML =   `curl $'${url}' \\
+  -H 'Authorization: Bearer <span password> ${auth}</span> '  \\
+  -H 'Content-Type: application/json' \\
+  --data '${body}'
+`
+    
+  });
+  documenter.on("click","[request]",function(){
+    let root = this.parent.parent.parent
+    let url  = $("[url]",root).value
+    let body = $("[body]",root).value
+    let responseDiv = $("[response]",root)
+    const auth = $("#user-api-key").value;
+
+    
+    const start = performance.now();
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + auth
+      },
+      body: body,
+    })
+    .then(res => res.text())
+    .then(e=>{
+      this.prev.innerHTML = "<b style='float:right;opacity:.8;'>"+(performance.now()-start).toFixed(1)+" ms</b>"
+      //responseDiv.innerText = e
+      responseDiv.innerHTML = JSON.stringify( JSON.parse(e), "\n", 2 ).split("<").join("&lt;")
+    })
+    .catch(console.error);
+  });
+
+    
+  function CopyToClipboard(text) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        console.log("Text copied to clipboard successfully!");
+      }).catch(err => {
+        console.error("Failed to copy text: ", err);
+      });
+    } else {
+      // Fallback for older browsers
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";  // Prevent scrolling to bottom
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+
+      try {
+        document.execCommand("copy");
+        console.log("Text copied using fallback method.");
+      } catch (err) {
+        console.error("Fallback copy failed: ", err);
+      }
+
+      document.body.removeChild(textarea);
+    }
+  }
+
+
+  documenter.on("click","[copy]",function(){
+    let code = documenter.render($("[response]",this.parent).outerHTML)
+    $$("[password]",code).map(e=>e.removeAttribute('password'))
+    
+    CopyToClipboard(code.innerText)
+    documenter.message("Copied!");
+  })
+
+  documenter.on("ready",function(){
+    document.body.setAttribute("spellcheck", "false");
+  })
+
+
+  documenter.on("click","[button=test]",function(){
+    let apiDiv = this.parent.next
+    
+    if(apiDiv.tagName == "API") {
+      let codeDiv = this.parent.next.next 
+      if(codeDiv.style.display=="none"){
+        codeDiv.style.display=null
+        apiDiv.style.display="none"
+      }else{
+        codeDiv.style.display="none"
+        apiDiv.style.display=null
+      }
+      return
+    }
+
+    let codeDiv = this.parent.next 
+
+    console.log(codeDiv.innerText)
+
+    let code = codeDiv.innerText.split("\n")
+    let urlCode = code.splice(0,1)[0]
+    let bodyCode = code.join("\n").trim()
+    
+let html = `
+
+<api grid-2 gap>
+  <div flex-y gap>
+    <input url value="${urlCode}">
+    <textarea body style="height:auto;resize:none;">${bodyCode}</textarea>
+    <div flex-x center gap>
+      <div button code="curl">cURL</div>
+      <space></space>
+      <div button request>Run</div>
+    </div>
+  </div>
+  <div copy button>Copy</div>
+  <pre response></pre>
+</api>
+
+
+` 
+    html = documenter.render(html)
+    codeDiv.parent.insertBefore(html, codeDiv)
+
+    setAutoHeight($("textarea",html))
+
+    codeDiv.style.display="none"
+
+  })
+
+  function setAutoHeight(textarea) {
+    // Reset the height so that shrinking works properly
+    textarea.style.height = 'auto';
+    
+    // Set the height to match the scroll height
+    textarea.style.height = `${textarea.scrollHeight}px`;
+  }
+</script>
+
+
+
+</header>
+
+
+# Abuse
+## abuse/market<space></space><div button='test'>Test</div>
+Report Market App
+```
+/!api/abuse/market
+{
+  "app_id":659,
+  "reason_text":"This is not legal"
+}
+```
+# Badge
+## badge/add<space></space><div button='test'>Test</div>
+Add new badge into group
+```
+/!api/badge/add
+{
+  "group_id":1,
+  "name": "Arda Güler",
+  "nick": "arda",
+  "description": "WC 2026 Etkinliğinde en çok yazan",
+  "image": "",
+  "level": "1/5"
+}
+```
+## badge/all<space></space><div button='test'>Test</div>
+Return all badges, for first time
+```
+/!api/badge/all
+{}
+```
+## badge/give<space></space><div button='test'>Test</div>
+Give badge to user by badge_id and user_id
+```
+/!api/badge/give
+{
+  "badge_id":X,
+  "user_id":Y
+}
+```
+## badge/list<space></space><div button='test'>Test</div>
+List of group badges by group_id
+```
+/!api/badge/list
+{
+  "group_id": 1,
+}
+```
+## badge/list<space></space><div button='test'>Test</div>
+List of group badges by group_nick
+```
+/!api/badge/list
+{
+  "group_nick": "Destek"
+}
+```
+# Channel
+## channel/add<space></space><div button='test'>Test</div>
+Create a new channel in group
+```
+/!api/channel/add
+{
+  "group_id": 1,
+  "nick": "new-channel",
+  "title": "New Channel",
+  "description": "This channel is for example",
+  "type": 1,
+  "data": "",
+  "read_role_ids" : "-1,0",
+  "write_role_ids": "0",
+  "control_role_ids": "",
+  "read_plus_user_ids": "",
+  "read_minus_user_ids": "",
+  "write_plus_user_ids": "",
+  "write_minus_user_ids": "",
+  "control_plus_user_ids": "",
+  "control_minus_user_ids": ""
+}
+```
+## channel/del<space></space><div button='test'>Test</div>
+Delete channel from channel_id
+```
+/!api/channel/del
+{
+  "channel_id": 1
+}
+```
+## channel/detail<space></space><div button='test'>Test</div>
+Return (plus|minus)_(read|write|control)_users
+```
+/!api/channel/detail
+{
+  "channel_id": 936
+}
+```
+## channel/get<space></space><div button='test'>Test</div>
+Returns channel info from channel_id
+```
+/!api/channel/get
+{
+  "channel_id": 6236
+}
+```
+## channel/list<space></space><div button='test'>Test</div>
+Returns can readable channels in group
+```
+/!api/channel/list
+{ "group_id": 1 }
+```
+## channel/options/set<space></space><div button='test'>Test</div>
+Change channel options
+```
+/!api/channel/options/set
+{
+  "channel_id": 1,
+  "add_read_plus_user_id" ?: 76,
+  "del_read_plus_user_id" ?: 76,
+  "add_read_minus_user_id" ?: 76,
+  "del_read_minus_user_id" ?: 76,
+  "add_write_plus_user_id" ?: 76,
+  "del_write_plus_user_id" ?: 76,
+  "add_write_minus_user_id" ?: 76,
+  "del_write_minus_user_id" ?: 76,
+  "add_control_plus_user_id" ?: 76,
+  "del_control_plus_user_id" ?: 76,
+  "add_control_minus_user_id" ?: 76,
+  "del_control_minus_user_id" ?: 76,
+}
+```
+## channel/set<space></space><div button='test'>Test</div>
+Create a new channel in group
+```
+/!api/channel/set
+{
+  "channel_id": 1,
+  "nick": "edited-channel",
+  "title": "Edited Channel",
+  "description": "This channel is edited",
+  "type": 1,
+  "data": "",
+  "read_role_ids" : "-1,0",
+  "write_role_ids": "0",
+  "control_role_ids": "",
+  "read_plus_user_ids": "",
+  "read_minus_user_ids": "",
+  "write_plus_user_ids": "",
+  "write_minus_user_ids": "",
+  "control_plus_user_ids": "",
+  "control_minus_user_ids": ""
+}
+```
+## channel/show<space></space><div button='test'>Test</div>
+Show channel by channel_id
+```
+/!api/channel/show
+{
+  "group_nick": "TFF",
+  "channel_nick": "topluyo-super-ligi"
+}
+```
+## channel/show/info<space></space><div button='test'>Test</div>
+Show channel by group_nick and channel_nick
+```
+/!api/channel/show/info
+{
+  "group_nick": "TFF",
+  "channel_nick": "topluyo-super-ligi"
+}
+```
+## channel/show/info<space></space><div button='test'>Test</div>
+Show channel by channel_id
+```
+/!api/channel/show/info
+{
+  "channel_id": 17
+}
+```
+## channel/sort<space></space><div button='test'>Test</div>
+Change channel orders by id
+```
+/!api/channel/sort
+{
+  "group_id": 1,
+  "channel_ids": "1627,938,1576,629,586,927,778,713,226,466,349,209,47,1542"
+}
+```
+# Crew
+## crew/add<space></space><div button='test'>Test</div>
+Create new crew in group
+```
+/!api/crew/add
+{
+  "group_id": 1,
+  "name": "Programmer",
+  "color": "#00CC00",
+  "image": ""
+}
+```
+## crew/del<space></space><div button='test'>Test</div>
+Delete crew from crew_id
+```
+/!api/crew/del
+{
+  "crew_id": 220
+}
+```
+## crew/get<space></space><div button='test'>Test</div>
+Return crew from crew_id
+```
+/!api/crew/get
+{
+  "crew_id": 1
+}
+```
+## crew/join<space></space><div button='test'>Test</div>
+Join into Crew by crew_id
+```
+/!api/crew/join
+{
+  "crew_id": 1
+}
+```
+## crew/leave<space></space><div button='test'>Test</div>
+Leave into Crew by crew_id
+```
+/!api/crew/leave
+{
+  "crew_id": 1
+}
+```
+## crew/list<space></space><div button='test'>Test</div>
+Return crews by group_id
+```
+/!api/crew/list
+{
+  "group_id": 1
+}
+```
+## crew/set<space></space><div button='test'>Test</div>
+Change crew with crew_id
+```
+/!api/crew/set
+{
+  "crew_id": 220,
+  "name": "Programmer",
+  "color": "#00CC00",
+  "image": ""
+}
+```
+## crew/sort<space></space><div button='test'>Test</div>
+Change crew orders by number
+```
+/!api/crew/sort
+{
+  "group_id": 1,
+  "crew_ids": "2,3,22,23,21,19,20"
+}
+```
+# Favorite
+## favorite/list<space></space><div button='test'>Test</div>
+Return favorite channels logined user
+```
+/!api/favorite/list
+{}
+```
+## favorite/toggle<space></space><div button='test'>Test</div>
+Toggle channel in my favorite list by channel_id
+```
+/!api/favorite/toggle
+{
+  "channel_id": 1
+}
+```
+# Friend
+## friend/add<space></space><div button='test'>Test</div>
+Add friend or accept friend request by user_id
+```
+/!api/friend/add
+{
+  "user_id": 1
+}
+```
+## friend/del<space></space><div button='test'>Test</div>
+Remove friend by user_id
+```
+/!api/friend/del
+{
+  "user_id": 1
+}
+```
+## friend/status<space></space><div button='test'>Test</div>
+Add friend or accept friend request by user_id
+```
+/!api/friend/status
+{
+  "user_id": 1
+}
+```
+# Group
+## group/add<space></space><div button='test'>Test</div>
+Create a new group
+```
+/!api/group/add
+{
+  "name": "Sunucu Adı",
+  "description": "we ❤️ topluyo"
+}
+```
+## group/del<space></space><div button='test'>Test</div>
+Delete all data from group
+```
+/!api/group/del
+{
+  "group_id": 2189
+}
+```
+## group/founder<space></space><div button='test'>Test</div>
+Returns group grounder user
+```
+/!api/group/founder
+{
+  "group_id": 1
+}
+```
+## group/get<space></space><div button='test'>Test</div>
+Returns groups public info from id
+```
+/!api/group/get
+{ "id": 1 }
+```
+## group/get<space></space><div button='test'>Test</div>
+Returns groups public info from nick
+```
+/!api/group/get
+{ "nick": "Destek" }
+```
+## group/join<space></space><div button='test'>Test</div>
+Sending a request for join group by group_id
+```
+/!api/group/join
+{
+  "group_id": 1
+}
+```
+## group/joinlist<space></space><div button='test'>Test</div>
+Returns group joinlist by group_id
+```
+/!api/group/joinlist
+{
+  "group_id": 3
+}
+```
+## group/leave<space></space><div button='test'>Test</div>
+Leave group by group_id
+```
+/!api/group/leave
+{
+  "group_id": 1
+}
+```
+## group/list<space></space><div button='test'>Test</div>
+Returns current user groups
+```
+/!api/group/list
+{}
+```
+## group/online<space></space><div button='test'>Test</div>
+Returns online user_ids by group_id
+```
+/!api/group/online
+{
+  "group_id": 1
+}
+```
+## group/popular<space></space><div button='test'>Test</div>
+Returns popular groups
+```
+/!api/group/popular
+{}
+```
+## group/set<space></space><div button='test'>Test</div>
+
+```
+/!api/group/set
+{}
+```
+## group/set/home<space></space><div button='test'>Test</div>
+Change home page by group_id
+```
+/!api/group/set/home
+{
+  "group_id": 99,
+  "home": "Hello this is home page content"
+}
+```
+## group/set/permissions<space></space><div button='test'>Test</div>
+Set group permissions and options by group_id
+```
+/!api/group/set/permissions
+{
+  "group_id": 99,
+  "discover_me": 1,
+  "everyone_member": 1,
+  "abuse_filter": 1,
+  "enable_ads": 1
+}
+```
+## group/set/profile<space></space><div button='test'>Test</div>
+Set group profile by group_id
+```
+/!api/group/set/profile
+{
+  "group_id": 1,
+  "name": "Group Name",
+  "image": "https://cdn.topluyo.com/group/XXXXXXXXXXX",
+  "description:" "We ❤️ topluyo"
+}
+```
+## group/set/socials<space></space><div button='test'>Test</div>
+Set social accounts group by group_id
+```
+/!api/group/set/socials
+{
+  "social_instagram" : "nick",
+  "social_x" : "nick",
+  "social_youtube" : "nick",
+  "social_tiktok" : "nick",
+  "social_kick" : "nick",
+  "social_twitch" : "nick",
+  "social_github" : "nick",
+  "social_steam" : "url",
+  "social_linkedin" : "url",
+  "social_website" : "url"
+}
+```
+## group/sort<space></space><div button='test'>Test</div>
+Change group orders by id
+```
+/!api/group/sort
+{
+  "group_ids": "1627,938,1576,629,586,927,778,713,226,466,349,209,47,1542"
+}
+```
+# Market
+## market/api/get<space></space><div button='test'>Test</div>
+Returns current app key
+```
+/!api/market/api/get
+{
+  "app_id":99
+}
+```
+## market/api/reset<space></space><div button='test'>Test</div>
+
+```
+/!api/market/api/reset
+{}
+```
+## market/add<space></space><div button='test'>Test</div>
+Create a new app
+```
+/!api/market/add
+{
+  "name"   : "",
+  "app_type_id"   : "1",
+  "description"   : ""
+}
+```
+## market/app/install<space></space><div button='test'>Test</div>
+Install app to group
+```
+/!api/market/app/install
+{
+  "app_id": 20,
+  "group_id": 999
+}
+```
+## market/comment/add<space></space><div button='test'>Test</div>
+Create a comment by app_id
+```
+/!api/market/comment/add
+{
+  "app_id": 20,
+  "rate": 5,
+  "text": "Çok güzel bir uygulama"
+}
+```
+## market/comment/list<space></space><div button='test'>Test</div>
+List Market comments by app_id
+```
+/!api/market/comment/list
+{
+  "app_id": 20
+}
+```
+## market/get<space></space><div button='test'>Test</div>
+Returns app by id
+```
+/!api/market/get
+{
+  "app_id": 20
+}
+```
+## market/hide<space></space><div button='test'>Test</div>
+Hide-Delete app in my Market Place
+```
+/!api/market/hide
+{
+  "app_id": 8
+}
+```
+## market/library/add<space></space><div button='test'>Test</div>
+Add app into library
+```
+/!api/market/library/add
+{
+  "app_id": 20
+}
+```
+## market/library/del<space></space><div button='test'>Test</div>
+[TEST] Remove application from library.
+```
+/!api/market/library/del
+{
+  "app_id": 20
+}
+```
+## market/library/list<space></space><div button='test'>Test</div>
+Return my application library
+```
+/!api/market/library/list
+{}
+```
+## market/list<space></space><div button='test'>Test</div>
+Returns market items
+```
+/!api/market/list
+{
+  "app_type_ids" : "1,4",
+  "publisher_id" : 6809,
+  "search" : "Siber",
+  "verified": 1,
+  "limit" : 1
+}
+```
+## market/myapps<space></space><div button='test'>Test</div>
+Returns current user apps
+```
+/!api/market/myapps
+{}
+```
+## market/publisher/get<space></space><div button='test'>Test</div>
+Return publisher from id
+```
+/!api/market/publisher/get
+{
+  "publisher_id": 1
+}
+```
+## market/revision/get<space></space><div button='test'>Test</div>
+Get last revision by app_id
+```
+/!api/market/revision/get
+{
+  "app_id": 9999
+}
+```
+## market/revision/publish<space></space><div button='test'>Test</div>
+Send publish last revision
+```
+/!api/market/revision/publish
+{
+  "app_id": 999
+}
+```
+## market/revision/set/content<space></space><div button='test'>Test</div>
+Set revision to app
+```
+/!api/market/revision/set/content
+{
+  "app_id": 9999,
+  "name"   : ""
+  "description"   : ""
+  "image"   : "https://cdn.topluyo.com/app/icon/...."
+  "icon"   : "https://cdn.topluyo.com/app/icon/...."
+}
+```
+## market/revision/set/detail<space></space><div button='test'>Test</div>
+Set revision to app
+```
+/!api/market/revision/set/detail
+{
+  "app_id": 9999,
+  "link"    : "https://xxxxx"
+  "css"     : "body{filter:grayscale(1)}"
+  "webhook" : "https://xxxxxxxxxx"
+  "app_type_id"   : 1
+}
+```
+# Member
+## member/get<space></space><div button='test'>Test</div>
+Return member by user_id
+```
+/!api/member/get
+{
+  "group_id": 1,
+  "user_id": 1
+}
+```
+## member/get<space></space><div button='test'>Test</div>
+Return member by nick name
+```
+/!api/member/get
+{
+  "group_id": 1,
+  "user_nick": "hasandelibas"
+}
+```
+## member/info<space></space><div button='test'>Test</div>
+Returns current user membership info
+```
+/!api/member/info
+{
+  "group_id":1
+}
+```
+## member/kick<space></space><div button='test'>Test</div>
+Kick member from group
+```
+/!api/member/kick
+{
+  "group_id": 1,
+  "user_id" : 
+}
+```
+## member/list<space></space><div button='test'>Test</div>
+Returns group members
+```
+/!api/member/list
+{
+  "group_id": 1
+}
+```
+## member/role/set<space></space><div button='test'>Test</div>
+Set roles by group_id and user_id
+```
+/!api/member/role/set
+{
+  "group_id": 1,
+  "user_id": 1,
+  "role_ids": "1,2,4"
+}
+```
+## member/waiter/accept<space></space><div button='test'>Test</div>
+Accept user to group
+```
+/!api/member/waiter/accept
+{
+  "group_id": 9,
+  "user_id" : 18
+}
+```
+## member/waiter/reject<space></space><div button='test'>Test</div>
+Reject member from join list by user_id
+```
+/!api/member/waiter/reject
+{
+  "group_id": 9,
+  "user_id" : 18
+}
+```
+# Message
+## message/get<space></space><div button='test'>Test</div>
+Returns messages
+```
+/!api/message/get
+{
+  "user_id": 1
+}
+```
+## message/get/user<space></space><div button='test'>Test</div>
+Get messages from user
+```
+/!api/message/get/user
+{
+  "user_id": 1
+}
+```
+## message/list/user<space></space><div button='test'>Test</div>
+Returns list of user messages
+```
+/!api/message/list/user
+{}
+```
+## message/read<space></space><div button='test'>Test</div>
+Returns messages
+```
+/!api/message/read
+{
+  "user_id": 1
+}
+```
+## message/send<space></space><div button='test'>Test</div>
+Send message
+```
+/!api/message/send
+{
+  "user_id" : 5,
+  "message" : "Hello !"
+}
+```
+# Notification
+## notification/get/push/key<space></space><div button='test'>Test</div>
+Get public vapid key for Push Notification
+```
+/!api/notification/get/push/key
+{}
+```
+## notification/list<space></space><div button='test'>Test</div>
+Get last notifications
+```
+/!api/notification/list
+{}
+```
+## notification/read<space></space><div button='test'>Test</div>
+Read notificiation by id
+```
+/!api/notification/read
+{
+  "id" : 40000
+}
+```
+## notification/read/all<space></space><div button='test'>Test</div>
+Read All Notification
+```
+/!api/notification/read/all
+{
+  "type":0
+}
+```
+## notification/set/push/endpoint<space></space><div button='test'>Test</div>
+Set endpoint for Push Notification.
+```
+/!api/notification/set/push/endpoint
+Format must be, [endpoint];;[keys.p256dh];;[keys.auth]
+```
+## notification/set/push/endpoint<space></space><div button='test'>Test</div>
+{
+```
+/!api/notification/set/push/endpoint
+"endpoint": ""
+```
+## notification/set/push/endpoint<space></space><div button='test'>Test</div>
+}
+```
+/!api/notification/set/push/endpoint
+{}
+```
+# Park
+## park/del<space></space><div button='test'>Test</div>
+List data by channel_id, key
+```
+/!api/park/del
+{
+  "channel_id": 21688,
+  "key": "*"
+}
+```
+## park/del<space></space><div button='test'>Test</div>
+List data by channel_id, key
+```
+/!api/park/del
+{
+  "channel_id": 21688,
+  "key": "team"
+}
+```
+## park/list<space></space><div button='test'>Test</div>
+List data by channel_id, key
+```
+/!api/park/list
+{
+  "channel_id": 21688,
+  "key": "*"
+}
+```
+## park/list<space></space><div button='test'>Test</div>
+List data by channel_id, key
+```
+/!api/park/list
+{
+  "channel_id": 21688,
+  "key": "team"
+}
+```
+## park/set<space></space><div button='test'>Test</div>
+Add a data to park by channel_id, key, value
+```
+/!api/park/set
+{
+  "channel_id": 21688,
+  "key": "team",
+  "val": "GEN"
+}
+```
+# Pass
+## pass/get<space></space><div button='test'>Test</div>
+Get a new pass for app. Returns "pass_code" for pass/use
+```
+/!api/pass/get
+{}
+```
+## pass/use<space></space><div button='test'>Test</div>
+Use "pass_code" for getting user {id,nick,name,image} properties
+```
+/!api/pass/use
+{
+  "pass_code": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF"
+}
+```
+# Permission
+## permission/channel<space></space><div button='test'>Test</div>
+Returns current user power on channel
+```
+/!api/permission/channel
+{ "channel_id": 1, "user_id": 1 }
+```
+## permission/power<space></space><div button='test'>Test</div>
+Returns users power on group
+```
+/!api/permission/power
+{ "group_id":1, "user_id":1 }
+```
+# Post
+## post/add<space></space><div button='test'>Test</div>
+Add a post by channel_id
+```
+/!api/post/add
+{
+  "channel_id": 7654,
+  "code":"",
+  "text": "Selam millet =)"
+}
+```
+## post/add<space></space><div button='test'>Test</div>
+Add a post in channel
+```
+/!api/post/add
+{
+  "group_nick": "Destek",
+  "channel_nick": "chat",
+  "code: "",
+  "text": "Selam Millet!"
+}
+```
+## post/bumote<space></space><div button='test'>Test</div>
+Add a bumote by post_id
+```
+/!api/post/bumote
+{
+  "post_id": 7654,
+  "code":"",
+}
+```
+## post/del<space></space><div button='test'>Test</div>
+Remove post by post_id
+```
+/!api/post/del
+{
+  "post_id": 2124 
+}
+```
+## post/get<space></space><div button='test'>Test</div>
+Return post by post_id
+```
+/!api/post/get
+{
+  "post_id": 19777
+}
+```
+## post/list<space></space><div button='test'>Test</div>
+Returns post in channel
+```
+/!api/post/list
+{
+  "channel_id": 17,
+  "after": 0,
+  "before": 999999999 
+}
+```
+## post/list<space></space><div button='test'>Test</div>
+Returns post in channel
+```
+/!api/post/list
+{
+  "group_nick": "Kurumsal",
+  "channel_nick": "guncellemeler",
+  "after": 0,
+  "before": 999999999 
+}
+```
+## post/set<space></space><div button='test'>Test</div>
+Change post by post_id
+```
+/!api/post/set
+{
+  "post_id": 40076,
+  "text": "Naber millet"
+}
+```
+## post/set<space></space><div button='test'>Test</div>
+
+```
+/!api/post/set
+Change post by channel_id, code
+```
+## post/set<space></space><div button='test'>Test</div>
+{
+```
+/!api/post/set
+"channel_id": 9999,
+```
+## post/set<space></space><div button='test'>Test</div>
+"code": "XXXXXXXXX",
+```
+/!api/post/set
+"text": "Naber millet"
+```
+## post/set<space></space><div button='test'>Test</div>
+}
+```
+/!api/post/set
+{}
+```
+# Public
+## public/search<space></space><div button='test'>Test</div>
+Search user or group by nick or name
+```
+/!api/public/search
+{
+  "text": "delibas"
+}
+```
+## public/usernickavailable<space></space><div button='test'>Test</div>
+Returns 1 or 0 if nick name is available
+```
+/!api/public/usernickavailable
+{
+  "nick": "delibas"
+}
+```
+# Role
+## role/add<space></space><div button='test'>Test</div>
+Create a new role in group
+```
+/!api/role/add
+{
+  "group_id"     : 1,
+  "name"         : "Role Name",
+  "color"        : "#F2B233",
+  "power_group"  : 0,
+  "power_role"   : 0,
+  "power_channel": 0,
+  "power_post"   : 0,
+  "power_member" : 0,
+  "power_room"   : 0,
+  "power_team"   : 0,
+  "power_mention": 0
+}
+```
+## role/del<space></space><div button='test'>Test</div>
+Delete role, from id
+```
+/!api/role/del
+{
+  "role_id": 2087
+}
+```
+## role/get<space></space><div button='test'>Test</div>
+Returns role info
+```
+/!api/role/get
+{ "role_id": 2 }
+```
+## role/list<space></space><div button='test'>Test</div>
+Returns group roles
+```
+/!api/role/list
+{ "group_id": 1 }
+```
+## role/set<space></space><div button='test'>Test</div>
+Set role properties from role_id
+```
+/!api/role/set
+{
+  "role_id"      : 1,
+  "name"         : "Role Name",
+  "color"        : "#F2B233",
+  "power_group"  : 0,
+  "power_role"   : 0,
+  "power_channel": 0,
+  "power_post"   : 0,
+  "power_member" : 0,
+  "power_room"   : 0,
+  "power_team"   : 0,
+  "power_mention": 0
+}
+```
+## role/sort<space></space><div button='test'>Test</div>
+Change role orders by number
+```
+/!api/role/sort
+{
+  "group_id": 1,
+  "role_ids": "1627,938,1576,629,586,927,778,713,226,466,349,209,47,1542"
+}
+```
+# Team
+## team/list<space></space><div button='test'>Test</div>
+Returns group teams by group_id
+```
+/!api/team/list
+{
+  "group_id": 1
+}
+```
+# Test
+## test/ip<space></space><div button='test'>Test</div>
+Returns current user remote ip address
+```
+/!api/test/ip
+{}
+```
+## test/time<space></space><div button='test'>Test</div>
+Returns current server time
+```
+/!api/test/time
+{}
+```
+# Turbo
+## turbo/history/list<space></space><div button='test'>Test</div>
+Get last turbo transfer history
+```
+/!api/turbo/history/list
+{
+  "limit" : 10,
+  "offset": 0
+}
+```
+## turbo/transfer<space></space><div button='test'>Test</div>
+Transfer turbo to user_id
+```
+/!api/turbo/transfer
+{
+  "user_id": 2,
+  "quantity": 0.01,
+  "message": "happy birthday"
+}
+```
+# User
+## user/2fa/get<space></space><div button='test'>Test</div>
+Returns 2fa code before verified
+```
+/!api/user/2fa/get
+{}
+```
+## user/2fa/verify<space></space><div button='test'>Test</div>
+Verify 2fa code
+```
+/!api/user/2fa/verify
+{
+  "code": "123456"
+}
+```
+## user/auth<space></space><div button='test'>Test</div>
+Login or register user
+```
+/!api/user/auth
+{
+  "email" : "test@example.com",
+  "pass"  : "12345678"
+}
+```
+## user/block<space></space><div button='test'>Test</div>
+Block user from by user_id
+```
+/!api/user/block
+{
+  "user_id": 1712
+}
+```
+## user/blocked/users<space></space><div button='test'>Test</div>
+Return current user blocked users
+```
+/!api/user/blocked/users
+{}
+```
+## user/devices<space></space><div button='test'>Test</div>
+Returns current user devices
+```
+/!api/user/devices
+{}
+```
+## user/friends<space></space><div button='test'>Test</div>
+Returns user friends by logined user
+```
+/!api/user/friends
+{}
+```
+## user/groups<space></space><div button='test'>Test</div>
+Returns groups current user owned
+```
+/!api/user/groups
+{}
+```
+## user/groups<space></space><div button='test'>Test</div>
+Returns groups by owner id
+```
+/!api/user/groups
+{
+  "owner_id": 1
+}
+```
+## user/id<space></space><div button='test'>Test</div>
+Returns current user id
+```
+/!api/user/id
+{}
+```
+## user/info<space></space><div button='test'>Test</div>
+Returns current user private info
+```
+/!api/user/info
+{}
+```
+## user/info<space></space><div button='test'>Test</div>
+Return public user info from id
+```
+/!api/user/info
+{ "id": 1 }
+```
+## user/info<space></space><div button='test'>Test</div>
+Return public user info from nick
+```
+/!api/user/info
+{ "nick": "delibas" }
+```
+## user/lang/set<space></space><div button='test'>Test</div>
+Set user language, lang must be
+```
+/!api/user/lang/set
+{
+  "lang": "az"
+}
+```
+## user/list<space></space><div button='test'>Test</div>
+List users by user_ids, max is 100
+```
+/!api/user/list
+{
+  "user_ids": "1,2"
+}
+```
+## user/login<space></space><div button='test'>Test</div>
+Login user and send client key
+```
+/!api/user/login
+{
+  "email" : "test@example.com",
+  "pass"  : "12345678"
+}
+```
+## user/logout<space></space><div button='test'>Test</div>
+Logout current user
+```
+/!api/user/logout
+{}
+```
+## user/logout<space></space><div button='test'>Test</div>
+Logout from token
+```
+/!api/user/logout
+{
+  "token": "XXXXXXXXXXXXXXXXXXXXXXX"
+}
+```
+## user/logout<space></space><div button='test'>Test</div>
+Logout by other devices
+```
+/!api/user/logout
+{
+  "other": "XXXXXXXXXXXXXXXXXXXXXXX"
+}
+```
+## user/notification/info<space></space><div button='test'>Test</div>
+Get Notification Status
+```
+/!api/user/notification/info
+{}
+```
+## user/notification/set<space></space><div button='test'>Test</div>
+Set user notification types.
+```
+/!api/user/notification/set
+{
+  "mention": 1,
+  "friendship": 1,
+  "news": 1,
+  "turbo": 1,
+  "message": 1
+}
+```
+## user/pass<space></space><div button='test'>Test</div>
+Pass user with code. That code sending with email.
+```
+/!api/user/pass
+{
+  "code":"xxxxxxxxxxxx"
+}
+```
+## user/qr/get<space></space><div button='test'>Test</div>
+Get qr for login
+```
+/!api/user/qr/get
+{
+  "private_key":"XXXXXXXXXXXXXXXXXXXX"
+}
+```
+## user/qr/set<space></space><div button='test'>Test</div>
+Login with QR code
+```
+/!api/user/qr/set
+{
+  "public_key":"XXXXXXXXXXXXXXXXXXXX"
+}
+```
+## user/register<space></space><div button='test'>Test</div>
+Register a new user
+```
+/!api/user/register
+{
+  "email" : "test@gmail.com",
+  "pass"  : "12345678.",
+}
+```
+## user/register/verify<space></space><div button='test'>Test</div>
+Verify registered user
+```
+/!api/user/register/verify
+{
+  "code": "verifyXXXXXXXXXXXXX"
+}
+```
+## user/set/privacy<space></space><div button='test'>Test</div>
+Set current user privacy settings
+```
+/!api/user/set/privacy
+{
+  "everyone_call": 0,
+  "everyone_message": 0
+}
+```
+## user/set/profile<space></space><div button='test'>Test</div>
+Set profile by logined user
+```
+/!api/user/set/profile
+{
+  "image": "",
+  "name": "Hasan Delibaş",
+  "nick": "delibas",
+  "about_me": "I am developer in topluyo"
+}
+```
+## user/set/slide<space></space><div button='test'>Test</div>
+Set social account by logined user
+```
+/!api/user/set/slide
+{
+  "app_id" : 762
+}
+```
+## user/set/socials<space></space><div button='test'>Test</div>
+Set social account by logined user
+```
+/!api/user/set/socials
+{
+  "social_instagram" : "nick",
+  "social_x" : "nick",
+  "social_youtube" : "nick",
+  "social_tiktok" : "nick",
+  "social_kick" : "nick",
+  "social_twitch" : "nick",
+  "social_github" : "nick",
+  
+  "social_steam" : "url",
+  "social_linkedin" : "url,
+  "social_website" : "url"
+}
+```
+## user/unblock<space></space><div button='test'>Test</div>
+Unblock user by user_id
+```
+/!api/user/unblock
+{
+  "user_id": 1
+}
+```
+## user/waiting/list<space></space><div button='test'>Test</div>
+{}
+```
+/!api/user/waiting/list
+{}
+```
+
+
+
+# /!apis  <space></space><div button="test">Test</div>
+```
+/!apis
+[{
+  "api": "/!api/test/ip"
+},{
+  "api": "/!api/user/id"
+},{
+  "api": "/!api/user/info"
+},{
+  "api": "/!api/group/list"
+},{
+  "api": "/!api/group/popular"
+},{
+  "api": "/!api/channel/list",
+  "data": {"group_id":1}
+},{
+  "api": "/!api/member/list",
+  "data": {"group_id":1}
+}]
+``` 
+
+
+
+<br><br><br>
+
+<div style="text-align:center;border-top:1px solid var(--light);padding:1em;opacity:.7;margin-top:1em;">Topluyo Ekibi =) </div>

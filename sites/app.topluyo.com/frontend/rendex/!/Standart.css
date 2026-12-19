@@ -1,0 +1,1123 @@
+[over]:hover{
+  background: var(--hover);
+  cursor: pointer;
+}
+[over]{
+  border-radius: var(--radius-sm);
+}
+
+
+[box] [grid-form] label{
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+}
+
+
+.single,[single]{
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.circle,[circle]{
+  background: var(--brand);
+  color: var(--brand-contrast);
+  aspect-ratio: 1;
+  height: 1.5em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100%;
+  font-weight: 800;
+}
+.circle:empty,[circle]:empty{
+  display: none;
+}
+
+[soft-button]{
+  background: var(--surface-2);
+  color: var(--front);
+  padding: .5em;
+  border-radius: var(--radius-sm);
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition: background .2s var(--ease), box-shadow .2s var(--ease);
+}
+[soft-button]:hover{
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+
+
+
+html,body{
+  overflow: hidden!important;
+  -webkit-font-smoothing: antialiased!important;
+  -moz-osx-font-smoothing: grayscale!important;
+  text-rendering: optimizeLegibility!important;
+}
+
+body{
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+
+
+*{box-sizing:border-box;}
+hide{ display: none; }
+html{
+  user-select:none;
+  -user-select: none;
+  -webkit-user-select: none; /* Chrome/Safari */        
+  -moz-user-select: none; /* Firefox */
+  -ms-user-select: none; /* IE10+ */
+  display: block;
+}
+
+
+body{
+  padding:0;
+  font-optical-sizing: auto;
+  letter-spacing: 0.1px;
+  overflow:hidden;
+  color-scheme: light;
+  color:var(--front);
+  background-color: var(--back);
+}
+
+
+
+/* ============================================================
+   TOPLUYO KRAFT - DESIGN SYSTEM
+   The smiley stays. The palette is warm and crafted:
+   amber brand on a paper-and-ink base, flat surfaces,
+   crisp hairlines, no rainbow gradients.
+   ============================================================ */
+:root{
+  /* brand */
+  --brand: #F2B233;
+  --brand-deep: #D99A1B;
+  --brand-soft: rgba(242, 178, 51, .14);
+  --brand-contrast: #1A1508;
+
+  /* compatibility alias */
+  --accent: var(--brand);
+
+  /* functional */
+  --success: #4CAF7D;
+  --warning: #E8A33D;
+  --danger: #E05D4B;
+
+  /* shape */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* motion */
+  --ease: cubic-bezier(.22,.8,.24,1);
+
+  /* elevation - flat, quiet shadows */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.22);
+  --shadow-md: 0 6px 20px rgba(0,0,0,.26);
+  --shadow-lg: 0 18px 50px rgba(0,0,0,.38);
+}
+
+:root.theme-light,:root.theme-light body {
+  color-scheme: light;
+  --bg: #F6F3EC;
+  --surface-1: #FFFFFF;
+  --surface-2: #FBF9F4;
+  --surface-3: #F1EDE4;
+  --border: rgba(26,24,21,.10);
+  --border-strong: rgba(26,24,21,.18);
+  --text: #1A1815;
+  --text-muted: rgba(26,24,21,.6);
+  --hover: rgba(26,24,21,.05);
+  --front: var(--text);
+  --back: var(--bg);
+  --back-opacity: rgba(246,243,236,.8);
+  --light: rgba(26,24,21,.06);
+}
+
+:root.theme-dark,:root.theme-dark body {
+  color-scheme: dark;
+  --bg: #131210;
+  --surface-1: #1A1815;
+  --surface-2: #211E1A;
+  --surface-3: #2A2621;
+  --border: rgba(244,240,230,.09);
+  --border-strong: rgba(244,240,230,.18);
+  --text: #F4F1EA;
+  --text-muted: rgba(244,241,234,.6);
+  --hover: rgba(244,240,230,.06);
+  --front: var(--text);
+  --back: var(--bg);
+  --back-opacity: rgba(19,18,16,.8);
+  --light: rgba(244,240,230,.07);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root{
+    
+  }
+}
+
+
+/* Transparent iframe background fix for ALL devices */
+iframe {
+  background: transparent !important;
+  color-scheme: inherit !important;
+}
+
+
+
+
+
+
+h1,h2,h3,h4,h5,h6{ margin:8px 0;margin-top:0; font-weight:800; letter-spacing:-.015em; }
+h1{font-size:1.3em;}
+h2{font-size:1.2em;}
+h3{font-size:1.1em;}
+b{ font-weight:400;}
+input,select,textarea{color:inherit;}
+a{
+  text-decoration:none;
+  color:inherit;
+}
+
+
+[button] svg,button svg,[icon-button] svg,.button svg{
+  width: 1.5em;
+  height: 1.5em;
+}
+
+
+hr{
+  height: 1px;
+  background: var(--border);
+  border: none;
+}
+
+[documenter-progress-element]{
+  x-display:none!important;
+}
+[documenter-modal]{
+  backdrop-filter: blur(6px)!important;
+  background: rgba(10,9,7,.5)!important;
+}
+[documenter-modal-content]{
+  box-shadow: var(--shadow-lg),0 0 0 1px var(--border)!important;
+  border-radius: var(--radius-lg)!important;
+  max-width:720px!important;
+}
+
+[mute],.mute,[muted],.muted{
+  font-size:0.75em;
+  opacity:0.75;
+}
+
+[header]{
+  font-size:0.75em;
+  opacity:0.9;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  font-weight: 800;
+}
+
+[bold],.bold{
+  font-weight: bold;
+}
+
+[image-3em]{
+  width: 3em;
+  height: 3em;
+  object-fit: cover;
+  border-radius: 3em;
+}
+[image-2em]{
+  width: 2em;
+  height: 2em;
+  object-fit: cover;
+  border-radius: 2em;
+}
+[image-1em]{
+  width: 1em;
+  height: 1em;
+  object-fit: cover;
+  border-radius: 2em;
+}
+
+[documenter-icon]{
+  display: flex;
+}
+
+.IS_APP [IS_APP_hide]{
+  display:none;
+}
+  
+:root{
+  --fix-width:20em;
+}
+[fix]{
+  display: grid;
+  gap:2em;
+  grid-template-columns: repeat(auto-fit, minmax(var(--fix-width), 1fr));
+}
+
+
+/* ============================================================
+   KRAFT COMPONENT PASS
+   body-prefixed selectors so the look survives any rebuild order
+   ============================================================ */
+
+/* ---- canvas & typography ---- */
+body ::selection{
+  background: var(--brand-soft);
+  color: var(--text);
+}
+body :focus-visible{
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+body ::placeholder{
+  color: var(--text-muted);
+  opacity: .8;
+}
+
+/* ---- buttons: flat amber, ink text ---- */
+body button,body .button,body [button]{
+  border-radius: var(--radius-sm);
+  background: var(--brand);
+  color: var(--brand-contrast);
+  font-weight: 700;
+  letter-spacing: .01em;
+  box-shadow: var(--shadow-sm);
+  transition: background .18s var(--ease), box-shadow .18s var(--ease), transform .12s var(--ease);
+}
+body button:hover,body .button:hover,body [button]:hover{
+  background: var(--brand-deep);
+  box-shadow: var(--shadow-md);
+}
+body button:active,body .button:active,body [button]:active{
+  transform: translateY(1px) scale(.99);
+}
+
+/* ---- inputs ---- */
+body input:not([type=checkbox]):not([type=radio]):not([switch]),
+body textarea, body select, body dropdown, body .input{
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  box-shadow: inset 0 0 0 1px var(--border);
+  border-radius: var(--radius-sm);
+  transition: box-shadow .2s var(--ease), background .2s var(--ease);
+}
+body input:not([type=checkbox]):not([type=radio]):not([switch]):focus,
+body textarea:focus, body select:focus, body dropdown:focus, body .input:focus{
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--brand), 0 0 0 3px var(--brand-soft);
+  opacity: 1;
+}
+
+/* post / message composers */
+body textarea[text-area-channel-id],
+body #hidden-post-send-text-area,
+body #hidden-message-send-text-area{
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent) !important;
+  box-shadow: inset 0 0 0 1px var(--border) !important;
+  border-radius: var(--radius-md) !important;
+}
+body textarea[text-area-channel-id]:focus,
+body #hidden-post-send-text-area:focus,
+body #hidden-message-send-text-area:focus{
+  box-shadow: inset 0 0 0 1px var(--brand), 0 0 0 3px var(--brand-soft) !important;
+}
+
+/* ---- chrome: header & footer ---- */
+body > header{
+  background: color-mix(in srgb, var(--back) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  border-bottom: 1px solid var(--border);
+}
+body > footer{
+  background: color-mix(in srgb, var(--back) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  border-top: 1px solid var(--border);
+}
+body [icon-button]{
+  transition: background .18s var(--ease), transform .18s var(--ease);
+}
+body [icon-button]:hover{
+  background: var(--hover);
+}
+
+/* ---- server rail ---- */
+body .groups .group{
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--border);
+  border-radius: var(--radius-md);
+  transition: border-radius .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease);
+}
+body .groups .group:hover{
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-sm);
+  transform: translateY(-1px);
+}
+body .groups .group:active{
+  transform: scale(.94);
+}
+
+/* ---- floating surfaces ---- */
+body [backdrop]{
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  background: var(--back-opacity);
+  box-shadow: 0 0 0 1px var(--border), var(--shadow-lg);
+}
+body [book]{
+  background: color-mix(in srgb, var(--surface-1) 90%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+body .context-menu{
+  background: color-mix(in srgb, var(--surface-1) 90%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: .4em 0;
+}
+body .context-menu-item{
+  border-radius: var(--radius-xs);
+  margin: 0 .35em;
+  padding: .55em .7em;
+  transition: background .15s var(--ease);
+}
+body .context-menu-item:hover{
+  background: var(--hover);
+  opacity: 1;
+}
+
+/* ---- tooltips ---- */
+body [tooltip-ui-up]{
+  background-color: color-mix(in srgb, var(--surface-3) 94%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--text);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md), inset 0 0 0 1px var(--border);
+  font-size: .8em;
+  font-weight: 600;
+  padding: .45em .85em;
+}
+body [tooltip-ui-up]:before{
+  background: var(--surface-3);
+}
+
+/* ---- modal ---- */
+body .topluyo-modal{
+  background: rgba(10,9,7,.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+body .topluyo-modal-container{
+  background: color-mix(in srgb, var(--surface-1) 94%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(20px) saturate(1.1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+body .topluyo-modal-header{
+  border-bottom: 1px solid var(--border);
+}
+body .topluyo-modal-title{
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+
+/* ---- badges ---- */
+body [badge],body [widget-badge]{
+  background: var(--brand);
+  color: var(--brand-contrast);
+  font-weight: 800;
+  box-shadow: 0 0 0 2px var(--back);
+}
+
+/* ---- scrollbar ---- */
+::-webkit-scrollbar{
+  width: .55em;
+  height: .55em;
+}
+::-webkit-scrollbar-track{
+  background: transparent;
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-thumb{
+  background: color-mix(in srgb, var(--front) 20%, transparent);
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  min-height: 25%;
+}
+::-webkit-scrollbar-thumb:hover{
+  background: var(--brand);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* ---- menus ---- */
+body [menu-title]{
+  letter-spacing: .08em;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+body [menu-link]{
+  border-radius: var(--radius-sm);
+}
+body [menu-item],body [menu-channel]{
+  border-radius: var(--radius-sm);
+}
+body [menu-item]:hover,body [menu-channel]:hover{
+  background: var(--hover);
+}
+
+/* ---- tab panel ---- */
+body [tab-menu]{
+  border-radius: var(--radius-sm);
+  transition: background .15s var(--ease);
+}
+body [tab-menu]:hover{
+  background: var(--hover);
+}
+body [tab-menu].active{
+  background: var(--brand);
+  color: var(--brand-contrast);
+  box-shadow: var(--shadow-sm);
+}
+body [tab-menu].active:hover{
+  background: var(--brand-deep);
+}
+
+/* ---- loading skeleton ---- */
+body .loading-box,
+body [loading-box]:not([loading-box=loading-box]),
+body [\$\$loading-box]:not([loading-box=loading-box]){
+  background: linear-gradient(to right, var(--light) 8%, color-mix(in srgb, var(--front) 8%, transparent) 38%, var(--light) 54%);
+  background-size: 500px 100%;
+  border-radius: var(--radius-xs);
+}
+
+/* ---- alerts ---- */
+body [documenter-alert]{
+  background: color-mix(in srgb, var(--surface-2) 94%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--border);
+  border-radius: var(--radius-md);
+}
+
+/* ---- title bar ---- */
+body .title-bar{
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--back) 60%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-weight: 700;
+}
+
+/* ---- explore cards ---- */
+body [explore-index-group]{
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--border);
+  background: var(--surface-1);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+body [explore-index-group]:hover{
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-md);
+}
+
+/* ---- message bubbles ---- */
+body [message-direction="me"]{
+  background: var(--brand-soft);
+  border-radius: var(--radius-sm);
+}
+
+/* ---- post hover ---- */
+body .post [post-text]:hover{
+  background: var(--hover);
+}
+
+/* ---- switch ---- */
+body input[switch]:checked:before{
+  background: var(--brand);
+}
+body input[switch]:before{
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* ---- misc legacy gray fills ---- */
+body [info]:hover{
+  background: var(--hover);
+}
+body base-search-item:hover{
+  background: var(--hover);
+}
+
+/* ---- motion preferences ---- */
+@media (prefers-reduced-motion: reduce){
+  body:before{
+    animation: none;
+  }
+}
+
+/* ============================================================
+   KRAFT COMPONENT PASS 2 - feed, composer, people, chrome
+   ============================================================ */
+
+/* ---- posts feed ---- */
+body .post{
+  position: relative;
+  padding: .35em .6em .55em;
+  border-radius: var(--radius-md);
+  transition: background .18s var(--ease);
+}
+body .post:hover{
+  background: color-mix(in srgb, var(--surface-2) 55%, transparent);
+}
+body .post + .post{
+  margin-top: .15em;
+}
+body [posts-user-view]{
+  gap: .55em;
+}
+body [posts-user-view] img[icon]{
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--back), 0 0 0 3px var(--border-strong);
+}
+body [posts-user-view] b{
+  letter-spacing: .01em;
+}
+body [post-text]{
+  line-height: 1.55;
+  font-size: .95em;
+}
+
+/* ---- composer ---- */
+body #post-send-text-area,
+body #hidden-post-send-text-area,
+body #message-send-text-area,
+body #hidden-message-send-text-area{
+  border-radius: var(--radius-md) !important;
+}
+body #post-send-button,
+body [button-channel-id]{
+  border-radius: var(--radius-md);
+  box-shadow: none;
+}
+body [ui="textarea-inside-image-selector"]:hover{
+  background: var(--hover) !important;
+}
+
+/* ---- mention helper ---- */
+body [post-mention-helper]{
+  background: color-mix(in srgb, var(--surface-1) 94%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+body [post-mention-helper] > div{
+  border-radius: var(--radius-xs);
+}
+body [post-mention-helper] > div:hover{
+  background: var(--hover);
+}
+body [post-mention-helper] [focus]{
+  background: var(--brand-soft);
+  color: inherit;
+}
+
+/* ---- left / right menu rows ---- */
+body [menu-item]{
+  padding: .15em .35em;
+  margin: .1em .35em;
+  transition: background .15s var(--ease);
+}
+body [menu-item] img[menu-icon]{
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border);
+}
+body [menu-link]{
+  letter-spacing: .01em;
+}
+body [menu-title]{
+  padding-left: .5em;
+  margin-top: .35em;
+}
+
+/* ---- footer / header chrome ---- */
+body > footer [icon-button]{
+  border-radius: var(--radius-sm);
+}
+body > header [favicon]{
+  box-shadow: 0 1px 3px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.18);
+}
+
+/* ---- server rail ---- */
+body .groups{
+  gap: .35em;
+  padding-top: .5em;
+}
+body .groups .group svg{
+  opacity: .85;
+}
+
+/* ---- message / notification rows ---- */
+body [info]{
+  border-radius: var(--radius-sm);
+  margin: .15em .4em;
+  transition: background .15s var(--ease);
+}
+
+/* ---- loaders ---- */
+body .loading:after{
+  border-color: var(--brand);
+}
+
+/* ---- book / panel details ---- */
+body [book] h1,body [book] h2{
+  font-size: 1.05em;
+}
+body [explore-index-group-name]{
+  letter-spacing: -.01em;
+}
+
+/* ---- app opening fade ---- */
+@keyframes kraft-in{
+  from{ opacity: 0; transform: translateY(4px); }
+  to{ opacity: 1; transform: none; }
+}
+body.opening .main{
+  animation: kraft-in .4s var(--ease) both;
+}
+
+/* ============================================================
+   KRAFT COMPONENT PASS 3 - full interface coverage
+   ============================================================ */
+
+/* ---- markdown & shared content ---- */
+body [markdown]{
+  line-height: 1.6;
+}
+body [markdown] a{
+  color: var(--brand);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--brand) 40%, transparent);
+}
+body [markdown] a:hover{
+  border-bottom-color: var(--brand);
+}
+body [markdown] code{
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  padding: .1em .35em;
+  font-size: .9em;
+}
+body [markdown] pre{
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: .75em 1em;
+  overflow: auto;
+}
+body [markdown] pre code{
+  background: none;
+  border: none;
+  padding: 0;
+}
+body [markdown] blockquote{
+  margin: .5em 0;
+  padding: .25em 0 .25em 1em;
+  border-left: 3px solid var(--brand);
+  opacity: .9;
+}
+body [markdown] img, body [markdown] video{
+  border-radius: var(--radius-sm);
+  max-width: 100%;
+}
+body [markdown] strong{
+  color: var(--brand);
+}
+body [markdown] table{
+  width: 100%;
+  border-collapse: collapse;
+}
+body [markdown] th, body [markdown] td{
+  border: 1px solid var(--border);
+  padding: .4em .6em;
+}
+body [markdown] th{
+  background: var(--surface-2);
+}
+
+/* ---- tables (documenter) ---- */
+body table th, body table td{
+  border-color: var(--border);
+}
+
+/* ---- channels & menus ---- */
+body [menu-title]{
+  min-height: 2em;
+  margin-top: .35em;
+}
+body [menu-link]{
+  font-size: .85em;
+  font-weight: 700;
+  padding: .35em .5em;
+}
+body [menu-channel]{
+  border-radius: var(--radius-sm);
+  margin: 0 .35em;
+  transition: background .15s var(--ease);
+}
+body [menu-channel]:hover{
+  background: var(--hover);
+}
+body [menu-users] img{
+  box-shadow: 0 0 0 1.5px var(--back);
+}
+body [menu-settings]{
+  opacity: .55;
+  border-radius: var(--radius-xs);
+  transition: opacity .15s var(--ease), background .15s var(--ease);
+}
+body [menu-settings]:hover{
+  opacity: 1;
+  background: var(--hover);
+}
+body [new-channel-button]{
+  border-radius: var(--radius-xs);
+}
+body [toggle-next-button]{
+  border-radius: var(--radius-xs);
+}
+
+/* ---- group header cards (left menu + group home) ---- */
+body [app_image_get_palette]{
+  border-radius: var(--radius-md) !important;
+  box-shadow: inset 0 0 0 1px var(--border);
+  margin: .35em .35em 0;
+  padding: .35em;
+}
+
+/* ---- user profile page ---- */
+body [book=user]{
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: .75em;
+}
+body [book=user]:after{
+  background: linear-gradient(135deg, color-mix(in srgb, var(--back) 92%, transparent), transparent 70%);
+}
+body [user-social-account]{
+  transition: transform .15s var(--ease);
+}
+body [user-social-account]:hover{
+  transform: translateY(-2px) scale(1.04);
+}
+body [user-social-account]:not(.loading-box):before{
+  opacity: .14;
+}
+
+/* ---- footer panels ---- */
+body [view="Footer.Message.Panel"] [book],
+body [view="Footer.Notification.Panel"] [book]{
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+body [info]{
+  border-radius: var(--radius-sm);
+}
+body [info-image]{
+  box-shadow: 0 0 0 1px var(--border);
+}
+body [info-title]{
+  font-weight: 800;
+  letter-spacing: -.01em;
+}
+body [info-text]{
+  opacity: .75;
+}
+
+/* ---- forms ---- */
+body [grid-form]{
+  gap: .35em .75em;
+}
+body [input-placeholder] label:before{
+  background: var(--back);
+  padding: 0 .4em;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  font-size: .7em;
+}
+body [input-placeholder] label:has(input:focus):before,
+body [input-placeholder] label:has(:not(input:placeholder-shown)):before{
+  color: var(--brand);
+}
+body [input-placeholder] input:focus{
+  box-shadow: inset 0 0 0 1px var(--brand), 0 0 0 3px var(--brand-soft) !important;
+}
+body input[type=checkbox]:not([switch]):checked:before{
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  border-radius: 4px;
+}
+
+/* ---- select / dropdown ---- */
+body select{
+  cursor: pointer;
+}
+body ::picker(select){
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+}
+body option{
+  border: none;
+  border-radius: var(--radius-xs);
+  margin: 2px 4px;
+}
+body option:hover{
+  background: var(--hover);
+}
+body option:checked{
+  background: var(--brand-soft);
+  color: var(--text);
+}
+body dropdown .dropdown-list{
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+body dropdown .dropdown-list > div{
+  border-radius: var(--radius-xs);
+  margin: 2px 4px;
+}
+
+/* ---- explore ---- */
+body [explore-index-group-name]{
+  font-weight: 800;
+}
+body [explore-index-group-status]{
+  background: var(--surface-3);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: .15em .6em;
+  font-weight: 700;
+}
+body [explore-index-group-is-live]{
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+  box-shadow: none;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+body [page="explore"] > div[padding][flex-cy]{
+  background: var(--surface-1) !important;
+  border: 1px solid var(--border);
+  margin: 1em .5em !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---- login providers ---- */
+body a[flex-cx][padding][href*="/!auth/"],
+body a[flex-cx][padding][href*="?login"],
+body div[flex-cx][padding][onclick*="Login_With"]{
+  background: var(--surface-2) !important;
+  color: var(--text) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-weight: 700;
+  transition: background .2s var(--ease), box-shadow .2s var(--ease), transform .15s var(--ease);
+}
+body a[flex-cx][padding][href*="/!auth/"]:hover,
+body a[flex-cx][padding][href*="?login"]:hover,
+body div[flex-cx][padding][onclick*="Login_With"]:hover{
+  background: var(--surface-3) !important;
+  box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-md);
+}
+body a[flex-cx][padding][href*="/!auth/"]:active,
+body div[flex-cx][padding][onclick*="Login_With"]:active{
+  transform: scale(.98);
+}
+
+/* ---- mobile menus ---- */
+@media only screen and (max-width: 900px){
+  body .left-menu, body .right-menu{
+    background: color-mix(in srgb, var(--back) 90%, transparent) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(1.1);
+    backdrop-filter: blur(16px) saturate(1.1);
+  }
+}
+
+/* ---- avatars ---- */
+body img[icon]{
+  border-radius: 50%;
+}
+body [favicon]{
+  border-radius: 26%;
+}
+body [down][favicon]{
+  transition: transform .2s var(--ease);
+}
+body [down][favicon]:hover{
+  transform: scale(1.03);
+}
+
+/* ---- generic links & separators ---- */
+body hr{
+  background: var(--border);
+}
+body ::-webkit-scrollbar-corner{
+  background: transparent;
+}
+
+/* ---- empty image sources: never show the broken-image glyph ---- */
+body img[src=""],
+body img[src="null"],
+body img[src="undefined"]{
+  visibility: hidden;
+}
+
+/* ============================================================
+   FORUM EDITION - refinement pass
+   Modern, professional finish on top of the Kraft base.
+   ============================================================ */
+
+/* ---- display type for headings and labels ---- */
+body h1, body h2, body h3, body h4, body h5, body h6,
+body [menu-title], body .title-bar, body [explore-index-group-name],
+body [book] h1, body [book] h2, body .topluyo-modal-title{
+  font-family: "Space Grotesk", "Nunito", sans-serif;
+  letter-spacing: -.02em;
+}
+body h1{
+  font-weight: 700;
+}
+
+/* ---- crisper surfaces ---- */
+body [book], body .context-menu, body .topluyo-modal-container{
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+/* ---- header: brand block as a hover pill ---- */
+body > header > div[flex-cx][down]{
+  border-radius: var(--radius-sm);
+  padding: .15em .4em;
+  transition: background .18s var(--ease);
+}
+body > header > div[flex-cx][down]:hover{
+  background: var(--hover);
+}
+
+/* ---- footer: pill icon buttons ---- */
+body > footer [icon-button]{
+  border-radius: var(--radius-pill);
+}
+
+/* ---- feed breathing room ---- */
+body .post{
+  padding: .45em .7em .65em;
+}
+body .post + .post{
+  margin-top: .2em;
+}
+
+/* ---- channel rows ---- */
+body [menu-channel]{
+  padding: .1em .25em;
+}
+
+/* ---- groups rail: softer tiles ---- */
+body .groups .group{
+  border-radius: 30%;
+}
+body .groups .group:hover{
+  border-radius: var(--radius-sm);
+}
+
+/* ---- badges: tighter ---- */
+body [badge]{
+  font-size: .55em;
+  min-width: 1.5em;
+  min-height: 1.5em;
+}
+
+/* ---- inputs: subtle depth ---- */
+body input:not([type=checkbox]):not([type=radio]):not([switch]),
+body textarea, body select, body dropdown, body .input{
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+
+/* ---- page fade ---- */
+body.opening .main{
+  animation-duration: .45s;
+}
+
+/* ---- password reset hidden until an email sender exists ---- */
+body [login-pass-reset],
+body a[onclick*="login-pass-reset"]{
+  display: none !important;
+}
+
+/* ---- input labels: float only when filled, not on focus ---- */
+body [input-placeholder] label:has(input:focus):before,
+body [input-placeholder] label:has(textarea:focus):before{
+  top: 50%;
+  transform: translate(0,-50%);
+  opacity: .6;
+}
+body [input-placeholder] label:has(:not(input:placeholder-shown)):before,
+body [input-placeholder] label:has(input:autofill):before{
+  top: 0;
+  transform: translateY(-50%) scale(.8);
+  opacity: 1;
+}
+/* ---- server rail: DM section separator ---- */
+body .groups .groups-separator{
+  width: 2.5em;
+  height: 1px;
+  min-height: 1px;
+  margin: .2em 0;
+  background: var(--border-strong);
+  border-radius: 1px;
+}

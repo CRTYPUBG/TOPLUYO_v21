@@ -1,0 +1,9 @@
+---
+description: Rust geçiş kuralları
+globs: **/*.rs,**/Cargo.toml
+alwaysApply: false
+---
+- Önce baseline ölç, sonra kademeli geçiş. Sürümleri crates.io/docs.rs'ten doğrula, uydurma.
+- Stack: tokio, axum, sqlx, serde, tracing, thiserror/anyhow. Dış girdide unwrap() yok.
+- unsafe için // SAFETY: ve test. cargo fmt, clippy -D warnings, test, audit.
+- Hataları tek yerde `impl IntoResponse for AppError` ile status koduna çevir.

@@ -1,0 +1,123 @@
+# phalanxd - L7 DDoS koruma ve reverse proxy yapilandirmasi
+# Tum degerler opsiyoneldir; verilmeyenler asagidaki varsayilanlarla calisir.
+
+listen: ":8079"                  # Proxy'nin dinleyecegi adres
+upstream: "http://host.docker.internal:8080" # Korunacak uygulama (Topluyo router/app)
+
+admin:
+  listen: "0.0.0.0:9099"        # Yalnizca yerel yonetim ucu
+  token: "change-me-local-token"  # Authorization: Bearer <token>
+
+# Gercek istemci IP'si yalnizca bu CIDR'lardan gelenlerden kabul edilir.
+# Cloudflare + yerel ters proxy araliklari.
+trusted_proxies:
+  - "127.0.0.1/32"
+  - "::1/128"
+  - "10.0.0.0/8"
+  - "172.16.0.0/12"
+  - "192.168.0.0/16"
+  - "173.245.48.0/20"
+  - "103.21.244.0/22"
+  - "103.22.200.0/22"
+  - "103.31.4.0/22"
+  - "141.101.64.0/18"
+  - "108.162.192.0/18"
+  - "190.93.240.0/20"
+  - "188.114.96.0/20"
+  - "197.234.240.0/22"
+  - "198.41.128.0/17"
+  - "162.158.0.0/15"
+  - "104.16.0.0/13"
+  - "104.24.0.0/14"
+  - "172.64.0.0/13"
+  - "131.0.72.0/22"
+  - "2400:cb00::/32"
+  - "2606:4700::/32"
+  - "2803:f800::/32"
+  - "2405:b500::/32"
+  - "2405:8100::/32"
+  - "2a06:98c0::/29"
+  - "2c0f:f248::/32"
+
+real_ip_headers:                 # Sirayla denenir
+  - "CF-Connecting-IP"
+  - "True-Client-IP"
+  - "X-Forwarded-For"
+  - "X-Real-IP"
+
+# Hicbir zaman engellenmeyecek adresler
+whitelist:
+  - "127.0.0.1"
+  - "::1"
+
+server:
+  read_header_timeout: "5s"
+  read_timeout: "30s"
+  write_timeout: "60s"
+  idle_timeout: "90s"
+  max_header_bytes: 32768
+  shutdown_grace: "10s"
+
+body:
+  max_bytes: 1048576             # 1 MB (JSON/API istekleri)
+  upload_max_bytes: 26214400     # 25 MB (medya yukleme uclari)
+
+rate_limit:
+  default_rate: 20               # istek/sn
+  default_burst: 60
+  redis: ""                      # ornek: "127.0.0.1:6379" (bos ise bellek ici shard'li limiter)
+  policies:
+    - name: auth
+      paths: ["/!api/user/login", "/!api/user/register", "/!api/user/register/verify", "/!api/user/pass", "/!auth"]
+      rate: 1
+      burst: 5
+      penalty: 30
+    - name: read
+      paths: ["/!api/post/list", "/!api/channel", "/!api/group", "/!api/member", "/!api/message", "/!api/user/info", "/!api/favorite"]
+      rate: 30
+      burst: 120
+    - name: write
+      paths: ["/!api/post/add", "/!api/post/set", "/!api/message/send", "/!api/comment"]
+      rate: 6
+      burst: 20
+      penalty: 10
+    - name: upload
+      paths: ["/upload", "/!upload"]
+      rate: 2
+      burst: 8
+      penalty: 15
+    - name: websocket
+      paths: ["/_direct", "/_online", "/!cable", "/socket"]
+      rate: 2
+      burst: 10
+
+scoring:
+  challenge_threshold: 40        # Bu puanda challenge gosterilir
+  ban_threshold: 100             # Bu puanda jail'e girer
+  decay_half_life: "120s"         # Puan yarilanma suresi
+  strike_points: 25              # Limit asimi basina ceza
+
+challenge:
+  enabled: true
+  difficulty: 4                  # Kac adet bas sifir hex (4 ~ 65k hash ortalamasi)
+  ttl: "30m"                     # Cozum gecerlilik suresi
+  cookie_name: "phalanx_pass"
+  secret: "change-me-random-secret"
+  exempt_paths: ["/!api/", "/_", "/favicon.ico"]
+
+jail:
+  enabled: true
+  levels: ["1m", "15m", "1h", "24h"]   # Kademeli ban sureleri
+
+websocket:
+  max_connections_per_ip: 20
+  upgrade_rate: 2                # upgrade/sn
+  upgrade_burst: 5
+
+verified_bots:                   # ters DNS dogrulamasi yapilacak botlar
+  googlebot: ["googlebot.com", "google.com"]
+  bingbot: ["search.msn.com"]
+
+metrics:
+  enabled: true
+  path: "/metrics"

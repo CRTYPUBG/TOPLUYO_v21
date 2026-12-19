@@ -1,0 +1,241 @@
+<rendex Message.Home>
+  $> let messageList = $Base.get('$messages') || {}
+  <div message-home flex-x>
+    <!-- Sol: sohbet listesi -->
+    <div message-home-list flex-y>
+      <div message-home-list-head flex-x center gap>
+        <b>{{ Lang('messages') }}</b>
+        <space></space>
+        <input message-home-search placeholder="{{ Lang('search') }}" oninput="App.Message.Search(this.value)"/>
+      </div>
+      <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>
+      <div space style="overflow:auto;min-height:0;" message-home-list-items>
+        {{ $Rendex['Footer.Message.Panel.Preview'](messageList) }}
+      </div>
+    </div>
+
+    <!-- Sağ: konuşma -->
+    <div message-home-chat space flex-y>
+      <div message-home-empty flex-cy center gap>
+        <div documenter-icon="email" style="font-size:3em;opacity:.35;"></div>
+        <b muted>{{ Lang('select a chat') }}</b>
+      </div>
+      <div message-home-chat-body flex-y>
+        <div message-home-chat-head flex-x center gap>
+          <div message-home-back icon-button down onclick="App.Message.Back()">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M400-80 0-480l400-400 71 71-329 329h764v80H142l329 329-71 71Z"/></svg>
+          </div>
+          <div message-home-chat-user space flex-x center gap></div>
+        </div>
+        <div space message-home-conversation></div>
+      </div>
+    </div>
+  </div>
+</rendex>
+
+<css>
+  [message-home]{
+    height:100%;
+    overflow:hidden;
+    background: var(--back);
+  }
+  [message-home-list]{
+    width:min(340px,100%);
+    min-width:0;
+    border-right:1px solid #8883;
+    overflow:hidden;
+  }
+  [message-home-list-head]{
+    padding:0 .4em;
+    border-bottom:1px solid #8883;
+    height:3.2em;
+    min-height:3.2em;
+  }
+  [message-home-list-head] b{
+    font-size:.95em;
+  }
+  [message-home-search]{
+    width:10em;
+    max-width:50%;
+    font-size:.8em;
+    padding:.4em .8em;
+    border-radius:1em;
+    background:#8882;
+    box-shadow:none;
+    border:none;
+  }
+  [message-home-chat]{
+    min-width:0;
+    min-height:0;
+    overflow:hidden;
+  }
+  [message-home-empty]{
+    height:100%;
+    text-align:center;
+  }
+  [message-home-chat-body]{
+    display:none;
+    height:100%;
+    min-height:0;
+  }
+  [message-home][chat-open] [message-home-chat-body]{
+    display:flex;
+  }
+  [message-home][chat-open] [message-home-empty]{
+    display:none;
+  }
+  [message-home-chat-head]{
+    padding:0 .4em;
+    height:3.2em;
+    min-height:3.2em;
+    border-bottom:1px solid #8883;
+  }
+  [message-home-chat-user]{
+    overflow:hidden;
+    min-width:0;
+  }
+  [message-home-chat-user] img{
+    width:2em;
+    height:2em;
+    border-radius:50%;
+    object-fit:cover;
+  }
+  [message-home-chat-user] a{
+    color:inherit;
+    overflow:hidden;
+    min-width:0;
+  }
+  [message-home-back]{
+    display:none;
+  }
+  [message-home-conversation]{
+    overflow:hidden;
+    min-height:0;
+  }
+  [message-home-conversation] > [footer-message-panel-messages]{
+    font-size:.85em;
+    height:100%;
+  }
+  [message-home] [message-selected]{
+    background:#8882;
+    box-shadow: inset 3px 0 0 var(--primary);
+  }
+  @media only screen and (max-width: 600px){
+    [message-home-list]{
+      width:100%;
+      border-right:none;
+    }
+    [message-home-chat]{
+      display:none;
+    }
+    [message-home][chat-open] [message-home-list]{
+      display:none;
+    }
+    [message-home][chat-open] [message-home-chat]{
+      display:flex;
+    }
+    [message-home-back]{
+      display:inline-flex;
+    }
+  }
+</css>
+
+<script>
+  App.Message = App.Message || {}
+
+  App.Message.isOpen = function(){
+    return $("[message-home]") != null
+  }
+
+  App.Message.Show = function(){
+    let content = $(".content")
+    if(!content) return
+    Components.Book.hide()
+    content.innerHTML = $Rendex['Message.Home']()
+    document.body.classList.remove("open-left-menu","open-right-menu")
+    document.body.attr("page","main")
+    Route.header()
+    App.Message.active = null
+    App.Message.search = ""
+    App.Message.UpdateList()
+  }
+
+  App.Message.UpdateList = function(){
+    let container = $("[message-home-list-items]")
+    if(!container) return
+    container.innerHTML = $Rendex['Footer.Message.Panel.Preview']($Base.get('$messages') || {})
+    if(App.Message.search) App.Message.Search(App.Message.search,false)
+    if(App.Message.active) App.Message.MarkActive(App.Message.active)
+  }
+
+  App.Message.Search = function(value, save=true){
+    if(save) App.Message.search = value || ""
+    let val = (value||"").trim().toLowerCase()
+    $$("[message-home-list-items] [Footer-Message-Panel-Preview] > div").forEach(e=>{
+      e.style.display = (val=="" || e.innerText.toLowerCase().includes(val)) ? null : "none"
+    })
+  }
+
+  App.Message.MarkActive = function(id){
+    $$("[message-home-list-items] [Footer-Message-Panel-Preview] > div").forEach(e=>{
+      if(id!=null && e.getAttribute("user-id")==String(id)){
+        e.setAttribute("message-selected","")
+      }else{
+        e.removeAttribute("message-selected")
+      }
+    })
+  }
+
+  App.Message.Back = function(){
+    let home = $("[message-home]")
+    if(!home) return
+    home.removeAttribute("chat-open")
+    App.Message.active = null
+    App.Message.MarkActive(null)
+  }
+
+  App.Message.Header = function(user){
+    let header = $("[message-home-chat-user]")
+    if(!header || !user) return
+    let image = user.user_image || user.image || ""
+    let name  = user.user_name  || user.name  || ""
+    let nick  = user.user_nick  || user.nick  || ""
+    header.innerHTML =
+      "<a href='/@"+nick+"' flex-x center gap style='min-width:0;'>"+
+        "<img src='"+image+"'>"+
+        "<b style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'>"+name+"</b>"+
+        "<span muted style='font-size:.8em;'>@"+nick+"</span>"+
+      "</a>"
+  }
+
+  App.Message.Open = function(id){
+    let home = $("[message-home]")
+    if(!home) return
+    id = parseInt(id)
+    App.Message.active = id
+    home.setAttribute("chat-open","")
+    App.Message.MarkActive(id)
+
+    let preview = Object.values($Base.get('$messages',{})).find(e=>parseInt(e.user_id)==id)
+    App.Message.Header(preview)
+
+    $Base.define("messages.u"+id)
+    Route.api({api:"/!api/message/get",data:{user_id:id},setify:"messages.u"+id}).then(e=>{
+      $Base.define("messages.u"+id+".messages",[])
+      if(e.status=="success"){
+        let conversation = $("[message-home-conversation]")
+        if(conversation){
+          conversation.innerHTML = $Rendex["Footer.Message.Panel.Messages"](e.data,id)
+        }
+        let remoteUSER = idfy(e.data.users)[id]
+        if(remoteUSER) App.Message.Header(remoteUSER)
+      }
+      let input = $("[message-home] [message-panel-text-input]")
+      if(input) input.focus()
+    })
+  }
+
+  $Base.on("$messages,$messages._", function(){
+    if(App.Message.isOpen()) App.Message.UpdateList()
+  })
+</script>

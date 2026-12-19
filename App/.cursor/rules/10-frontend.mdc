@@ -1,0 +1,12 @@
+---
+description: HTML/CSS/JS arayüz kuralları
+globs: **/*.html,**/*.css,**/*.js
+alwaysApply: false
+---
+- Renkleri CSS değişkenlerinden al, sabit renk yazma. Yeni kütüphane ekleme.
+- Dropdown/popup/modal: ata elementte overflow/transform/filter/backdrop-filter kontrol et, ESC ve dışarı tıklama ile kapat, aria-expanded/aria-haspopup/role ekle, z-index katmanlarını tek yerde tanımla.
+- Flex/grid çocuklarında min-width: 0. Mobilde 100dvh. Modalda scroll sadece içerikte, Kaydet sticky footer.
+- Scrollbar ince ve temaya uygun. ≤644px tek kolon (liste → detay + Geri).
+- Boş / yükleniyor / hata / sonuç yok durumlarını ayır. Aramada 300 ms debounce.
+- Zaman damgası 0/null ise epoch (1970) gösterme.
+- Test: 360, 644, 768, 900, 1280px+. Chrome ve Edge.

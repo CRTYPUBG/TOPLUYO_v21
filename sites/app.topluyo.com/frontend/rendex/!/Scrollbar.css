@@ -1,0 +1,21 @@
+/* webkit-scrollbar */
+::-webkit-scrollbar {
+  width: .5em; 
+  height: .5em;
+}
+::-webkit-scrollbar-track {
+  background: #e0e0e0;
+  background: var(--back);
+  background: transparent;
+  border-radius: 1em;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--light);
+  border-radius: 1em;
+  min-height: 25%;
+  transition: all .2s;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--primary); 
+}

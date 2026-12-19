@@ -1,0 +1,10 @@
+@foreach($Base.get($GROUP+".$role",{}) ; $i ; $role)
+  <div 
+    context-menu-member-info-role="{{$role['id']}}" 
+    class="{{ $Base.get("#member.role_ids","").split(',').includes($role.id.toString()) ? 'selected':'' }}" 
+    hover down auto-color="{{Color.nearest($role['color'])}}" 
+    style="order:{{$role['order']}};"
+  >
+    {{ $role['name'] }}
+  </div>
+@end

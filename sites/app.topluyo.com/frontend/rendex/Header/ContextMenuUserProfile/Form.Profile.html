@@ -1,0 +1,443 @@
+<div tab-panel style="border-top: 1.5px solid var(--light);">
+  <div tab-title></div>
+  <div tab-menus>
+    <div tab-menu><div documenter-icon="profile"></div>
+      
+      <div flex-y>
+        <div>{{ Lang('my profile') }}</div>
+        <div muted>{{ Lang('image,name,nick,about_me') }}</div>
+      </div>
+    </div>
+    <div tab-menu><div documenter-icon="socials"></div>
+      <div flex-y>
+        <div>{{ Lang('accounts') }}</div>
+        <div muted>{{ Lang('social accounts') }}</div>
+      </div>
+    </div>
+    <div tab-menu><div documenter-icon="user_key"></div>
+      <div flex-y>
+        <div>{{ Lang('security') }}</div>
+        <div muted>{{ Lang('email,2fa,password') }}</div>
+      </div>
+    </div>
+    <div tab-menu><div documenter-icon="visibility_lock"></div>{{ Lang('permissions') }}</div>
+    <div tab-menu><div documenter-icon="dangerous"></div>{{ Lang('blocked users') }}</div>
+    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><div documenter-icon="devices"></div>{{ Lang('devices' )}}</div>
+    <div tab-menu><div documenter-icon="notification"></div>{{ Lang('notifications') }}</div>
+    <div tab-menu><div documenter-icon="shortcuts"></div>{{ Lang('shortcuts') }}</div>
+    <div tab-menu><div documenter-icon="theme"></div>{{ Lang('theme') }}</div>
+    <div tab-menu><div documenter-icon="console"></div>{{ Lang('developer console') }}</div>
+  </div>
+  <div tab-areas>
+    <div tab-area>
+      <topluyo-form 
+        api="/!api/user/set/profile" 
+        ondone="$Base.set('user.image',response.data.image);$Base.set('user.name',response.data.name);$Base.set('user.nick',response.data.nick);$Base.set('user.about_us',response.data.about_us);$Base.set('user.background',response.data.background);" 
+        success-message="{{ Lang('profile updated' ) }}" 
+        style="font-size:1em;"
+      >
+        <div flex-x center gap-1 flex-y-on-mobile>
+          <div flex-cx favicon down style="font-size:6em;">
+            <img image-selector="profile,256,20" src="{{ $Base.get('user.image') }}" style="min-width: unset;">
+            <input style="display:none" type="text" name="image" value="{{ $Base.get('user.image') }}">
+          </div>
+          <div flex-y space gap-1 style="width:100%;">
+            <div input-placeholder>
+              <label aria-label="{{ Lang('user name') }}">
+                <input name="name" placeholder="{{ Lang('user name') }}" value="{{ $Base.get('user.name') }}">
+              </label>
+            </div>
+
+            <div input-placeholder>
+              <label name="nick" aria-label="{{ Lang('user nick') }}">
+                <input name="nick" placeholder="{{ Lang('user nick') }}" value="{{ $Base.get('user.nick') }}" oninput="user_nick_name_debounce();this.parent.removeAttribute('status')">
+              </label>
+            </div>
+            
+            $> let nickChangeTime = ($Data['user'] || {}).nick_name_change_time || 0
+            @if( +(new Date())/1000 - nickChangeTime > 60*60*24*15 )
+              <div flex-x center gap>
+                <div style="color: var(--color);" auto-color="#00FF00" documenter-icon="check"></div>
+                <div flex-y>
+                  <div muted>{{Lang('last nick name change')}}: {{ nickChangeTime ? TimeDiff(nickChangeTime) : 'Daha önce değiştirilmedi' }}</div>
+                  <div muted>{{ Lang('you can change your username') }}</div>
+                </div>
+              </div>
+            @else
+              <div flex-x center gap>
+                <div style="color: var(--color);" auto-color="#FF0000" documenter-icon="close"></div>
+                <div flex-y>
+                  <div muted>{{Lang('last nick name change')}}: {{ TimeDiff(nickChangeTime) }}</div>
+                  <div muted>{{ Lang('you can change your username on $0',TimeDiff(nickChangeTime+60*60*24*15)) }}</div>
+                </div>
+              </div>
+            @end
+          </div>
+        </div>
+        <br>
+        <div flex-y gap-1 style="width:100%;margin:.4em 0 1.4em;">
+          <div muted style="font-size:.8em;">Afiş (banner)</div>
+          <div flex-cx down style="width:100%;border-radius:.6em;overflow:hidden;background:linear-gradient(120deg,var(--primary),#c98a1e);">
+            <img image-selector="banner,1360,110" src="{{ Components.CdnUrl($Base.get('user.background') || '') }}" onerror="this.removeAttribute('src')" style="width:100%;max-height:8em;object-fit:cover;min-width:unset;">
+            <input style="display:none" type="text" name="background" value="{{ $Base.get('user.background') }}">
+          </div>
+          <div muted style="font-size:.75em;">Görsele tıklayarak afiş seçebilirsin (en fazla 110KB).</div>
+        </div>
+        <div input-placeholder>
+          <label aria-label="{{ Lang('user about') }}">
+            <textarea name="about_me" placeholder="{{ Lang('user about') }}" style="padding-top:1em;height: 7em;">{{ $Base.get('user.about_me') }}</textarea>
+          </label>
+        </div>
+        <div flex-x style="font-size:.9em">
+          <space></space>
+          <div button down topluyo-modal-confirm-button>{{ Lang('save') }}</div>
+        </div>
+      </topluyo-form>    
+    </div>
+
+    
+    <div tab-area>
+      <topluyo-form flex-y gap
+        api="/!api/user/set/socials" 
+        ondone="Route.api({api:'/!api/user/info','setify':'user'})"
+        success-message="{{ Lang('profile updated' ) }}" 
+      >
+        $> let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_steam","social_github","social_linkedin","social_website"]
+        @foreach( socials ; $i ;$social )
+          <div flex-x center gap>
+            <div documenter-icon="{{ $social.split('_')[1] }}"></div>
+            <div muted>{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}</div>
+            <input space type="text" name="{{$social}}" value="{{ $Base.get('user.'+$social) }}" style="min-width: 100px;" placeholder="{{ $social.split('_')[1] }}">
+          </div>
+        @end
+        <div flex-x style="font-size:.9em">
+          <space></space>
+          <div button down topluyo-modal-confirm-button>{{ Lang('save') }}</div>
+        </div>
+      </topluyo-form>
+    </div>
+
+    <div tab-area>
+      <div flex-y gap>
+        
+        <br>
+        <form flex-x center gap onsubmit="return false">
+          <div input-placeholder space>
+            <label aria-label="{{ Lang('email address') }}">
+              <input space readonly type="password" value="{{ attr($Base.get('user.email')) }}">
+            </label>
+          </div>
+          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="eye" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">Hide/Show</div>
+        </form>
+        <br>
+        @if($Base.get("user.2fa_verify")==0)
+          <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?'none':null" flex-y gap>  
+            <div flex-x center gap>
+              <div documenter-icon="info" auto-color="#0000FF" style="color:var(--color)"></div>
+              {{ Lang('your account has not 2fa') }}
+            </div>
+            <a href='https://www.authy.com/download/' target="_blank" flex-x center gap style="text-decoration:underline;">
+              <svg xmlns="http://www.w3.org/2000/svg" style="width:1.5em;height:1.5em;" width="64" height="64" viewBox="0 0 3.277 3.277" preserveAspectRatio="xMidYMid"><path d="M3.277 1.638a1.64 1.64 0 0 1-1.638 1.638A1.64 1.64 0 0 1 0 1.638 1.64 1.64 0 0 1 1.638 0a1.64 1.64 0 0 1 1.638 1.638z" fill="#ec1c24"/><path d="M1.498 1.29l.393.393c.057.057.15.057.206 0s.057-.15 0-.206l-.393-.393C1.422.805.968.8.68 1.07l-.015.014c-.278.295-.274.75.007 1.03l.393.393c.057.057.15.057.206 0s.057-.15 0-.206L.88 1.91c-.17-.17-.173-.45-.004-.623s.45-.168.622.004zm.507-.523c-.057.057-.057.15 0 .206l.393.393c.17.17.173.45.003.623s-.45.168-.622-.004l-.393-.393c-.057-.057-.15-.057-.206 0s-.057.15 0 .206l.393.393c.28.28.735.286 1.023.014l.015-.014c.278-.295.274-.75-.007-1.03L2.21.768c-.057-.057-.15-.057-.206 0z" fill="#fff"/></svg>
+              {{Lang('download authy')}}
+            </a>
+
+            
+            <div button down onclick="Route.api({api:'/!api/user/2fa/get',setify:'#2facode'}).then(e=>{
+              let question = Components.Question({text:$Rendex['2FAInstall'](e.data)})
+              $('.topluyo-modal-footer',question).remove()
+
+            })">{{ Lang('install 2fa') }}</div>
+          </div>
+        @end
+
+
+        <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?null:'none'" flex-x center gap style="{{ $Base.get('user.2fa_verify')?'':'display:none' }}">
+          <div documenter-icon="success" auto-color="#00FF00" style="color:var(--color)"></div>
+          {{ Lang('your account have 2fa') }}
+        </div>
+        
+      </div>
+    </div>
+
+    <div tab-area>
+
+      <h2>{{ Lang('permissions') }}</h2>
+      
+      <topluyo-form grid-form="" 
+        api="/!api/user/set/privacy"
+        ondone="Route.api({api:'/!api/user/info','setify':'user'})"
+        success-message="{{ Lang('profile updated' ) }}" 
+      >
+        <label>arama ayarları:</label>
+        <select type="number" name="everyone_call" value="{{ $Base.get('user.everyone_call') }}">
+          <option value="0">arkadaşlarım arayabilir</option>
+          <option value="1">herkes arayabilir</option>
+        </select>
+
+        <label>mesaj ayarları:</label>
+        <select type="number" name="everyone_message" value="{{ $Base.get('user.everyone_message') }}">
+          <option value="0">arkadaşlarım mesaj atabilir</option>
+          <option value="1">herkes mesaj atabilir</option>
+        </select>
+        
+        
+        <label></label>
+        <div flex-x style="font-size:.9em">
+          <space></space>
+          <div button down topluyo-modal-confirm-button>{{ Lang('save') }}</div>
+        </div>
+
+      </topluyo-form>
+
+    </div>
+
+    <div tab-area>
+      <div flex-y gap $set="blocked" $rendex="Form.Profile_BlockedUsers">
+        {{$Rendex['Form.Profile_BlockedUsers']()}}
+      </div>
+    </div>
+
+    <div tab-area style="position:relative;">
+    
+      <!--<h2>{{Lang('devices')}}</h2>-->
+      <div $set="#devices" $rendex="Form.ProfileDevices">
+        <div class="loading" style="font-size:2em;opacity:.8;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"></div>
+      </div>
+      
+    </div>
+
+
+
+
+    <div tab-area use-rendex="user -> Form.Profile.Notification">
+
+    </div>
+
+
+    <div tab-area>
+      <h2>{{ Lang('shortcuts') }}</h2>
+      @if( window.Electron )
+      <div flex-x gap>
+        <div flex-y style="flex:4;">
+          <div>{{ Lang('in app toggle microphone') }}</div>
+          <div muted>{{ Lang('its working in only Win,Mac,Linux') }}</div>
+        </div>
+        <div tabindex="0" style="flex:1;border: 2px solid #8882;display: flex;align-items: center;justify-content: center;border-radius: 1em;" 
+          onclick="this.innerHTML='<b muted style=`text-align:center;`>'+Lang('click a key')+'</b>';" 
+          onkeydown="localStorage.setItem('Electron.SetPTTKey.Value',event.keyCode);this.textContent=KeyToString(event.keyCode);this.blur();event.preventDefault();Electron.SetPTTKey(event.keyCode);return false;">
+          {{ KeyToString(parseInt(localStorage.getItem('Electron.SetPTTKey.Value') || 71)).toUpperCase() }}
+        </div>
+      </div>
+      @end
+    </div>
+
+
+    <div tab-area>
+      <h2>Özel Tema</h2>
+      <textarea 
+        onkeydown="if (event.key === 'Tab') { event.preventDefault(); };"
+        onkeyup="localStorage.setItem('my_topluyo_theme',this.value);$('[my_topluyo_theme]').innerHTML=this.value"
+        style="font-family:monospace;width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">{{ localStorage.getItem("my_topluyo_theme") || "" }}</textarea>
+    </div>
+      
+
+    <div tab-area>
+      <div flex-x center>
+        <div documenter-icon="console"></div>
+        <div>{{ Lang("developer console") }}</div>
+        <space></space>
+        <div over hover padding onclick="ossOpen()">Kullanılan Kütüphaneler</div>
+      </div>
+      <b style="color:red;font-size:4em;font-weight: 900;text-align: center;display: block;">DİKKAT</b>
+      <div style="text-align:center;">
+        Lütfen geliştirici değilseniz, bu paneli kullanmayınız.
+        <div button onclick="location.href='https://alfa.topluyo.com';">alfa.topluyo.com</div>
+      </div>
+      
+      <div id="developer-console" flex-y style="height:400px">
+        <div space id="developer-console-messages">
+          @foreach(Developer.errors;i;error)
+            <div style="overflow-x:auto">
+              <pre style="font-size:.5em">{{ JSON.stringify(error,"\n",2) }}</pre>
+            </div>
+          @end
+        </div>
+        <textarea style="min-height:3em!important;" id="developer-console-input" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();try{console.log(eval(this.value));}catch(e){console.error(e);}}"></textarea>
+      </div>
+
+
+    </div>
+  </div>
+</div>
+
+
+<script>
+  window.Developer = {};
+  Developer.errors = [];
+  window.onerror = function(message, source, lineno, colno, error) {
+    Developer.errors.push({message,source,lineno,colno,error})
+  }
+
+</script>
+
+<script>
+  let theme = document.createElement("style")
+  theme.setAttribute('my_topluyo_theme','my_topluyo_theme')
+  theme.textContent = localStorage.getItem("my_topluyo_theme") || ""
+  document.head.append(theme)
+</script>
+
+<rendex Form.Profile.Notification>
+  <!--
+  <div flex-x center gap checkbox-group>
+    <input value="{{ $Base.get('user.enable_notification_') }}" name="power_group" type="checkbox" switch>
+    <label style="cursor:pointer;">{{ Lang('enable notifications') }}</label>
+  </div>
+  -->
+  <div flex-sx center>
+    <b muted>{{ Lang('if you not get notification') }}</b>
+    <button down onclick="InitNotification()">{{ Lang('reactive notifications') }}</button>
+  </div>
+  <br>
+  
+
+  <topluyo-form view="Form.Profile.Notification">
+    <div flex-x center gap checkbox-group>
+      <input value="{{ $Base.get('user.enable_notification_mention') }}" name="mention" type="checkbox" switch>
+      <label style="cursor:pointer;">{{ Lang('enable notifications mention') }}</label>
+    </div>
+
+    <div flex-x center gap checkbox-group>
+      <input value="{{ $Base.get('user.enable_notification_message') }}" name="message" type="checkbox" switch>
+      <label style="cursor:pointer;">{{ Lang('enable notifications message') }}</label>
+    </div>
+
+    <div flex-x center gap checkbox-group>
+      <input value="{{ $Base.get('user.enable_notification_turbo') }}" name="turbo" type="checkbox" switch>
+      <label style="cursor:pointer;">{{ Lang('enable notifications turbo') }}</label>
+    </div>
+
+    <div flex-x center gap checkbox-group>
+      <input value="{{ $Base.get('user.enable_notification_friendship') }}" name="friendship" type="checkbox" switch>
+      <label style="cursor:pointer;">{{ Lang('enable notifications friendship') }}</label>
+    </div>
+
+    <div flex-x center gap checkbox-group>
+      <input value="{{ $Base.get('user.enable_notification_news') }}" name="news" type="checkbox" switch>
+      <label style="cursor:pointer;">{{ Lang('enable notifications news') }}</label>
+    </div>
+  </topluyo-form>
+</rendex>
+
+
+<script>
+
+let save_notification = documenter.debounce(function(){
+  Route.api({api:"/!api/user/notification/set", data: TopluyoForm( $('[view="Form.Profile.Notification"]') )}).then(e=>{
+    documenter.alert.status(e)
+  })  
+},2000)
+
+documenter.on("input", '[view="Form.Profile.Notification"]',function(){
+  save_notification()
+})
+
+
+</script>
+
+
+
+
+<style>
+  /* ---- Ayarlar penceresi duzenlemeleri ---- */
+
+  /* Genis ekran: daha genis modal */
+  .topluyo-modal:has([tab-panel]) .topluyo-modal-container{
+    max-width:900px;
+    width:min(94vw, 900px);
+    height:min(88vh, 760px);
+    display:flex;
+    flex-direction:column;
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+  }
+  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{
+    flex:1;
+    min-height:0;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    padding:0;
+  }
+  [tab-panel]{ min-width:0; overflow:hidden; flex:1; }
+  @media (min-width:651px){
+    [tab-menus]{ width:260px; min-width:220px; flex:0 0 auto; }
+  }
+  [tab-areas]{ min-width:0; display:flex; flex-direction:column; overflow:hidden; }
+  [tab-area]{ min-width:0; overflow-x:hidden; flex:1; }
+
+  /* Kaydet butonu: icerik kayar, buton altta sabit kalir */
+  [tab-area] div:has(> [topluyo-modal-confirm-button]){
+    position:sticky;
+    bottom:-1em;
+    z-index:3;
+    background:var(--surface-1, #131210);
+    padding:.6em 0;
+  }
+
+  /* Kaydirma cubuklari: ince ve koyu temaya uygun */
+  [tab-menus], [tab-area],
+  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{
+    scrollbar-width:thin;
+    scrollbar-color: rgba(255,255,255,.18) transparent;
+  }
+  [tab-menus]::-webkit-scrollbar, [tab-area]::-webkit-scrollbar{
+    width:6px; height:6px;
+  }
+  [tab-menus]::-webkit-scrollbar-track, [tab-area]::-webkit-scrollbar-track{
+    background:transparent;
+  }
+  [tab-menus]::-webkit-scrollbar-thumb, [tab-area]::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.18); border-radius:3px;
+  }
+  [tab-menus]::-webkit-scrollbar-thumb:hover, [tab-area]::-webkit-scrollbar-thumb:hover{
+    background:rgba(255,255,255,.3);
+  }
+
+  /* Orta genislik: formlar daralmasin */
+  [tab-area] [input-placeholder]{ min-width:0; margin-top:.9em; }
+  [tab-area] input, [tab-area] textarea, [tab-area] select{
+    min-width:0; max-width:100%; box-sizing:border-box;
+  }
+  [tab-area] form > div,
+  [tab-area] [topluyo-form] > div{
+    min-width:0;
+    flex-wrap:wrap;
+  }
+  [tab-area] form > div > div:first-child,
+  [tab-area] [topluyo-form] > div > div:first-child{
+    flex:0 1 auto;
+    min-width:0;
+  }
+  [tab-area] form > div > div:last-child,
+  [tab-area] [topluyo-form] > div > div:last-child{
+    flex:1 1 12em;
+    min-width:0;
+  }
+
+  /* Mobil / dar ekran: neredeyse tam ekran modal */
+  @media (max-width:650px){
+    .topluyo-modal:has([tab-panel]){
+      overflow-x:hidden;
+    }
+    .topluyo-modal:has([tab-panel]) .topluyo-modal-container{
+      width:100vw;
+      max-width:100vw;
+      height:100dvh;
+      max-height:100dvh;
+      border-radius:0;
+      border:none;
+    }
+    [tab-menu]{ padding:.8em; }
+  }
+</style>

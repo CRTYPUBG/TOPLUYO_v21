@@ -1,0 +1,77 @@
+<topluyo-form padding flex-y
+  api="/!api/market/add" 
+  ondone="
+    Components.Modal.hide();
+    Route.go(base('/~market/app/',response.data));
+  "
+  onsubmit="console.log('WRITE HERE')" 
+  success-message="{{ Lang('role edited') }}"
+>
+  <input type="number" name="app_id" value="{{$_ ? $_.id : 0}}" style="display:none">
+  <div flex-x gap-1>
+
+    
+    <div flex-y space>  
+      <div input-placeholder>
+        <label name="name" aria-label="{{ Lang('app name...') }}">
+          <input name="name" placeholder="{{ Lang('app name...') }}" value="{{$_?$_['name']:''}}">
+        </label>
+      </div>
+
+
+      <div flex-y style="align-items: flex-start;">
+        <div name="app_type_id" style="display: inline-flex;left: .6em;position: relative;top: 0.8em;z-index: 1;background: var(--back);padding: 0 .6em;font-size: .8em;">{{Lang('app type')}}</div>
+        <select name="app_type_id" type="number" style="background: var(--back);width:100%" value="{{ $_ ? $_.app_type_id : "" }}">
+          @foreach(App.Market.Types ; $i ; $item)
+            @if($i!=0)
+              <option value="{{$i}}">{{ Lang($item) }}</option>
+            @end
+          @end
+        </select>
+      </div>
+    </div>
+
+  </div>
+
+  
+  <div flex-y gap-1>
+    <div></div>
+    <!--
+    <div input-placeholder>
+      <label name="link" aria-label="{{ Lang('app link...') }}">
+        <input name="link" placeholder="{{ Lang('app link...') }}" value="{{$_?$_['link']:''}}">
+      </label>
+    </div>
+    -->
+
+    <div input-placeholder>
+      <label name="description" aria-label="{{ Lang('app description...') }}">
+        <textarea name="description" placeholder="{{ Lang('app description...') }}" style="padding-top:1em;height: 7em;">{{ $_?$_.description:"" }}</textarea>
+      </label>
+    </div>
+    
+
+    <div flex-x gap>
+      <div flex-cy gap>
+        <div flex-cx>
+          <img image-selector="app_icon,128,10" favicon down src="{{ $_ ? $_.icon : "" }}">
+          <input style="display:none" type="text" name="icon" value="{{ $_ ? $_.icon : "" }}">
+        </div>
+        <label style="width:6em;text-align:center;" muted>{{ Lang('app icon') }}</label>
+      </div>
+
+      <div flex-cy gap>
+        <div flex-cx>
+          <img image-selector="app_image,512,100" favicon down src="{{ $_ ? $_.image : "" }}">
+          <input style="display:none" type="text" name="image" value="{{ $_ ? $_.image : "" }}">
+        </div>
+        <label style="width:6em;text-align:center;" muted>{{ Lang('app preview image') }}</label>
+      </div>
+    </div>
+  </div>
+
+  <div flex-x>
+    <div space></div>
+    <div button topluyo-form-confirm-button>{{$_? Lang('update') :  Lang('create')}}</div>
+  </div>
+</topluyo-form>

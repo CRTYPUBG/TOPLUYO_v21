@@ -1,0 +1,23 @@
+<div style="max-width: 420px;margin: auto;">
+  <form action="/!api/turbo/transfer" flex-y gap ondone="var res = JSON.parse(response); documenter.info(Lang(res.message)); if(res.status=='success') Components.Question.hide();">
+    <input type="hidden" name="target_user_id" value="{{$_['id']}}">
+    <div flex-x center gap>
+      <img src="{{$_['image']}}" style="width: 4em;border-radius: 100%;object-fit: cover;height: 4em;">
+      <div flex-y>
+        <div>{{$_['name']}}</div>
+        <div muted>@{{$_['nick']}}</div>
+      </div>
+    </div>
+    <hr>
+    <div mute>Miktar:</div>
+    <div flex-x center gap>
+      <input type="number" name="quantity" step="0.01" min="0" value="0.01" max="{{$_['max']}}">
+      🔥 Turbo
+    </div>
+    <div mute>Doğrulama Kodu</div>
+    <input type="number" name="verify" min="0" value="">
+    <div flex-x center gap>
+      <button space>Gönder</button>
+    </div>
+  </form>
+</div>

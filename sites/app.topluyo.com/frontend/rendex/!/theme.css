@@ -1,0 +1,21 @@
+/* TOPLUYO KRAFT - warm paper canvas
+   One quiet amber light field over the ink base.
+   The smiley mark keeps its shape; the atmosphere is calm and crafted. */
+body:before{   
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(242, 178, 51, .06) 0%, rgba(242, 178, 51, 0) 100%),
+    var(--back);
+}
+
+:root.theme-light body:before{
+  background:
+    radial-gradient(70% 55% at 50% 0%, rgba(242, 178, 51, .08) 0%, rgba(242, 178, 51, 0) 100%),
+    var(--back);
+}

@@ -1,0 +1,454 @@
+<div view="Footer.Message.Panel" style="padding: 0.4em;width: calc(0.4em + 320px);height: 400px;max-width: 100%;max-height: calc(-4em + 100vh);">
+  <div book flex-y style="height:100%;padding:0;overflow:hidden;">
+    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">
+      <div muted down soft-button onclick="$Rendex['Footer.Message.Panel.Preview'].Update()">{{ Lang('messages') }}</div>
+      <space></space>
+      <div id="footer-messages-right-menu" oninput="$Rendex['Footer.Message.Panel.Preview'].Search()"></div>
+    </div>
+    <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>
+    <div space style="overflow:auto;" footer-message-panel-container></div>
+  </div>
+</div>
+
+<rendex Footer.Message.Panel.Preview>
+  <div Footer-Message-Panel-Preview flex-y>
+    @foreach($_ ; $_id ; $preview)
+      <div flex-x center down info gap 
+        style="order:var(--order);"
+        user-id="{{$preview['user_id']}}"
+        onclick="$Rendex['Footer.Message.Panel.Preview'].Show({{$preview['user_id']}})" 
+        set-message-is-mine="$messages.{{$_id}}.message_is_mine"
+        set-message-seen="$messages.{{$_id}}.message_seen"
+        set-message-unread="$messages.{{$_id}}.message_unread"
+        set-message-created-at="$messages.{{$_id}}.message_created_at"
+        on-call-1="$messages.{{$_id}}.message_created_at -> Orderify( $('[Footer-Message-Panel-Preview]'), 'message-created-at') "
+        on-call-2="#test -> alert(1) "
+      >
+        <img info-image src="{{$preview['user_image']}}" style="font-size:2.4em" icon $primary-outline="$online.{{$preview['user_id']}}.id"
+          set-primary-outline="$online.{{$preview['user_id']}}.id"
+        >
+        <div info-texts space>
+          <div info-title>{{$preview['user_name']}}</div>
+          <div info-text 
+            $message-unread="$messages.{{$preview['message_code']}}.message_unread" 
+            message-unread="{{$preview['message_unread']}}"
+            on-call="$messages.{{$preview['message_code']}}.message_text -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"
+          >{{MARKTOP(MARKTOP.unescapeHtml($preview['message_text']))}}</div>
+        </div>
+      </div>
+    @end
+  </div>
+</rendex>
+
+
+<rendex Footer.Message.Panel.Messages>
+  $> el = { users : idfy($_.users) }
+  <div footer-message-panel-messages flex-y style="height:100%;font-size:.7em;">
+    <div space style="display:flex;flex-direction: column-reverse;overflow-y:auto;" 
+      $prepend="messages.u{{$_1}}.messages." 
+      $rendex="Footer.Message.Panel.Messages.Item" 
+      message-code="messages.u{{$_1}}"
+      $message-seen="$messages.u{{$_1}}.message_seen"
+      message-seen="{{ $Base.get('$messages.u'+$_1+'.message_seen') }}"
+      $last-message-is-mine="$messages.u{{$_1}}.message_is_mine"
+      last-message-is-mine="{{ $Base.get('$messages.u'+$_1+'.message_is_mine') }}"
+      
+    >
+      $> let diff = Date.now() - new Date($Base.get('$messages.u'+$_1+".message_created_at"))
+      <div message-unseen style="display:none!important;">{{ diff > (1000*3600*24)  ? ' bir gün oldu hala 😔'  : "" }}</div>
+      <div message-seen-text>{{Lang('message seen')}}</div>
+      @foreach($_.messages; $i ;$message)
+        {{ $Rendex["Footer.Message.Panel.Messages.Item"].bind(el)($message) }}
+      @end
+    </div>
+    
+    <div flex-x gap padding style="position:relative;">
+      <div post-mention-helper></div>
+      <textarea id="post-send-text-area" space 
+          message-panel-text-input
+          oninput="$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');"
+          onkeyup="if(event.keyCode==13 && event.ctrlKey==false && event.shiftKey==false) $Rendex['Footer.Message.Panel.Preview'].Send({{$_1}}, this);$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="{{Lang('write your message...')}}"></textarea>
+      <textarea id="hidden-message-send-text-area" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="{{Lang('write your post...')}}"></textarea>
+      <img ui="textarea-inside-image-selector" over hover id="message-image-selector" image-selector="posts,1080,100" favicon down src="">
+      <input id="message-send-image-input" style="display:none" type="text" name="image" value="">
+      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send({{$_1}}, this)" id="post-send-button" message-panel-send-button down documenter-icon="send-message"></button>
+    </div>
+    <!--
+    <div style="padding: .25em;gap: .25em;" flex-cx>
+      <input  onkeydown="if(event.keyCode==13) $Rendex['Footer.Message.Panel.Preview'].Send({{$_1}})" placeholder="{{Lang("write your message...")}}" message-panel-text-input class="space" style="font-size:1.2em;user-select:text;cursor:text;">
+      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send({{$_1}})" style="font-size:1.2em;" message-panel-send-button documenter-icon="send"></button>
+    </div>
+    -->
+  </div>
+</rendex>
+
+
+<rendex Footer.Message.Panel.Messages.Item>
+$> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("message-code")).users)
+  <div message-direction="{{$_['source_user_id']==$Data['user'].id ? 'to' : 'me' }}"
+    message-user-id="{{ $_['source_user_id'] }}"
+    message-time-diff="{{ TimeDiff($_['created_time']) }}"
+    message-id="{{ $_['id'] }}"
+  >
+    <div message-user>
+      <img favicon src="{{ this.users[$_["source_user_id"]].image }}">
+      <b>{{ this.users[$_["source_user_id"]].name }}</b>
+      <space></space>
+      <div muted time-diff="{{$_.created_time}}">{{ TimeDiff($_['created_time']) }}</div>
+    </div>
+    <div message-text>{{MARKTOP(MARKTOP.unescapeHtml($_['text']))}}</div>
+  </div>
+</rendex>
+
+<script>
+  documenter.when("[footer-message-panel-messages]",function(el){
+    let list = $$("[message-direction]").reverse();
+    let last = null
+    let ltime = null;
+    list.map(e=>{
+      let curr = e.attr("message-direction")
+      let ctime = e.attr("message-time-diff")
+      if(curr==last && ctime==ltime){
+        $("[message-user]",e).style.display="none"
+      }
+      last = curr
+      ltime = ctime
+    })
+  })
+</script>
+
+<css>
+  [info]{
+    padding:.4em;
+    position:relative;
+  }
+  [info]:hover{
+    cursor:pointer;
+    background:#8882;
+  }
+  [info] [primary-outline]:not([primary-outline='null']){
+    outline: 2px solid var(--primary);
+
+  }
+  [info-image]{
+    border-radius:100%;
+    object-fit:cover;
+    width:1em;
+    height:1em;
+  }
+  [info-title]{
+    font-weight:bold;
+    font-size:.8em;
+  }
+  [info-texts]{
+    overflow:hidden;
+    line-height:1.4;
+  }
+  [info-text]{
+    font-size: .75em;
+    opacity: .8;
+    overflow: hidden;
+    white-space: pre;
+    width: 100%;
+    text-overflow: ellipsis;
+  }
+  [here]{
+    position: relative;
+    display: inline-block;
+    min-width: .6em;
+    min-height: .6em;
+    overflow: hidden;
+    background: var(--primary);
+    color: var(--primary-text);
+    border-radius: 1em;
+  }
+
+  [info][message-seen="1"][message-is-mine="1"] [info-text]:before{
+    content: "";
+    background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4Ij48cGF0aCBkPSJNNzAtNDM4cS0xMi0xMi0xMS41LTI4VDcxLTQ5NHExMi0xMSAyOC0xMS41dDI4IDExLjVsMTQyIDE0MiAxNCAxNCAxNCAxNHExMiAxMiAxMS41IDI4VDI5Ni0yNjhxLTEyIDExLTI4IDExLjVUMjQwLTI2OEw3MC00MzhabTQyNCA4NSAzNDAtMzQwcTEyLTEyIDI4LTExLjV0MjggMTIuNXExMSAxMiAxMS41IDI4VDg5MC02MzZMNTIyLTI2OHEtMTIgMTItMjggMTJ0LTI4LTEyTDI5Ni00MzhxLTExLTExLTExLTI3LjV0MTEtMjguNXExMi0xMiAyOC41LTEydDI4LjUgMTJsMTQxIDE0MVptMTY5LTI4Mkw1MjItNDk0cS0xMSAxMS0yNy41IDExVDQ2Ni00OTRxLTEyLTEyLTEyLTI4LjV0MTItMjguNWwxNDEtMTQxcTExLTExIDI3LjUtMTF0MjguNSAxMXExMiAxMiAxMiAyOC41VDY2My02MzVaIi8+PC9zdmc+);
+    background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDI0IDI0IiBoZWlnaHQ9IjI0cHgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0cHgiIGZpbGw9IiM4ODgiPjxyZWN0IGZpbGw9Im5vbmUiIGhlaWdodD0iMjQiIHdpZHRoPSIyNCIvPjxwYXRoIGQ9Ik0yMS4yOSw1Ljg5bC0xMCwxMGMtMC4zOSwwLjM5LTEuMDIsMC4zOS0xLjQxLDBsLTIuODMtMi44M2MtMC4zOS0wLjM5LTAuMzktMS4wMiwwLTEuNDFsMCwwYzAuMzktMC4zOSwxLjAyLTAuMzksMS40MSwwIGwyLjEyLDIuMTJsOS4yOS05LjI5YzAuMzktMC4zOSwxLjAyLTAuMzksMS40MSwwbDAsMEMyMS42OCw0Ljg3LDIxLjY4LDUuNSwyMS4yOSw1Ljg5eiBNMTUuNzcsMi43NGMtMS42OS0wLjY5LTMuNjEtMC45My01LjYxLTAuNTcgQzYuMDksMi45LDIuODQsNi4xOCwyLjE1LDEwLjI1QzEuMDEsMTcsNi42MywyMi43OCwxMy4zNCwyMS45MWMzLjk2LTAuNTEsNy4yOC0zLjQ2LDguMzItNy4zMWMwLjQtMS40NywwLjQ0LTIuODksMC4yMS00LjIyIGMtMC4xMy0wLjgtMS4xMi0xLjExLTEuNy0wLjU0djBjLTAuMjMsMC4yMy0wLjMzLDAuNTctMC4yNywwLjg5YzAuMjIsMS4zMywwLjEyLDIuNzUtMC41Miw0LjI2Yy0xLjE2LDIuNzEtMy42OCw0LjctNi42MSw0Ljk3IGMtNS4xLDAuNDctOS4zMy0zLjg1LTguNy04Ljk4YzAuNDMtMy41NCwzLjI4LTYuNDIsNi44MS02LjkxYzEuNzMtMC4yNCwzLjM3LDAuMDksNC43NywwLjgxYzAuMzksMC4yLDAuODYsMC4xMywxLjE3LTAuMThsMCwwIGMwLjQ4LTAuNDgsMC4zNi0xLjI5LTAuMjQtMS42QzE2LjMxLDIuOTgsMTYuMDQsMi44NSwxNS43NywyLjc0eiIvPjwvc3ZnPg==);
+    background-size: cover;
+    line-height: 0;
+    width: 1.4em;
+    height: 1.4em;
+    border-radius: 100%;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: .5em;
+  }
+
+  [info][message-seen="0"][message-is-mine="1"] [info-text]:before{
+    content: "";
+    background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4Ij48cGF0aCBkPSJNNDgwLTgwcS04MyAwLTE1Ni0zMS41VDE5Ny0xOTdxLTU0LTU0LTg1LjUtMTI3VDgwLTQ4MHEwLTgzIDMxLjUtMTU2VDE5Ny03NjNxNTQtNTQgMTI3LTg1LjVUNDgwLTg4MHE4MyAwIDE1NiAzMS41VDc2My03NjNxNTQgNTQgODUuNSAxMjdUODgwLTQ4MHEwIDgzLTMxLjUgMTU2VDc2My0xOTdxLTU0IDU0LTEyNyA4NS41VDQ4MC04MFptMC04MHExMzQgMCAyMjctOTN0OTMtMjI3cTAtMTM0LTkzLTIyN3QtMjI3LTkzcS0xMzQgMC0yMjcgOTN0LTkzIDIyN3EwIDEzNCA5MyAyMjd0MjI3IDkzWm0wLTMyMFoiLz48L3N2Zz4=);
+    background-size: cover;
+    line-height: 0;
+    width: 1.4em;
+    height: 1.4em;
+    border-radius: 100%;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: .5em;
+  }
+
+  [info-text][message-unread]:not([message-unread="0"])[info-text]:before{
+    content: attr(message-unread);
+    background: var(--primary);
+    color: var(--primary-text);
+    justify-content: center;
+    align-items: center;
+    background-size: cover;
+    line-height: 0;
+    width: 1.4em;
+    height: 1.4em;
+    border-radius: 100%;
+    display: inline-flex;
+    vertical-align: middle;
+    margin-right: .5em;
+  }
+
+  [message-direction]{
+    padding:0 .25em;
+  }
+
+  [message-user]{
+    font-weight: bold;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: .5em;
+    padding-top: .3em;
+  }
+  [message-user] b{
+    opacity:.4;
+    font-weight:bold;
+  }
+  [message-user] img[favicon]{
+    font-size:1.5em;
+    object-fit:cover;
+  }
+  [message-text]{
+    user-select:text;
+    padding-left:2em;
+    overflow-wrap: anywhere;
+  }
+
+  [message-direction="me"]{
+    background:#8881;
+  }
+  [message-seen-text]{
+    text-align:center;
+    order:-1;
+    padding.2em;
+    opacity:.6;
+    font-size:.8em;
+    display:none;
+  }
+  [message-unseen]{
+    text-align:center;
+    order:-1;
+    padding.2em;
+    opacity:.6;
+    font-size:.8em;
+  }
+  [message-seen="1"] > [message-unseen]{
+    display:none;
+  }
+  [message-seen="1"][last-message-is-mine="1"] > [message-seen-text]{
+    display:block;
+  }
+
+
+
+  [footer-message-panel-preview] [info-text] .marktop-image,[footer-message-panel-preview] [info-text] .marktop-frame,[footer-message-panel-preview] [info-text] .marktop-iframe{
+    max-height: 2em;
+    max-width: 2em;
+    vertical-align: middle;
+  }
+</css>
+
+
+<script>
+
+
+$Rendex['Footer.Message.Panel']["#Refresh"] = function(){
+  $('[view="Footer.Message.Panel"]')?.remove()
+  _=documenter.render($Rendex['Footer.Message.Panel']())
+  $Rendex['Footer.Message.Panel'].Panel = _
+}
+documenter.on("ready",function(){
+  $Rendex['Footer.Message.Panel']["#Refresh"]()
+})
+
+
+$Rendex['Footer.Message.Panel.Preview'].Update = function(){
+  $("[footer-message-panel-container]").innerHTML = $Rendex['Footer.Message.Panel.Preview']($Base.get('$messages'))
+  $("#footer-messages-right-menu").innerHTML = "<input placeholder='"+Lang("search")+"' style='font-size:.8em;'/>"
+  Orderify( $("[Footer-Message-Panel-Preview]"), "message-created-at")
+}
+
+documenter.when("[Footer-Message-Panel-Preview]",function(el){
+  Orderify( el, "message-created-at")
+})
+
+documenter.on("click","#button-message",function(){
+  App.Message.Show()
+})
+
+
+$Rendex['Footer.Message.Panel.Preview'].Search = function(){
+  let input = $("#footer-messages-right-menu input")
+  let val   = input.value.trim().toLowerCase()
+  let items = $$("[Footer-Message-Panel-Preview] > div")
+  items.map(e=>{
+    if (e.innerText.toLowerCase().includes(val)) {
+      e.style.display=null
+    }else{
+      e.style.display="none"
+    }
+  })
+  
+}
+
+
+$Base.on("$messages,$messages.*",function(){
+  let unread_messages = Object.values($Base.get("$messages")).filter(e=>e.message_unread>0).length
+  $("[badge=messages]").innerHTML = Components.Badge.Fix(unread_messages)
+})
+
+//@ Old Messages
+$Rendex['Footer.Message.Panel.Preview'].Show = function(id){
+  if(typeof App != "undefined" && App.Message && App.Message.isOpen()){
+    return App.Message.Open(id)
+  }
+  $Base.define("messages.u"+id)
+  if($("#footer-messages-right-menu")) $("#footer-messages-right-menu").innerHTML = "<a href='/@"+$Base.get("$messages.u"+id+".user_nick")+"' soft-button muted flex-x center gap><img  style='width: 1.6em;border-radius: .5em;height: 1.6em;object-fit: cover;' src='"+$Base.get("$messages.u"+id+".user_image")+"'>" + $Base.get("$messages.u"+id+".user_nick")+"</a>"
+  
+  Route.api({"api":"/!api/message/get","data":{"user_id":id},"setify":"messages.u"+id}).then(e=>{
+    $Base.define("messages.u"+id+".messages",[])
+    Components.Book.show( $("#button-message") ,$Rendex['Footer.Message.Panel'].Panel)
+    if(e.status=="success"){
+      $("[footer-message-panel-container]").innerHTML = $Rendex["Footer.Message.Panel.Messages"](e.data,id)
+    }
+    let remoteUSER = idfy(e.data.users)[id]
+    if($("#footer-messages-right-menu")) $("#footer-messages-right-menu").innerHTML = "<a href='/@"+remoteUSER.nick+"' soft-button muted flex-x center gap><img  style='width: 1.6em;border-radius: .5em;height: 1.6em;object-fit: cover;' src='"+remoteUSER.image+"'>" + remoteUSER.nick+"</a>"
+    $("[message-panel-text-input]").focus()
+  })
+}
+
+$Base.on("messages._.messages._",function(source,params,oldValue,newValue){
+  let founded = $("[message-code=\"messages."+params[0]+"\"]")
+  if( founded ){
+    founded = founded.attr("message-code")
+    Route.api({api:"/!api/message/read",data:{user_id:founded.replace("messages.u","")}})
+  }
+})
+
+
+/*
+
+$Rendex["Posts"].send = function(channel_id,textarea,imageInput,button){
+    textarea = $("#post-send-text-area")
+    imageInput = $("#post-send-image-input")
+    let text = textarea.value
+    if(text.trim().length==0 && imageInput.value.trim()=="") return
+    if(imageInput.value.trim()!=""){
+      text = imageInput.value.trim() + "\n" + text
+      imageInput.value=""
+      imageInput.prev.src=Components.Image_empty
+    }
+    Button.loader(button,Route.api({api:"/!api/post/add",data:{channel_id,text}}))
+    textarea.value = ""
+  }
+*/
+
+$Rendex['Footer.Message.Panel.Preview'].Send = function(id, source){
+  let scope = (source && source.closest && source.closest('[footer-message-panel-messages]')) || document
+  let input = $("[message-panel-text-input]", scope) || $("[message-panel-text-input]")
+  let message = input.value.trim()
+
+  let imageInput = $("#message-send-image-input", scope)
+  if(imageInput && imageInput.value.trim()!=""){
+    message = imageInput.value.trim() + "\n" + message
+    imageInput.value=""
+    imageInput.prev.src=Components.Image_empty
+  }
+  
+  if(message==""){
+    return documenter.alert.error(Lang('message can not be empty'))
+  }
+  input.value = ""
+  $$("[message-seen]", scope).forEach(e=>e.attr("message-seen",0))
+  Button.loading($("[message-panel-send-button]", scope))
+  Route.api({api:"/!api/message/send",data:{
+    "user_id": id,
+    "message": message
+  }}).then(e=>{
+    if(e.status=="error"){
+      documenter.alert.status(e)
+    }
+  }).finally(e=>{
+    Button.success($("[message-panel-send-button]", scope))
+  })
+}
+
+
+setInterval(e=>{
+  Route.api({"api": "/!api/message/list/user", "idfy":"$messages::message_code"})
+},1000*60)
+
+
+window.TimeDiff = function(time){
+  /*
+  "$0 second ago": "$0 saniye önce",
+  "$0 minute ago": "$0 dakika önce",
+  "$0 hour ago": "$0 saat önce",
+  "$0 day ago": "$0 gün önce",
+  "$0 week ago": "$0 hafta önce",
+  "$0 month ago": "$0 ay önce",
+  "$0 year ago": "$0 yıl önce",
+
+  "in $0 seconds": "$0 saniye sonra",
+  "in $0 minutes": "$0 dakika sonra",
+  "in $0 hours": "$0 saat sonra",
+  "in $0 days": "$0 gün sonra",
+  "in $0 weeks": "$0 hafta sonra",
+  "in $0 months": "$0 ay sonra",
+  "in $0 years": "$0 yıl sonra"
+  */
+
+  if(!isNaN(time)){
+    let now = +(new Date())/1000
+    let diff = now - time; 
+
+    // Gelecek zaman kontrolü
+    if(diff < 0){
+      diff = Math.abs(diff)
+
+      if (diff < 60) return Lang("$0 second after", Math.floor(diff))
+      if (diff < 3600) return Lang("$0 minute after", Math.floor(diff / 60))
+      if (diff < 86400) return Lang("$0 hour after", Math.floor(diff / 3600))
+      if (diff < 604800) return Lang("$0 day after", Math.floor(diff / 86400))
+      if (diff < 2592000) return Lang("$0 week after", Math.floor(diff / 604800))
+      if (diff < 31536000) return Lang("$0 month after", Math.floor(diff / 2592000))
+      return Lang("in $0 years", Math.floor(diff / 31536000))
+    }
+
+    // Geçmiş zaman
+    if (diff < 60) return Lang('now');
+    if (diff < 3600) return Lang("$0 minute ago",Math.floor(diff / 60))
+    if (diff < 86400) return Lang("$0 hour ago",Math.floor(diff / 3600))
+    if (diff < 604800) return Lang("$0 day ago",Math.floor(diff / 86400))
+    if (diff < 2592000) return Lang("$0 week ago",Math.floor(diff / 604800))
+    if (diff < 31536000) return Lang("$0 month ago",Math.floor(diff / 2592000))
+    return Lang("$0 year ago",Math.floor(diff / 31536000))
+  }
+
+  return time;
+}
+
+setInterval(e=>{
+  $$("[time-diff]").forEach(e=>e.textContent=TimeDiff(e.getAttribute('time-diff')))
+},1000)
+
+
+</script>

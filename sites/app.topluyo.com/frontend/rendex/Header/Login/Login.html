@@ -1,0 +1,40 @@
+<div flex-y gap padding>
+
+  <style>
+    .topluyo-modal-footer{
+      display:none;
+    }
+  </style>
+
+  <a onclick="Button.loader(this)" hide-on-electron down href="https://{{ location.host  }}/!auth/!login/google/?go={{ location.host }}" target='_top' padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>
+    <svg style="height:24px;width:24px;" width="800px" height="800px" viewBox="-3 0 262 262" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><path d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027" fill="#4285F4"/><path d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1" fill="#34A853"/><path d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782" fill="#FBBC05"/><path d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251" fill="#EB4335"/></svg>
+    {{Lang('login with google')}}
+  </a>
+  
+  <a onclick="Button.loader(this)" hide-on-electron down href="https://{{ location.host  }}/!auth/!login/kick/?go={{ location.host }}" target='_top' padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>
+    <svg style="height:24px;" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M37 .036h164.448v113.621h54.71v-56.82h54.731V.036h164.448v170.777h-54.73v56.82h-54.711v56.8h54.71v56.82h54.73V512.03H310.89v-56.82h-54.73v-56.8h-54.711v113.62H37V.036z" fill="#53fc18"></path></svg>
+    {{Lang('login with kick')}}
+  </a>
+
+  <div down over padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap
+    onclick="Components.Question({title:Lang('login with email'),text:$Rendex['Login_WithEmail'](),button:false})"
+  >
+    <div documenter-icon="email"></div>
+    {{Lang('login with email')}}
+  </div>
+
+  <div down over padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap
+    onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})"
+  >
+    <div documenter-icon="qr"></div>
+    {{Lang('login with qr')}}
+  </div>
+
+
+  <a onclick="Button.loader(this)" hide-not-electron down href="https://engelsizmeydan.engelsizforum.com" target="_blank" padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>
+    <img src="/_logo.svg" style="height:24px;">
+    {{Lang('login with topluyo')}}
+  </a>
+
+  <br>
+</div>

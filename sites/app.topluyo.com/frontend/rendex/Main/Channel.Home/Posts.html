@@ -1,0 +1,739 @@
+<div page="posts" app="posts" view="posts" flex-y style="width:100%;height:100%;" channel-type="{{ $_.channel.type }}">
+<div flex-x padding gap class="title-bar" style="font-weight:bold;">
+  <div flex-y space>
+    <div flex-x center gap>{{$_.channel.title}} <div muted>#{{ $_.channel.id }}</div></div>
+    <div single muted>{{ $_.channel.description }}</div>
+  </div>
+  <div flex-cx gap>
+    <div down
+      onclick="
+        Copier('https://embed.topluyo.com/mini/?group_id={{ $_.channel.group_id }}&channel_id={{ $_.channel.id }}');
+        this.setAttribute('tooltip-bottom',Lang('copied'))
+      ">
+      <div icon-button documenter-icon='share'></div>  
+    </div>
+      <!--
+        <label style="cursor:pointer;" muted for="post-autoplay">{{ Lang('autoplay') }}</label>
+        <input flex-x id="post-autoplay" type="checkbox" style="font-size:1.2em;" oninput="localStorage.setItem('autoplay',this.checked)" {{ localStorage.getItem('autoplay')=='true'?'checked':'' }}>
+      -->
+  </div>
+</div>
+<div class="posts" channel-id="{{$_.channel.id}}" flex-y padding space $add="$post.{{$_.channel.id}}." $rendex="Posts.Single" style="overflow-y:auto;position:relative;"
+  onscroll="
+    if(localStorage.getItem('autoplay')=='true'){
+      $Rendex['AutoPlayScroll']()
+    }
+    let bottom = this.scrollHeight - this.scrollTop -this.offsetHeight;
+    if(this._ScrollBottomLock!=true){ this._ScrollBottom = bottom }
+    if(bottom<2){ this._ScrollBottomLock = false }
+  "
+>
+  @foreach( $_.posts || {} ; $i ; $post )
+    {{ $Rendex['Posts.Single']($post, '$post.' + $_.channel.id + '.') }}
+  @end
+  <rendex Posts.Single>
+    <div class="post" $del="{{$_1}}{{$_.id}}" user-nick="{{$_.nick}}" post-id="{{$_.id}}" style="order:{{$_.id}};">
+      <div flex-x center gap posts-user-view style="margin-top:1em">
+        <img src="{{$_.image}}" icon style="font-size:1.5em;border-radius:100%;">
+        <b style="opacity:.8;font-weight:bold;cursor:pointer;" underline onclick="
+          App.Menu.ShowUserCard(this, $Group.$member[{{$_.user_id}}]);
+        ">{{$_.nick}}</b>
+        <div tp-badge="{{$_.badges}}"></div>
+        <b style="opacity:.5;font-size:.8em;" time-diff="{{$_.created_at}}"> {{  TimeDiff($_.created_at)  }} </b>
+        <!-- – -->
+        <b style="opacity:.5;font-size:.8em;">{{ ($_.editor_user_id!=0 && $_.editor_user_id!=null && Route.userByID($_.editor_user_id)!=null ) ? Lang("post edited by $0 user",Route.userByID($_.editor_user_id).nick) : '' }}</b>
+        <div space></div>
+      </div>
+      @if($_['reply_to'])
+        $> let repliedPost = $Base.get($_1 + $_['reply_to']) || {}
+        <div post-reply-line flex-x center gap onclick="App.PostReply.Scroll({{ $_['reply_to'] }})">
+          <div post-reply-stick></div>
+          <div flex-y style="min-width:0;overflow:hidden;">
+            <b style="font-size:.85em;">{{ repliedPost.nick || ('#' + $_['reply_to']) }}</b>
+            <div single muted style="font-size:.8em;">{{ $Rendex['Posts'].DecodeHTML(repliedPost.text || '') }}</div>
+          </div>
+        </div>
+      @end
+      <div post-text="{{$_.id}}" 
+        on-call="{{$_1}}{{$_.id}}.text -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"
+        oncontextmenu="
+          event.preventDefault()
+          App.PostMenu.Open($Rendex['Posts'].EditButton, '{{$_1}}{{$_.id}}');
+        ">{{mark($_.text)}}</div>
+      <div post-reactions $set="{{$_1}}{{$_.id}}.reactions" $parameter="{{$_.id}}" $rendex="Post.Reactions">
+        @foreach((($_['reactions']) || {}) ; $emoji ; $users)
+          {{ $Rendex['Post.Reactions.Item']($emoji, $users, $_['id']) }}
+        @end
+      </div>
+    </div>
+  </rendex>
+</div>
+@if($_.power & 2 )
+<div flex-x gap padding style="position:relative;">
+  <div post-mention-helper></div>
+  <div post-reply-preview flex-x center gap $visible="#post-reply.id" visible="false">
+    <div documenter-icon="share" style="transform:scaleX(-1);"></div>
+    <b $on="#post-reply.nick" $call="this.textContent = $Base.get('#post-reply.nick') || ''">•••</b>
+    <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;" $on="#post-reply.text" $call="this.textContent = $Base.get('#post-reply.text') || ''"></span>
+    <space></space>
+    <div icon-button down documenter-icon="close" onclick="$Base.set('#post-reply',null)"></div>
+  </div>
+  <textarea id="post-send-text-area" space 
+      oninput="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');"
+      onkeyup="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
+  <textarea id="hidden-post-send-text-area" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
+  <img ui="textarea-inside-image-selector" over hover id="post-image-selector" image-selector="posts,1080,100" favicon down src="">
+  <input id="post-send-image-input" style="display:none" type="text" name="image" value="">
+  <button id="post-send-button" button-channel-id="{{$_.channel.id}}" down documenter-icon="send-message" onclick="$Rendex['Posts'].send({{$_.channel.id}}, this.parent.prev,this.prev.children[1],this)"></button>
+</div>
+@else
+<div muted style="text-align:center;border-top:1px solid #8884;padding: .5em;">
+  {{ Lang('you have not permission for write this channel') }}
+</div>
+@end
+
+
+<css>
+  
+  [ui="textarea-inside-image-selector"]{
+    box-shadow: none!important;
+    border: none!important;
+    outline: none!important;
+    background: transparent!important;
+    border-radius: 1.25rem!important;
+    width: 3.5em!important;
+    min-width: 3.5em!important;
+    height: 2.5em!important;
+    padding: .2em!important;
+    position: absolute!important;
+    right: 3.5em!important;
+    bottom: .5em!important;
+  }
+  [ui="textarea-inside-image-selector"][over]:hover{
+    background:#8884!important;
+  }
+  [ui="textarea-inside-image-selector"]:before{
+    display:none!important;
+  }
+  #post-send-button{
+    width: 2.5em;
+    padding: 0em;
+    border-radius: 1.25rem;
+    height: 2.5em;
+    align-self: end;
+  }
+</css>
+
+<css>
+ 
+  .post[same-user=true] [posts-user-view]{
+    display:none;
+  }
+
+  .post [post-text]:hover{
+    background:#8881;
+    border-radius:.5em;
+  }
+
+  [page="posts"][channel-type="0"] [post-text]{
+    padding:0;
+  }
+
+  [page="posts"][channel-type="0"] [posts-user-view]{
+    display:none;
+  }
+
+</css>
+
+<script>  
+  $Rendex["Posts"].SameUserFix = function(){
+    let lastNick = "";
+    $$(".posts").map(posts=>{
+      $$(".post",posts).sort((a,b)=>parseInt(a.getAttribute('post-id'))>parseInt(b.getAttribute('post-id'))?1:-1).map(e=>{
+        e.attr("same-user",lastNick==e.attr("user-nick") ? 'true' : 'false' )
+        lastNick = e.attr("user-nick")
+      })
+    })
+  }
+  $Rendex["Posts"].sameUserFix = documenter.debounce($Rendex["Posts"].SameUserFix) 
+  $Rendex["Posts"].scrollBottom = documenter.debounce(function(){
+    $(".posts").scrollTop = $(".posts").scrollHeight;
+  })
+  
+  setInterval(function(){
+    $$(".posts").map(posts=>{
+      if(!$(".post",posts)) return
+      if(posts.scrollTop<10){
+        let before = Math.min(99999999999, ...$$(".post",posts).map(e=>parseInt(e.getAttribute("post-id"))) )
+        
+        if(posts.hasAttribute("process")) return 
+        posts.setAttribute("process","pending")
+        Route.api({api:"/!api/post/list",data:{
+          "group_nick": Route.parameters().group,
+          "channel_nick":Route.parameters().action,
+          before:before
+        }}).then(e=>{
+          let scrollHeight = posts.scrollHeight
+          for(let p of (e.data||[])){
+            $Base.set("$post."+posts.getAttribute("channel-id")+"."+p.id, p )
+          }
+          $Rendex["Posts"].SameUserFix();
+          posts.style.scrollBehavior= "unset";
+          posts.scrollTop += posts.scrollHeight - scrollHeight;
+          (e.data||[]).length!=0 ? posts.removeAttribute("process") : posts.setAttribute("process","finish")
+        })
+      }
+    })
+  },250)
+
+  $Rendex["Posts"].send = function(channel_id,textarea,imageInput,button){
+    textarea = $("#post-send-text-area")
+    imageInput = $("#post-send-image-input")
+    let text = textarea.value
+    if(text.trim().length==0 && imageInput.value.trim()=="") return
+    if(imageInput.value.trim()!=""){
+      text = imageInput.value.trim() + "\n" + text
+      imageInput.value=""
+      imageInput.prev.src=Components.Image_empty
+    }
+    let reply_to = $Base.get('#post-reply.id',0)
+    Button.loader(button,Route.api({api:"/!api/post/add",data:{channel_id,text,reply_to}}).then(e=>{
+      if(e.status=="success") $Base.set('#post-reply',null)
+    }))
+    textarea.value = ""
+  }
+  App.PostMenu = App.PostMenu || {}
+  App.PostMenu.Open = function(button, path){
+    if(!path) return
+    Components.Book.show(button, ContextMenu.PostEdit)
+    $Base.set('#post', path)
+    let post = $Base.get(path) || {}
+    let power = ($Base.get('#show.power') & 4)
+    let isMine = ($Base.get('user.id') == post.user_id)
+    $Base.set('#post_can_edit', power || isMine)
+    $Base.set('#post_can_delete', power || isMine)
+    $Base.set('#post_is_other', !isMine)
+  }
+
+  App.PostMenu.Current = function(){
+    let path = $Base.get('#post')
+    return path ? ($Base.get(path) || {}) : {}
+  }
+  App.PostMenu.Link = function(id){
+    return location.origin + location.pathname + '#post-' + id
+  }
+  App.PostMenu.CopyLink = function(){
+    Copier(App.PostMenu.Link(App.PostMenu.Current().id))
+    documenter.alert(Lang('copied'))
+    Components.Book.hide()
+  }
+  App.PostMenu.Share = function(){
+    let url = App.PostMenu.Link(App.PostMenu.Current().id)
+    if(navigator.share){
+      navigator.share({url}).catch(e=>{})
+    }else{
+      Copier(url)
+      documenter.alert(Lang('copied'))
+    }
+    Components.Book.hide()
+  }
+  App.PostMenu.Report = function(){
+    let id = App.PostMenu.Current().id
+    Components.Modal({
+      title: Lang('report message'),
+      text: '<div flex-y gap style="min-width:16em;">'
+        + '<div muted>' + Lang('report reason') + '</div>'
+        + '<textarea report-reason style="min-height:5em;"></textarea>'
+        + '<div flex-x><space></space><button down onclick="App.PostMenu.ReportSend(' + id + ', this)">' + Lang('send report') + '</button></div>'
+        + '</div>',
+      button: false
+    })
+  }
+  App.PostMenu.ReportSend = function(id, button){
+    let reason = $('[report-reason]') ? $('[report-reason]').value : ''
+    Button.loader(button, Route.api({api:'/!api/abuse/post', data:{post_id:id, reason_text:reason}}).then(e=>{
+      documenter.alert.status(e)
+      Components.Modal.hide()
+    }))
+  }
+
+  App.PostReply = App.PostReply || {}
+  App.PostReply.Set = function(post){
+    if(!post) return
+    $Base.set('#post-reply', post)
+    let ta = $('#post-send-text-area')
+    if(ta) ta.focus()
+  }
+  App.PostReply.Scroll = function(id){
+    let scope = $('.posts') || document
+    let el = $('[post-id="'+id+'"]', scope)
+    if(el) el.scrollIntoView({behavior:'smooth', block:'center'})
+  }
+
+  App.PostReaction = App.PostReaction || {}
+  App.PostReaction.Toggle = function(post_id, emoji){
+    let channel_id = $('.posts') ? $('.posts').getAttribute('channel-id') : null
+    Route.api({api:'/!api/post/reaction/set', data:{post_id: post_id, emoji: emoji}}).then(e=>{
+      if(e.status=='error'){ documenter.alert.status(e); return }
+      if(channel_id) $Base.set('$post.'+channel_id+'.'+post_id+'.reactions', e.data || {})
+    })
+  }
+  App.PostReaction.ToggleFromContext = function(emoji){
+    let post = App.PostMenu.Current()
+    if(!post || !post.id) return
+    App.PostReaction.Toggle(post.id, emoji)
+  }
+
+  documenter.when(".post",function(){
+    $Rendex["Posts"].sameUserFix()
+  })
+
+  documenter.on("ready", function(){
+    let match = location.hash.match(/^#post-(\d+)$/)
+    if(!match) return
+    let tries = 0
+    let timer = setInterval(function(){
+      let el = $('[post-id="'+match[1]+'"]')
+      tries++
+      if(el){
+        clearInterval(timer)
+        el.scrollIntoView({block:'center'})
+        el.setAttribute('post-target','')
+      }else if(tries>20){
+        clearInterval(timer)
+      }
+    },500)
+  })
+</script>
+
+
+<rendex Post_Edit_Button>
+  <div documenter-icon='more' down over position-absolute onclick="
+    App.PostMenu.Open(this, this.getAttribute('target-post'));
+  " style="position:absolute;right:0;top:0;"></div>
+</rendex>
+<css>
+  [post-text]{
+    position:relative;
+    padding-left:2em;
+    overflow-wrap:anywhere;
+    word-break:break-word;
+    min-width:0;
+    max-width:100%;
+  }
+  [position-absolute]{
+    position:absolute;
+  }
+</css>
+
+<script>
+
+
+  $Rendex["Posts"].DecodeHTML = function(code){
+    let textarea = document.createElement("textarea")
+    textarea.innerHTML = code
+    return textarea.value
+  };
+
+
+
+  let post_edit_box = documenter.render( $Rendex['Post_Edit_Button']() );
+  $Rendex['Posts'].EditButton = post_edit_box
+  post_edit_box.remove()
+  post_edit_box.style.display = null
+  let hover_id = 0;
+  let hover_target = null;
+  let post_id = 0;
+  let post_target= null;
+  documenter.on("pointerdown,pointermove",".posts",function(e){
+    let hide = true
+    let target 
+    for( let el of e.composedPath()){
+      if(el.tagName == "HTML") break;
+      if(el.matches("[post-text]")){
+        hide=false;
+        target = el
+        break;
+      }
+    }
+
+    
+    if(hide && post_edit_box.parentElement) post_edit_box.remove()
+    if(target && post_edit_box.parentElement==null || (target && hover_target!=target)) {
+      target.appendChild(post_edit_box)
+      hover_target = target
+      hover_id     = hover_target.getAttribute("post-text")
+      post_edit_box.setAttribute("target-post",'$post.'+(this.getAttribute("channel-id"))+"."+hover_id)
+    }
+  })
+
+
+  Element.prototype.inScrollPosition = function(parent){
+    let bottom = parent.offsetHeight - (this.offsetTop - parent.scrollTop + this.offsetHeight)
+    let top    = this.offsetTop - parent.scrollTop
+    return {top,bottom}
+  }
+
+  function findLowestVisibleElement() {
+    const container = document.querySelector(".posts");
+    if (!container) return null;
+    const elements = $$("video, .marktop-youtube",container);
+    let minBottom = 1000000
+    let lowest = null
+    elements.forEach(el => {
+      let pos = el.closest(".post").inScrollPosition(container)
+      console.log(el,pos)
+      if (pos.bottom>0 && pos.top>0) {
+        if ( pos.bottom < minBottom ) {
+          minBottom = pos.bottom;
+          lowest = el;
+        }
+      }
+    });
+    return lowest; // Eğer görünür element yoksa null döner
+  }
+
+  $Rendex['AutoPlayScroll'] = function(){
+   if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const s = document.createElement('script');
+      s.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(s);
+    }
+    window.autoPlayVideo = findLowestVisibleElement()
+    
+    if(autoPlayVideo){
+      if(autoPlayVideo.matches("video")){
+        autoPlayVideo.play(0)
+      }
+      if(autoPlayVideo.matches("iframe.marktop-youtube")){
+        if(!autoPlayVideo.youtube){
+          autoPlayVideo.id = "youtube-"+(Math.random()*900000+100000)
+          autoPlayVideo.youtube = new YT.Player(autoPlayVideo.id, {
+            events: {
+              'onReady': function () {
+                autoPlayVideo.youtube.playVideo();
+              }
+            }
+          }); 
+        }
+        autoPlayVideo.youtube.playVideo();
+      }
+    }
+    $$(".posts video").map(e=>{if(e!=autoPlayVideo){e.pause() } })
+    $$(".posts iframe.marktop-youtube").map(e=>{if(e!=autoPlayVideo && e.youtube){e.youtube.pauseVideo();} })
+    
+  }
+
+  //@ Otomatik Aşağı İnme
+  documenter.when(".posts .post",function(el){
+    let inBottom = $(".posts")._ScrollBottom < 100 
+    if(inBottom){
+      $(".posts")._ScrollBottomLock = true
+      $(".posts").scrollTo({
+        top: $(".posts").scrollHeight,
+        behavior: "smooth"
+      });
+    }
+    //! Burada Arama Yapılcak
+
+
+    if(localStorage.getItem("autoplay")===true){
+
+   
+
+
+      /*
+      $$(".posts video,.posts .marktop-youtube").map(e=>{
+        if(e.tagName.toLowerCase()=="video"){
+          e.stop()
+        }
+        if(e.tagName.toLowerCase()=="iframe"){
+          (new YT.Player(e)).stop()
+        }
+      })
+
+      let list = $$("video,.marktop-youtube",el)
+      if(list.length>0){
+        let last = list.pop()
+        if(last.tagName.toLowerCase()=="video"){
+          last.play()
+        }
+        if(last.tagName.toLowerCase()=="iframe"){
+          
+        }
+      }
+      */
+    }
+
+  })
+
+
+  
+
+</script>
+
+
+
+
+<rendex ContextMenuPostEdit>
+  <div id="post-edit-book" padding>
+    <div book flex-y style="padding:.4em 0;font-size:0.9em;overflow:hidden;min-width:200px;max-width:calc(100vw - 1em);">
+      <div post-menu-reactions flex-x center gap>
+        @foreach(['❤️','✅','👍','🇹🇷'] ; $i ; $emoji)
+          <div post-menu-reaction down onclick="App.PostReaction.ToggleFromContext('{{ $emoji }}');Components.Book.hide();">{{ $emoji }}</div>
+        @end
+      </div>
+
+      <div class="context-menu-item" menu-rendex="Post.Menu.Reactions" onclick="App.Menu.Toggle(this)">
+        <div documenter-icon="socials"></div>
+        {{ Lang('add reaction') }}
+        <space></space>
+        <span menu-arrow>›</span>
+      </div>
+      <div class="context-menu-submenu" hidden></div>
+
+      <div class="context-menu-separator"></div>
+
+      <div $visible="#post_can_edit" class="context-menu-item" onclick="Components.Modal({
+        title:Lang('edit post'),
+        text:$Rendex['Post_Edit']( $Base.get($Base.get('#post')) ),
+      });Components.Book.hide();">
+        <div documenter-icon="edit"></div>
+        {{ Lang('edit post') }}
+      </div>
+
+      <div class="context-menu-item" onclick="App.PostReply.Set($Base.get($Base.get('#post')));Components.Book.hide();">
+        <div documenter-icon="share" style="transform:scaleX(-1);"></div>
+        {{ Lang('reply') }}
+      </div>
+
+      <div class="context-menu-item" onclick="Copier($Rendex['Posts'].DecodeHTML($Base.get($Base.get('#post')).text));Components.Book.hide();documenter.alert.success(Lang('copied'))">
+        <div documenter-icon="copy"></div>
+        {{ Lang('copy post') }}
+      </div>
+
+      <div class="context-menu-item" onclick="Components.Modal({
+        title:Lang('info post'),
+        text:$Rendex['Post_Info']( $Base.get($Base.get('#post')) ),
+        button:false
+      });Components.Book.hide();">
+        <div documenter-icon="info"></div>
+        {{ Lang('info post') }}
+      </div>
+
+      <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">
+        <div documenter-icon="build"></div>
+        {{ Lang('apps') }}
+        <space></space>
+        <span menu-arrow>›</span>
+      </div>
+      <div class="context-menu-submenu" hidden></div>
+
+      <div class="context-menu-item" onclick="App.PostMenu.CopyLink()">
+        <div documenter-icon="share"></div>
+        {{ Lang('copy message link') }}
+      </div>
+
+      <div class="context-menu-item" onclick="App.PostMenu.Share()">
+        <div documenter-icon="share"></div>
+        {{ Lang('share link') }}
+      </div>
+
+      <div $visible="#post_is_other" class="context-menu-item" style="color:#D22" onclick="App.PostMenu.Report();Components.Book.hide();">
+        <div documenter-icon="dangerous"></div>
+        {{ Lang('report message') }}
+      </div>
+
+      <div $visible="#post_can_delete" class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({
+        title:Lang('delete post'),
+        text:Lang('are you sure remove this post?'),
+        button:Lang('delete'),
+        api:'/!api/post/del',
+        data:{post_id: $Base.get($Base.get('#post')).id }
+      });Components.Book.hide();">
+        <div documenter-icon="delete"></div>
+        {{ Lang('delete post') }}
+      </div>
+
+      <div class="context-menu-item" onclick="Copier(String(App.PostMenu.Current().id));documenter.alert(Lang('copied'))">
+        <div documenter-icon="copy"></div>
+        {{ Lang('copy message id') }}
+      </div>
+    </div>
+  </div>
+</rendex>
+
+<rendex Post.Menu.Reactions>
+  <div post-menu-emoji-grid>
+    @foreach(['❤️','✅','👍','🇹🇷','😂','😮','😢','🎉','🔥','👏','💯','🙏'] ; $i ; $emoji)
+      <div down onclick="App.PostReaction.ToggleFromContext('{{ $emoji }}');Components.Book.hide();">{{ $emoji }}</div>
+    @end
+  </div>
+</rendex>
+
+<rendex Post.Reactions>
+  @foreach($_ ; $emoji ; $users)
+    {{ $Rendex['Post.Reactions.Item']($emoji, $users, $_1) }}
+  @end
+</rendex>
+
+<rendex Post.Reactions.Item>
+  <div post-reaction down
+    reaction-active="{{ $_1.includes($Base.get('user.id')) ? '1' : '0' }}"
+    onclick="event.stopPropagation();App.PostReaction.Toggle({{ $_2 }}, '{{ $_ }}')"
+  ><span>{{ $_ }}</span><span>{{ $_1.length }}</span></div>
+</rendex>
+<css>
+  #post-edit-book [visible=false]{
+    display:none;
+  }
+  #post-edit-book [book]{
+    max-width: calc(100vw - 1em);
+  }
+  #post-edit-book .context-menu-item{
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [post-menu-reactions]{
+    padding: .2em .5em .35em;
+  }
+  [post-menu-reaction]{
+    font-size: 1.3em;
+    line-height: 1;
+    padding: .25em .3em;
+    border-radius: .4em;
+    cursor: pointer;
+  }
+  [post-menu-reaction]:hover{
+    background: #8883;
+  }
+  [post-menu-emoji-grid]{
+    display: flex;
+    flex-wrap: wrap;
+    gap: .15em;
+    padding: .3em .5em;
+    max-width: 14em;
+  }
+  [post-menu-emoji-grid] > div{
+    font-size: 1.25em;
+    padding: .2em .25em;
+    border-radius: .35em;
+    cursor: pointer;
+  }
+  [post-menu-emoji-grid] > div:hover{
+    background: #8883;
+  }
+  [post-reactions]{
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25em;
+    padding: .25em .5em 0 2em;
+  }
+  [post-reactions]:empty{
+    display: none;
+  }
+  [post-reaction]{
+    display: flex;
+    align-items: center;
+    gap: .25em;
+    padding: .05em .45em;
+    border-radius: 1em;
+    background: #8882;
+    font-size: .85em;
+    cursor: pointer;
+    line-height: 1.5;
+  }
+  [post-reaction]:hover{
+    background: #8884;
+  }
+  [post-reaction][reaction-active="1"]{
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+    box-shadow: inset 0 0 0 1px var(--primary);
+  }
+  [post-reply-line]{
+    margin: .15em 0 .15em 2em;
+    padding: .15em .5em;
+    border-radius: .4em;
+    background: #8881;
+    cursor: pointer;
+    max-width: calc(100% - 2em);
+  }
+  [post-reply-line] [post-reply-stick]{
+    width: 3px;
+    align-self: stretch;
+    border-radius: 3px;
+    background: #8886;
+    flex: 0 0 auto;
+  }
+  [post-reply-preview]{
+    position: absolute;
+    left: .5em;
+    right: .5em;
+    bottom: calc(100% - .2em);
+    background: var(--surface-1, var(--back));
+    border: 1px solid #8884;
+    border-radius: .5em;
+    padding: .25em .6em;
+    font-size: .85em;
+    z-index: 3;
+  }
+  [post-reply-preview][visible=false]{
+    display: none;
+  }
+  .post[post-target]{
+    background: color-mix(in srgb, var(--primary) 16%, transparent);
+  }
+</css>
+
+
+
+<!-- EDIT AREA --->
+
+<rendex Post_Edit>
+  <topluyo-form api="/!api/post/set" padding-1 flex-y style="display: block;width: 100%;height: 100%;padding-top:0">
+    <input type="number" name="post_id" value="{{ $_.id }}" style="display:none">
+    <textarea name="text" style="width:100%;height:calc(100% - 3em);resize:none">{{ $_.text }}</textarea>
+    <div flex-x>
+      <space></space>
+      <button topluyo-form-confirm-button style="font-size: .9em;">{{ Lang('edit') }}</button>
+    </div>
+  </topluyo-form>
+  <style>
+    .topluyo-modal-footer{
+      padding: 1em;
+      padding-top: 0;
+      display:none;
+    }
+  </style>
+</rendex>
+
+
+<rendex Post_Info>
+  <div padding-1>
+    <div flex-x center gap>
+      <img src="{{ $_.image }}" icon style="font-size:4em;border-radius:100%;">
+      <div flex-y>
+        <div flex-x center gap>
+          <b style="font-weight:bold;">{{ $_.nick }}</b>
+          <div tp-badge="{{$_.badges}}"></div>
+          <b style="opacity:.5;font-size:.8em;">– {{ (new Date($_.created_at*1000)).toLocaleString() }} </b>
+          <b style="opacity:.5;font-size:.8em;">{{ $_.editor_user_id!=0 && Route.userByID($_.editor_user_id)!=null ? Lang("post edited by $0 user",Route.userByID($_.editor_user_id).nick) : '' }}</b>
+        </div>
+        <div flex-x center gap>
+          @if($Group.$member[$_.user_id])
+            @foreach( $Group.$member[$_.user_id].role_ids.split(',').filter(e=>e.trim()).map(e=>$Group.$role[e]); $i; $role )
+              @if($role)
+                <div style="border-radius: 100px;padding: .25em .5em;background: var(--color);color: var(--color-text);font-size: .8em;line-height: 1;font-weight: bold;" auto-color="{{$role['color']}}">
+                  {{$role['name']}}
+                </div>
+              @end
+            @end
+          @end
+        </div>
+      </div>
+    </div>
+    <div style="user-select: text;padding: 1em;background: #8881;border-radius: 1em;margin-top: 1em;cursor: text;">{{MARKTOP(MARKTOP.unescapeHtml($_.text))}}</div>
+  </div>
+</rendex>

@@ -1,0 +1,48 @@
+[favicon]{
+  display:inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28%;
+  background: linear-gradient(135deg, #FFFFFF11, #00000011);
+  box-shadow: 0 0.1em 0.2em rgba(0, 0, 0, 0.25), 0 0.05em .1em rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow: hidden;
+  width: 1em;
+  height: 1em;
+  min-width: 1em;
+  min-height: 1em;
+}
+[favicon] svg,[favicon] img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[favicon]::before{
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.01));
+  pointer-events: none;
+}
+
+
+
+[icon]{
+  display:inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  width: 1em;
+  height: 1em;
+  min-width: 1em;
+  min-height: 1em;
+}
+[icon] svg,[icon] img{
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

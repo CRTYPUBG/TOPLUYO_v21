@@ -1,0 +1,339 @@
+package main
+
+import (
+	"database/sql"
+	//"fmt"
+	"encoding/json"
+	"hash/fnv"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	_ "github.com/go-sql-driver/mysql"
+	"github.com/gorilla/websocket"
+)
+
+func argument(a string) string {
+	response := ""
+	for _, arg := range os.Args {
+		if strings.HasPrefix(arg, a+"=") {
+			response = strings.Split(arg, "=")[1]
+			response = strings.Trim(response, "\"")
+		}
+	}
+	return response
+}
+
+func ToInt(number string) int {
+	i, err := strconv.Atoi(number)
+	if err != nil {
+		return 0
+	}
+	return i
+}
+func ToString(number int) string {
+	return strconv.Itoa(number)
+}
+func ToJson(data interface{}) string {
+	bytes, err := json.Marshal(data)
+	if err != nil {
+		return "{}"
+	}
+	return string(bytes)
+}
+
+type Client struct {
+	Conn      *websocket.Conn
+	Send      chan []byte
+	GroupID   int
+	ChannelID int
+	UserID    int
+	UserINFO  *Struct_User
+}
+
+var (
+	online   = make(map[*websocket.Conn]*Client)
+	onlineMu sync.RWMutex
+)
+
+func (c *Client) writePump() {
+	ticker := time.NewTicker(30 * time.Second)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case msg, ok := <-c.Send:
+			if !ok {
+				c.Conn.WriteMessage(websocket.CloseMessage, nil)
+				return
+			}
+
+			err := c.Conn.WriteMessage(websocket.TextMessage, msg)
+			if err != nil {
+				return
+			}
+
+		case <-ticker.C:
+			err := c.Conn.WriteMessage(websocket.PingMessage, nil)
+			if err != nil {
+				return
+			}
+		}
+	}
+}
+func broadcast(groupID, channelID, userID int, message string) {
+	msg := []byte(message)
+	onlineMu.RLock()
+	targets := make([]*Client, 0, len(online))
+	for _, c := range online {
+		if (userID == 0 || c.UserID == userID) &&
+			(groupID == 0 || c.GroupID == groupID) &&
+			(channelID == 0 || c.ChannelID == channelID) {
+			targets = append(targets, c)
+		}
+	}
+	onlineMu.RUnlock()
+	// Send without holding lock
+	for _, c := range targets {
+		select {
+		case c.Send <- msg:
+			// queued successfully
+		default:
+			// channel full → drop client
+			close(c.Send)
+			onlineMu.Lock()
+			delete(online, c.Conn)
+			onlineMu.Unlock()
+		}
+	}
+}
+
+var (
+	upgrader = websocket.Upgrader{
+		CheckOrigin: func(r *http.Request) bool { return true },
+	}
+
+	onlineUsers   = make(map[int]int)
+	onlineUsersMu sync.Mutex
+	db            *sql.DB
+
+	//groups        = make(map[int][]websocket.Conn)
+)
+
+func main() {
+	var err error
+	db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db?parseTime=true")
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
+	db.Exec(`DELETE FROM online`)
+	http.HandleFunc("/!online", onlineHandler)
+	port := argument("port")
+	log.Fatal(http.ListenAndServe(":"+port, nil))
+}
+
+func onlineHandler(w http.ResponseWriter, r *http.Request) {
+	ws, err := upgrader.Upgrade(w, r, nil)
+	if err != nil {
+		log.Println("Upgrade error:", err)
+		return
+	}
+	defer ws.Close()
+
+	// Set read deadlines and pong handler
+	ws.SetReadLimit(512)
+	ws.SetReadDeadline(time.Now().Add(60 * time.Second))
+	ws.SetPongHandler(func(string) error {
+		ws.SetReadDeadline(time.Now().Add(60 * time.Second))
+		return nil
+	})
+
+	var userID int
+	var userIP string = Func_User_IP_Address(r)
+	for {
+		_, message, err := ws.ReadMessage()
+		if err != nil {
+			break
+		}
+		userID = Func_User_ID(r, string(message))
+		addUserOnline(userID, userIP)
+		break
+	}
+
+	userINFO := Func_User_Info(userID)
+
+	groupID := 0
+	channelID := 0
+
+	client := &Client{
+		Conn:      ws,
+		Send:      make(chan []byte, 256),
+		UserID:    userID,
+		GroupID:   0,
+		ChannelID: 0,
+		UserINFO:  userINFO,
+	}
+	onlineMu.Lock()
+	online[ws] = client
+	onlineMu.Unlock()
+	go client.writePump()
+
+	for {
+		_, message, err := ws.ReadMessage()
+		if err != nil {
+			break
+		}
+		request := string(message)
+		if request == "info" {
+			onlineMu.Lock()
+			online[ws].Send <- []byte(ToString(online[ws].GroupID) + "," + ToString(online[ws].ChannelID) + "," + ToString(online[ws].UserID))
+			onlineMu.Unlock()
+			continue
+		}
+
+		parts := strings.Split(request, ",")
+		if len(parts) == 2 {
+			_groupID := ToInt(parts[0])
+			_channelID := ToInt(parts[1])
+			if groupID != _groupID || _channelID != channelID {
+
+				// online map'teki mevcut client'ı güncelle
+				onlineMu.Lock()
+				if c, ok := online[ws]; ok {
+					c.GroupID = _groupID
+					c.ChannelID = _channelID
+				}
+				onlineMu.Unlock()
+
+				broadcast(groupID, 0, 0, "-$room."+ToString(channelID)+"."+ToString(userID))
+				if groupID != _groupID {
+					onlineMu.RLock()
+					usersInGroup := make([]string, 0)
+					for _, c := range online {
+						if c.GroupID == _groupID {
+							usersInGroup = append(usersInGroup, "=$room."+ToString(c.ChannelID)+"."+ToString(c.UserID)+" "+ToJson(c.UserINFO))
+						}
+					}
+					onlineMu.RUnlock()
+					for _, msg := range usersInGroup {
+						client.Send <- []byte(msg)
+					}
+				}
+
+				groupID = _groupID
+				channelID = _channelID
+				replaceUserOnline(userID, userIP, groupID, channelID)
+				broadcast(groupID, 0, 0, "=$room."+ToString(channelID)+"."+ToString(userID)+" "+ToJson(userINFO))
+			}
+		}
+	}
+
+	removeUserOnline(userID)
+
+	broadcast(groupID, 0, 0, "-$room."+ToString(channelID)+"."+ToString(userID))
+
+	onlineMu.Lock()
+	delete(online, ws)
+	onlineMu.Unlock()
+
+}
+
+func addUserOnline(userID int, ip string) {
+	onlineUsersMu.Lock()
+	defer onlineUsersMu.Unlock()
+
+	onlineUsers[userID]++
+	if onlineUsers[userID] == 1 {
+		if _, err := db.Exec("INSERT IGNORE INTO online (id,ip) VALUES (?,?)", userID, ip); err != nil {
+			log.Println("DB insert error:", err)
+		}
+	}
+}
+
+func replaceUserOnline(userID int, ip string, groupID int, channelID int) {
+	db.Exec("REPLACE INTO online (id,ip,group_id,channel_id) VALUES (?,?,?,?)", userID, ip, groupID, channelID)
+}
+
+func removeUserOnline(userID int) {
+	onlineUsersMu.Lock()
+	defer onlineUsersMu.Unlock()
+
+	if count, ok := onlineUsers[userID]; ok {
+		if count <= 1 {
+			delete(onlineUsers, userID)
+			if _, err := db.Exec("DELETE FROM online WHERE id = ?", userID); err != nil {
+				log.Println("DB delete error:", err)
+			}
+		} else {
+			onlineUsers[userID]--
+		}
+	}
+}
+
+func Func_User_IP_Address(r *http.Request) string {
+	headers := []string{"CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"}
+	for _, h := range headers {
+		ips := r.Header.Get(h)
+		if ips != "" {
+			return strings.TrimSpace(strings.Split(ips, ",")[0])
+		}
+	}
+
+	ip, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return r.RemoteAddr
+	}
+	return ip
+}
+
+func Func_User_New_Negative_Hash_Number(s string) int {
+	h := fnv.New32a()
+	h.Write([]byte(s))
+	return -int(h.Sum32() & 0x7FFFFFFF)
+}
+
+func Func_User_ID(r *http.Request, tokenMessage string) int {
+	token := ""
+	if cookie, err := r.Cookie("TopluyoACCESS"); err == nil && cookie.Value != "" {
+		token = cookie.Value
+	}
+	if token == "" {
+		token = strings.Trim(tokenMessage, "\"\n\r ")
+	}
+
+	var user_id int
+	if token != "" {
+		db.QueryRow("SELECT `user_id` FROM `session` WHERE `token` = ? AND `expire` > UNIX_TIMESTAMP()", token).Scan(&user_id)
+	}
+	if user_id == 0 {
+		user_id = Func_User_New_Negative_Hash_Number(Func_User_IP_Address(r))
+	}
+	return user_id
+}
+
+type Struct_User struct {
+	ID    int    `db:"id" json:"id"`
+	Name  string `db:"name" json:"name"`
+	Nick  string `db:"nick" json:"nick"`
+	Image string `db:"image" json:"image"`
+}
+
+var user_query string = "SELECT id,name,nick,image FROM `user` WHERE id=? AND blocked=0"
+
+func Func_User_Info(id int) *Struct_User {
+	var s Struct_User
+	db.QueryRow(user_query, id).Scan(
+		&s.ID,
+		&s.Name,
+		&s.Nick,
+		&s.Image,
+	)
+	s.ID = id
+	return &s
+}

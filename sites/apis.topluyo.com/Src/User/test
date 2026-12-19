@@ -1,0 +1,31 @@
+golang parse this parameters
+
+[
+  {"api":"user/id"},
+  {"api":"user/get","param":{"id":1}},
+  {"api":"notification/list},
+  {"api":"post/add","param":{"text":"hello how are you?","group_id":1,"channel_id":65}}
+]
+
+
+
+type Request struct {
+	API   string                 `json:"api"`
+	Param map[string]interface{} `json:"param,omitempty"`
+}
+
+
+var requests []Request
+
+err := json.NewDecoder(r.Body).Decode(&requests)
+if err != nil {
+  http.Error(w, "Invalid JSON: "+err.Error(), http.StatusBadRequest)
+  return
+}
+
+for _, req := range requests {
+  fmt.Fprintf(w, "API: %s\n", req.API)
+  if req.Param != nil {
+    fmt.Fprintf(w, "Params: %v\n", req.Param)
+  }
+}

@@ -1,0 +1,116 @@
+$> typeICONS = {"0":"hashtag","1":"hashtag","2":"speaker","10":"computer","20":"computer"}
+<div flex-x gap center menu menu-channel
+  $del="{{$GROUP}}.$channel.{{$_['id']}}"
+  channel-type="{{$_["type"]}}" 
+  channel-nick="{{($_["nick"])}}" 
+  channel-id="{{$_["id"]}}"
+  style="--order:{{$_["order"]}}"
+  user-count="0"
+>
+  <div menu-users $set="$room.{{$_.id}}" $rendex="Channel.Item_List">
+    {{ $Rendex['Channel.Item_List']($Base.get('$room.'+$_.id), "$room."+$_.id) }}
+  </div>
+  <rendex Channel.Item_List>
+    @foreach( $_ || {}; $i ; $user )
+      <img user-in-channel $del="{{$_1}}.{{$user.id}}" src='{{$user.image}}' hint="{{$user.name}}">
+    @end
+  </rendex>
+
+  <rendex Channel.Item_List_User>
+    <img user-in-channel src='{{$_.image}}' hint="{{$_.name}}">
+  </rendex>
+
+  @if(emoji_emoji($_["title"]))
+  <div menu-icon channel-sort-icon
+    $on="{{$GROUP}}.$channel.{{$_.id}}.title"
+    $call="
+      let title = $Base.get('{{$GROUP}}.$channel.{{$_.id}}.title');
+      let type  = $Base.get('{{$GROUP}}.$channel.{{$_.id}}.type');
+      if(emoji_emoji(title)){
+        this.innerHTML = emoji_emoji( title )
+      }else{
+        this.innerHTML = Components.Icon(typeICONS[type])
+      }
+    "
+  >{{ emoji_emoji($_['title']) }}</div>
+  @elseif($_["type"]=='-20')
+  <img menu-icon channel-sort-icon src='https://api.topluyo.com/app/icon/{{ $_["data"] }}' onerror="this.style.display='none'">
+  @elseif($_["type"]==2)
+  <div menu-icon channel-sort-icon documenter-icon="speaker"></div>
+  @elseif($_['type']==10 || $_['type']==20)
+  <div menu-icon channel-sort-icon documenter-icon="computer"></div>
+  @else
+  <div menu-icon channel-sort-icon documenter-icon="hashtag"
+    $on="{{$GROUP}}.$channel.{{$_.id}}.title"
+    $call="
+      let title = $Base.get('{{$GROUP}}.$channel.{{$_.id}}.title');
+      let type  = $Base.get('{{$GROUP}}.$channel.{{$_.id}}.type');
+      if(emoji_emoji(title)){
+        this.innerHTML = emoji_emoji( title )
+      }else{
+        this.innerHTML = Components.Icon(typeICONS[type])
+      }
+    "
+  ></div>
+  @end
+
+  <a menu-link down href="{{base(($_["group_nick"] || $Group.nick),"/",$_["nick"])}}" class="unreaded" hover flex-sx center space
+    $on="{{$GROUP}}.$channel.{{$_.id}}.nick"
+    $call="this.href = base($Group.nick,'/', $Base.get('{{$GROUP}}.$channel.{{$_.id}}.nick') )"
+  >
+    <div $on="{{$GROUP}}.$channel.{{$_.id}}.title"
+         $call="this.innerHTML = emoji_text( $Base.get('{{$GROUP}}.$channel.{{$_.id}}.title') )"
+    >{{ emoji_text($_["title"]) || emoji_text($_["nick"]) }}</div>
+    <div class="channel-message"></div>
+  </a>
+  
+
+  <div hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings documenter-icon="more" onclick="
+    $Base.set('#channel',$Base.get($GROUP+'.$channel.'+{{$_.id}}));
+    Components.Book.show(this,ContextMenu.Channel);
+  "></div>
+
+
+  <div hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings documenter-icon="favorite" 
+    onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:{{$_.id}}} , alert:1}))"
+    $on="$favorite.{{$_.id}}"
+    $call="
+      if($Base.get('$favorite.{{$_.id}}')){
+        this.attr('auto-color','#FF0000')
+      }else{
+        this.attr('auto-color','#000000')
+      }
+    ">
+  </div>
+
+  <div hide-page-group over down menu-settings documenter-icon="favorite" 
+    onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:{{$_.id}}} , alert:1}))"
+    $on="$favorite.{{$_.id}}"
+    $call="
+      if($Base.get('$favorite.{{$_.id}}')){
+        this.attr('auto-color','#FF0000')
+      }else{
+        this.attr('auto-color','#000000')
+      }
+    ">
+  </div>
+
+</div>
+
+
+
+<rendex Channel.Icon>
+
+  @if(emoji_emoji($_["title"]))
+    <div menu-icon channel-sort-icon>{{ emoji_emoji($_['title']) }}</div>
+  @elseif($_["type"]=='-20')
+    <img menu-icon channel-sort-icon src='https://api.topluyo.com/app/icon/{{ $_["data"] }}' onerror="this.style.display='none'">
+  @elseif($_["type"]==2)
+    <div menu-icon channel-sort-icon documenter-icon="speaker"></div>
+  @elseif($_['type']==10 || $_['type']==20)
+    <div menu-icon channel-sort-icon documenter-icon="computer"></div>
+  @else
+    <div menu-icon channel-sort-icon documenter-icon="hashtag"></div>
+  @end
+
+</rendex>

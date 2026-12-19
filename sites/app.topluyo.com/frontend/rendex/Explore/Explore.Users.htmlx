@@ -1,0 +1,6 @@
+@foreach( $_ ; $key ; $user)
+  <a href="/@{{ $user['nick'] }}" in-content flex-x center gap hover>
+    <img src="{{ $user['image'] }}">
+    <b>{{ $user['nick'] }}</b>
+  </a>
+@end

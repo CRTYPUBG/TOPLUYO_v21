@@ -1,0 +1,167 @@
+<div padding markdown>
+  {{ $String['App_API'] }}
+</div>
+
+
+<string App_API>
+# Application API
+
+**&gt;** char is using for sending message to iframe
+**&lt;** char is using for sending up to topluyo 
+
+
+```js
+const APP = {}
+APP._events = [];
+APP.on = function(action,event){ APP._events.push({action,event}) }
+window.addEventListener('message', (event)=>{
+  if (!event.origin.endsWith("topluyo.com")) return;
+  let data = (event.data)
+  if(data.action){
+    APP._events.filter(e=&gt; e.action==data.action ).map(e=&gt;e.event(data.parameters))
+  }
+})
+APP.up = function(action,parameters){
+  let data = {action,parameters,url:location.href}
+  window.parent.postMessage(data,"https://topluyo.com")
+  window.parent.postMessage(data,"https://alfa.topluyo.com")
+  window.parent.postMessage(data,"https://app.topluyo.com")
+}
+```
+
+
+## &lt;post/list
+```
+APP.up("&lt;post/list")  // sending up post list
+```
+
+
+## &gt;post/list
+```
+APP.on("&gt;post/list", function(posts){
+  console.log(posts)
+})  // getting list
+```
+
+
+## &lt;post/add
+```js
+APP.up("&lt;post/add",{text:"Hello!"})  // sending up post add
+```
+
+
+## &gt;post/list-
+Removed a item in realtime
+```js
+APP.on("&lt;post/list-",function(id){
+  console.log(id,"item removed")
+})
+```
+
+
+## &gt;post/list+
+Added a item in realtime
+```js
+APP.on("&lt;post/list+",function(post){
+  console.log("new item", post)
+})
+```
+
+## &lt;signal/join
+Join Signal Server
+```js
+  APP.up("&lt;signal/join")
+```
+
+## &gt;signal/hash
+You are joined signal and your hash code
+```js
+APP.on("&gt;signal/hash",function(hash){
+  console.log(hash)
+})
+```
+
+## &lt;signal/room
+Request room users
+```js
+APP.up("&lt;signal/join")
+```
+
+## &gt;signal/room
+Response users in room
+```js
+APP.on("&gt;signal/hash",function(users){
+  users.map(user=>{
+    let user_image = user.image
+    let user_id    = user.id
+    let user_name  = user.name
+    let user_nick  = user.nick
+    let user_hash  = user.hash
+  })
+})
+```
+
+
+
+
+## &lt;signal/broadcast
+Send broadcast to message
+```js
+APP.up("&lt;signal/broadcast", "hello")
+```
+
+## &gt;signal/broadcast
+On income broadcast message
+```js
+APP.on("&gt;signal/broadcast", function(message){
+  console.log(message)
+})
+```
+
+
+
+
+
+## &lt;signal/direct [HASH]
+Send direct to message
+```js
+APP.up("&lt;signal/direct/ XXXXXXXXXXXXXXXXXXXXXXX", "hello")
+```
+
+## &gt;signal/direct
+On income direct message
+```js
+APP.on("&gt;signal/direct", function(message){
+  console.log(message)
+})
+```
+
+
+
+# Standart CSS 
+
+```css
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
+body{
+  font-family: "Nunito", system-ui;
+  font-optical-sizing: auto;
+  font-weight:500;
+}
+@media (prefers-color-scheme: light) {
+  body {
+    background: #F8F8F8;
+    --back:#F8F8F8;
+    color: #333;
+    --front:#333;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #171819;
+    --back:#171819;
+    color: #FFF;
+    --front:#FFF;
+  }
+}
+```
+</string>

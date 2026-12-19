@@ -1,0 +1,19 @@
+<rendex Post.ChannelHelper>
+  @foreach( $_ ; $key ; $channel)
+    <div padding in-content flex-x center gap hover {{ $key==0 ? "focus" : "" }}>
+      <div>{{ $Rendex["Channel.Icon"]($channel) }}</div>
+      <!--<img src="{{ $channel['image'] }}">-->
+      <div>
+        <b post-helper-replace>#{{ $channel['nick'] }}</b>
+        <div muted>{{ $channel['title'] }} - {{ $channel['description'] || "&nbsp;"  }}</div>
+      </div>
+    </div>
+  @end
+</rendex>
+
+<script>
+  Components.Post = Components.Post || {}
+  Components.Post.getChannels = function(){
+    return Object.values($Group.$channel)
+  }
+</script>

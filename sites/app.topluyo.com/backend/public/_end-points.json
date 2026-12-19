@@ -1,0 +1,11 @@
+{
+  "API_END_POINT": "location.protocol + '//' + location.host + '/'",
+  "CDN_END_POINT": "location.protocol + '//' + location.host + '/!cdn'",
+  "ACCESS_END_POINT": "location.protocol + '//' + location.host + '/!access'",
+  "ONLINE_SOCKET_END_POINT": "location.protocol.replace('http', 'ws') + '//' + location.host + '/!online'",
+  "DIRECT_SOCKET_END_POINT": "location.protocol.replace('http', 'ws') + '//' + location.host + '/!direct'",
+  "ONLINES_SOCKET_END_POINT": "location.protocol.replace('http', 'ws') + '//' + location.host + '/!onlines'",
+  "UPLOAD_END_POINT": "location.protocol + '//' + location.host + '/!upload'",
+  "SIGNAL_SOCKET_END_POINT": "location.protocol.replace('http', 'ws') + '//' + location.host + '/!cable'",
+  "MEET_END_POINT": "location.protocol + '//' + location.host + '/!pro/meet/v2.5/'"
+}

@@ -1,0 +1,77 @@
+<div box>
+  <topluyo-form api="/!api/role/add" onsubmit="console.log('WRITE HERE')" success-message="{{ Lang('role created') }}">
+    <input style="display:none" type="number" name="group_id" value="{{ $Base.get('group.id') }}">
+    <div flex-x gap-1>
+      <div flex-cx>
+        <img image-selector="role,128,100" favicon down src="">
+        <input style="display:none" type="text" name="image" value="">
+      </div>
+      <div flex-y space gap>
+        <input name="name" style="width: 15.5em;" placeholder="{{ Lang('role name...') }}" value>
+        <div flex-x gap topluyo-form-color value="#000000">
+          <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>
+        </div>
+        <input type="color" name="color" style="display:none;">
+      </div>
+    </div>
+
+    <br>
+  
+    <label></label>
+    <div flex-x center gap checkbox-group>
+      <input name="power_group" type="checkbox">
+      <label style="cursor:pointer;">{{ Lang('change group settings') }}</label>
+    </div>
+
+    <label></label>
+    <div flex-x center gap checkbox-group>
+      <input name="power_role" type="checkbox">
+      <label style="cursor:pointer;">{{ Lang('role add set del') }}</label>
+    </div>
+    <label></label>
+    <div flex-x center gap checkbox-group>
+      <input name="power_channel" type="checkbox">
+      <label style="cursor:pointer;">{{ Lang('channel add set del') }}</label>
+    </div>
+
+    <label></label>
+    <div flex-x center gap checkbox-group>
+      <input name="power_member" type="checkbox">
+      <label style="cursor:pointer;">{{ Lang('member accept block kick role') }}</label>
+    </div>
+    
+    <label></label>
+    <div flex-x center gap checkbox-group>
+      <input name="power_post" type="checkbox">
+      <label style="cursor:pointer;">{{ Lang('post set del') }}</label>
+    </div>
+    
+
+    <label></label>
+    <div flex-x center gap checkbox-group>
+      <input name="power_room" type="checkbox">
+      <label style="cursor:pointer;">{{ Lang('room accept kick') }}</label>
+    </div>
+    
+
+    <label></label>
+    <div flex-x center gap checkbox-group>
+      <input name="power_mention" type="checkbox">
+      <label style="cursor:pointer;">{{ Lang('mention permission role') }}</label>
+    </div>
+    <!--
+    <label></label>
+    <div flex-x center gap checkbox-group>
+      <input name="power_team" type="checkbox">
+      <label style="cursor:pointer;">{{ Lang('team create manage') }}</label>
+    </div>
+    -->
+  </topluyo-form>
+</div>

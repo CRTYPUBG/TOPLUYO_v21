@@ -1,0 +1,157 @@
+Object.defineProperty(PointerEvent.prototype, "elements", {
+  get: function () {
+    return this.composedPath().filter(el => el instanceof HTMLElement);
+  }
+});
+
+
+
+documenter.on("pointerdown","body",function(e){
+  let response = e.elements.some(e=>{
+    if(e.isBook) return true
+    if(e.book && Components.Book.book!=e.book){
+      if(Components.Book.book instanceof HTMLElement){
+        //Components.Book.book.remove()
+        Components.Book.book.style.display="none"
+      }
+      e.book.show(e,e.book)
+      return true
+    }
+  })
+  if(!response && Components.Book.book instanceof HTMLElement){
+    Components.Book.hide()
+  }
+})
+
+window.addEventListener('blur', () => {
+  //Components.Book.hide()
+});
+
+window.addEventListener("resize",function(){
+  if(Components.Book.book && Components.Book.book.button) Components.Book.show(Components.Book.book.button, Components.Book.book)
+});
+
+
+Components.Book = function(button,book,direction){
+  button.book = book
+  book.show = function(_button=button,_book=book){
+    Components.Book.show(_button,_book)
+  }
+}
+
+
+Components.Book.isDisconnected = function(nodeA, nodeB) {
+  const DISCONNECTED = Node.DOCUMENT_POSITION_DISCONNECTED;
+  return (nodeA.compareDocumentPosition(nodeB) & DISCONNECTED) !== 0;
+};
+
+
+Components.Book.show = function(button,book,direction){
+  Components.Book.book = book
+  book.isBook = true
+
+  // aria-expanded destegi
+  if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
+    button.setAttribute("aria-expanded","true")
+  }
+
+  //if( Components.Book.isDisconnected(book, document.body) )  document.body.append(book);
+  if(book.parent!=document.body) document.body.append(book);
+  book.style.position = "fixed";
+  book.style.zIndex = 9999;
+  book.style.display = null
+  
+  Components.Book.book.button = button
+
+  const MARGIN = 8
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
+
+  let bound = button.getBoundingClientRect()
+
+  // Yatay boyut sınırı: dar ekranlarda menü taşmasın
+  book.style.maxWidth = (window.innerWidth - 2 * MARGIN) + "px"
+  let bookBound = book.getBoundingClientRect()
+
+  if (direction == null) {
+    direction = bound.y > window.innerHeight / 2 ? "up" : "down"
+  }
+
+  let spaceUp    = bound.top - MARGIN
+  let spaceDown  = window.innerHeight - bound.bottom - MARGIN
+  let spaceLeft  = bound.left - MARGIN
+  let spaceRight = window.innerWidth - bound.right - MARGIN
+
+  // Seçilen yönde yer yoksa daha geniş tarafa çevir
+  if (direction == "up"    && bookBound.height > spaceUp    && spaceDown  > spaceUp)    direction = "down"
+  if (direction == "down"  && bookBound.height > spaceDown  && spaceUp    > spaceDown)  direction = "up"
+  if (direction == "left"  && bookBound.width  > spaceLeft  && spaceRight > spaceLeft)  direction = "right"
+  if (direction == "right" && bookBound.width  > spaceRight && spaceLeft  > spaceRight) direction = "left"
+
+  // Dikey alan sınırı: taşan menü içeride kaydırılır
+  let availableY = window.innerHeight - 2 * MARGIN
+  if (direction == "up")   availableY = Math.min(availableY, Math.max(96, spaceUp))
+  if (direction == "down") availableY = Math.min(availableY, Math.max(96, spaceDown))
+  book.style.maxHeight = availableY + "px"
+  book.style.overflowY = "auto"
+
+  if (direction == "up") {
+    book.style.bottom = (window.innerHeight - bound.top) + "px"
+    let x = (bound.left + bound.width / 2) - bookBound.width / 2
+    x = clamp(x, MARGIN, Math.max(MARGIN, window.innerWidth - bookBound.width - MARGIN))
+    book.style.left = x + "px"
+    book.style.top = null
+    book.style.right = null
+  }
+
+  if (direction == "down") {
+    book.style.top = (bound.bottom) + "px"
+    let x = (bound.left + bound.width / 2) - bookBound.width / 2
+    x = clamp(x, MARGIN, Math.max(MARGIN, window.innerWidth - bookBound.width - MARGIN))
+    book.style.left = x + "px"
+    book.style.bottom = null
+    book.style.right = null
+  }
+
+  if (direction == "left") {
+    book.style.right = (window.innerWidth - bound.left) + "px"
+    let y = (bound.top + bound.height / 2) - bookBound.height / 2
+    y = clamp(y, MARGIN, Math.max(MARGIN, window.innerHeight - bookBound.height - MARGIN))
+    book.style.top = y + "px"
+    book.style.bottom = null
+    book.style.left = null
+  }
+
+  if (direction == "right") {
+    book.style.left = (bound.right) + "px"
+    let y = (bound.top + bound.height / 2) - bookBound.height / 2
+    y = clamp(y, MARGIN, Math.max(MARGIN, window.innerHeight - bookBound.height - MARGIN))
+    book.style.top = y + "px"
+    book.style.bottom = null
+    book.style.right = null
+  }
+
+}
+
+Components.Book.hide = function(){
+  if(Components.Book.book){
+    //Components.Book.book.remove()
+    let button = Components.Book.book.button
+    if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
+      button.setAttribute("aria-expanded","false")
+    }
+    Components.Book.book.style.display="none"
+    Components.Book.book = null
+  }
+}
+
+
+
+documenter.when("[book-target]",function(el){
+  if(el.__is_when_called) return
+  el.__is_when_called = true
+  
+  let target = $(el.attr("book-target"))
+  Components.Book(el,target)
+  //target.remove()
+  target.style.display="none"
+})

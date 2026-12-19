@@ -1,0 +1,9 @@
+.title-bar{
+  border-bottom:2px solid #8882;
+  height: 3em;
+  width: 100%;
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}

@@ -1,0 +1,5 @@
+/*
+body[safe-mode="1"] video:not([safe=true]),body[safe-mode="1"] video[safe=fasle]{
+  filter: blur(20px);
+}
+*/

@@ -1,0 +1,15 @@
+@foreach($Base.get("groups."+Route.group_id+".$crew",{}) ; $i ; $crew)
+  @if( $Base.get("#member.crew_ids","").split(',').includes($crew.id.toString()) )
+    <div 
+      context-menu-member-info-crew="{{$crew['id']}}" 
+      auto-color="{{Color.nearest($crew['color'])}}" 
+      style="order:{{$crew['order']}};"
+    >
+      @if($crew['image'])
+        <img src='{{$crew['image']}}'>
+      @else
+        {{ $crew['name'] }}
+      @end
+    </div>
+  @end
+@end

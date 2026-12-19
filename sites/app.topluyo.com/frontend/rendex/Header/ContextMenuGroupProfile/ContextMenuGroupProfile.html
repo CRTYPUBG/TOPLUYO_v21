@@ -1,0 +1,68 @@
+<div padding>
+  <div book flex-y style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">
+
+    <a hide-page-user hide-page-main flex-x center gap hover padding onclick="Components.Book.hide();"
+      $on="group"
+      $call="this.href=base($Base.get('group.nick'))"
+    >
+      <img $src="group.image" favicon style="font-size:1.5em">
+      <div $html="group.name"></div>
+    </a>
+    
+
+    <div id="share-topluyo" hide-page-user hide-page-group flex-x center gap hover padding onclick="Components.Book.hide();">
+      <div documenter-icon="share"></div> 
+      {{ Lang('share topluyo') }}
+    </div>
+
+    <div id="share-group" hide-page-main hide-page-user flex-x center gap hover padding onclick="Components.Book.hide();">
+      <div documenter-icon="share"></div> 
+      {{ Lang('share group') }}
+    </div>
+
+    <div hide-page-main hide-page-user hide-permission-group-0 flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({text:$Rendex['Form.Group'](),button:false})">
+      <div documenter-icon="settings"></div> 
+      {{ Lang('group settings') }}
+    </div>
+    
+    <div hide-page-main hide-page-user hide-permission-is-member-0 flex-x center gap hover padding auto-color="#FF0000" style="color:var(--color)" onclick="
+      Components.Book.hide();
+      Components.Question.alert.action({
+        title:Lang('leave from group'),
+        text:Lang('are you sure leave from $0 group?',$Group.name),
+        api:'/!api/group/leave',
+        data:{group_id: $Group.id}
+      })
+    ">
+      <div documenter-icon="logout"></div>
+      {{ Lang('leave from group') }}
+    </div>
+
+    
+    <div hide-page-main hide-page-user hide-permission-is-member-1 flex-x center gap hover padding event="group/join" onclick="Components.Book.hide();">
+      <div documenter-icon="person-add"></div>
+      {{ Lang('join group') }}
+    </div>
+    
+  </div>
+</div>
+
+
+<script>
+  documenter.on("click","#share-topluyo",function(){
+    navigator.share({
+      title: "Topluyo",
+      text: "İnsanları bir araya topluyo!",
+      url: "https://topluyo.com?ref="+$Base.get('user.id',0),
+    })
+  })
+
+  documenter.on("click","#share-group",function(){
+    navigator.share({
+      title: $Base.get($GROUP+".name"),
+      text: $Base.get($GROUP+".description"),
+      url: "https://topluyo.com/"+$Base.get($GROUP+".nick")+"?ref="+$Base.get('user.id',0),
+    })
+  })
+
+</script>

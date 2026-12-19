@@ -1,0 +1,28 @@
+<div box>
+  <topluyo-form api="/!api/crew/{{ $_ ? 'set' : 'add' }}" ondone="console.log('WRITE HERE')" success-message="{{ Lang('crew '+ ($_?'updated':'created') ) }}">
+    <input style="display:none" type="number" name="group_id" value="{{ $Base.get('group.id') }}">
+    @if ( $_ )
+    <input style="display:none" type="number" name="crew_id" value="{{ $_['id'] }}">
+    @end
+    <div flex-x gap-1>
+      <div flex-cx>
+        <img image-selector="crew,128,100" favicon down src="{{ $_ ? $_['image'] : '' }}">
+        <input style="display:none" type="text" name="image" value="{{ $_ ? $_['image'] : '' }}">
+      </div>
+      <div flex-y space gap>
+        <input name="name" style="width: 15.5em;" placeholder="{{ Lang('crew name...') }}" value="{{$_?$_['name']:''}}">
+        <div flex-x gap topluyo-form-color value="{{$_?$_['color']:''}}">
+          <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>
+          <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>
+        </div>
+        <input type="color" name="color" style="display:none;">
+      </div>
+    </div>
+  </topluyo-form>
+</div>

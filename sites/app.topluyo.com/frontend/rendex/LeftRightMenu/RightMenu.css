@@ -1,0 +1,85 @@
+/*
+.right-menu.show-stream [view=members]{
+  display:none;
+}
+.right-menu:not(.show-stream) [view=stream]{
+  display:none;
+}
+*/
+
+
+[view=members] :not([user])>img[src="data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgc3R5bGU9IndpZHRoOiAxMDAlO2hlaWdodDoxMDAlIj4KICA8cGF0aCBpZD0ibGVmdC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTIxMCwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9ImxlZnQtZXllLWRvd24iIGNsYXNzPSJleWUiIGQ9Im0yMTAsMTc4IGwgMCw2OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CgogIDxwYXRoIGlkPSJyaWdodC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTMwMiwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9InJpZ2h0LWV5ZS1kb3duIiBjbGFzcz0iZXllIiBkPSJtMzAyLDE3OCBsIDAsNjgiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgoKICA8cGF0aCBjbGFzcz0ibW91bnRoIiBpZD0ibW91bnRoLXJpZ2h0IiBkPSJNIDI1NS4yOSA0MTEuOTI0NSBDIDI3Ni43NzMgNDExLjkyNDUgMjkzLjQzODYgNDA2LjYwNDkgMjk5Ljg1NTYgNDA0LjIwNTUgQyAzNDkuNzU5NCAzODUuNTEyNSAzODQuNjA2NSAzMzQuNjQxNSAzODguNjQyNyAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgogIDxwYXRoIGNsYXNzPSJtb3VudGgiIGlkPSJtb3VudGgtbGVmdCIgZD0iTTI1Ni42MTA2IDQxMS45MjQ1QzIzNS4xMjc2IDQxMS45MjQ1IDIxOC40NjIgNDA2LjYwNDkgMjEyLjA0NSA0MDQuMjA1NSAxNjIuMTQxMiAzODUuNTEyNSAxMjcuMjk0MSAzMzQuNjQxNSAxMjMuMjU3OSAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgo8L3N2Zz4KCgo="]{
+  display:none!important;
+}
+[view=members] img[src=""]{
+  display:none!important;
+}
+
+
+
+[im-here="0"] [show-when="[im-here=1]"]{
+  display: none;
+}
+
+[im-here="1"] [show-when="[im-here=0]"]{
+  display: none;
+}
+
+
+[hide-offlines] [online="null"]{
+  display: none;
+}
+
+[hide-onlines] [online]:not([online="null"]){
+  display: none;
+}
+
+/* Basliklar kesilmesin: tek satir + ellipsis, ayar ikonu hep gorunur */
+.right-menu [menu-title]{
+  min-width: 0;
+  gap: .4em;
+}
+.right-menu [menu-title] > div:first-child{
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.right-menu [menu-title] [menu-settings]{
+  flex: 0 0 auto;
+}
+
+/* Karanlik temaya uygun ince kaydirma cubugu */
+.right-menu,
+.right-menu *{
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.18) transparent;
+}
+.right-menu ::-webkit-scrollbar{
+  width: 6px;
+  height: 6px;
+}
+.right-menu ::-webkit-scrollbar-track{
+  background: transparent;
+}
+.right-menu ::-webkit-scrollbar-thumb{
+  background: rgba(255,255,255,.18);
+  border-radius: 3px;
+}
+.right-menu ::-webkit-scrollbar-thumb:hover{
+  background: rgba(255,255,255,.3);
+}
+
+/* Boş çevrimiçi/çevrimdışı/katılma isteği bölümlerini gizle */
+[view=group-right-menu] [menu-title]:has(+ [hide-offlines]){
+  display: none;
+}
+[view=group-right-menu]:has([hide-offlines] [online]:not([online="null"])) [menu-title]:has(+ [hide-offlines]){
+  display: flex;
+}
+[view=group-right-menu] [menu-title]:has(+ [hide-onlines]){
+  display: none;
+}
+[view=group-right-menu]:has([hide-onlines] [online="null"]) [menu-title]:has(+ [hide-onlines]){
+  display: flex;
+}

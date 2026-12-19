@@ -1,0 +1,65 @@
+<div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#user.id'))">
+  <div documenter-icon="email"></div>
+  {{ Lang('send message') }}
+</div>
+
+
+$> let accept    = $Base.get("friends."+$Base.get("#user.id")+".accept",-1)
+$> let direction = $Base.get("friends."+$Base.get("#user.id")+".direction",-1)
+@if(accept==-1)
+  <div class="context-menu-item" 
+    onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
+    <div documenter-icon="user"></div>
+    {{ Lang('add friend') }}
+  </div>
+@elseif( accept==0 && direction==1 )
+  <div class="context-menu-item" auto-color="#FF0000" style="color:var(--color);"
+    onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
+    <div documenter-icon="times"></div>
+    {{ Lang('cancel add request') }}
+  </div>
+@elseif(accept==0 && direction==-1)
+<div class="context-menu-item" 
+  onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
+  <div documenter-icon="user"></div>
+  {{ Lang('accept friend') }}
+</div>
+@elseif(accept==1)
+  <div class="context-menu-item" 
+    onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
+    <div documenter-icon="user"></div>
+    {{ Lang('remove friend') }}
+  </div>
+@end
+  
+
+
+@if(!$Base.get('blocked.'+$Base.get('#user.id')))
+  <div class="context-menu-item" style="color:#D22" 
+    onclick="Components.Question.alert.action({
+      title: Lang('are you sure?'),
+      text : Lang('are you sure block $0?', $Base.get('#user.name') ) ,
+      button: Lang('block'),
+      api: '/!api/user/block',
+      data: { 'user_id': parseInt($Base.get('#user.id')) }
+    });Components.Book.hide()"
+  >
+    <div documenter-icon="times"></div>
+    {{ Lang('block this user') }}
+  </div>
+@end
+
+@if( $Base.get('blocked.'+$Base.get('#user.id')) )
+  <div class="context-menu-item" style="color:#D22" 
+    onclick="Components.Question.alert.action({
+      title: Lang('are you sure?'),
+      text : Lang('are you sure unblock $0?', $Base.get('#user.name') ) ,
+      button: Lang('unblock'),
+      api: '/!api/user/unblock',
+      data: { 'user_id': parseInt($Base.get('#user.id')) }
+    });Components.Book.hide()"
+  >
+    <div documenter-icon="times"></div>
+    {{ Lang('unblock this user') }}
+  </div>
+@end

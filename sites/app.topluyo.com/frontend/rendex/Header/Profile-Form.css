@@ -1,0 +1,195 @@
+[tab-menu]{
+  margin:.5em;
+  border-radius:.5em;
+}
+[input-placeholder] {
+  display:grid;
+}
+
+[input-placeholder] input:not([high-selector]):not([high-selector]){
+  height: auto;
+  padding: .75em 1em;
+}
+[input-placeholder] label {
+  --padding: 1em;
+  --height: 2.2em;
+  display: inline-block;
+  position: relative;
+}
+
+[input-placeholder] label:before {
+  --left: calc(.5 * var(--padding));
+  content: attr(aria-label);
+  position: absolute;
+  top: 50%;
+  transform: translate(0,-50%);
+  left: var(--left);
+  max-width: calc(100% - 2 * var(--left));
+  transition: transform .4s, top .4s, opacity .4s;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 calc(.5 * var(--padding));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transform-origin: left;
+  background-color: var(--back);
+  z-index:2;
+  border-radius:4px;
+  line-height: 1;
+  opacity: .6;
+}
+
+[input-placeholder] input,[input-placeholder] textarea {
+  background: var(--back)!important;
+  width:100%;
+}
+
+[input-placeholder] input:autofill {
+  
+}
+
+[input-placeholder] input::placeholder,[input-placeholder] textarea::placeholder {
+  color: transparent;
+}
+
+[input-placeholder] label:has(input:focus):before,
+[input-placeholder] label:has(input:autofill):before,
+[input-placeholder] label:has(:not(input:placeholder-shown)):before, 
+[input-placeholder] label:has(textarea:focus):before{
+  top:0;
+  transform: translateY(-50%) scale(.8);
+  opacity: 1;
+}
+
+
+[input-placeholder] label[name=nick] input:focus{
+  box-shadow:inset 0 0 0 2px #8884;
+}
+[input-placeholder] label[name=nick][status=error] input,[input-placeholder] label[name=nick][status=error] input:focus{
+  box-shadow:inset 0 0 0 2px #F22!important;
+}
+
+[input-placeholder] label[name=nick][status=success] input,[input-placeholder] label[name=nick][status=success] input:focus{
+  box-shadow:inset 0 0 0 2px #2B2!important;
+}
+
+
+label[disabled],input[disabled]:not([high-selector]):not([high-selector]){
+  opacity: .45;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+select,
+::picker(select) {
+  appearance: base-select;
+}
+
+select {
+  flex: 1;
+}
+
+select::picker-icon {
+  color: #888;
+  transition: 0.4s rotate;
+}
+select:open::picker-icon {
+  rotate: 180deg;
+}
+::picker(select) {
+  border: none;
+}
+option {
+  display: flex;
+  justify-content: flex-start;
+  gap: 1em;
+  border: 2px solid var(--light);
+  padding:.5em;
+  font-size:.85em;
+  outline:none;
+}
+
+option:not(option:last-of-type) {
+  border-bottom: none;
+}
+option:nth-of-type(odd) {
+  x-background: var(--light);
+}
+
+option:hover {
+  background: #8884;
+}
+/*
+option:focus{
+  background:var(--primary);
+  color:var(--primary-text);
+}
+*/
+option:checked {
+  font-weight: bold;
+}
+option::checkmark {
+  order: 1;
+  margin-left: auto;
+  content: "✔";
+}
+::picker(select) {
+  opacity: 0;
+}
+::picker(select):popover-open {
+  opacity: 1;
+}
+@starting-style {
+  ::picker(select):popover-open {
+    opacity: 0;
+  }
+}
+::picker(select) {
+  top: calc(anchor(bottom) + 1px);
+}
+
+
+
+
+
+
+[input-placeholder=input]{
+  padding-top: 1.5em;
+}
+
+[input-placeholder=select] {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+}
+
+[input-placehoder="select"] label{
+  display: inline-flex;
+  left: .6em;
+  position: relative;
+  top: 0.8em;
+  z-index: 1;
+  background: var(--back);
+  padding: 0 .6em;
+  font-size: .8em;
+  align-items: flex-start;
+}
+
+[input-placehoder="select"] select{
+  padding: .75em 1em;
+}

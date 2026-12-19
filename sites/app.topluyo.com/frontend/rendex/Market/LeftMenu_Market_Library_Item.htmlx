@@ -1,0 +1,7 @@
+<div flex-x gap center menu menu-channel user-count="0">
+  <img src="{{ $_.icon }}" menu-icon>
+  <a menu-link padding flex-x center space gap down over href="{{ base("~market/app/",$_.id) }}">
+    {{ $_.name }}
+  </a>
+  <div menu-settings documenter-icon="edit" over down></div>
+</div>

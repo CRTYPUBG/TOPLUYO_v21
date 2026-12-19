@@ -1,0 +1,27 @@
+[online=null]{
+  order:2;
+}
+
+[online=null] [menu-icon],
+[online=null] [menu-link]{
+  opacity:.4;
+  font-weight: normal;
+}
+
+[online]:not([online=null]) img{
+  x-outline: 2px solid var(--primary);
+  x-outline-offset: -2px;
+  padding: 1px;
+}
+
+[is-online="0"] [menu-icon],
+[is-online="0"] [menu-link]{
+  opacity:.4;
+  font-weight: normal;
+}
+
+[is-online]:not([is-online="0"]) img{
+  x-outline: 2px solid var(--primary);
+  x-outline-offset: -2px;
+  padding: 1px;
+}

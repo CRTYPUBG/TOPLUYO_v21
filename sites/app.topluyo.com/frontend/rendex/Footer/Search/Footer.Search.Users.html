@@ -1,0 +1,9 @@
+@foreach( $_ ; $key ; $user)
+  <a href="/@{{ $user['nick'] }}" flex-x center gap hover style="line-height:1.2em;">
+    <img src="{{ $user['image'] }}">
+    <div flex-y>
+      <div>{{ $user['name'] }} <b muted>#{{$user['user_id']}}</b></div>
+      <b muted>@{{ $user['nick'] }}</b>
+    </div>
+  </a>
+@end

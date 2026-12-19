@@ -1,0 +1,5 @@
+<div $add="$market_comments.{{$_1}}." $rendex="Market_App_Comment_Item">
+  @foreach($_ || [] ; $i ; $comment)
+    {{ $Rendex['Market_App_Comment_Item']($comment) }}
+  @end
+</div>

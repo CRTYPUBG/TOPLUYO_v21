@@ -1,0 +1,213 @@
+Route.onlinesWS = function(){
+  let token = Cookie.get("auth_session") || "NONE";
+
+  if(Route.onlinesWS.socket) Route.onlinesWS.socket.close();
+
+  Route.onlinesWS.socket = new WebSocket(ONLINES_SOCKET_END_POINT);
+
+  // Queued messages for when socket not ready
+  let queue = [];
+  let originalSend = Route.onlinesWS.socket.send.bind(Route.onlinesWS.socket);
+
+  Route.onlinesWS.socket.send = function(data){
+    if(Route.onlinesWS.socket.readyState === 1){
+      originalSend(data);
+    } else {
+      queue.push(data);
+    }
+  };
+
+  // Track current group and channel to detect changes
+  let currentGroupId = null;
+  let currentChannelId = null;
+
+  // Join group helper
+  function joinGroup(groupId, channelId){
+    Route.onlinesWS.socket.send(JSON.stringify({
+      type: "join",
+      group_id: groupId,
+      channel_id: channelId || 0
+    }));
+  }
+
+  // Clear group channel data
+  function clearGroupChannels(){
+    let groupData = $Base.get("onlines.group") || {};
+    for(let channelId in groupData){
+      if(channelId === "statuses") continue;
+      $Base.set("onlines.group." + channelId + ".users", null);
+    }
+    $Base.set("onlines.group.statuses", null);
+  }
+
+  // Watch for #show changes
+  $Base.on("#show", function(show){
+    if(!show || !show.channel) return;
+
+    let newGroupId = show.channel.group_id;
+    let newChannelId = show.channel.id;
+
+    // Group değiştiyse eski channel verilerini sil
+    if(newGroupId !== currentGroupId){
+      clearGroupChannels();
+    }
+
+    // Group veya channel değiştiyse join gönder
+    if(newGroupId !== currentGroupId || newChannelId !== currentChannelId){
+      currentGroupId = newGroupId;
+      currentChannelId = newChannelId;
+
+      if(newGroupId){
+        joinGroup(newGroupId, newChannelId || 0);
+      }
+    }
+  });
+
+  // Handle incoming messages
+  function handleMessage(msg){
+    switch(msg.type){
+      case "auth":
+        if(msg.success){
+          console.log("Auth OK, userID:", msg.user_id);
+          $Base.set("onlines.user_id", msg.user_id);
+
+          // Join group/channel if #show already set
+          let show = $Base.get("#show");
+          if(show && show.channel && show.channel.group_id){
+            currentGroupId = show.channel.group_id;
+            currentChannelId = show.channel.id || 0;
+            joinGroup(currentGroupId, currentChannelId);
+          }
+        } else {
+          console.error("Auth failed");
+        }
+        break;
+
+      case "friends":
+        // Update existing friends with online status
+        for(let userId in msg.friends){
+          let status = msg.friends[userId];
+          $Base.set("friends." + userId + ".online", status.s !== "offline" ? 1 : 0);
+          $Base.set("friends." + userId + ".status", status.s);
+          $Base.set("friends." + userId + ".status_text", status.t);
+        }
+        break;
+
+      case "presence":
+        // Set channel user lists
+        for(let channelId in msg.channels){
+          $Base.set("onlines.group." + channelId + ".users", msg.channels[channelId]);
+        }
+        // Set statuses
+        if(msg.statuses){
+          $Base.set("onlines.group.statuses", msg.statuses);
+        }
+        break;
+
+      case "channel_join":
+        // Add user to channel
+        let joinUsers = $Base.get("onlines.group." + msg.channel_id + ".users") || [];
+        if(!joinUsers.includes(msg.user_id)){
+          joinUsers.push(msg.user_id);
+          $Base.set("onlines.group." + msg.channel_id + ".users", joinUsers);
+        }
+        // Update status
+        let statuses = $Base.get("onlines.group.statuses") || {};
+        statuses[msg.user_id] = { s: msg.status, t: msg.status_text || "" };
+        $Base.set("onlines.group.statuses", statuses);
+        break;
+
+      case "channel_leave":
+        // Remove user from channel
+        let leaveUsers = $Base.get("onlines.group." + msg.channel_id + ".users") || [];
+        let idx = leaveUsers.indexOf(msg.user_id);
+        if(idx !== -1){
+          leaveUsers.splice(idx, 1);
+          $Base.set("onlines.group." + msg.channel_id + ".users", leaveUsers);
+        }
+        break;
+
+      case "status_change":
+        // Update user status in group
+        let groupStatuses = $Base.get("onlines.group.statuses") || {};
+        groupStatuses[msg.user_id] = { s: msg.status, t: msg.status_text || "" };
+        $Base.set("onlines.group.statuses", groupStatuses);
+
+        // Update friend status if exists
+        let friend = $Base.get("friends." + msg.user_id);
+        if(friend){
+          $Base.set("friends." + msg.user_id + ".online", msg.status !== "offline" ? 1 : 0);
+          $Base.set("friends." + msg.user_id + ".status", msg.status);
+          $Base.set("friends." + msg.user_id + ".status_text", msg.status_text || "");
+        }
+        break;
+
+      case "batch":
+        // Process batched events
+        if(msg.events){
+          for(let event of msg.events){
+            handleMessage(event);
+          }
+        }
+        break;
+    }
+  }
+
+  Route.onlinesWS.socket.onopen = () => {
+    console.log("Connected to /!onlines server");
+
+    // Send auth
+    Route.onlinesWS.socket.send(JSON.stringify({ type: "auth", token: token }));
+
+    // Flush queued messages
+    for(let data of queue){
+      originalSend(data);
+    }
+    queue = [];
+  };
+
+  Route.onlinesWS.socket.onmessage = (event) => {
+    try {
+      let msg = JSON.parse(event.data);
+      handleMessage(msg);
+    } catch(e) {
+      console.error("Failed to parse message:", event.data, e);
+    }
+  };
+
+  Route.onlinesWS.socket.onclose = (event) => {
+    console.log("Disconnected onlineWS, retrying in 3s...", event.code, event.reason);
+    setTimeout(() => {
+      Route.onlinesWS();
+    }, 3000);
+  };
+
+  Route.onlinesWS.socket.onerror = (err) => {
+    console.error("WebSocket onlineWS error:", err);
+    Route.onlinesWS.socket.close();
+  };
+};
+
+// Helper: Update status
+Route.onlinesWS.setOnlineStatus = function(status, statusText){
+  if(Route.onlinesWS.socket && Route.onlinesWS.socket.readyState === 1){
+    Route.onlinesWS.socket.send(JSON.stringify({
+      type: "status",
+      status: status,
+      status_text: statusText || ""
+    }));
+  }
+};
+
+// Helper: Join specific channel
+Route.onlinesWS.joinChannel = function(groupId, channelId){
+  if(Route.onlinesWS.socket && Route.onlinesWS.socket.readyState === 1){
+    Route.onlinesWS.socket.send(JSON.stringify({
+      type: "join",
+      group_id: groupId,
+      channel_id: channelId
+    }));
+  }
+};
+
+Route.onlinesWS();

@@ -1,0 +1,37 @@
+<style> 
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap'); 
+*{
+  box-sizing:border-box;
+}
+html,body{padding:0;margin:0;}
+body{
+  font-family: "Nunito", sans-serif;
+  font-optical-sizing: auto;
+  font-size:60px;
+  font-weight:bold;
+  background:#F50;
+  color:white;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:100%;
+  padding:8px;
+  text-align:center;
+}
+
+</style>
+
+
+@if($_)
+  <div>+0.01 Turbo Kazandınız 🔥</div>
+  @if($_2)
+    <div style="opacity:0.9;font-size:.9em">Arkadaşın {{ $_2['nick'] }} +0.01 Turbo kazandı. 🔥</div>
+  @end
+  <script>
+    window.parent.postMessage(JSON.stringify({action:"update:turbo"}));
+  </script>
+@else
+  <div>{{$_1}} Turboya sahipsin</div>
+@end
+<div style="opacity:0.8;font-size:.8em">Davet linki ile arkadaşlarınızı davet ederek daha fazla 🔥 Turbo kazanabilirsiniz =)</div>

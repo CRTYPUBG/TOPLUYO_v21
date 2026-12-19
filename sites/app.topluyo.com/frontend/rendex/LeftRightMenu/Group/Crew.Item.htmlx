@@ -1,0 +1,5 @@
+@foreach( $Base.get("group.$member") ; $i ; $user )
+      @if( $Base.get("group.$member." + $user.id + ".crew_ids" ,"").split(",").includes( $_['id'].toString() ) )
+        {{ $Rendex["Member.Item"]($user) }}
+      @end
+    @end

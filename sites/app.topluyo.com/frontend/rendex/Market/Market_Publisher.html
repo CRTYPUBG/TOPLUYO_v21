@@ -1,0 +1,47 @@
+@if( $Base.get('#publisher')==null )
+  <div loading-box>LOADING</div>
+  $> return _
+@end
+
+
+$> $publisher = $Base.get('#publisher')
+$> $apps = $Base.get("$market")
+<div padding-1 flex-y gap>
+
+  <div flex-x center gap>
+    <div padding flex-x center gap down over href="{{ base("~market/") }}">
+      <img icon src="/_market.svg">
+      Market
+    </div>
+    <div padding flex-x center gap down over href="{{ base("~market/publisher/",$publisher.id) }}">
+      <img favicon style="font-size:1em;" src="{{$publisher.image}}" />
+      <b>{{ $publisher.nick }}</b>
+    </div>
+  </div>
+
+  <div flex-x center gap>
+    <img src="{{$publisher.image}}" favicon style="font-size:4em">
+    <div flex-y style="font-size:1.2em;">
+      <div>{{ $publisher.name }}</div>
+      <div flex-x gap muted>
+        <b underline href="{{ base("/@"+$publisher.nick) }}">@{{$publisher.nick}}</b>
+        <b>#{{$publisher.id}}</b>
+      </div>
+      <div flex-x gap muted style="color:var(--primary)">
+        <b>{{$publisher.app_count}}</b>
+        <div documenter-icon="play"></div>
+      </div>
+    </div>
+  </div>
+  <empty></empty>
+  <div header>{{ Lang('publisher about') }}</div>
+  <div>{{$publisher.about_me}}</div>
+
+  <empty></empty>
+  <div header>{{ Lang('publisher apps') }}</div>
+  <div fix>
+    @foreach($Base.get("$market",{}) ; $i  ; $app)
+      {{ $Rendex["Market_Item"]($app) }}
+    @end
+  </div>
+</div>

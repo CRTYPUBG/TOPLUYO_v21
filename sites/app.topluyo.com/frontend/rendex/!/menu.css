@@ -1,0 +1,116 @@
+[menu-title]{
+  min-height: 2em;
+  font-weight: 800;
+  opacity: 0.95;
+  text-transform: uppercase;
+}
+[menu-icon]{
+  font-size: 1em;
+  width: 1.8em;
+  height: 1.8em;
+  min-width: 1.8em;
+  min-height: 1.8em;
+  padding: 0.2em;
+  object-fit: cover;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[menu-icon] svg{
+  width: 1.4em!important;
+  height: 1.4em!important;
+}
+
+
+[menu-link]{
+  font-size:.8em;
+  padding:.4em 1em;
+  font-weight: 700;
+  width:100%;
+  border-radius:.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[menu-settings]{
+  font-size:.8em;
+  padding:.4em 1em;
+}
+
+
+
+[menu]:not([user-count="0"]){
+  padding-bottom:1.5em;
+  position:relative; 
+}
+
+[menu-settings]{
+  opacity: .5;
+}
+
+[menu-link]{
+  color: var(--color);
+}
+
+/* FOR DESKTOP */
+[menu-item]:not(:hover) [menu-settings]{
+  display: none;
+}
+[menu-item] {
+  padding-left: 1em;
+}
+[menu-title]:not(:hover) [menu-settings]{
+  display: none;
+}
+[menu-channel]:not(:hover) [menu-settings]{
+  display: none;
+}
+
+
+[menu-channel]{
+  position: relative;
+}
+
+/*
+[menu-channel]:has([user-in-channel]) {
+  margin-bottom: 1.2em;
+}
+
+[menu-users]{
+  position: absolute;
+  left: 3.1em;
+  top: 1.85em;
+  width: calc(100% - 3.1em);
+  height: 1.2em;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+*/
+[menu-channel]:hover [menu-users] {
+  display: none;
+}
+
+[menu-users]{
+  position: absolute;
+  right: .4em;
+  top: .3em;
+  width: calc(100% - 3.1em);
+  height: 1.2em;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+
+[menu-users]:empty{
+  display: none;
+}
+[menu-users] img{
+  width:1.2em;
+  height:1.2em;
+  border-radius:100%;
+}

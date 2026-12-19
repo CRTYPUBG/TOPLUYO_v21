@@ -1,0 +1,55 @@
+<script>
+  documenter.on("click",".marktop-bumote", function(){
+    let code = this.getAttribute("value")
+    if(!code){
+      code = this.textContent
+    }
+    let parent = this.closest("[post-id]")
+    let post_id = parseInt(parent.getAttribute("post-id"))
+    let request = {}
+    request.form   = Object.fromEntries( $$("[name]",parent).map(e=>[e.attr("name"),e.textContent]) )
+    request.submit = code
+    if($Base.get("user.nick")){
+      Button.loader(this)
+      Route.api({"api":"/!api/post/bumote",data:{code:JSON.stringify(request),post_id:post_id}}).then(e=>{ 
+        Button.loaded(this)
+        if(e.status=="success"){
+          //Button.success(this)
+        }else{
+          //Button.error(this)
+          documenter.alert.status(e)
+        }
+      })
+    }
+  })
+
+  documenter.on("click",".marktop-image",function(){
+    let image = documenter.render(`<img src="" style="width: 100%;height: 100%;object-fit: contain;">`)
+    image.src = this.src
+    Components.Modal({
+      text: image.outerHTML,
+      button:""
+    }) 
+  })
+
+  
+  MARKTOP.RULES["_channel"] = {
+    pattern: /(^|\s)#([a-zA-Z0-9_\-]+)/gm,
+    replacement: function(matched, before, channel) {
+      let element = "a"
+      let attribute = "href"
+
+      // Geçici olarak sabit /kanal linki
+      let url = "/" + Route.parameters().group + `/` + channel
+
+      let el = document.createElement(element)
+      el[attribute] = url
+      el.textContent = "#" + channel
+      el.classList.add("marktop-mention")
+
+      return before + el.outerHTML
+    }
+  }
+
+
+</script>

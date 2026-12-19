@@ -1,0 +1,28 @@
+services:
+  phalanxd:
+    build: .
+    container_name: phalanxd
+    restart: unless-stopped
+    ports:
+      # Disari acilan proxy portu. Cloudflare tuneli / yuk dengeleyici buraya baglanir.
+      - "8079:8079"
+      # Yonetim ucu yalnizca makineden erisilebilir.
+      - "127.0.0.1:9099:9099"
+    volumes:
+      # Yerel gelistirmede config.yaml; Docker Desktop'ta upstream'i
+      # http://host.docker.internal:8080 yapmak icin config.docker.yaml kullanin.
+      - ./config.docker.yaml:/etc/phalanx/config.yaml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9099/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 64M

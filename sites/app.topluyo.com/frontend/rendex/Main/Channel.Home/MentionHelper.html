@@ -1,0 +1,202 @@
+<rendex Post.MentionHelper>
+  @foreach( $_ ; $key ; $user)
+    <div padding in-content flex-x center gap hover {{ $key==0 ? "focus" : "" }}>
+      <img src="{{ $user['image'] }}">
+      <div flex-y>
+        <b post-helper-replace>@{{ $user['nick'] }}</b>
+        <div muted>{{ $user['name'] }}</div>
+      </div>
+    </div>
+  @end
+</rendex>
+
+<css>
+  [post-mention-helper] > div img{
+  width: 2em;
+  height: 2em;
+  border-radius: 20%;
+  object-fit: cover;
+}
+
+[post-mention-helper]{
+  max-height: 50vh;
+  overflow: auto;
+  position: absolute;
+  bottom: 100%;
+  width: calc(100% - 1em);
+  height: auto;
+  left: .5em;
+  border-radius: 0.5em;
+  background: var(--back);
+}
+
+[post-mention-helper] > div{
+  padding: 0 .5em;
+  border-radius:.5em;
+}
+
+
+[post-mention-helper] [focus]{
+  background: var(--primary);
+  color: var(--primary-text);
+}
+</css>
+<script>
+Components.Post = Components.Post || {}
+
+Object.defineProperty(Components.Post,"searchHintElement",{
+  get:()=>{ return $("[post-mention-helper]") }
+})
+
+//Components.Post.searchHintElement = $("[post-mention-helper]")
+
+Components.Post.searchingText = "";
+Components.Post.searchDebounce = documenter.debounce(function(){
+  let search = Components.Post.searchingText
+  if(search.trim()==""){
+    Components.Post.searchHintElement.innerHTML = ""
+  }else{
+    Route.api({api:"/!api/public/search",data:{ text : search}}).then(e=>{   
+      if(e.status=="success"){
+        Components.Post.searchHintElement.innerHTML = $Rendex['Post.MentionHelper'](e.data)
+      }else{
+        Components.Post.searchHintElement.innerHTML = "<div padding>"+Lang("user not found")+"</div>"
+      }
+    })
+  }
+},1000)
+
+
+Components.Post.onEnter = function(event){
+
+  if(Components.Post.searchHintElement.style.display=="none"){
+    if(event.ctrlKey==false && event.shiftKey==false && event.keyCode==13){
+      $('[button-channel-id]',event.target.parent).click()
+      event.preventDefault()
+      return 
+    }
+  }
+
+  if(Components.Post.searchHintElement.style.display=="none") return
+
+  if(event.keyCode==40){
+    let el = $("[post-mention-helper] [focus]")
+    if(el.next){
+      el.removeAttribute("focus")
+      el.next.setAttribute("focus","focus")
+      el.next.scrollIntoViewIfNeeded(el.parent)
+    }
+    event.preventDefault()
+  }
+
+  if(event.keyCode==38){
+    let el = $("[post-mention-helper] [focus]")
+    if(el.prev){
+      el.removeAttribute("focus")
+      el.prev.setAttribute("focus","focus")
+      el.prev.scrollIntoViewIfNeeded(el.parent)
+    }
+    event.preventDefault()
+  }
+
+
+  if(event.keyCode==13){
+    if(Components.Post.searchHintElement.style.display!="none"){
+      let el = $("[post-mention-helper] [focus] [post-helper-replace]")
+      if(el){
+        event.preventDefault()
+        event.stopPropagation()
+        Components.Post.MentionFix(el.innerText.trim(), $("[text-area-channel-id]"))
+        Components.Post.searchHintElement.style.display="none"
+        return false;
+      }
+    }
+  }
+}
+
+
+
+documenter.on("input","[text-area-channel-id]",function(event){
+
+  this.onkeydown = Components.Post.onEnter
+
+  const textarea = this
+  const cursorPos = textarea.selectionStart;
+  textarea.lastSelectionStart = textarea.selectionStart
+  Components.Post.currentCursorPosition = cursorPos
+  const text = textarea.value.substring(0, cursorPos);
+  //const match = text.match(/@([\w]*)$/); // Detects "@word"
+  const match = text.match(/@([\p{L}\p{N}_]*)$/u);
+
+
+  if(textarea.value.startsWith("!") && textarea.word.startsWith("!") ){ // !bot 
+    Components.Post.searchHintElement.style.display=null 
+    Components.Post.searchingText = textarea.value.split(" ")[0]
+    Components.Post.searchHintElement.innerHTML = $Rendex['Post.BotHelper'](Components.Post.getCommands().filter(e=>e.command.startsWith(textarea.value.split(" ")[0])))
+  }else if(textarea.word.startsWith("#") ){ // !channel
+    Components.Post.searchHintElement.style.display=null 
+    Components.Post.searchingText = textarea.word.trim().substring(1)
+    Components.Post.searchHintElement.innerHTML = $Rendex['Post.ChannelHelper'](Components.Post.getChannels().filter(e=>{
+      return e.nick.startsWith(Components.Post.searchingText)
+    }))
+  }else if (match) {
+    const mention = match[1]; // "x" from "@x"
+    Components.Post.searchingText = mention
+    Components.Post.searchDebounce()
+    console.log("mention:",mention)
+    Components.Post.searchHintElement.style.display=null
+    //showMentionHelper(mention);
+  } else {
+    Components.Post.searchHintElement.style.display="none"
+    //hideMentionHelper();
+  }
+})
+
+
+documenter.on("pointerdown","[post-mention-helper] > div",function(event){
+  event.preventDefault()
+  Components.Post.MentionFix($("[post-helper-replace]",this).innerText.trim(),  $("[text-area-channel-id]"))
+  Components.Post.searchHintElement.style.display="none"
+})
+
+
+Components.Post.MentionFix = function(mention, textarea) {
+  const cursorPos = textarea.selectionStart;
+  const text = textarea.value;
+  let start = cursorPos;
+  while (start > 0 && !/\s/.test(text[start - 1])) { start--; }
+  let end = cursorPos;
+  while (end < text.length && !/\s/.test(text[end])) {  end++; }
+  const currentWord = text.substring(start, end);
+
+  if(mention.startsWith(mention)){
+    const before = text.substring(0, start);
+    const after = text.substring(end);
+    const newText = before + mention + " " + after;
+    textarea.value = newText;
+    textarea.focus();
+    const newCursorPos = start + mention.length + 1;
+    textarea.setSelectionRange(newCursorPos, newCursorPos);
+
+  }
+
+}
+
+
+
+Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
+  get:function(){
+    let textarea = this
+    const cursorPos = textarea.selectionStart;
+    const text = textarea.value;
+    let start = cursorPos;
+    while (start > 0 && !/\s/.test(text[start - 1])) { start--; }
+    let end = cursorPos;
+    while (end < text.length && !/\s/.test(text[end])) {  end++; }
+    const currentWord = text.substring(start, end);
+    return currentWord
+  }
+})
+
+
+</script>

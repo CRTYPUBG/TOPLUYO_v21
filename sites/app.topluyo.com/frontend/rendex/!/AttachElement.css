@@ -1,0 +1,15 @@
+.top-area{
+  position: fixed;
+  top: 3em;
+  left: 0;
+  width: 100%;
+  height: 3em!important;
+  z-index: -1;
+}
+body.mobile-attach .top-area{
+  x-z-index: 2;
+}
+body.mobile-attach .main{
+  top: 6em;
+  height: calc(100% - 9em);
+}

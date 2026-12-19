@@ -1,0 +1,20 @@
+$> $comment = $_
+<div padding>
+  <div flex-x center gap>
+    <img favicon style="font-size:2em;" src="{{ $comment['image'] }}">
+    <div flex-y>
+      <div flex-x center gap>
+        <b muted>{{$comment['name']}}</b>
+        <b muted>@{{$comment['nick']}}</b>
+      </div>
+      <div flex-x center style="color:var(--primary);font-size:.8em;gap:0.1em;">
+        @foreach( new Array($comment['rate']).fill(1) ; $i ; $star )
+          <div documenter-icon="star"></div>
+        @end
+      </div>
+    </div>
+  </div>
+  <div style="padding-left:2.5em;">
+    {{$comment['text']}}
+  </div>
+</div>

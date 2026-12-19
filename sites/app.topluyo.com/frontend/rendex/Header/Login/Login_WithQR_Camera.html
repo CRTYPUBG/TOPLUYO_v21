@@ -1,0 +1,90 @@
+<div login-camera-qr>
+  <video id="login-camera-qr-video" space style="width: 100%;height: 100%;;object-fit:cover;"></video>
+</div>
+<div flex-cx style="padding-bottom:10%;">
+  <div button down onclick="
+    Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR'](),button:false})
+  ">{{ Lang('show qr code') }}</div>
+</div>
+
+<style>
+  .topluyo-modal-header{
+    padding-bottom:0;
+  }
+  .topluyo-modal-content{
+    padding:0!important;
+  }
+  [login-with-qr],[login-camera-qr]{
+    padding: 10%;
+    position:relative;
+    aspect-ratio:1;
+  }
+  [login-with-qr] canvas{
+    width:100%;
+  }
+  [login-with-qr] img{
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:12%;
+    transform:translate(-50%,-50%);
+    z-index:2;
+  }
+  body.theme-dark [login-with-qr] canvas{
+    filter:invert(1);
+  }
+  .topluyo-modal-footer{
+    display:none;
+  }
+
+</style>
+
+<script>
+
+let base = this
+
+documenter.when("#login-camera-qr-video",function(el){
+  base.scanner().start()
+})
+
+documenter.then("#login-camera-qr-video",function(){
+  if( base._scanner ){
+    base._scanner.stop()
+  } 
+})
+
+
+
+base.scanner = function(){
+  if( base._scanner ){
+    base._scanner.stop()
+  } 
+  base._scanner = new QrScanner(
+    $("#login-camera-qr-video"), 
+    (result) => {
+      if(base.readed!=result){
+        base.readed = result
+        Route.api({api:"/!api/user/qr/set",data:{public_key:result}}).then(res=>{
+          if(res.message=="will login"){
+            Components.Question.hide()
+            navigator.vibrate(100);
+          }else if(res.message=="login success"){
+            Components.Question.hide();
+            navigator.vibrate(100);
+            Cookie.set('auth_session',res.data.client_key);
+            Route.api({api:'/!api/user/info',setify:'user'});
+            Route.connectDirect();
+          }else{
+            //
+          }
+          //documenter.alert.success(JSON.stringify(res))
+        })
+      }
+    },
+    (error)=>{
+      console.log(error)
+    }
+  );
+  return base._scanner
+} 
+</script>

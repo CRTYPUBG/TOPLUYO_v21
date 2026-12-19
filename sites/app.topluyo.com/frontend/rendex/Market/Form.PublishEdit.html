@@ -1,0 +1,275 @@
+<div tab-panel style="border-top: 1.5px solid var(--light);" type="{{ $_ ? $_.app_type_id : "" }}">
+  <div tab-title></div>
+  <div tab-menus>
+    <div tab-menu>
+      <div documenter-icon="profile"></div>
+      <div flex-y>
+        <div>{{ Lang('application') }}</div>
+        <div muted>{{ Lang('application name, description, image') }}</div>
+      </div>
+    </div>
+    <div tab-menu>
+      <div documenter-icon="visibility_lock"></div>
+      <div flex-y>
+        <div>{{ Lang('settings') }}</div>
+      </div>
+    </div>
+    <div tab-menu><div documenter-icon="key"></div>{{ Lang('api keys') }}</div>
+    <div tab-menu><div documenter-icon="check"></div>{{ Lang('publish') }}</div>
+    <div tab-menu><div documenter-icon="delete"></div>{{ Lang('delete') }}</div>
+  </div>
+  <div tab-areas>
+
+    $>Route.api([{api:"/!api/market/revision/get",data:{app_id:$_.id }, "setify":"#revision" }, {api:"/!api/market/api/get",data:{app_id:$_.id }, "setify":"#revision.app_key" }])
+
+    <div tab-area $set="#revision" $rendex="Form.PublishEdit_Content">
+      
+      <div style="height:100%;" loading-box>
+        
+      </div> 
+
+      <rendex Form.PublishEdit_Content>
+        <topluyo-form flex-y api="/!api/market/revision/set/content">
+          <input type="number" name="app_id" value="{{$_ ? $_.id : 0}}" style="display:none">
+                    
+          <div flex-y space>  
+            <div input-placeholder="input">
+              <label name="name" aria-label="{{ Lang('app name...') }}">
+                <input name="name" placeholder="{{ Lang('app name...') }}" value="{{$_?$_['name']:''}}">
+              </label>
+            </div>
+          </div>
+
+
+          <div input-placeholder="input">
+            <label name="description" aria-label="{{ Lang('app description...') }}">
+              <textarea name="description" placeholder="{{ Lang('app description...') }}" style="padding-top:1em;height: 7em;">{{ $_?$_.description:"" }}</textarea>
+            </label>
+          </div>
+          
+
+          <div flex-x gap>
+            <div flex-cy gap>
+              <div flex-cx>
+                <img image-selector="app_icon,128,10" favicon down src="{{ $_ ? $_.icon : "" }}">
+                <input style="display:none" type="text" name="icon" value="{{ $_ ? $_.icon : "" }}">
+              </div>
+              <label style="width:6em;text-align:center;" muted>{{ Lang('app icon') }}</label>
+            </div>
+            <div flex-cy gap>
+              <div flex-cx>
+                <img image-selector="app_image,512,100" favicon down src="{{ $_ ? $_.image : "" }}">
+                <input style="display:none" type="text" name="image" value="{{ $_ ? $_.image : "" }}">
+              </div>
+              <label style="width:6em;text-align:center;" muted>{{ Lang('app preview image') }}</label>
+            </div>
+          </div>
+
+          <div flex-x>
+            <div space></div>
+            <div button topluyo-form-confirm-button>{{$_? Lang('update') :  Lang('create')}}</div>
+          </div>
+        </topluyo-form>
+      </rendex>
+    </div>
+
+    
+    <div tab-area $set="#revision" $rendex="Form.PublishEdit_Detail">
+      
+      <div style="height:100%;" loading-box>
+        
+      </div> 
+
+      <rendex Form.PublishEdit_Detail>
+        <topluyo-form flex-y api="/!api/market/revision/set/detail">
+          <input type="number" name="app_id" value="{{$_ ? $_.id : 0}}" style="display:none">
+          <div input-placehoder="select">
+            <label name="app_type_id">{{Lang('app type')}}</label>
+            <select name="app_type_id" type="number" style="background: var(--back);width:100%" value="{{ $_ ? $_.app_type_id : "" }}" oninput="this.closest('[tab-panel]').setAttribute('type',this.value)">
+              @foreach(App.Market.Types ; $i ; $item)
+                @if($i!=0)
+                  <option value="{{$i}}">{{ Lang($item) }}</option>
+                @end
+              @end
+            </select>
+          </div>
+
+          <div input-placeholder="input" hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>
+            <label name="link" aria-label="{{ Lang('app link...') }}">
+              <input name="link" placeholder="{{ Lang('app link...') }}" value="{{$_?$_['link']:''}}">
+            </label>
+          </div>
+
+          <div input-placeholder="input" show-type-1>
+            <label name="css" aria-label="{{ Lang('css code...') }}">
+              <textarea name="css" placeholder="{{ Lang('css code...') }}" style="padding-top:1em;height: 7em;">{{ $_?$_.css:"" }}</textarea>
+            </label>
+          </div>
+          
+
+          <div flex-x style="padding-top:1em">
+            <div space></div>
+            <button topluyo-form-confirm-button>{{ Lang('update') }}</button>
+          </div>
+
+
+        </topluyo-form>
+      </rendex>
+
+    </div>
+
+
+    
+    <div tab-area $set="#revision.app_key" $rendex="Form.PublishEdit_API_KEY">
+      <div style="height:100%;" loading-box>
+        
+      </div> 
+
+      <rendex Form.PublishEdit_API_KEY>
+        <div flex-y gap>
+          <div flex-x center gap>
+            <b space>APP_ID</b>
+            <div icon-button documenter-icon="copy" onclick="Input.copyToClipboard(this.next)"></div>
+            <input readonly type="text" value="{{ $Base.get('#revision.id') }}">
+          </div>
+          <div flex-x center gap>
+            <b space>APP_KEY</b>
+            <div down over padding onclick="
+              Button.loader(this,Route.api({api:'/!api/market/api/reset',data:{app_id:$Base.get('#revision.id')},'setify':'#revision.app_key' }))
+            ">RESET</div>
+            <div icon-button documenter-icon="eye" onclick="Input.toggleVisibility(this.next.next)"></div>
+            <div icon-button documenter-icon="copy" onclick="Input.copyToClipboard(this.next)"></div>
+            <input readonly type="password" value="{{ $Base.get('#revision.app_key') }}">
+          </div>
+        </div>
+      </rendex>
+    </div>
+
+
+
+    <div tab-area>
+      <h2 flex-x center><div documenter-icon="check"></div>Yayınlama Kuralları</h2>
+      <div markdown hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>
+        + Uygulamanızın görselleri olmalıdır.
+        + Uygulamalarınızda oturum aç, yada üye ol benzeri bir aksiyon yada buton olmamalıdır. TopluyoAPI'lerini kullanarak kullanıcı adı,fotoğraf bilgilerini çekebilirsiniz.
+        + Uygulamalar github.com/ üzerinde açık kaynak kodlu olmalıdır.
+        + Uygulama içerisinde herhangi bir şekilde IP Logger olmamalıdır. 
+        + Uygulamada Türk Ceza Kanununda yer alan herhangi bir yasa dışı faaliyet (kumar, bahis ...) olmamalıdır.
+        + Uygulamada +18 içerikler olmamalıdır.
+        + Bu şartları sağladığınız taktirde 24-48 saat içinde uygulamanız onaylanacaktır. =)
+        + Uygulamalarınızı github.com/'dan @topluyo Branch'leyip github pages sayfası olarak ekleyecektir.
+      </div>
+      <div markdown show-type-3>
+        + Verdiğiniz hizmetin açıklama metnini tam olarak yaptığınızdan emin olunuz. 
+        + Kişiler size dm üzeriden ulaşabilecektir.
+      </div>
+      <div markdown show-type-8>
+        + Topluyo'ya hoşgeldiniz hocam, özel derslerinizi topluyo altyapısı ile kullanmanız bizlerin daha iyi hizmet vermemizi sağlayacaktır.
+        + Güzel bir açıklama metni oluşturunuz.
+        + Özel ders hizmetiniz 24-48 saat içinde uygulamanız onaylanacaktır. =)
+      </div>
+      <div markdown show-type-1>
+        + Temalarınızı tasarım ilkelerine uyduğunu kontrol ediniz.
+        + Temalarınızda gereksiz kod satırından ve yük bindirmelerinden kaçınınız.
+        + Temanız 24-48 saat içinde şartlara uyduğu taktirde onaylanacaktır. =)
+      </div>
+      <div markdown show-type-11>
+        + Botunuzu Markete eklemek için, bot hesabınız üzerinden Markete uygulama yüklemeniz gerekmektedir.
+      </div>
+      <div markdown>
+        + Yayınlama İsteği gönderdikten sonra @mod hesabına DM aracılığıyla bilgi verin.
+      </div>
+
+      <div $set="#revision" $rendex="Form.PublishEdit_Request">
+        <div loading></div>
+      </div>
+      <rendex Form.PublishEdit_Request>
+        @if($_.reason=="" && $_.request)
+          <div flex-x gap center style="margin-top:1em;">
+            <div documenter-icon="check" auto-color="#00FF00" style="color:var(--color)"></div>
+            <div space>{{ $_.request_time ? Lang("request sended at $0",$_.request_time) : Lang('you can publish request') }}</div>
+          </div>
+        @elseif($_.reason!="")
+        <div flex-x gap center style="margin-top:1em;">
+            <div documenter-icon="times" auto-color="#FF0000" style="color:var(--color)"></div>
+            <div space>{{ $_.reason }}</div>
+          </div>
+        @end
+        @if($_.request==0 || $_.request==null)
+          <topluyo-form flex-x gap center style="padding-top:1em" 
+            api="/!api/market/revision/publish"
+          >
+            <input type="number" name="app_id" value="{{$_.id}}" style="display:none">
+            <div space></div>
+            <button down topluyo-form-confirm-button>{{Lang('publish request')}}</button>
+          </topluyo-form>
+        @end
+      </rendex>
+      
+    </div>
+
+
+    <div tab-area>
+      <h2 flex-x center><div documenter-icon="delete"></div>{{ Lang('delete my app') }}</h2>
+      <div markdown>
+        + Bu ayar ile uygulamanızı geçici olarak kaldırabilirsiniz.
+        + Kaldırılmış uygulamalar sadece kendi hesabınızda görünebilir.
+        + Diğer kullanıcılar market profilinizde uygulamanızı göremez.
+      </div>
+      <div flex-x center>
+        <space></space>
+        <div button style="min-width:8em;" onclick="
+          Button.loader(this,Route.api({api:'/!api/market/hide',data:{app_id:  {{$_.id}}  }}).then(e=>{
+            documenter.alert.status(e);
+            Components.Modal.hide();
+          }));
+        ">
+          <div documenter-icon="delete"></div>
+          {{ Lang('delete') }}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+
+
+
+<style>
+[type="1"] [hide-type-1],
+[type="2"] [hide-type-2],
+[type="3"] [hide-type-3],
+[type="4"] [hide-type-4],
+[type="5"] [hide-type-5],
+[type="6"] [hide-type-6],
+[type="7"] [hide-type-7],
+[type="8"] [hide-type-8],
+[type="9"] [hide-type-9],
+[type="10"] [hide-type-10],
+[type="11"] [hide-type-11],
+[type="12"] [hide-type-12]{
+  display:none;
+}
+
+
+/* Its working for only single show type */
+[type]:not([type="1"]) [show-type-1],
+[type]:not([type="2"]) [show-type-2],
+[type]:not([type="3"]) [show-type-3],
+[type]:not([type="4"]) [show-type-4],
+[type]:not([type="5"]) [show-type-5],
+[type]:not([type="6"]) [show-type-6],
+[type]:not([type="7"]) [show-type-7],
+[type]:not([type="8"]) [show-type-8],
+[type]:not([type="9"]) [show-type-9],
+[type]:not([type="10"]) [show-type-10],
+[type]:not([type="11"]) [show-type-11],
+[type]:not([type="12"]) [show-type-12]{
+  display:none;
+}
+
+
+
+</style>

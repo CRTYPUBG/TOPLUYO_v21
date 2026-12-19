@@ -1,0 +1,178 @@
+<form login-form flex-y gap-1
+  style="padding:2em;padding-top:1em;"
+  topluyo-form autocomplete="on" method="post"
+  api="/!api/user/login" 
+  ondone="
+    if(response.message=='login success'){
+      const formData = new URLSearchParams();
+      formData.append('access', response.data);
+      fetch(ACCESS_END_POINT, {method: 'POST',headers: {'Content-Type': 'application/x-www-form-urlencoded'},body: formData,credentials: 'include'})
+        .then(accessResponse => {
+          if (!accessResponse.ok) throw new Error('Access endpoint returned HTTP ' + accessResponse.status);
+          return accessResponse.json();
+        })
+        .then(data => {
+          Components.Modal.hide();
+          Route.api({api:'/!api/user/info',setify:'user'});
+          history.pushState({}, 'Engelsiz Meydan');
+          Route.connectDirect();
+        })
+        .catch(error => {
+          console.error('Email login token exchange failed:', error);
+          documenter.alert.error(Lang('error'));
+        });
+    } else if(response.message=='email sended'){
+      $('[login-verify-box]').style.display='flex';
+      documenter.alert.success('Doğrulama kodu e-posta adresine gönderildi');
+    } else if((response.message||'').includes('not verified')){
+      $('[login-verify-box]').style.display='flex';
+      documenter.alert.error('E-posta adresin doğrulanmamış - doğrulama kodunu gir');
+    } else {
+      documenter.alert.status(response);
+    }
+  " 
+>
+  <style>
+    .topluyo-modal-footer{
+      display:none;
+    }
+    .topluyo-modal-title{
+      padding-left:2em;
+    }
+    [login-tabs]{
+      display:flex;
+      gap:.35em;
+      margin-bottom:.75em;
+      padding:.25em;
+      background: var(--surface-2, #181B28);
+      border: 1px solid var(--border, rgba(255,255,255,.08));
+      border-radius: var(--radius-sm, 10px);
+    }
+    [login-tab]{
+      flex:1;
+      text-align:center;
+      padding:.45em .5em;
+      border-radius: var(--radius-xs, 6px);
+      font-weight:700;
+      font-size:.9em;
+      cursor:pointer;
+      opacity:.65;
+      transition: background .18s, opacity .18s, color .18s;
+    }
+    [login-tab]:hover{
+      opacity:1;
+      background: var(--hover, rgba(255,255,255,.07));
+    }
+    [login-tab].active{
+      opacity:1;
+      background: var(--primary, #F2B233);
+      color: var(--primary-text, #1A1508);
+    }
+    [login-verify-box]{
+      background: var(--surface-2, #181B28);
+      border: 1px solid var(--border, rgba(255,255,255,.08));
+      border-radius: var(--radius-sm, 10px);
+      padding: .8em;
+    }
+    .auth-field{
+      display:flex;
+      flex-direction:column;
+      gap:.3em;
+    }
+    .auth-field > label{
+      font-size:.72em;
+      font-weight:800;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color: var(--text-muted, rgba(244,241,234,.6));
+      padding-left:.15em;
+    }
+    .auth-field > input{
+      width:100%;
+      margin:0;
+    }
+  </style>
+
+  <div login-tabs>
+    <div login-tab="login" class="active" onclick="
+      this.classList.add('active');
+      document.querySelector('[login-tab=register]').classList.remove('active');
+      document.querySelector('[login-form]').setAttribute('api','/!api/user/login');
+      document.querySelector('[login-submit]').textContent = 'Giriş Yap';
+      document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='none' });
+    ">Giriş</div>
+    <div login-tab="register" onclick="
+      this.classList.add('active');
+      document.querySelector('[login-tab=login]').classList.remove('active');
+      document.querySelector('[login-form]').setAttribute('api','/!api/user/register');
+      document.querySelector('[login-submit]').textContent = 'Kayıt Ol';
+      document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='flex' });
+    ">Kayıt</div>
+  </div>
+
+  <input type="number" name="ref" value="{{ localStorage.getItem('ref') || '' }}" style="display:none">
+
+  <div class="auth-field" login-register-only style="display:none;">
+    <label>Görünen Ad</label>
+    <input name="name" autocomplete="name">
+  </div>
+
+  <div class="auth-field" login-register-only style="display:none;">
+    <label>Kullanıcı Adı</label>
+    <input name="nick" autocomplete="username">
+  </div>
+
+  <div class="auth-field">
+    <label>E-Posta</label>
+    <input name="email" autocomplete="username">
+  </div>
+
+  <div class="auth-field">
+    <label>Parola</label>
+    <input name="pass" autocomplete="current-password" type="password">
+  </div>
+
+
+  <button login-submit button down topluyo-modal-confirm-button>Giriş Yap</button>
+
+  <div login-verify-box flex-y gap style="display:none;margin-top:.5em;">
+    <div muted>E-posta doğrulama kodu</div>
+    <div flex-x gap>
+      <input name="verify_code" placeholder="verify..." space>
+      <button type="button" down onclick="Button.loader(this, Route.api({api:'/!api/user/register/verify',data:{code:$('[name=verify_code]').value}}).then(e=>{
+        if(e.status=='success'){
+          const formData = new URLSearchParams();
+          formData.append('access', e.data);
+          return fetch(ACCESS_END_POINT, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formData,credentials:'include'}).then(()=>{
+            Components.Modal.hide();
+            Route.api({api:'/!api/user/info',setify:'user'});
+            Route.connectDirect();
+          });
+        }
+        documenter.alert.status(e);
+      }))">Doğrula</button>
+    </div>
+  </div>
+
+</form>
+
+
+<script>
+
+
+
+  documenter.on("ready",function(){
+    if(location.pathname=="/~pass" && location.hash  ){
+      var pass = location.hash
+      Route.api({api:"/!api/user/pass",data:{"code":pass.substring(1)}}).then(response=>{
+        if(response.message=='login success'){
+          Components.Modal.hide();
+          Cookie.set('auth_session',response.data);
+          Route.api({api:'/!api/user/info',setify:'user'});
+          history.pushState({}, 'Engelsiz Meydan');
+          Route.connectDirect();
+        }
+      })
+    }
+  })
+</script>

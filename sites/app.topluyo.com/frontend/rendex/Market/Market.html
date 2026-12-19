@@ -1,0 +1,35 @@
+@if(!$Base.get('$market'))
+
+  <div class="loading" style="width:100%;height:100%">
+
+  </div>
+
+@end
+
+<div view="Market.Index" page="market" padding>
+
+  <div flex-x gap center style="overflow-x:auto;white-space: pre;padding:.2em;margin-bottom:1em;">
+    
+    @foreach( App.Market.Types ; $i ; $type )
+      <a padding flex-x center gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}">
+        @if(documenter.icons[$type])
+          <div documenter-icon="{{$type}}"></div>
+        @end
+        <b>{{Lang($type)}}</b>
+      </a>
+    @end
+  </div>
+
+  <div fix gap-1>
+    @foreach($Base.get("$market",{}) ; $i  ; $app)
+      {{ $Rendex["Market_Item"]($app) }}
+    @end
+  </div>
+</div>
+
+<script>
+
+  App.Market = App.Market || {}
+  App.Market.Types = ["all apps","theme","education","service","game","business","friendship","tools","tuition","application","demo","bot","turbostore","profile slide"]
+
+</script>

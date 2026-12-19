@@ -1,0 +1,25 @@
+<a explore-index-group flex-x down
+  href="{{base( "~market/app/",$_['id'])}}" 
+  style="order:var(--order);--order:{{ -$_.rate }}"
+>
+  <div favicon style="font-size:5.8em;">
+    <img src="{{$_['icon']}}" />
+  </div>
+  <div explore-index-group-box flex-y gap space>
+    <div flex-x center gap>
+      @if($_.verify)
+      <div style="color:var(--primary)" documenter-icon="verify"></div>
+      @end
+      <div  explore-index-group-name>{{$_['name']}}</div>
+    </div>
+    <b explore-index-group-name mute>{{$_['description']}}</b>
+    <div flex-x center gap style="font-size: .75em;line-height:0">
+      @if($_.rate!=-1)
+      <div style="color:var(--primary)" documenter-icon="star"></div>
+      <b style="color:var(--primary);font-weight:bold;"> {{ ($_.rate).toFixed(1) }} </b>
+      @end
+      <img favicon style="font-size:1em;" src="{{$_.publisher_image}}" />
+      <b>{{ $_.publisher_nick }}</b>
+    </div>
+  </div>
+</a>
