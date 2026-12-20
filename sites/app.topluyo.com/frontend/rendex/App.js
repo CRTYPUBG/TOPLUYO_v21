@@ -1083,6 +1083,33 @@ const User = {
   }
 }
 
+// Tiklanabilir ogeye klavye destegi: role=button + Enter/Space -> click
+Components.KeyActivatable = function(element){
+  if(!element || element.nodeType !== Node.ELEMENT_NODE) return
+  if(element.hasAttribute("data-key-activatable")) return
+  element.setAttribute("data-key-activatable", "")
+  if(!element.hasAttribute("role")) element.setAttribute("role", "button")
+  if(!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "0")
+  element.addEventListener("keydown", function(event){
+    if(event.key == "Enter" || event.key == " "){
+      event.preventDefault()
+      element.click()
+    }
+  })
+}
+
+documenter.on("ready", function(){
+  // Deneme kapsami: yalnizca ray (DM ve sunucu ekle)
+  $$('#button-message, [event="group/new"]').forEach(Components.KeyActivatable)
+  documenter.when('#button-message, [event="group/new"]', Components.KeyActivatable)
+
+  // Sunucu tarafinda Lang() yok; statik etiketleri istemci tarafinda yerellestir.
+  $$('[data-lang-aria-label]').forEach(function(element){
+    let label = Lang(element.getAttribute('data-lang-aria-label'))
+    if(label) element.setAttribute('aria-label', label)
+  })
+})
+
 
 
 

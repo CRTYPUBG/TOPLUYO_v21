@@ -392,6 +392,7 @@ Lang.tr = {
   "publisher apps":"Yayıncı Uygulamaları",
   "my apps":"Uygulamalarım",
   "market":"Market",
+  "home":"Ana sayfa",
   "app about":"Hakkında",
   "all apps":"Tümü",
   "theme":"Tema",

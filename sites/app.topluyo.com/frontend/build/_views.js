@@ -2270,8 +2270,8 @@ if ($_==null) {
 
 _ += `<div class="loading-box" style="border-radius: .7em;overflow: hidden;">\n`;
 _ += `  <div flex-x center gap>\n`;
-_ += `    <a href="/" class="group-header-link" flex-x center gap space down over>\n`;
-_ += `      <img src="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">\n`;
+_ += `    <a href="/" class="group-header-link" aria-label="${ Lang('home') }" flex-x center gap space down over>\n`;
+_ += `      <img src="" alt="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">\n`;
 _ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>\n`;
 _ += `    </a>\n`;
 _ += `    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>\n`;
@@ -5721,11 +5721,11 @@ let _ = "";
 _ += `<div padding>\n`;
 _ += `  <div book flex-y role="menu" aria-label="Sunucu menüsü" style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">\n`;
 
-_ += `    <a hide-page-user hide-page-main flex-x center gap hover padding aria-label="Sunucu profili" onclick="Components.Book.hide();"\n`;
+_ += `    <a hide-page-user hide-page-main flex-x center gap hover padding aria-label="${ Lang('group profile') }" onclick="Components.Book.hide();"\n`;
 _ += `      $on="group"\n`;
 _ += `      $call="this.href=base($Base.get('group.nick'))"\n`;
 _ += `    >\n`;
-_ += `      <img favicon style="font-size:1.5em"\n`;
+_ += `      <img favicon alt="" style="font-size:1.5em"\n`;
 _ += `        $on="group.image"\n`;
 _ += `        $call="this.src = Components.CdnUrl($Base.get('group.image') || '') || '/_logo.svg'"\n`;
 _ += `        onerror="this.src='/_logo.svg'"\n`;

@@ -349,6 +349,7 @@ Lang.az = {
   "publisher apps": "Yayımçının tətbiqləri",
   "my apps": "Tətbiqlərim",
   "market": "Market",
+  "home": "Ana səhifə",
   "app about": "Haqqında",
   "all apps": "Hamısı",
   "theme": "Tema",

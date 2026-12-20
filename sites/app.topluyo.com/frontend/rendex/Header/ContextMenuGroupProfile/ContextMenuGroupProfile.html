@@ -1,11 +1,11 @@
 <div padding>
   <div book flex-y role="menu" aria-label="Sunucu menüsü" style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">
 
-    <a hide-page-user hide-page-main flex-x center gap hover padding aria-label="Sunucu profili" onclick="Components.Book.hide();"
+    <a hide-page-user hide-page-main flex-x center gap hover padding aria-label="{{ Lang('group profile') }}" onclick="Components.Book.hide();"
       $on="group"
       $call="this.href=base($Base.get('group.nick'))"
     >
-      <img favicon style="font-size:1.5em"
+      <img favicon alt="" style="font-size:1.5em"
         $on="group.image"
         $call="this.src = Components.CdnUrl($Base.get('group.image') || '') || '/_logo.svg'"
         onerror="this.src='/_logo.svg'"
