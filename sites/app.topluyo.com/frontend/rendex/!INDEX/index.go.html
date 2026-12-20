@@ -123,6 +123,8 @@ $> PROPS := DATA.(map[string]string)
   '
 >
 
+<a class="skip-link" href="#main">Ana içeriğe geç</a>
+
 
 
 
@@ -167,15 +169,15 @@ $> PROPS := DATA.(map[string]string)
   </div>
 
   <div flex-cx gap style="overflow:hidden;display:none;">
-    <a down $data-source="group.instagram" documenter-icon="instagram" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.youtube" documenter-icon="youtube" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.x" documenter-icon="x" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.kick" documenter-icon="kick" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.twitch" documenter-icon="twitch" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.linkedin" documenter-icon="linkedin" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.tiktok" documenter-icon="tiktok" flex-cx mobile-tablet-style="display:none;" target="_blank" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.steam" style="display:none" documenter-icon="steam" flex-cx mobile-tablet-style="display:none;" target="_blank" href="/"></a>
-    <a down $data-source="group.github" style="display:none" documenter-icon="github" flex-cx mobile-tablet-style="display:none;" target="_blank" href="/"></a>
+    <a down $data-source="group.instagram" documenter-icon="instagram" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.youtube" documenter-icon="youtube" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.x" documenter-icon="x" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.kick" documenter-icon="kick" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.twitch" documenter-icon="twitch" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.linkedin" documenter-icon="linkedin" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.tiktok" documenter-icon="tiktok" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.steam" style="display:none" documenter-icon="steam" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="/"></a>
+    <a down $data-source="group.github" style="display:none" documenter-icon="github" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="/"></a>
   </div>
 
   
@@ -239,6 +241,16 @@ $> PROPS := DATA.(map[string]string)
       left: auto; right: auto; top: auto; bottom: auto;
       z-index: auto !important;
     }
+
+    /* ---- Ana icerige gec (klavye) ---- */
+    .skip-link{
+      position:fixed; left:8px; top:-4em; z-index:100;
+      padding:.6em 1em; border-radius:.5em;
+      background:var(--primary); color:var(--back);
+      font-weight:700; text-decoration:none;
+      transition:top .15s;
+    }
+    .skip-link:focus{ top:8px; }
 
     /* ---- Stitch kabuk olculeri (masaustu) ---- */
     @media (min-width: 991px){
@@ -493,7 +505,7 @@ $> PROPS := DATA.(map[string]string)
 
   <div class="left-menu"></div>
   
-  <div class="content" space>{{ PROPS["Content"] }}</div>
+  <main id="main" tabindex="-1" class="content" space>{{ PROPS["Content"] }}</main>
 
   <div class="right-menu" flex-y></div>
 

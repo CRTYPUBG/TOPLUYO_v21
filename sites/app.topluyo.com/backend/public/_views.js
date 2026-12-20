@@ -822,7 +822,7 @@ _ += `  <div user-social-accounts>\n`;
  let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
 for (let [$i , $social ] of Object.entries(socials )) {
 if ( $_[$social] ) {
-_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ App.Header.socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" flex-x center gap>\n`;
+_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ App.Header.socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap>\n`;
 _ += `          <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
 _ += `        </a>\n`;
 }
@@ -1047,7 +1047,7 @@ _ += `  <div user-social-accounts>\n`;
  let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
 for (let [$i , $social ] of Object.entries(socials )) {
 if ( $_[$social] ) {
-_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ _socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" flex-x center gap>\n`;
+_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ _socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap>\n`;
 _ += `          <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
 _ += `        </a>\n`;
 }
@@ -1542,7 +1542,7 @@ _ += `        <div down over class="la-provider" onclick="Components.Question({t
 _ += `          <div documenter-icon="qr"></div>\n`;
 _ += `          QR\n`;
 _ += `        </div>\n`;
-_ += `        <a onclick="Button.loader(this)" hide-not-electron down href="https://${ location.host }" target="_blank" class="la-provider">\n`;
+_ += `        <a onclick="Button.loader(this)" hide-not-electron down href="https://${ location.host }" target="_blank" rel="noopener noreferrer" class="la-provider">\n`;
 _ += `          <img src="/_logo.svg" style="height:20px;" alt="">\n`;
 _ += `          Engelsiz Meydan Web ile Oturum Aç\n`;
 _ += `        </a>\n`;
@@ -2270,7 +2270,7 @@ if ($_==null) {
 
 _ += `<div class="loading-box" style="border-radius: .7em;overflow: hidden;">\n`;
 _ += `  <div flex-x center gap>\n`;
-_ += `    <a href="/" flex-x center gap space down over style="outline:none;">\n`;
+_ += `    <a href="/" class="group-header-link" flex-x center gap space down over>\n`;
 _ += `      <img src="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">\n`;
 _ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>\n`;
 _ += `    </a>\n`;
@@ -2314,7 +2314,7 @@ _ += `<div\n`;
 _ += `  app_image_get_palette="${ MARKTOP.fixurl($_.image) }"\n`;
 _ += `  style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;">\n`;
 _ += `  <div flex-x center gap>\n`;
-_ += `    <a href="/${ $_.nick }" flex-x center gap space down over style="outline:none;">\n`;
+_ += `    <a href="/${ $_.nick }" class="group-header-link" flex-x center gap space down over>\n`;
 _ += `      <img src="${ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">\n`;
 _ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;" $html="${ $$GROUP }.name">${ $_.name }</h1>\n`;
 _ += `    </a>\n`;
@@ -3136,6 +3136,11 @@ _ += `  [visible-channel-0] [channel-type="0"],\n`;
 _ += `  [visible-channel-1] [channel-type="1"],\n`;
 _ += `  [visible-channel-2] [channel-type="2"]{\n`;
 _ += `    display:flex;\n`;
+_ += `  }\n`;
+_ += `  .group-header-link:focus-visible{\n`;
+_ += `    outline:3px solid var(--em-focus, var(--primary));\n`;
+_ += `    outline-offset:2px;\n`;
+_ += `    border-radius:.4em;\n`;
 _ += `  }\n`;
 
 _ += `</style>\n`;
@@ -4450,11 +4455,11 @@ _ += `      <a href="/privacy-policy.html">Gizlilik Politikası</a>\n`;
 _ += `      <a href="/~library">Uygulama Kütüphanesi</a>\n`;
 _ += `      <br>\n`;
 _ += `      <b>Uygulama</b>\n`;
-_ += `      <a target="_blank" href="https://engelsizforum.com">engelsizforum.com</a>\n`;
+_ += `      <a target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com">engelsizforum.com</a>\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-y gap>\n`;
 _ += `      <b>Geliştirici</b>\n`;
-_ += `      <a target="_blank" href="/!api">Api Dökümantasyonu</a>\n`;
+_ += `      <a target="_blank" rel="noopener noreferrer" href="/!api">Api Dökümantasyonu</a>\n`;
 _ += `      <a href="#" onclick="(()=>{ \n`;
 _ += `        if (typeof ossOpen === 'function') ossOpen(); \n`;
 _ += `        if (window.electronAPI && typeof window.electronAPI.ossOpen === 'function') window.electronAPI.ossOpen(); \n`;
@@ -5428,7 +5433,7 @@ _ += `    ${ Lang('login with qr') }\n`;
 _ += `  </div>\n`;
 
 
-_ += `  <a onclick="Button.loader(this)" hide-not-electron down href="https://engelsizmeydan.engelsizforum.com" target="_blank" padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>\n`;
+_ += `  <a onclick="Button.loader(this)" hide-not-electron down href="https://engelsizmeydan.engelsizforum.com" target="_blank" rel="noopener noreferrer" padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>\n`;
 _ += `    <img src="/_logo.svg" style="height:24px;">\n`;
 _ += `    ${ Lang('login with topluyo') }\n`;
 _ += `  </a>\n`;

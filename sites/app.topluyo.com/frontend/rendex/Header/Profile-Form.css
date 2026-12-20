@@ -121,7 +121,11 @@ option {
   border: 2px solid var(--light);
   padding:.5em;
   font-size:.85em;
-  outline:none;
+}
+
+option:focus-visible {
+  outline: 3px solid var(--em-focus, var(--primary));
+  outline-offset: -3px;
 }
 
 option:not(option:last-of-type) {

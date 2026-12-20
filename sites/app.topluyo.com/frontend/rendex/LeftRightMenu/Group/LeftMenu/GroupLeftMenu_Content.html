@@ -5,7 +5,7 @@ $> $_ = $Base.get($$GROUP)
 
 <div class="loading-box" style="border-radius: .7em;overflow: hidden;">
   <div flex-x center gap>
-    <a href="/" flex-x center gap space down over style="outline:none;">
+    <a href="/" class="group-header-link" flex-x center gap space down over>
       <img src="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">
       <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>
     </a>
@@ -39,6 +39,11 @@ $> $_['$channel'] = $_['$channel'] || {}
   [visible-channel-2] [channel-type="2"]{
     display:flex;
   }
+  .group-header-link:focus-visible{
+    outline:3px solid var(--em-focus, var(--primary));
+    outline-offset:2px;
+    border-radius:.4em;
+  }
 
 </style>
 
@@ -58,7 +63,7 @@ $> $_['$channel'] = $_['$channel'] || {}
   app_image_get_palette="{{ MARKTOP.fixurl($_.image) }}"
   style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;">
   <div flex-x center gap>
-    <a href="/{{ $_.nick }}" flex-x center gap space down over style="outline:none;">
+    <a href="/{{ $_.nick }}" class="group-header-link" flex-x center gap space down over>
       <img src="{{ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }}" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">
       <h1 single space style="margin: 0;padding: 0;font-size: 1em;" $html="{{ $$GROUP }}.name">{{ $_.name }}</h1>
     </a>

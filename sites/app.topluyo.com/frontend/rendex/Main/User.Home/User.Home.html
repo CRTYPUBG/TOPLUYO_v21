@@ -164,7 +164,7 @@
     $> let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
     @foreach( socials ; $i ;$social )
       @if( $_[$social] )
-        <a down user-social-account="{{$social.split('_')[1]}}" href="{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" flex-x center gap>
+        <a down user-social-account="{{$social.split('_')[1]}}" href="{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" rel="noopener noreferrer" flex-x center gap>
           <div documenter-icon="{{ $social.split('_')[1] }}"></div>
         </a>
       @end
@@ -337,7 +337,7 @@
     $> let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
     @foreach( socials ; $i ;$social )
       @if( $_[$social] )
-        <a down user-social-account="{{$social.split('_')[1]}}" href="{{ _socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" flex-x center gap>
+        <a down user-social-account="{{$social.split('_')[1]}}" href="{{ _socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" rel="noopener noreferrer" flex-x center gap>
           <div documenter-icon="{{ $social.split('_')[1] }}"></div>
         </a>
       @end

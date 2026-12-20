@@ -141,6 +141,7 @@ CODE.WriteString("document.documentElement.classList.add(localStorage._theme==\"
 CODE.WriteString("setTimeout(()=>document.body.classList.remove(\"opening\"),5000);\n")
 CODE.WriteString("'\n")
 CODE.WriteString(">\n")
+CODE.WriteString("<a class=\"skip-link\" href=\"#main\">Ana içeriğe geç</a>\n")
 
 
 
@@ -186,15 +187,15 @@ CODE.WriteString("}\">\n")
 CODE.WriteString("</div>\n")
 
 CODE.WriteString("<div flex-cx gap style=\"overflow:hidden;display:none;\">\n")
-CODE.WriteString("<a down $data-source=\"group.instagram\" documenter-icon=\"instagram\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" href=\"https://engelsizforum.com/\"></a>\n")
-CODE.WriteString("<a down $data-source=\"group.youtube\" documenter-icon=\"youtube\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" href=\"https://engelsizforum.com/\"></a>\n")
-CODE.WriteString("<a down $data-source=\"group.x\" documenter-icon=\"x\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" href=\"https://engelsizforum.com/\"></a>\n")
-CODE.WriteString("<a down $data-source=\"group.kick\" documenter-icon=\"kick\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" href=\"https://engelsizforum.com/\"></a>\n")
-CODE.WriteString("<a down $data-source=\"group.twitch\" documenter-icon=\"twitch\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" href=\"https://engelsizforum.com/\"></a>\n")
-CODE.WriteString("<a down $data-source=\"group.linkedin\" documenter-icon=\"linkedin\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" href=\"https://engelsizforum.com/\"></a>\n")
-CODE.WriteString("<a down $data-source=\"group.tiktok\" documenter-icon=\"tiktok\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" href=\"https://engelsizforum.com/\"></a>\n")
-CODE.WriteString("<a down $data-source=\"group.steam\" style=\"display:none\" documenter-icon=\"steam\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" href=\"/\"></a>\n")
-CODE.WriteString("<a down $data-source=\"group.github\" style=\"display:none\" documenter-icon=\"github\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" href=\"/\"></a>\n")
+CODE.WriteString("<a down $data-source=\"group.instagram\" documenter-icon=\"instagram\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://engelsizforum.com/\"></a>\n")
+CODE.WriteString("<a down $data-source=\"group.youtube\" documenter-icon=\"youtube\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://engelsizforum.com/\"></a>\n")
+CODE.WriteString("<a down $data-source=\"group.x\" documenter-icon=\"x\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://engelsizforum.com/\"></a>\n")
+CODE.WriteString("<a down $data-source=\"group.kick\" documenter-icon=\"kick\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://engelsizforum.com/\"></a>\n")
+CODE.WriteString("<a down $data-source=\"group.twitch\" documenter-icon=\"twitch\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://engelsizforum.com/\"></a>\n")
+CODE.WriteString("<a down $data-source=\"group.linkedin\" documenter-icon=\"linkedin\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://engelsizforum.com/\"></a>\n")
+CODE.WriteString("<a down $data-source=\"group.tiktok\" documenter-icon=\"tiktok\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://engelsizforum.com/\"></a>\n")
+CODE.WriteString("<a down $data-source=\"group.steam\" style=\"display:none\" documenter-icon=\"steam\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"/\"></a>\n")
+CODE.WriteString("<a down $data-source=\"group.github\" style=\"display:none\" documenter-icon=\"github\" flex-cx mobile-tablet-style=\"display:none;\" target=\"_blank\" rel=\"noopener noreferrer\" href=\"/\"></a>\n")
 CODE.WriteString("</div>\n")
 
 
@@ -259,6 +260,15 @@ CODE.WriteString("left: auto; right: auto; top: auto; bottom: auto;\n")
 CODE.WriteString("z-index: auto !important;\n")
 CODE.WriteString("}\n")
 
+CODE.WriteString("/* ---- Ana icerige gec (klavye) ---- */\n")
+CODE.WriteString(".skip-link{\n")
+CODE.WriteString("position:fixed; left:8px; top:-4em; z-index:100;\n")
+CODE.WriteString("padding:.6em 1em; border-radius:.5em;\n")
+CODE.WriteString("background:var(--primary); color:var(--back);\n")
+CODE.WriteString("font-weight:700; text-decoration:none;\n")
+CODE.WriteString("transition:top .15s;\n")
+CODE.WriteString("}\n")
+CODE.WriteString(".skip-link:focus{ top:8px; }\n")
 CODE.WriteString("/* ---- Stitch kabuk olculeri (masaustu) ---- */\n")
 CODE.WriteString("@media (min-width: 991px){\n")
 CODE.WriteString("body > header{ height: 56px; padding: 0 16px; gap: 8px; }\n")
@@ -508,7 +518,7 @@ CODE.WriteString("</div>\n")
 
 CODE.WriteString("<div class=\"left-menu\"></div>\n")
 
-CODE.WriteString("<div class=\"content\" space>"+ PROPS["Content"] +"</div>\n")
+CODE.WriteString("<main id=\"main\" tabindex=\"-1\" class=\"content\" space>"+ PROPS["Content"] +"</main>\n")
 
 CODE.WriteString("<div class=\"right-menu\" flex-y></div>\n")
 
