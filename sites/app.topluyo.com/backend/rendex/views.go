@@ -518,7 +518,7 @@ CODE.WriteString("</div>\n")
 
 CODE.WriteString("<div class=\"left-menu\"></div>\n")
 
-CODE.WriteString("<main id=\"main\" tabindex=\"-1\" class=\"content\" space>"+ PROPS["Content"] +"</main>\n")
+CODE.WriteString("<div id=\"main\" tabindex=\"-1\" class=\"content\" space>"+ PROPS["Content"] +"</div>\n")
 
 CODE.WriteString("<div class=\"right-menu\" flex-y></div>\n")
 
