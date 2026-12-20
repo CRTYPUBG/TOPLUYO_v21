@@ -197,6 +197,7 @@ CREATE TABLE IF NOT EXISTS `group` (
   `everyone_member` int(11) NOT NULL DEFAULT 1,
   `owner_id` int(11) NOT NULL,
   `discover_me` int(11) NOT NULL DEFAULT 0,
+  `partner_status` int(11) NOT NULL DEFAULT 0,
   `blocked` int(11) NOT NULL DEFAULT 0,
   `show_order` int(11) NOT NULL DEFAULT 0,
   `social_youtube` varchar(255) NOT NULL DEFAULT '',

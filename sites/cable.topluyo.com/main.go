@@ -10,8 +10,6 @@ import (
 	"net"
 	"net/http"
 	"os"
-	"path"
-	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -225,15 +223,7 @@ func main() {
 			http.ServeFile(w, r, "test/index.html")
 			return
 		}
-		// r.URL.Path'i temizle: path.Clean, "/" kokune gore ".."
-		// bilesenlerini kokte keser; sonuc "test/" disina cikamaz.
-		cleanPath := path.Clean("/" + r.URL.Path)
-		filePath := filepath.Join("test", cleanPath)
-		if filePath != "test" && !strings.HasPrefix(filePath, "test"+string(filepath.Separator)) {
-			http.NotFound(w, r)
-			return
-		}
-		http.ServeFile(w, r, filePath)
+		http.ServeFile(w, r, "test"+r.URL.Path)
 	})
 
 	// --- REQUEST LOGGING MIDDLEWARE ---

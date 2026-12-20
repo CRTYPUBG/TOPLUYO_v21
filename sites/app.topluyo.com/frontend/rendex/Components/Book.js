@@ -47,6 +47,14 @@ Components.Book.isDisconnected = function(nodeA, nodeB) {
 
 
 Components.Book.show = function(button,book,direction){
+  // Ayni tiklamada "kapat + yeniden ac" olmasin: az once kapanan menunun
+  // butonuna gelen tiklama yoksayilir
+  if(button && Components.Book.lastHide
+     && Components.Book.lastHide.button === button
+     && Date.now() - Components.Book.lastHide.time < 300){
+    Components.Book.lastHide = null
+    return
+  }
   Components.Book.book = book
   book.isBook = true
 
@@ -136,6 +144,7 @@ Components.Book.hide = function(){
   if(Components.Book.book){
     //Components.Book.book.remove()
     let button = Components.Book.book.button
+    Components.Book.lastHide = { button: button, time: Date.now() }
     if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
       button.setAttribute("aria-expanded","false")
     }

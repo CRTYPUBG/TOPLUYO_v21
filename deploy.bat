@@ -1,38 +1,37 @@
 @echo off
+REM Engelsiz Meydan - deploy: degisiklikleri yedekle ve GitHub'a gonder
+REM Kullanim: deploy.bat [-force]
+REM   -force : uzak gecmisi ezerek gonder (git push --force-with-lease)
+
 setlocal
-title Engelsiz Meydan - Deploy Script
-
-echo ============================================================
-echo  Engelsiz Meydan - Deploy (GitHub'a gönder)
-echo ============================================================
-echo.
-
 cd /d "%~dp0"
 
-echo 1. Değişiklikleri kontrol ediyorum...
-git status
+set FORCE=0
+if /I "%~1"=="-force" set FORCE=1
 
-echo.
-echo 2. Değişiklikleri ekliyorum...
-git add server_baslat.bat
-git add server.ps1
+for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HHmm"') do set TAG=yedek-%%d
 
-echo.
-echo 3. Commit oluşturuyorum...
-git commit -m "Server dosyalarini gizli tek pencere modunda baslatir
+echo [deploy] degisiklikler kontrol ediliyor...
+git add -A
+git diff --cached --quiet
+if errorlevel 1 (
+  git commit -m "deploy: %TAG%"
+) else (
+  echo [deploy] commit edilecek degisiklik yok.
+)
 
-- server_baslat.bat: Go servislerini derler
-- server.ps1: Servisleri gizli pencerelerde calistirir
-- Loglar tek pencerede biriktirilir
-- Auth servisi isaretlenmis port numarasi ile baslar
+git tag -f "%TAG%"
 
-Co-Authored-By: Claude Code <noreply@anthropic.com>"
+if "%FORCE%"=="1" (
+  echo [deploy] -force: uzak dal gecmisi ezilerek gonderiliyor...
+  git push --force-with-lease origin main
+  git push -f origin "%TAG%"
+) else (
+  git push origin main
+  git push origin "%TAG%"
+)
 
-echo.
-echo 4. GitHub'a gonderiyorum...
-git push origin main --force
-
-echo.
-echo ============================================================
-echo  Deploy tamamdir.
-echo ============================================================
+echo [deploy] tamam: %TAG%
+echo [deploy] son commit:
+git log --oneline -1
+endlocal

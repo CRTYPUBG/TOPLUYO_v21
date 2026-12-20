@@ -29,7 +29,7 @@ $> $apps = $Base.get("$market")
       </div>
       <div flex-x gap muted style="color:var(--primary)">
         <b>{{$publisher.app_count}}</b>
-        <div documenter-icon="play"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>
       </div>
     </div>
   </div>
@@ -39,7 +39,7 @@ $> $apps = $Base.get("$market")
 
   <empty></empty>
   <div header>{{ Lang('publisher apps') }}</div>
-  <div fix>
+  <div class="em-app-grid">
     @foreach($Base.get("$market",{}) ; $i  ; $app)
       {{ $Rendex["Market_Item"]($app) }}
     @end

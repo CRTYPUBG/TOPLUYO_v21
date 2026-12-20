@@ -3264,10 +3264,7 @@ SDPUtils.writeSctpDescription = function (media, sctp) {
 // recommends using a cryptographically random +ve 64-bit value
 // but right now this should be acceptable and within the right range
 SDPUtils.generateSessionId = function () {
-  // Cryptographically secure random session id (53-bit, exact in a JS number)
-  var array = new Uint32Array(2);
-  crypto.getRandomValues(array);
-  return String((array[0] >>> 0) * 2097152 + (array[1] >>> 11));
+  return Math.random().toString().substr(2, 22);
 };
 
 // Write boiler plate for start of SDP

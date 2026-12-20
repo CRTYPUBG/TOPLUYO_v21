@@ -8,8 +8,7 @@ $> $$PATH = $_1
   $nick="=member.{{$_.id}}.name" nick="{{$_.nick}}"
 >
   <img menu-icon $src="=member.{{$_.id}}.image" src="{{ $_.image }}" style="border-radius:1em;" />
-  <div menu-link $html="=member.{{$_.id}}.name" 
-    onclick="App.Menu.ShowUserCard(this, $Base.get('{{$$PATH}}{{$_.id}}'))">{{ $_.name }}</div>
+  <div menu-link $html="=member.{{$_.id}}.name">{{ $_.name }}</div>
 
   <div menu-settings documenter-icon="times" over down 
     auto-color="#FF0000" style="color:var(--color);"

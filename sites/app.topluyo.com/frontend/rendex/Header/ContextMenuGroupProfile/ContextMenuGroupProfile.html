@@ -1,27 +1,32 @@
 <div padding>
-  <div book flex-y style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">
+  <div book flex-y role="menu" aria-label="Sunucu menüsü" style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">
 
-    <a hide-page-user hide-page-main flex-x center gap hover padding onclick="Components.Book.hide();"
+    <a hide-page-user hide-page-main flex-x center gap hover padding aria-label="Sunucu profili" onclick="Components.Book.hide();"
       $on="group"
       $call="this.href=base($Base.get('group.nick'))"
     >
-      <img $src="group.image" favicon style="font-size:1.5em">
+      <img favicon style="font-size:1.5em"
+        $on="group.image"
+        $call="this.src = Components.CdnUrl($Base.get('group.image') || '') || '/_logo.svg'"
+        onerror="this.src='/_logo.svg'"
+        src="/_logo.svg"
+      >
       <div $html="group.name"></div>
     </a>
     
 
     <div id="share-topluyo" hide-page-user hide-page-group flex-x center gap hover padding onclick="Components.Book.hide();">
-      <div documenter-icon="share"></div> 
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg> 
       {{ Lang('share topluyo') }}
     </div>
 
     <div id="share-group" hide-page-main hide-page-user flex-x center gap hover padding onclick="Components.Book.hide();">
-      <div documenter-icon="share"></div> 
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg> 
       {{ Lang('share group') }}
     </div>
 
     <div hide-page-main hide-page-user hide-permission-group-0 flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({text:$Rendex['Form.Group'](),button:false})">
-      <div documenter-icon="settings"></div> 
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg> 
       {{ Lang('group settings') }}
     </div>
     
@@ -34,13 +39,13 @@
         data:{group_id: $Group.id}
       })
     ">
-      <div documenter-icon="logout"></div>
+      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>
       {{ Lang('leave from group') }}
     </div>
 
     
     <div hide-page-main hide-page-user hide-permission-is-member-1 flex-x center gap hover padding event="group/join" onclick="Components.Book.hide();">
-      <div documenter-icon="person-add"></div>
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>
       {{ Lang('join group') }}
     </div>
     

@@ -1638,11 +1638,11 @@ body{
     if( document.body.querySelector("header [title]") ) {
       let titleText = document.body.querySelector("header [title]").innerHTML.trim()
       let title = document.createElement("title")
-      title.textContent = titleText
+      title.innerHTML = titleText
       const regexExp = /(\u00a9|\u00ae|[\u2000-\u3300]|\ud83c[\ud000-\udfff]|\ud83d[\ud000-\udfff]|\ud83e[\ud000-\udfff])/gi;
       if( titleText.match(regexExp) ){ // First char is emoji
         var icon   = titleText.match(regexExp)[0]
-        title.textContent = titleText.replace(icon,"")
+        title.innerHTML = titleText.replace(icon,"")
         var canvas = document.createElement('canvas');
         canvas.width = 64;canvas.height = 64;
         var ctx = canvas.getContext('2d');
@@ -1655,7 +1655,7 @@ body{
         link.href = canvas.toDataURL("image/x-icon");
         document.getElementsByTagName('head')[0].appendChild(link);
       }else{
-        title.textContent = document.body.querySelector("header [title]").innerText
+        title.innerHTML = document.body.querySelector("header [title]").innerText
         let image =  document.body.querySelector("header [title] img")
         if( image ){
           var link = document.createElement('link');

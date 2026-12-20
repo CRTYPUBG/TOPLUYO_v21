@@ -1,0 +1,26 @@
+<rendex MyGroupsList>
+  @foreach($_ || {} ; $i ; $g)
+    <a down over class="group" href="/{{ $g.nick }}" title="{{ attr($g.name || '') }}">
+      <img src="{{ Components.CdnUrl($g.image || '') || '/_logo.svg' }}" onerror="this.src='/_logo.svg'"/>
+    </a>
+  @end
+</rendex>
+
+<css>
+  .group-list .group img{
+    width:100%;
+    height:100%;
+    border-radius:26%;
+    object-fit:cover;
+  }
+</css>
+
+<script>
+  // $set ilk cizimi yalnizca veri degisince yapar; veri hazir geldiyse bir kez elle ciz
+  documenter.when('.group-list', function(){
+    const el = this
+    if (!el.innerHTML.trim()) {
+      el.innerHTML = $Rendex['MyGroupsList']($Base.get('mygroups'))
+    }
+  })
+</script>

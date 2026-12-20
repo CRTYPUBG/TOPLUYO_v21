@@ -1,16 +1,22 @@
 <div book="user" style="max-width:19em;min-width:19em;margin:.5em;" 
-  on-call="#member.background -> this.style.setProperty('--slide-background',value)"
+  on-call="#member.background -> this.style.setProperty('--slide-background', value ? 'url(' + Components.CdnUrl(value, {w:960,h:339,q:80}) + ')' : 'none')"
 >
   <div flex-x center gap>
-    <div flex-cx favicon style="font-size:4.5em;min-width:1em;" onclick="Components.Book.hide()">
-      <img $src="#member.image">
+    <div flex-cx favicon role="button" tabindex="0" aria-label="Kapat" style="font-size:4.5em;min-width:1em;" onclick="Components.Book.hide()">
+      <img
+        $on="member.image"
+        $call="this.src = Components.CdnUrl($Base.get('#member.image') || '') || Components.DefaultAvatar($Base.get('#member.nick'), '')"
+        onerror="this.src = Components.DefaultAvatar('', '')"
+        src="{{ Components.DefaultAvatar('', '') }}"
+        alt=""
+      >
     </div>
     <div space flex-y onclick="Components.Book.hide()" down (on)="#member.nick -> this.setAttribute('href','/@'+value);" style="white-space: pre;text-overflow: ellipsis;overflow: hidden;">
       <div bold style="text-overflow: ellipsis;width: 100%;overflow: hidden;"><div $html="#member.name"></div></div>
       <div flex-x muted style="text-overflow: ellipsis;width: 100%;overflow: hidden;">@<div (on)="#member.nick -> this.innerText=value"></div></div>
       <div context-menu-member-crews style="display: flex;flex-wrap: wrap;gap: .4em;font-size: .8em;white-space: normal;" $set="#member" $rendex="ContextMenuMemberInfo_Crews"></div>
     </div>
-    <div icon-button documenter-icon="email" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#member.id'))"></div>
+    <div icon-button documenter-icon="email" aria-label="Mesaj Gönder" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#member.id'))"></div>
   </div>
 
   <style>
@@ -40,8 +46,6 @@
     <space></space>
     <div button style="font-size: .8em;" onclick="ContextMenuMemberInfo.SetRole(this)">{{Lang('save')}}</div>
   </div>
-
-  <div user-menu-actions style="margin-top:.5em;border-top:1px solid #8884;padding-top:.3em;"></div>
 </div>
 
 

@@ -118,10 +118,9 @@ $Base.ondel = function(pattern,func){
 
 $Base.match = function(code, pattern = "groups._.$crew._") {
   let regexStr = pattern
-    .replace(/\\/g, "\\\\")   // escape backslashes first
     .replace(/\./g, "\\.")     // escape dots
     .replace(/\$/g, "\\$")     // escape $
-    .replace(/_/g, "([^\\.]+?)");   // "_" -> capture group
+    .replace(/_/g, "([^\.]+?)");   // "_" -> capture group
 
   const regex = new RegExp("^" + regexStr + "$");
   const match = code.match(regex);

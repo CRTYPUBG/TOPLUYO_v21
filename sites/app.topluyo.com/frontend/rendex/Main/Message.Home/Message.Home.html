@@ -6,7 +6,10 @@
       <div message-home-list-head flex-x center gap>
         <b>{{ Lang('messages') }}</b>
         <space></space>
-        <input message-home-search placeholder="{{ Lang('search') }}" oninput="App.Message.Search(this.value)"/>
+        <div style="position:relative;min-width:0;flex:1;max-width:14em;">
+          <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>
+          <input message-home-search aria-label="{{ Lang('search') }}" placeholder="{{ Lang('search') }}" oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;"/>
+        </div>
       </div>
       <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>
       <div space style="overflow:auto;min-height:0;" message-home-list-items>
@@ -17,13 +20,13 @@
     <!-- Sağ: konuşma -->
     <div message-home-chat space flex-y>
       <div message-home-empty flex-cy center gap>
-        <div documenter-icon="email" style="font-size:3em;opacity:.35;"></div>
+        <svg class="em-icon" aria-hidden="true" style="font-size:3em;opacity:.35;"><use href="/icons/ui/sprite.svg#i-mail"/></svg>
         <b muted>{{ Lang('select a chat') }}</b>
       </div>
       <div message-home-chat-body flex-y>
         <div message-home-chat-head flex-x center gap>
-          <div message-home-back icon-button down onclick="App.Message.Back()">
-            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M400-80 0-480l400-400 71 71-329 329h764v80H142l329 329-71 71Z"/></svg>
+          <div message-home-back icon-button down aria-label="Geri" onclick="App.Message.Back()">
+            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-arrow-left"/></svg>
           </div>
           <div message-home-chat-user space flex-x center gap></div>
         </div>

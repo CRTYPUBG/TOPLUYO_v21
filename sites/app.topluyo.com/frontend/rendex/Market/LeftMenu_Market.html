@@ -4,7 +4,7 @@
   <div flex-x gap center menu-title save-class="market">
     <div style="opacity: .7;font-size: 0.8em;">{{ Lang('market') }}</div>
     <space></space>
-    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+    <div toggle-next-button menu-settings over down></div>
   </div>
   <div flex-y>
     @foreach( App.Market.Types ; $i ; $type )
@@ -28,7 +28,7 @@
       text:$Rendex['Form.Publish'](),
       button:false
     })"></div>
-    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+    <div toggle-next-button menu-settings over down></div>
   </div>
   <div flex-y $add="$myapps." $rendex>
     @foreach( $Base.get("$myapps",{}) ; $i ; $app )
@@ -66,7 +66,7 @@
   <div flex-x gap center menu-title save-class="mylibrary">
     <div style="opacity: .7;font-size: 0.8em;">{{ Lang('my library') }}</div>
     <space></space>
-    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>
+    <div toggle-next-button menu-settings over down></div>
   </div>
   <div>
     <div $add="$app_library." $rendex="LeftMenu_Market.Item">
@@ -89,7 +89,7 @@
 </div>
 
 <rendex ContextMenuLibraryItem>
-  <div id="context-menu-member" class="context-menu">
+  <div id="context-menu-market-member" class="context-menu">
     
     <div hide-permission-channel-0 class="context-menu-item" 
       auto-color="#FF0000" style="color:var(--color)"
@@ -100,7 +100,7 @@
       })"
     >
     
-      <div documenter-icon="delete" ></div>
+      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>
       {{ Lang('delete') }}
     </div>
   </div>

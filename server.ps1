@@ -4,6 +4,11 @@
 # server_baslat.bat tarafindan cagrilir; dogrudan da calistirilabilir:
 #   powershell -ExecutionPolicy Bypass -File .\server.ps1
 $ErrorActionPreference = 'Continue'
+# Loglar UTF-8; cikti yonlendirilse bile Turkce/Unicode karakterler bozulmasin.
+try {
+  [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+  $OutputEncoding = [System.Text.Encoding]::UTF8
+} catch { }
 $Root = $PSScriptRoot
 $Bin = Join-Path $Root '.bin'
 $LogDir = Join-Path $Bin 'logs'
@@ -78,6 +83,27 @@ function Test-PortListening([int]$Port) {
   return [bool](Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction SilentlyContinue)
 }
 
+# auth/.env varsa yukle (auth ve diger servisler ayni ortami miras alir).
+$envFile = Join-Path $Root 'sites\auth.topluyo.com\.env'
+if (Test-Path -LiteralPath $envFile) {
+  Write-Host "[host] auth .env yukleniyor: sites\auth.topluyo.com\.env"
+  foreach ($line in Get-Content -LiteralPath $envFile -Encoding UTF8) {
+    $t = $line.Trim()
+    if ($t -eq '' -or $t.StartsWith('#')) { continue }
+    $i = $t.IndexOf('=')
+    if ($i -lt 1) { continue }
+    $k = $t.Substring(0, $i).Trim()
+    $v = $t.Substring($i + 1).Trim()
+    if ($v.Length -ge 2 -and (($v[0] -eq '"' -and $v[-1] -eq '"') -or ($v[0] -eq "'" -and $v[-1] -eq "'"))) {
+      $v = $v.Substring(1, $v.Length - 2)
+    }
+    # tr-TR kulturunde -match '^[A-Za-z_]+$' I harfini eslestirmez; buyuk/kucuk harf duyarli regex kullan.
+    if ([regex]::IsMatch($k, '^[A-Za-z_][A-Za-z0-9_]*$')) {
+      [Environment]::SetEnvironmentVariable($k, $v, 'Process')
+    }
+  }
+}
+
 # @{Name; Proc; Logs=[out,err]; Port; Exited}
 $script:Procs = @()
 $script:Offsets = @{}   # key = log file path
@@ -102,18 +128,17 @@ function Start-EmProcess {
   }
   $outLog = Join-Path $LogDir "$Name.out.log"
   $errLog = Join-Path $LogDir "$Name.err.log"
-  # Log dosyalarını önceden oluştur (varsa kullan, yoksa oluştur)
   foreach ($logFile in @($outLog, $errLog)) {
-    if (-not (Test-Path $logFile)) {
-      try { Set-Content -Path $logFile -Value '' -Encoding utf8 -ErrorAction Stop } catch { }
-    }
+    try { [System.IO.File]::WriteAllText($logFile, '') } catch { }
   }
   $oldEnv = @{}
   foreach ($k in $EnvExtra.Keys) {
     $oldEnv[$k] = [Environment]::GetEnvironmentVariable($k)
-    [Environment]::SetEnvironmentVariable($k, [string]$EnvExtra[$k])
+    [Environment]::SetEnvironmentVariable($k, [string]$EnvExtra[$k], 'Process')
   }
   try {
+    # -WindowStyle Hidden: cocuk surec ayri gorunur pencere ACMAZ.
+    # Cikti dosyalara yazilir, Show-NewLogLines bunlari tek pencerede birlestirir.
     $proc = Start-Process -FilePath $FilePath -ArgumentList $ArgumentList `
       -WorkingDirectory $WorkingDirectory -WindowStyle Hidden `
       -RedirectStandardOutput $outLog -RedirectStandardError $errLog -PassThru -ErrorAction Stop
@@ -121,38 +146,45 @@ function Start-EmProcess {
     Write-Host "[host] $Name baslatilamadi: $($_.Exception.Message)"
     return $false
   } finally {
-    foreach ($k in $EnvExtra.Keys) { [Environment]::SetEnvironmentVariable($k, $oldEnv[$k]) }
+    foreach ($k in $EnvExtra.Keys) { [Environment]::SetEnvironmentVariable($k, $oldEnv[$k], 'Process') }
   }
   if ($job -ne [IntPtr]::Zero) { [void][EmJob]::Assign($job, $proc) }
   $entry = @{ Name = $Name; Proc = $proc; Logs = @($outLog, $errLog); Port = $Port; Exited = $false }
   $script:Procs += $entry
-  foreach ($l in $entry.Logs) { $script:Offsets[$l] = 0; $script:Buffers[$l] = "" }
+  foreach ($l in $entry.Logs) { $script:Offsets[$l] = 0; $script:Buffers[$l] = '' }
   $portText = if ($Port -gt 0) { " :$Port" } else { '' }
   Write-Host "[host] $Name baslatildi (PID $($proc.Id))$portText"
   return $true
 }
 
 function Show-NewLogLines {
+  param([switch]$FlushBuffers)
   foreach ($entry in $script:Procs) {
     foreach ($log in $entry.Logs) {
-      if (-not (Test-Path $log)) { continue }
+      if (-not (Test-Path -LiteralPath $log)) { continue }
+      $text = ''
       try {
         $fs = [System.IO.FileStream]::new($log, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+        try {
+          if ($fs.Length -lt $script:Offsets[$log]) { $script:Offsets[$log] = 0; $script:Buffers[$log] = '' }
+          $fs.Seek($script:Offsets[$log], [System.IO.SeekOrigin]::Begin) | Out-Null
+          $reader = [System.IO.StreamReader]::new($fs, [System.Text.Encoding]::UTF8)
+          $text = $reader.ReadToEnd()
+          $script:Offsets[$log] = $fs.Position
+          $reader.Dispose()
+        } finally { $fs.Dispose() }
       } catch { continue }
-      try {
-        if ($fs.Length -lt $script:Offsets[$log]) { $script:Offsets[$log] = 0; $script:Buffers[$log] = '' }
-        $fs.Seek($script:Offsets[$log], [System.IO.SeekOrigin]::Begin) | Out-Null
-        $reader = [System.IO.StreamReader]::new($fs, [System.Text.Encoding]::UTF8)
-        $text = $reader.ReadToEnd()
-        $script:Offsets[$log] = $fs.Position
-        $reader.Dispose()
-      } finally { $fs.Dispose() }
-      if ([string]::IsNullOrEmpty($text)) { continue }
-      $all = $script:Buffers[$log] + $text
-      $lines = $all -split "`r?`n"
-      $script:Buffers[$log] = $lines[-1]
-      for ($i = 0; $i -lt $lines.Count - 1; $i++) {
-        Write-Host ("[{0,-7}] {1}" -f $entry.Name, $lines[$i])
+      if (-not [string]::IsNullOrEmpty($text)) {
+        $all = $script:Buffers[$log] + $text
+        $lines = $all -split "`r?`n"
+        $script:Buffers[$log] = $lines[-1]
+        for ($i = 0; $i -lt $lines.Count - 1; $i++) {
+          Write-Host ("[{0,-7}] {1}" -f $entry.Name, $lines[$i])
+        }
+      }
+      if ($FlushBuffers -and -not [string]::IsNullOrEmpty($script:Buffers[$log])) {
+        Write-Host ("[{0,-7}] {1}" -f $entry.Name, $script:Buffers[$log])
+        $script:Buffers[$log] = ''
       }
     }
   }
@@ -164,7 +196,7 @@ $cancelHandler = [System.ConsoleCancelEventHandler]{
   $eventArgs.Cancel = $true
   $global:EmStop = $true
 }
-[System.Console]::Add_CancelKeyPress($cancelHandler)
+[System.Console]::add_CancelKeyPress($cancelHandler)
 
 try {
   # --- Veritabani (3306 bos ise bilinen konumlardan gizli baslat) ---
@@ -185,14 +217,14 @@ try {
   }
   for ($i = 0; $i -lt 20 -and -not (Test-PortListening 3306); $i++) { Start-Sleep -Milliseconds 500 }
 
-  # --- Go servisleri ---
+  # --- Go servisleri (hepsi gizli pencerede) ---
   [void](Start-EmProcess -Name 'app'    -FilePath (Join-Path $Bin 'app.exe')    -ArgumentList @('port=3001')  -WorkingDirectory (Join-Path $Root 'sites\app.topluyo.com\backend') -Port 3001)
   [void](Start-EmProcess -Name 'apis'   -FilePath (Join-Path $Bin 'apis.exe')   -ArgumentList @('port=30301') -WorkingDirectory (Join-Path $Root 'sites\apis.topluyo.com\Build')    -Port 30301)
   [void](Start-EmProcess -Name 'online' -FilePath (Join-Path $Bin 'online.exe') -ArgumentList @('port=3021')  -WorkingDirectory (Join-Path $Root 'sites\online.topluyo.com')     -Port 3021)
   [void](Start-EmProcess -Name 'access' -FilePath (Join-Path $Bin 'access.exe') -ArgumentList @('port=3031')  -WorkingDirectory (Join-Path $Root 'sites\access.topluyo.com')     -Port 3031)
   [void](Start-EmProcess -Name 'direct' -FilePath (Join-Path $Bin 'direct.exe') -ArgumentList @('port=3041')  -WorkingDirectory (Join-Path $Root 'sites\direct.topluyo.com')     -Port 3041)
   [void](Start-EmProcess -Name 'cable'  -FilePath (Join-Path $Bin 'cable.exe')  -ArgumentList @('port=3051')  -WorkingDirectory (Join-Path $Root 'sites\cable.topluyo.com')      -Port 3051)
-  [void](Start-EmProcess -Name 'auth'   -FilePath (Join-Path $Bin 'auth.exe')   -ArgumentList @('port=3061') -WorkingDirectory (Join-Path $Root 'sites\auth.topluyo.com') -Port 3061 -EnvExtra @{ PORT = '3061' })
+  [void](Start-EmProcess -Name 'auth'   -FilePath (Join-Path $Bin 'auth.exe')   -ArgumentList @('port=3061')  -WorkingDirectory (Join-Path $Root 'sites\auth.topluyo.com')      -Port 3061 -EnvExtra @{ PORT = '3061' })
 
   # --- Router :8080 ---
   $node = (Get-Command node -ErrorAction SilentlyContinue)
@@ -203,69 +235,91 @@ try {
   }
 
   # --- Cloudflare tuneli ---
-  $cfExe = Join-Path $Bin 'cloudflared.exe'
-  if (-not (Test-Path $cfExe)) {
-    $cfCmd = (Get-Command cloudflared -ErrorAction SilentlyContinue)
-    if ($cfCmd) { $cfExe = $cfCmd.Source } else { $cfExe = $null }
-  }
-  $cfToken = $env:CLOUDFLARED_TOKEN
-  if (-not $cfToken) {
-    $tokenFile = Join-Path $Root '.cloudflared-token.txt'
-    if (Test-Path $tokenFile) { $cfToken = (Get-Content $tokenFile -Raw).Trim() }
-  }
-  if ($cfExe -and $cfToken) {
-    [void](Start-EmProcess -Name 'tunnel' -FilePath $cfExe -ArgumentList @('tunnel', 'run', '--token', $cfToken) -WorkingDirectory $Root)
-  } elseif ($cfExe) {
-    Write-Host "[host] cloudflared var ama token yok (.cloudflared-token.txt), tunel atlandi."
+  if ($env:SERVER_NO_TUNNEL) {
+    Write-Host "[host] SERVER_NO_TUNNEL=1, tunel atlandi (yalnizca yerel calisma)."
   } else {
-    Write-Host "[host] cloudflared yok, tunel atlandi (yerel :8080 calisir)."
+    $cfExe = Join-Path $Bin 'cloudflared.exe'
+    if (-not (Test-Path $cfExe)) {
+      $cfCmd = (Get-Command cloudflared -ErrorAction SilentlyContinue)
+      if ($cfCmd) { $cfExe = $cfCmd.Source } else { $cfExe = $null }
+    }
+    $cfToken = $env:CLOUDFLARED_TOKEN
+    if (-not $cfToken) {
+      $tokenFile = Join-Path $Root '.cloudflared-token.txt'
+      if (Test-Path $tokenFile) { $cfToken = (Get-Content $tokenFile -Raw).Trim() }
+    }
+    if ($cfExe -and $cfToken) {
+      # Ayni token ile calisan cloudflared varsa ikinci kopya acma (port kontrolu yok).
+      $tunnelRunning = $false
+      try {
+        foreach ($tp in (Get-CimInstance Win32_Process -Filter "Name='cloudflared.exe'" -ErrorAction SilentlyContinue)) {
+          if ($tp.CommandLine -and $tp.CommandLine.Contains($cfToken)) { $tunnelRunning = $true; break }
+        }
+      } catch { }
+      if ($tunnelRunning) {
+        Write-Host "[host] tunnel zaten calisiyor, atlandi."
+      } else {
+        [void](Start-EmProcess -Name 'tunnel' -FilePath $cfExe -ArgumentList @('tunnel', 'run', '--token', $cfToken) -WorkingDirectory $Root)
+      }
+    } elseif ($cfExe) {
+      Write-Host "[host] cloudflared var ama token yok (.cloudflared-token.txt), tunel atlandi."
+    } else {
+      Write-Host "[host] cloudflared yok, tunel atlandi (yerel :8080 calisir)."
+    }
   }
 
   if ($script:Procs.Count -eq 0) {
-    Write-Host "[host] Baslatilacak servis yok (hepsi zaten calisiyor olabilir). Cikiliyor."
-    return
-  }
-
-  # --- Tarayici (istenirse) ---
-  if (-not $env:SERVER_NO_BROWSER) {
-    Start-Sleep -Seconds 3
-    Start-Process "https://engelsizmeydan.engelsizforum.com/"
-    Start-Process "https://dash.cloudflare.com/ae1a28c443ff0ca99a71ee5ff7dac698/workers/services/view/engelsizmeydan-edge/"
-  }
-
-  Write-Host ""
-  Write-Host "Tum servisler bu pencerede calisiyor. Durdurmak icin Ctrl+C."
-  Write-Host "Yerel: http://127.0.0.1:8080/   Public: https://engelsizmeydan.engelsizforum.com"
-  Write-Host ""
-
-  while (-not $global:EmStop) {
-    Show-NewLogLines
-    $allExited = $true
-    foreach ($entry in $script:Procs) {
-      if (-not $entry.Exited -and $entry.Proc.HasExited) {
-        $entry.Exited = $true
-        Show-NewLogLines
-        Write-Host ("[host] '{0}' kapandi (kod {1})." -f $entry.Name, $entry.Proc.ExitCode)
+    Write-Host "[host] Baslatilacak yeni servis yok; yigin zaten calisiyor olabilir."
+  } else {
+    # --- Tarayici (istenirse) ---
+    if (-not $env:SERVER_NO_BROWSER) {
+      Start-Sleep -Seconds 3
+      if ($env:SERVER_NO_TUNNEL) {
+        Start-Process "http://127.0.0.1:8080/"
+      } else {
+        Start-Process "https://engelsizmeydan.engelsizforum.com/"
+        Start-Process "https://dash.cloudflare.com/ae1a28c443ff0ca99a71ee5ff7dac698/workers/services/view/engelsizmeydan-edge/"
       }
-      if (-not $entry.Proc.HasExited) { $allExited = $false }
     }
-    if ($allExited) {
-      Write-Host "[host] Tum servisler kapandi, cikiliyor."
-      break
+
+    Write-Host ""
+    Write-Host "Tum servisler bu pencerede calisiyor (servis pencereleri gizli)."
+    Write-Host "Durdurmak icin Ctrl+C veya bu pencereyi kapat."
+    Write-Host "Yerel: http://127.0.0.1:8080/"
+    if (-not $env:SERVER_NO_TUNNEL) { Write-Host "Public: https://engelsizmeydan.engelsizforum.com" }
+    Write-Host ""
+
+    while (-not $global:EmStop) {
+      Show-NewLogLines
+      $allExited = $true
+      foreach ($entry in $script:Procs) {
+        if (-not $entry.Exited -and $entry.Proc.HasExited) {
+          $entry.Exited = $true
+          Show-NewLogLines -FlushBuffers
+          Write-Host ("[host] '{0}' kapandi (kod {1})." -f $entry.Name, $entry.Proc.ExitCode)
+        }
+        if (-not $entry.Exited) { $allExited = $false }
+      }
+      if ($allExited) {
+        Write-Host "[host] Tum servisler kapandi, cikiliyor."
+        break
+      }
+      Start-Sleep -Milliseconds 200
     }
-    Start-Sleep -Milliseconds 200
   }
 }
 finally {
-  [System.Console]::Remove_CancelKeyPress($cancelHandler)
-  Write-Host "`n[host] Durduruluyor..."
-  foreach ($entry in $script:Procs) {
-    try {
-      if (-not $entry.Proc.HasExited) { $entry.Proc.Kill(); $entry.Proc.WaitForExit(3000) | Out-Null }
-    } catch {}
+  [System.Console]::remove_CancelKeyPress($cancelHandler)
+  if ($script:Procs.Count -gt 0) {
+    Write-Host "`n[host] Durduruluyor..."
+    foreach ($entry in $script:Procs) {
+      try {
+        if (-not $entry.Proc.HasExited) { $entry.Proc.Kill(); $entry.Proc.WaitForExit(3000) | Out-Null }
+      } catch {}
+    }
+    Start-Sleep -Milliseconds 300
+    Show-NewLogLines -FlushBuffers
   }
-  Start-Sleep -Milliseconds 300
-  Show-NewLogLines
   if ($job -ne [IntPtr]::Zero) { [EmJob]::Close($job) }
-  Write-Host "[host] Durduruldu."
+  Write-Host "[host] Hazir. Bu pencere kapatilabilir."
 }

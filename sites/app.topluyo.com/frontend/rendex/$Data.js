@@ -53,10 +53,6 @@ $Base.get = function(data,def=null){
 }
 
 
-$Base._isSafeKeys = function(keys){
-  return keys.every(k => k !== "__proto__" && k !== "constructor" && k !== "prototype")
-}
-
 $Base.list = function(path) {
   const keys = path.split(".").filter(e => e.trim() !== "");
   
@@ -105,7 +101,6 @@ $Base.define = function(data){
     
     let keys = data.split(".").filter(e=>e.trim()!="");
     data = keys.join(".")
-    if(!$Base._isSafeKeys(keys)) return
     let _v = $Data
     for(let i =0 ; i<keys.length-1; i++){
       if(_v[keys[i]] == null) _v[keys[i]] = {}
@@ -162,7 +157,6 @@ $Base.match = function (code, pattern = "groups._.$crew._") {
   const paramNames = [];
 
   let regexStr = pattern
-    .replace(/\\/g, "\\\\")                // backslash escape (must be first)
     .replace(/\./g, "\\.")                // dot escape
     .replace(/\$/g, "\\$")                // $ escape
     .replace(/\*/g, "(.*)")               // * -> greedy capture
@@ -196,7 +190,6 @@ $Base.set = function(data,value,skip=false){
   let is_temp = data[0]=="#" || data[0]=="="
   let keys = data.split(".").filter(e=>e.trim()!="");
   data = keys.join(".")
-  if(!$Base._isSafeKeys(keys)) return
 
   let oldValue = $Base.get(data)
 
@@ -274,7 +267,10 @@ $Base.set = function(data,value,skip=false){
     }else if(e.attr=="rendex" || e.attr=="id" || e.attr=="parameter" || e.attr=="add" || e.attr=="del" || e.attr=="set"){
 
     }else{
-      e.el.setAttribute(e.attr,$Base.get(e.val))
+      // Deger yoksa ozniteligi yazma: img[src] gibi yerlerde yedek deger korunsun
+      let deger = $Base.get(e.val)
+      if(deger == null) return
+      e.el.setAttribute(e.attr,deger)
     }    
   })
 
@@ -310,11 +306,10 @@ $Base.set = function(data,value,skip=false){
 $Base.remove = function(data,skip=false){
   let keys = data.split(".").filter(e=>e.trim()!="");
   data = keys.join(".")
-  if(!$Base._isSafeKeys(keys)) return
 
   let oldValue = $Base.get(data)
 
-  if(!skip && $Base._isSafeKeys(keys)){
+  if(!skip){
     let _v = $Data
     for(let i =0 ; i<keys.length-1; i++){
       if(_v==null) break

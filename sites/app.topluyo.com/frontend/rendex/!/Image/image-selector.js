@@ -3,49 +3,74 @@ documenter.when("img[image-selector][src='']",function(){
 })
 
 documenter.on("click","[image-selector]",function(){
-  let type = this.attr("image-selector")
+  let el = this
+  let type = el.attr("image-selector")
   let size = type.split(",")[1]
   let max = type.split(",")[2]
   type = type.split(",")[0]
-  documenter.readImage().then(src=>{
-    this.parent.classList.add("loading")
 
-    // Banner: 17:6 oranina otomatik kirp (1360x480)
-    let resized = (type == "banner")
-      ? Components.Image.cropToRatio(src, 1360, 480, max)
-      : Components.Image.resizeBase64Image(src, size)
-
-    resized.then(e=>{
-      
-      if( e.length/1024 > max ){
-        this.parent.classList.remove("loading")
-        return documenter.alert.error(Lang("file size great than $0kb",max))
-      }
-      //this.src = e
-      Components.Image.fetch({group_id:Route.group_id,type:type}, Components.Image.base64ToBlob(e) ).then(e=>{
-        this.parent.classList.remove("loading")
-        if(e.status=="success"){
-          this.next.value = e.data
-          this.src  = e.data
-        }else{
-          documenter.alert.error(Lang(e.message))
-        }
-      })
-    }).catch(error=>{
-      this.parent.classList.remove("loading")
-      if(error && error.message == "min-size"){
-        documenter.alert.error("Afiş için en az 680×240 piksel görsel seç")
+  function upload(base64){
+    if( base64.length/1024 > max ){
+      el.parent.classList.remove("loading")
+      return documenter.alert.error(Lang("file size great than $0kb",max))
+    }
+    //this.src = e
+    Components.Image.fetch({group_id:Route.group_id,type:type}, Components.Image.base64ToBlob(base64) ).then(e=>{
+      el.parent.classList.remove("loading")
+      if(e.status=="success"){
+        el.next.value = e.data
+        let preview = (type == "banner")
+          ? Components.CdnUrl(e.data, {w:960,h:339,q:80})
+          : Components.CdnUrl(e.data, {w:parseInt(size, 10) || 128,h:parseInt(size, 10) || 128,q:80})
+        el.src  = preview
+      }else{
+        documenter.alert.error(Lang(e.message))
       }
     })
+  }
+
+  documenter.readImage().then(src=>{
+    el.parent.classList.add("loading")
+
+    if(type == "banner"){
+      // Banner: 17:6 oranina getir; oran uymuyorsa kullanici onayi ile kirp
+      Components.Image.bannerCrop(src, 1360, 480, max).then(result=>{
+        el.parent.classList.remove("loading")
+        if(result.correct){
+          upload(result.data)
+        }else{
+          Components.Question({
+            title: "Afişi kırp",
+            text: '<div flex-y gap style="max-width:26em;"><img src="'+result.data+'" style="width:100%;border-radius:.5em;"/><div muted style="font-size:.85em;">Yüklediğin görsel 17:6 oranına uymuyor. Onaylarsan kırpılıp 1360×480 olarak yüklenecek.</div></div>',
+            button: "Onayla"
+          }, function(){
+            Components.Question.hide()
+            el.parent.classList.add("loading")
+            upload(result.data)
+          })
+        }
+      }).catch(error=>{
+        el.parent.classList.remove("loading")
+        if(error && error.message == "min-size"){
+          documenter.alert.error("Afiş için en az 680×240 piksel görsel seç")
+        }
+      })
+    }else{
+      Components.Image.resizeBase64Image(src,size).then(e=>{
+        el.parent.classList.remove("loading")
+        upload(e)
+      })
+    }
   })
 })
 
 
 Components.Image = {}
 
-// Goruntuyu hedef orana gore ortalayarak kirpar (banner: 17:6 -> 1360x480)
+// Banner gorselini 17:6 oranina getirir (1360x480).
+// Oran zaten uygunsa correct=true doner (dogrudan yuklenebilir).
 // maxKb verilirse kaliteyi otomatik dusurerek limitin altina inmeye calisir.
-Components.Image.cropToRatio = function(base64, targetWidth, targetHeight, maxKb) {
+Components.Image.bannerCrop = function(base64, targetWidth, targetHeight, maxKb) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -54,6 +79,9 @@ Components.Image.cropToRatio = function(base64, targetWidth, targetHeight, maxKb
         return;
       }
       const ratio = targetWidth / targetHeight;
+      const imgRatio = img.width / img.height;
+      const correct = Math.abs(imgRatio - ratio) / ratio < 0.02;
+
       let sw = img.width;
       let sh = img.height;
       if (sw / sh > ratio) {
@@ -67,15 +95,14 @@ Components.Image.cropToRatio = function(base64, targetWidth, targetHeight, maxKb
       const canvas = document.createElement("canvas");
       canvas.width = targetWidth;
       canvas.height = targetHeight;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+      canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
 
       const qualities = [0.85, 0.7, 0.55, 0.4];
       let out = canvas.toDataURL("image/webp", qualities[0]);
       for (let i = 1; maxKb && out.length / 1024 > maxKb && i < qualities.length; i++) {
         out = canvas.toDataURL("image/webp", qualities[i]);
       }
-      resolve(out);
+      resolve({ data: out, correct: correct });
     };
     img.onerror = reject;
     img.src = base64;

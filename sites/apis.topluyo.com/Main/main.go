@@ -38,9 +38,6 @@ import (
   "github.com/pquerna/otp/totp"
   "github.com/microcosm-cc/bluemonday"
   "golang.org/x/text/unicode/norm"
-  "golang.org/x/crypto/bcrypt"
-  "golang.org/x/crypto/pbkdf2"
-  "crypto/subtle"
 )
 
 import "github.com/SherClockHolmes/webpush-go"

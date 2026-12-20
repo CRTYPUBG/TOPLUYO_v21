@@ -1,0 +1,15 @@
+[package]
+name = "em_server"
+version = "0.1.0"
+edition = "2021"
+description = "Engelsiz Meydan — thin main() entrypoint"
+
+[dependencies]
+em_api = { path = "../api" }
+em_core = { path = "../core" }
+em_store = { path = "../store" }
+axum = { version = "0.8", features = ["ws", "macros"] }
+tokio = { version = "1", features = ["full", "macros"] }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }

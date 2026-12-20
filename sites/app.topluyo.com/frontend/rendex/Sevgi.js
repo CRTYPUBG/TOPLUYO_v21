@@ -259,7 +259,7 @@ Baser.match = function (code, pattern = "*") {
   pattern = pattern.replace(/\//g, ".");
 
   const paramNames = [];
-  const regex = new RegExp("^" + pattern.replace(/\\/g, "\\\\").replace(/\./g, "\\.").replace(/\$/g, "\\$").replace(/\*/g, "(.*)")
+  const regex = new RegExp("^" + pattern.replace(/\./g, "\\.").replace(/\$/g, "\\$").replace(/\*/g, "(.*)")
     .replace(/:([a-zA-Z0-9_]+)/g, (_, name) => {
       paramNames.push(name);
       return "([^\\.]+?)";

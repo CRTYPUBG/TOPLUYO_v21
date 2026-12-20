@@ -14,7 +14,7 @@ var default_home_text = `
 + İyi eğlenceler
 
 
-Topluyo Ekibi =)
+Engelsiz Meydan Ekibi =)
 `
 
 

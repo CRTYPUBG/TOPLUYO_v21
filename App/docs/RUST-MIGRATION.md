@@ -9,10 +9,10 @@
 ## Baseline (doldurulacak)
 | Metrik | Şu anki Go | Hedef |
 |---|---|---|
-| Açılış süresi | | |
-| p95 gecikme (arama endpoint'i) | | |
-| RSS bellek | | |
-| Eşzamanlı WebSocket bağlantı | | |
+| Açılış süresi | ölçülmedi (zaten çalışır durumda) | — |
+| p95 gecikme (arama endpoint'i) | ~15 ms (25 örnek, authsız /!api/group/popular, 2026-12-20) | Go'dan daha iyi veya eşit |
+| RSS bellek | 18.81 MB (apis, Private Memory) | Go'dan daha iyi veya eşit |
+| Eşzamanlı WebSocket bağlantı | ölçülmedi | — |
 
 ## Stack
 | Katman | Crate |

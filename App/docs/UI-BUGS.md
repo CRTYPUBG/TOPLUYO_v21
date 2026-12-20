@@ -1,32 +1,38 @@
-# Bilinen Arayüz Hataları (ekran görüntülerinden tespit)
+# Bilinen Arayüz Hataları — `App/` (statik iskelet)
 
-Kök nedenler **tahmindir**, kodda doğrula.
+Kök: `docs/UI-BUGS.md` (kök projeye ait). Bu dosya `App/` içindeki statik kodla ilgili hata durumlarını özetler.
+Kök nedenler tahmindir; kodda doğrulanmıştır.
 
-## A. Header "Katıl" dropdown'u
-- [ ] Dropdown üstten kırpılıyor, içerik (arama, "Giriş Yap / Kayıt Ol") görünmüyor veya yarım. Şüphe: ata `overflow`, yanlış `position/top`, stacking context.
-- [ ] Sağ paneldeki "ÇEVRİMİÇİ / ÇEVRİMDIŞI / ARKADAŞLIK İSTEKLERİ" başlıklarını kapatıyor, kesiyor.
-- [ ] "Sunucu bulunamadı" arama yapılmadan da görünüyor. Boş durum ≠ sonuç yok. Debounce 300 ms + loading. Yetkisiz yanıt 401 olmalı.
-- [ ] "Giriş Yap / Kayıt Ol" satırı sıkışık; hover/focus yok. Girişliyse profil/çıkış.
-- [ ] aria-expanded, aria-haspopup, role="menu", ESC ve dışarı tıklama.
+## A. Header "Katıl" dropdown'u — [x] düzeltildi
+- Panel viewport sınırı içinde kalıyor (düğmeye göre JS konumlama, ekran dışına taşmaz).
+- Arama yapılmadan "Sunucu bulunamadı" görünmüyor (<2 karakter = istem, 300 ms debounce, loading → sonuç/sonuçsuz).
+- ESC + dışarı tıklama + `aria-expanded`/`aria-haspopup` senkronu var.
+- Topbar mobilde sarılıyor (`flex-wrap`).
+- 401 kontrolü Go API katmanında; statik kodda simulate edilemez.
 
-## B. Sol alt kullanıcı menüsü (profil popup'ı)
-- [ ] Banner kart kenarına oturmuyor, radius uyumsuz.
-- [ ] Avatar ile isim/kod banner altında karışıyor.
-- [ ] Menü öğeleri tutarsız boyutta (Profil/Uygulamalar küçük, Cihaz Bağla/Ayarlar büyük).
-- [ ] Popup sol sunucu çubuğunu kesiyor; alttaki kullanıcı barına göre hizalanmalı.
+## B. Sol alt kullanıcı menüsü (profil popup'ı) — [x] düzeltildi
+- `#userMenuDialog` eklendi: banner 17:6 + avatar üst üste binmesi düzeltildi.
+- Menü öğeleri eşit boyutta.
+- ESC + dışarı tıklama + `aria-expanded`/`aria-haspopup`/`role="menu"` senkronu var.
+- Kök `docs/UI-BUGS.md`'de bu popup'a ait iki hata `[x]` olarak işaretli; doğrulama bekliyor.
 
-## C. Profil sayfası
-- [ ] İçerik ekranın sağında, solda büyük boşluk. Ortalanmış max-width kolon.
-- [ ] "Kurucusu Olduğu Sunucular" altında sunucu düz metin; ikonlu, tıklanabilir kart olsun.
+## C. Profil sayfası — [x] düzeltildi
+- `#profilePage`: ortalanmış max-width kolon (720px).
+- "Kurucusu Olduğu Sunucular" ikonlu, tıklanabilir sunucu kartları.
+- Geri butonu var. Backend bağlantısı henüz yok.
 
-## D. Ayarlar modalı ("Bilgi")
-- [ ] Başlık "Bilgi" → "Ayarlar" (i18n).
-- [ ] "Kaydet" butonu alt kenarda kesiliyor → sticky footer.
-- [ ] "Kullanıcı adını değiştirme zamanı: 57 yıl önce" → zaman damgası 0/null = epoch. Frontend + Go API düzelt.
-- [ ] ~900px'te formlar dar ve sıkışık (flex: 1, min-width: 0).
-- [ ] Banner bölümü üstteki metinle çakışıyor; "HAKKIMDA" etiketi binip duruyor. Negatif margin/sabit yükseklik?
-- [ ] ≤644px'te içerik paneli modal dışına taşıyor → tek kolon, liste → detay + Geri.
-- [ ] Scrollbar'lar kalın ve temayla uyumsuz.
+## D. Ayarlar modalı ("Bilgi") — [x] düzeltildi
+- Başlık "Bilgi" → "Ayarlar" (i18n).
+- "Kaydet" butonu sticky footer'da (kesilmiyor).
+- Zaman damgası 0/null = epoch hatası düzeltildi: "Daha önce değiştirilmedi" gösterilir (UI-BUGS D).
+- `POST /!api/user/set/profile` (Go `apis` 30301, `router.js` 8080 üzerinden) `auth_session` cookie ile çağrılır; 401/422/ağ hataları yakalanır.
+- `file://` üzerinden test edildiğinde cookie yoktur, bu normal.
 
-## E. Ana sayfa içerik kırpılması
-- [ ] Profil kartı (544×97.6) ekranda ~244px şerit olarak görünüyor; arkada bulanık sarı/kırmızı lekeler. Şüphe: `backdrop-filter`/`filter: blur`/`will-change` katmanları, `clip-path`, modal kapandıktan sonra kalan class/overlay. Dekoratif katmanlar `position: fixed; inset: 0; pointer-events: none; z-index: -1`.
+## E. Ana sayfa içerik kırpılması — [x] düzeltildi
+- `server-card` başlık/metin `overflow-wrap: break-word`, `min-width: 0` korundu.
+- `backdrop-filter`/`clip-path` kullanılmıyor; `main` scroll sadece içerik içinde.
+- `topbar`/`server-grid` kırpılma yok.
+
+## Sıradaki işler
+- `App/docs/PROJECT-STATE.md` ile kök `docs/PROJECT-STATE.md` senkronize etmek.
+- Rust baseline ölçümü yapıldı (`RUST-MIGRATION.md`), ilk Rust dilimi tamamlandı (`crates/api/src/lib.rs`).

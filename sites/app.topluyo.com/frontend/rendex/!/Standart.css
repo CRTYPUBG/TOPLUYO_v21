@@ -116,6 +116,36 @@ body{
   --warning: #E8A33D;
   --danger: #E05D4B;
 
+  /* marka tokenlari (DESIGN.md bolum 3) */
+  --em-amber: #F2B233;
+  --em-ink: #131210;
+
+  /* tipografi olcegi (Stitch tasarim sistemi) */
+  --text-display-lg: 56px;
+  --text-display-lg-mobile: 32px;
+  --text-headline-lg: 32px;
+  --text-headline-md: 24px;
+  --text-title-lg: 20px;
+  --text-title-md: 16px;
+  --text-body-lg: 16px;
+  --text-body-md: 14px;
+  --text-label-lg: 14px;
+  --text-label-md: 12px;
+  --text-label-sm: 12px;
+
+  /* bosluk olcegi */
+  --gutter-xs: 4px;
+  --gutter-sm: 8px;
+  --gutter-md: 12px;
+  --gutter-lg: 16px;
+  --gutter-xl: 24px;
+  --section-space: 48px;
+
+  /* gecis sureleri */
+  --dur-state: 120ms;
+  --dur-enter: 220ms;
+  --dur-exit: 150ms;
+
   /* shape */
   --radius-xs: 4px;
   --radius-sm: 8px;
@@ -1120,4 +1150,14 @@ body .groups .groups-separator{
   margin: .2em 0;
   background: var(--border-strong);
   border-radius: 1px;
+}
+
+/* Hareket azaltma tercihi (DESIGN.md bolum 6) */
+@media (prefers-reduced-motion: reduce){
+  *, *:before, *:after{
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"crypto/rand"
 	"crypto/sha256"
 	"database/sql"
@@ -13,6 +14,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -28,6 +30,37 @@ func env(key, def string) string {
 	return def
 }
 
+// .env dosyasindan degiskenleri yukler (zaten tanimli olanlara dokunmaz).
+// Boylece servis hangi kabuktan baslatilirsa baslatilsin kimlikler hazir olur.
+func loadEnvFile(path string) {
+	f, err := os.Open(path)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if i := strings.Index(line, "="); i > 0 {
+			key := strings.TrimSpace(line[:i])
+			val := strings.TrimSpace(line[i+1:])
+			if os.Getenv(key) == "" {
+				os.Setenv(key, val)
+			}
+		}
+	}
+}
+
+func loadEnv() {
+	loadEnvFile(".env")
+	if exe, err := os.Executable(); err == nil {
+		loadEnvFile(filepath.Join(filepath.Dir(exe), ".env"))
+	}
+}
+
 func randHex(n int) string {
 	b := make([]byte, n)
 	rand.Read(b)
@@ -35,6 +68,7 @@ func randHex(n int) string {
 }
 
 func main() {
+	loadEnv()
 	var err error
 	db, err = sql.Open("mysql", env("MYSQL_DSN", "master:master@tcp(127.0.0.1:3306)/db?parseTime=true"))
 	if err != nil {
@@ -193,7 +227,6 @@ func kickLogin(w http.ResponseWriter, r *http.Request) {
 	http.SetCookie(w, &http.Cookie{
 		Name: "kick_verifier", Value: verifier, Path: "/!auth/!login/kick/",
 		HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 600,
-		Secure: r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https") || strings.HasPrefix(r.Host, "localhost") || strings.HasPrefix(r.Host, "127.0.0.1"),
 	})
 	q := url.Values{
 		"client_id":             {env("KICK_CLIENT_ID", "")},

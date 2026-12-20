@@ -1,0 +1,56 @@
+<rendex #GoNotFound>
+  <div class="em-404" role="region" aria-labelledby="hata-baslik">
+    <div class="em-404__kod" aria-label="404 hata kodu">404</div>
+    <div class="em-404__metin-grubu">
+      <h1 id="hata-baslik" class="em-404__baslik">Aradığın sayfa bulunamadı</h1>
+      <p class="em-404__metin">
+        Bağlantı değişmiş, taşınmış ya da yanlış yazılmış olabilir. Topluluklara ve
+        kanallara geri dönmek için ana sayfaya gidebilirsin.
+      </p>
+    </div>
+    <a class="em-btn em-btn--primary" href="/">
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-house"/></svg>
+      Ana Sayfaya Dön
+    </a>
+  </div>
+</rendex>
+
+<css>
+  .em-404{
+    min-height: 65vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2em;
+    text-align: center;
+    padding: 2em 1em;
+  }
+  .em-404__kod{
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(64px, 12vw, 104px);
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .em-404__metin-grubu{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4em;
+  }
+  .em-404__baslik{
+    margin: 0;
+    font-size: var(--text-headline-md, 24px);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .em-404__metin{
+    margin: 0;
+    max-width: 40em;
+    color: var(--text-muted);
+    font-size: var(--text-body-md, 14px);
+    line-height: 1.5;
+  }
+</css>

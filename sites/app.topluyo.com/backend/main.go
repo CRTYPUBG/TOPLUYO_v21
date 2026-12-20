@@ -252,6 +252,13 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 
 	parts := strings.Split(path, "/")
 
+	// Dil onegi varsa (-tr, -en ...) kaldir; istemci de ayni sekilde yorumluyor
+	if len(parts) > 0 && strings.HasPrefix(parts[0], "-") && len(parts) > 1 {
+		parts = parts[1:]
+		path = strings.TrimSuffix(strings.Join(parts, "/"), "/")
+		parts = strings.Split(path, "/")
+	}
+
 	if path == "" || path == "~auth" || path == "@~member" || path == "~pass" {
 
 		pageCache.mu.Lock()
@@ -275,6 +282,9 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		w.Write(pageCache.HTML)
 		return
 
+	} else if len(parts) > 0 && (strings.HasPrefix(parts[0], "~") || strings.HasPrefix(parts[0], "@~")) {
+		// Istemci tarafindan cizilen statik sayfalar (market, kutuphane, uye ...)
+		data["Content"] = ""
 	} else if strings.HasPrefix(path, "@") {
 		user := GetJson("http://localhost:30301/!api/user/info", "{\"nick\":\""+strings.TrimPrefix(path, "@")+"\"}")
 		u, ok := user.(map[string]interface{})
@@ -286,9 +296,8 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 			data["PageDescription"] = about
 			data["Content"] = Render("#GoUser", user)
 		} else {
+			NotFoundContent(data)
 			w.WriteHeader(http.StatusNotFound)
-			w.Write([]byte("<h1>404 - File Not Found</h1>"))
-			return
 		}
 	} else if len(parts) == 1 {
 		group_nick := parts[0]
@@ -304,9 +313,8 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 			data["Content"] = Render("#GoGroup", group)
 		} else {
 			w.Header().Set("Asena-Drop", "60")
+			NotFoundContent(data)
 			w.WriteHeader(http.StatusNotFound)
-			//w.Write([]byte("<h1>404 - File Not Found</h1>"))
-			//return
 		}
 	} else if len(parts) == 2 {
 		group_nick := parts[0]
@@ -331,18 +339,18 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 				data["Content"] = Render("#GoGroup", group)
 
 			} else {
+				NotFoundContent(data)
 				w.WriteHeader(http.StatusNotFound)
-				//w.Write([]byte("<h1>404 - File Not Found</h1>"))
-				//return
 			}
 		} else {
+			NotFoundContent(data)
 			w.WriteHeader(http.StatusNotFound)
-			//w.Write([]byte("<h1>404 - File Not Found</h1>"))
-			//return
 		}
 
 	} else {
 		write("NO ROUTER", path)
+		NotFoundContent(data)
+		w.WriteHeader(http.StatusNotFound)
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -351,6 +359,11 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 	}
 	response := rendex.Rendex["index"](data)
 	w.Write([]byte(response))
+}
+
+func NotFoundContent(data map[string]string) {
+	data["PageTitle"] = "Sayfa bulunamadı | Engelsiz Meydan"
+	data["Content"] = Render("#GoNotFound", nil)
 }
 
 func Render(source string, data interface{}) string {

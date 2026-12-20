@@ -12,17 +12,25 @@
 <rendex User.Profile.Card>
   $> let u = $_ || {}
   $> let badges = String(u.badges || '').split(',').filter(e => e.trim())
+  $> let bannerUrl = Components.CdnUrl(u.background || '', {w:600,h:212,q:80})
   <div user-profile-card flex-y>
-    <div user-profile-banner onclick="Route.go('/@{{ u.nick }}');Components.Book.hide()">
-      <img src="{{ Components.CdnUrl(u.background || '') }}" onerror="this.style.display='none'"/>
+    <div user-profile-banner style="{{ bannerUrl ? 'background-image:url(' + bannerUrl + ')' : '' }}">
+      <button type="button" class="em-popup-kapat" aria-label="Kullanıcı menüsünü kapat" onclick="Components.Book.hide()">
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>
+      </button>
     </div>
     <div user-profile-card-body flex-y gap>
-      <div flex-x center gap user-profile-card-id onclick="Route.go('/@{{ u.nick }}');Components.Book.hide()">
-        <img user-profile-avatar src="{{ Components.DefaultAvatar(u.id, u.image) }}" onerror="this.src='/_logo.svg'"/>
-        <div flex-y style="min-width:0;line-height:1.2;">
-          <b user-profile-name>{{ u.name }}</b>
-          <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ '@' + u.nick }}</div>
-        </div>
+      <div class="user-profile-card-id">
+        <img user-profile-avatar src="{{ Components.DefaultAvatar(u.id, u.image) }}" onerror="this.src='/_logo.svg'" alt=""/>
+        <button type="button" class="em-btn em-btn--primary em-btn--sm user-profile-edit"
+          onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">
+          <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>
+          Profili Düzenle
+        </button>
+      </div>
+      <div class="user-profile-name-block" onclick="Route.go('/@{{ u.nick }}');Components.Book.hide()">
+        <b user-profile-name>{{ u.name }}</b>
+        <div class="user-profile-nick">{{ '@' + u.nick }} · #{{ u.id }}</div>
       </div>
       @if(badges.length)
         <div user-profile-badges flex-x gap>
@@ -34,10 +42,6 @@
       @if(u.about_me)
         <div user-profile-about>{{ u.about_me }}</div>
       @end
-      <button down user-profile-edit onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">
-        <div documenter-icon="edit"></div>
-        Profili Düzenle
-      </button>
     </div>
   </div>
 </rendex>
@@ -52,27 +56,27 @@
   $> let blocked = !!$Base.get('blocked.'+target.id)
 
   <div class="context-menu-item" onclick="Components.Book.hide();Route.go('/@'+App.Menu.Target.nick)">
-    <div documenter-icon="profile"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>
     {{ Lang('profile') }}
   </div>
 
   @if(!isMe)
   <div class="context-menu-item" onclick="Components.Book.hide();App.Mention(App.Menu.Target.nick)">
-    <b style="width:1.25em;text-align:center;font-size:1.1em;">@</b>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-at-sign"/></svg>
     {{ Lang('mention') }}
   </div>
   @end
 
   @if(!isMe)
   <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show(App.Menu.Target.id)">
-    <div documenter-icon="email"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>
     {{ Lang('send message') }}
   </div>
   @end
 
   @if(!isMe)
   <div class="context-menu-item" onclick="Components.Book.hide();App.Menu.Note(App.Menu.Target.id)">
-    <div documenter-icon="edit"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>
     {{ Lang('note') }}
     <space></space>
     <span menu-dot user-menu-note-dot="{{ App.Menu.NoteGet(App.Menu.Target.id) ? '1' : '0' }}"></span>
@@ -82,19 +86,19 @@
   <div class="context-menu-separator"></div>
 
   <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">
-    <div documenter-icon="build"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-wrench"/></svg>
     {{ Lang('apps') }}
     <space></space>
-    <span menu-arrow>›</span>
+    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>
   </div>
   <div class="context-menu-submenu" hidden></div>
 
   @if(!isMe)
   <div class="context-menu-item" menu-rendex="User.Menu.Groups" menu-param="{{ target.id }}" onclick="App.Menu.Toggle(this)">
-    <div documenter-icon="plus"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg>
     {{ Lang('invite to server') }}
     <space></space>
-    <span menu-arrow>›</span>
+    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>
   </div>
   <div class="context-menu-submenu" hidden></div>
   @end
@@ -102,22 +106,22 @@
   @if(!isMe)
     @if(accept==-1)
       <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-        <div documenter-icon="person-add"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>
         {{ Lang('add friend') }}
       </div>
     @elseif(accept==0 && direction==1)
       <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-        <div documenter-icon="times"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>
         {{ Lang('cancel add request') }}
       </div>
     @elseif(accept==0 && direction==-1)
       <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-        <div documenter-icon="person-add"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>
         {{ Lang('accept friend') }}
       </div>
     @elseif(accept==1)
       <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-        <div documenter-icon="user"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>
         {{ Lang('remove friend') }}
       </div>
     @end
@@ -125,7 +129,7 @@
 
   @if(!isMe)
   <div class="context-menu-item" onclick="App.Menu.Ignore(App.Menu.Target.id, this);Components.Book.hide();">
-    <div documenter-icon="visibility_lock"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>
     <span user-menu-ignore-text="{{ App.Menu.Ignored(App.Menu.Target.id) ? '1' : '0' }}">{{ App.Menu.Ignored(App.Menu.Target.id) ? Lang('stop ignoring') : Lang('ignore') }}</span>
   </div>
   @end
@@ -133,12 +137,12 @@
   @if(!isMe)
     @if(!blocked)
     <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">
-      <div documenter-icon="block"></div>
+      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>
       {{ Lang('block this user') }}
     </div>
     @else
     <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">
-      <div documenter-icon="block"></div>
+      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>
       {{ Lang('unblock this user') }}
     </div>
     @end
@@ -146,16 +150,16 @@
 
   @if(Route.group_id)
   <div class="context-menu-item" menu-rendex="User.Menu.Roles" menu-param="{{ target.id }}" onclick="App.Menu.Toggle(this)">
-    <div documenter-icon="verify"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>
     {{ Lang('roles') }}
     <space></space>
-    <span menu-arrow>›</span>
+    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>
   </div>
   <div class="context-menu-submenu" hidden></div>
   @end
 
   <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">
-    <div documenter-icon="copy"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
     {{ Lang('copy user id') }}
   </div>
 </rendex>
@@ -197,7 +201,7 @@
 <rendex User.Menu.Groups>
   @foreach($Base.get('mygroups',{}) ; $i ; $group)
     <div class="context-menu-item" onclick="App.Menu.Invite({{ $_1 }}, {{ $group['id'] }})">
-      <img src="{{ $group['image'] }}" style="width:1.4em;height:1.4em;border-radius:.4em;object-fit:cover;"/>
+      <img src="{{ Components.CdnUrl($group['image'] || '', {w:64,q:80}) || '/_logo.svg' }}" onerror="this.src='/_logo.svg'" style="width:1.4em;height:1.4em;border-radius:.4em;object-fit:cover;"/>
       {{ $group['name'] }}
     </div>
   @end
@@ -208,9 +212,31 @@
 App.Menu = App.Menu || {}
 
 // CDN::/ ile saklanan gorsel adreslerini gercek CDN adresine cevirir
-Components.CdnUrl = function(src){
+// ImageKit adreslerine optimize donusum parametreleri ekler (webp/avif + kalite + boyut).
+Components.ImageKitURL = function(src, options){
+  if(!src || typeof src !== 'string') return src || ''
+  let endpoint = (typeof IMAGEKIT_URL_ENDPOINT !== 'undefined' && IMAGEKIT_URL_ENDPOINT) ? String(IMAGEKIT_URL_ENDPOINT) : 'https://ik.imagekit.io/8je6i9yay'
+  endpoint = endpoint.replace(/\/+$/, '')
+  if(src.indexOf(endpoint + '/') !== 0) return src
+  if(/[?&]tr=/.test(src)) return src
+  options = options || {}
+  let width = parseInt(options.w, 10)
+  let height = parseInt(options.h, 10)
+  let quality = parseInt(options.q, 10)
+  let tr = []
+  if(width > 0) tr.push('w-' + width)
+  if(height > 0) tr.push('h-' + height)
+  if(width > 0 && height > 0) tr.push('c-maintain_ratio')
+  tr.push('q-' + (quality > 0 && quality <= 100 ? quality : 80))
+  tr.push('f-auto')
+  if(options.fo) tr.push(String(options.fo))
+  return src + (src.indexOf('?') === -1 ? '?' : '&') + 'tr=' + tr.join(',')
+}
+
+Components.CdnUrl = function(src, options){
   if(!src) return ''
-  return src.startsWith('CDN::/') ? CDN_END_POINT + '/' + src.slice(6) : src
+  let url = src.startsWith('CDN::/') ? CDN_END_POINT + '/' + src.slice(6) : src
+  return Components.ImageKitURL(url, options)
 }
 
 App.Menu.Target = null
@@ -484,9 +510,14 @@ documenter.on("ready", function(){
   }
   /* Banner: sabit yukseklik, kenarlara tam oturuk */
   [user-profile-banner]{
-    height:96px;
+    width:100%;
+    aspect-ratio:17 / 6;
+    max-height:120px;
     margin:0;
     background:linear-gradient(120deg, var(--primary, #F2B233), color-mix(in srgb, var(--primary, #F2B233) 60%, #000));
+    background-size:cover;
+    background-repeat:no-repeat;
+    background-position:center;
     cursor:pointer;
     overflow:hidden;
   }
@@ -620,4 +651,65 @@ documenter.on("ready", function(){
   .context-menu-submenu .context-menu-item{
     font-size:.95em;
   }
+
+  /* ---- popup revizyonu (Stitch ekrani) ---- */
+  #user-profile-book [book]{ width:320px; }
+  [user-profile-banner]{
+    position:relative;
+    aspect-ratio:17 / 6;
+    max-height:none;
+    height:auto;
+  }
+  [user-profile-banner] .em-popup-kapat{
+    position:absolute; top:8px; right:8px;
+    width:30px; height:30px; border-radius:50%;
+    background:var(--surface-1, #1A1815);
+    border:1px solid var(--border, #2C2924);
+    color:inherit; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; padding:0;
+  }
+  [user-profile-banner] .em-popup-kapat:hover{ border-color:var(--primary); }
+  [user-profile-card-body]{ padding:0 16px 16px; }
+  [user-profile-card-id]{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:8px;
+    margin-top:-2em; padding:0; position:relative; z-index:1;
+  }
+  [user-profile-avatar]{
+    width:64px; height:64px; margin-top:0;
+    border:4px solid var(--surface-1, #1A1815);
+    border-radius:50%; object-fit:cover; flex:none; position:relative; z-index:1;
+  }
+  [user-profile-edit]{
+    min-height:36px; padding:0 12px; font-size:12px;
+    margin:0 0 .2em auto; width:auto;
+    display:inline-flex; align-items:center; gap:4px;
+  }
+  [user-profile-name-block]{ cursor:pointer; line-height:1.25; }
+  [user-profile-name]{
+    display:block; font-size:16px; font-weight:700; font-family:"Space Grotesk",sans-serif;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  [user-profile-nick]{
+    font-size:12px; color:var(--text-muted);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #user-profile-book [user-profile-box]{
+    background:var(--surface-2, #211E1A);
+    border:1px solid var(--border, #2C2924);
+    border-radius:12px;
+    margin:6px 8px;
+    padding:4px;
+  }
+  #user-profile-book .context-menu-item,
+  #user-profile-book [user-profile-box] > div:not([user-profile-actions]){
+    min-height:36px;
+    padding:8px;
+    font-size:14px;
+  }
+  #user-profile-book [user-profile-box-danger]{
+    background:var(--danger, #E05D4B);
+    color:var(--em-ink, #131210);
+    border-color:var(--danger, #E05D4B);
+  }
+  #user-profile-book [user-profile-box-danger] > div{ color:inherit; }
 </css>

@@ -110,16 +110,16 @@
     ">Kayıt</div>
   </div>
 
-  <input type="number" name="ref" value="{{ localStorage.getItem('ref') || '' }}" style="display:none">
+  <input type="number" name="ref" aria-label="Davet referansı" value="{{ localStorage.getItem('ref') || '' }}" style="display:none">
 
   <div class="auth-field" login-register-only style="display:none;">
     <label>Görünen Ad</label>
-    <input name="name" autocomplete="name">
+    <input name="name" aria-label="Görünen Ad" autocomplete="name">
   </div>
 
   <div class="auth-field" login-register-only style="display:none;">
     <label>Kullanıcı Adı</label>
-    <input name="nick" autocomplete="username">
+    <input name="nick" aria-label="Kullanıcı Adı" autocomplete="username">
   </div>
 
   <div class="auth-field">
@@ -138,7 +138,7 @@
   <div login-verify-box flex-y gap style="display:none;margin-top:.5em;">
     <div muted>E-posta doğrulama kodu</div>
     <div flex-x gap>
-      <input name="verify_code" placeholder="verify..." space>
+      <input name="verify_code" aria-label="Doğrulama kodu" placeholder="verify..." space>
       <button type="button" down onclick="Button.loader(this, Route.api({api:'/!api/user/register/verify',data:{code:$('[name=verify_code]').value}}).then(e=>{
         if(e.status=='success'){
           const formData = new URLSearchParams();

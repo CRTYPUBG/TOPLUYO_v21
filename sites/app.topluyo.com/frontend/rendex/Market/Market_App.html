@@ -36,39 +36,39 @@ $> $Base.set("#current_app",$_)
   </div>
 
   <div flex-x center gap>
-    <div favicon style="font-size:5.8em;">
-      <img src="{{$_['app_type_id']==13 ? $_['icon'] : $_['image']}}" />
+    <div favicon class="em-uygulama-ikon">
+      <img src="{{$_['app_type_id']==13 ? $_['icon'] : $_['image']}}" alt="" />
     </div>
     <div flex-y gap space>
       <div flex-x center gap>
         @if($_.verify)
-        <div style="color:var(--primary)" documenter-icon="verify"></div>
+        <div style="color:var(--primary)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg></div>
         @end
-        <div>{{$_['name']}}</div>
+        <h1 class="em-uygulama-ad">{{$_['name']}}</h1>
       </div>
       <div flex-x center gap style="font-size: .75em;line-height:0">
         @if($_.rate!=-1)
-        <div style="color:var(--primary)" documenter-icon="star"></div>
+        <div style="color:var(--primary)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>
         <b style="color:var(--primary);font-weight:bold;"> {{ ($_.rate).toFixed(1) }} </b>
         @end
         <img favicon style="font-size:1em;" src="{{$_.publisher_image}}" />
         <b underline href="{{ base("/@"+$_.publisher_nick) }}">{{ $_.publisher_nick }}</b>
         <div flex-cx gap>
-          <div documenter-icon="download"></div>
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-download"/></svg>
           {{ $_.install_count }}
         </div>
       </div>
       <div flex-x center gap style="font-size:.75em;">
         @if($_.app_type_id!=1 && $_.app_type_id!=13)
           <button down flex-x center gap onclick="App.Market.show($Base.get('$market.{{$_.id}}'))">
-            <div documenter-icon="play"></div>
+            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>
             {{ Lang('run app') }}
           </button>
         @end
         @if($Base.get('user'))
           @if($_.app_type_id!=1)
             <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/market/library/add',data:{app_id:{{$_.id}} }}).then(documenter.alert.status))">
-              <div documenter-icon="library-add"></div>
+              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>
               {{ Lang('add app into library') }}
             </button>
           @end
@@ -91,7 +91,7 @@ $> $Base.set("#current_app",$_)
                 $('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';
               })
             ">
-              <div documenter-icon="library-add"></div>
+              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>
               {{ Lang('install theme') }}
             </button>
 
@@ -109,7 +109,7 @@ $> $Base.set("#current_app",$_)
           @elseif($_.app_type_id==13)
             @if($_.price==0)
               <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/user/set/slide',data:{app_id: {{$_.id}} }}))">
-                <div documenter-icon="play"></div>
+                <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>
                 {{ Lang('setup slide') }}
               </button>
             @end
@@ -127,7 +127,7 @@ $> $Base.set("#current_app",$_)
                 button: Lang('install bot')
               })
             ">
-              <div documenter-icon="library-add"></div>
+              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>
               {{ Lang('add bot into group') }}
             </button>
             
@@ -154,7 +154,7 @@ $> $Base.set("#current_app",$_)
                 button: Lang('install app')
               })
             ">
-              <div documenter-icon="library-add"></div>
+              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>
               {{ Lang('add app into group') }}
             </button>
 
@@ -179,7 +179,7 @@ $> $Base.set("#current_app",$_)
             text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+{{$_.id}})),
             button:false
           })">
-            <div documenter-icon="edit"></div>
+            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>
             {{ Lang('edit') }}
           </button>
         @end
@@ -252,8 +252,8 @@ $> $Base.set("#current_app",$_)
             <input type="number" name="rate" value="5" style="display:none;">
             <div flex-x center style="font-size:1.2em;" rate="5">
               @foreach( [1,2,3,4,5] ; $i ; $star )
-                <div documenter-icon="star" star="{{$star}}" style="cursor:pointer;" 
-                    onclick="this.parent.attr('rate',{{$star}});this.parent.prev.value={{$star}}"></div>
+                <div star="{{$star}}" style="cursor:pointer;" 
+                    onclick="this.parent.attr('rate',{{$star}});this.parent.prev.value={{$star}}"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>
               @end
             </div>
             <div flex-x gap center space>

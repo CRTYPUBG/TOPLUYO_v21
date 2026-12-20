@@ -5,7 +5,7 @@ Bu klasörün **içindekileri** projenin kök dizinine kopyalayın (üzerine yaz
 | Dosya / klasör | Hangi araç okur |
 |---|---|
 | `CLAUDE.md`, `.claude/settings.json` | Claude Code |
-| `AGENTS.md`, `opencode.json`, `.opencode/` | OpenCode (ve Codex gibi AGENTS.md okuyanlar) |
+| `AGENTS.md`, `.opencode/opencode.json`, `.opencode/` | OpenCode (ve Codex gibi AGENTS.md okuyanlar) |
 | `.cursor/rules/*.mdc`, `.cursorignore` | Cursor |
 | `.github/copilot-instructions.md` | GitHub Copilot |
 | `.windsurfrules` | Windsurf |

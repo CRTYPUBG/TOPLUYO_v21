@@ -13,7 +13,7 @@
         @if( (device=JSON.parse($device.info.split("\n")[0])['device']) && documenter.icons[device] )
           <div documenter-icon="{{ JSON.parse($device.info.split("\n")[0])['device']?.toLowerCase() }}"></div>
         @end
-        <div padding over down style="font-size:.9em;color:var(--color)" auto-color="#FF0000" documenter-icon="power" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{token:'{{$device.token}}'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.{{$i}}')})) })">EXIT</div>
+        <div padding over down style="font-size:.9em;color:var(--danger, #E05D4B)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{token:'{{$device.token}}'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.{{$i}}')})) })"><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>EXIT</div>
       </div>
       <div flex-y gap-1 space>
         <div flex-x center gap>
@@ -36,8 +36,8 @@
               <input type="password" style="padding: .5em 1em;" disabled placeholder="{{ Lang('ip address') }}" value="{{ $device.ip }}">
             </label>
           </div>
-          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="eye" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">Hide/Show</div>
-          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="copy" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)">Copy</div>
+          <div padding over down role="button" aria-label="Göster/Gizle" style="opacity:.8;font-size:.9em;" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>Hide/Show</div>
+          <div padding over down role="button" aria-label="Kopyala" style="opacity:.8;font-size:.9em;" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>Copy</div>
         </div>
 
         <div flex-x center gap>
@@ -46,8 +46,8 @@
               <input type="password" style="padding: .5em 1em;" disabled placeholder="{{ Lang('client key') }}" value="{{ $device.token }}">
             </label>
           </div>
-          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="eye" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">Hide/Show</div>
-          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="copy" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)">Copy</div>
+          <div padding over down role="button" aria-label="Göster/Gizle" style="opacity:.8;font-size:.9em;" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>Hide/Show</div>
+          <div padding over down role="button" aria-label="Kopyala" style="opacity:.8;font-size:.9em;" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>Copy</div>
         </div>
       </div>
 

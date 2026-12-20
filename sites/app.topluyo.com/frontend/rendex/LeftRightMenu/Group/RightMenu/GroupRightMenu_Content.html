@@ -16,7 +16,7 @@ $> return _
 <div flex-x center menu-title>
   <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("founder")) }} </div>
   <space></space>
-  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
 <div>
   @if( $Base.get($$GROUP+".>founder") )
@@ -28,7 +28,7 @@ $> return _
 <div flex-x center menu-title>
   <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("online")) }} </div>
   <space></space>
-  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
 <div hide-offlines flex-y $add="{{$$GROUP}}.$member." $rendex="Member.Item">
 @foreach($Base.get($$GROUP+".$member",{}); $key ;$user)
@@ -48,7 +48,7 @@ $> return _
     button: Lang('create')
   })"></div>
 
-  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
 $> let source = $$GROUP + ".$role."
 <div flex-y $add="{{ source }}" $rendex="Role.Item">
@@ -65,7 +65,7 @@ $> let source = $$GROUP + ".$role."
     text : $Rendex['Form.Crew'](),
     button: Lang('create')
   })"></div>
-  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
 $> source = $$GROUP + ".$crew."
 <div flex-y $add="{{ source }}" $rendex="Crew.Item">
@@ -77,7 +77,7 @@ $> source = $$GROUP + ".$crew."
 <div flex-x center menu-title hide-permission-member-0>
   <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("group join list")) }} </div>
   <space></space>
-  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
 <div flex-y $add="{{$GROUP}}.$joinlist." $rendex="Waiter.Item" hide-permission-member-0>
 @foreach( $_['$joinlist'] || {} ; $key ;$user)
@@ -88,7 +88,7 @@ $> source = $$GROUP + ".$crew."
 <div flex-x center menu-title>
   <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("offline")) }} </div>
   <space></space>
-  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
 <!-- BURADA FARKLI BIR OLAY OLACAK -->
 <div hide-onlines flex-y $add="{{$$GROUP}}.$member." $rendex="Member.Item">

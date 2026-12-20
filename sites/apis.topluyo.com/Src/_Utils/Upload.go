@@ -83,24 +83,19 @@ func Upload(w http.ResponseWriter, r *http.Request) {
   }
 
   // 2. GÜVENLİK ÖNLEMİ: savePath'in UPLOAD_PATH dışına çıkmadığını kesin olarak doğrula
+  savePath := filepath.Join(UPLOAD_PATH, file_name)
+  
+  // Yol kontrolü (Path traversal koruması)
   absUploadPath, err := filepath.Abs(UPLOAD_PATH)
   if err != nil {
     AnswerResponse(w, Error(group_id, "system error"))
     return
   }
-  absSavePath, err := filepath.Abs(filepath.Join(absUploadPath, file_name))
-  if err != nil {
+  absSavePath, err := filepath.Abs(savePath)
+  if err != nil || !strings.HasPrefix(absSavePath, absUploadPath+string(filepath.Separator)) {
     AnswerResponse(w, Error(group_id, "invalid file path"))
     return
   }
-  relPath, err := filepath.Rel(absUploadPath, absSavePath)
-  if err != nil || relPath == ".." || strings.HasPrefix(relPath, ".."+string(filepath.Separator)) || filepath.IsAbs(relPath) {
-    AnswerResponse(w, Error(group_id, "invalid file path"))
-    return
-  }
-  // Validate edilen mutlak yolu kullan: asagidaki tum dosya islemleri
-  // (MkdirAll/Create/WriteFile) bu dogrulanmis degisken uzerinden gider.
-  savePath := absSavePath
 
   // Hedef dizinin (alt klasörün) var olduğundan emin olun veya os.MkdirAll kullanın
   dir := filepath.Dir(savePath)

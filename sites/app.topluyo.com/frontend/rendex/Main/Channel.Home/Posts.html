@@ -5,12 +5,12 @@
     <div single muted>{{ $_.channel.description }}</div>
   </div>
   <div flex-cx gap>
-    <div down
+    <div down role="button" tabindex="0" aria-label="Embed kodunu kopyala"
       onclick="
         Copier('https://embed.topluyo.com/mini/?group_id={{ $_.channel.group_id }}&channel_id={{ $_.channel.id }}');
         this.setAttribute('tooltip-bottom',Lang('copied'))
       ">
-      <div icon-button documenter-icon='share'></div>  
+      <div icon-button aria-label="Paylaş"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg></div>
     </div>
       <!--
         <label style="cursor:pointer;" muted for="post-autoplay">{{ Lang('autoplay') }}</label>
@@ -35,9 +35,7 @@
     <div class="post" $del="{{$_1}}{{$_.id}}" user-nick="{{$_.nick}}" post-id="{{$_.id}}" style="order:{{$_.id}};">
       <div flex-x center gap posts-user-view style="margin-top:1em">
         <img src="{{$_.image}}" icon style="font-size:1.5em;border-radius:100%;">
-        <b style="opacity:.8;font-weight:bold;cursor:pointer;" underline onclick="
-          App.Menu.ShowUserCard(this, $Group.$member[{{$_.user_id}}]);
-        ">{{$_.nick}}</b>
+        <b style="opacity:.8;font-weight:bold;">{{$_.nick}}</b>
         <div tp-badge="{{$_.badges}}"></div>
         <b style="opacity:.5;font-size:.8em;" time-diff="{{$_.created_at}}"> {{  TimeDiff($_.created_at)  }} </b>
         <!-- – -->
@@ -72,19 +70,19 @@
 <div flex-x gap padding style="position:relative;">
   <div post-mention-helper></div>
   <div post-reply-preview flex-x center gap $visible="#post-reply.id" visible="false">
-    <div documenter-icon="share" style="transform:scaleX(-1);"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg>
     <b $on="#post-reply.nick" $call="this.textContent = $Base.get('#post-reply.nick') || ''">•••</b>
     <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;" $on="#post-reply.text" $call="this.textContent = $Base.get('#post-reply.text') || ''"></span>
     <space></space>
-    <div icon-button down documenter-icon="close" onclick="$Base.set('#post-reply',null)"></div>
+    <div icon-button down aria-label="Kapat" onclick="$Base.set('#post-reply',null)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>
   </div>
-  <textarea id="post-send-text-area" space 
+  <textarea id="post-send-text-area" space aria-label="Mesaj yaz"
       oninput="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');"
       onkeyup="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
-  <textarea id="hidden-post-send-text-area" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
-  <img ui="textarea-inside-image-selector" over hover id="post-image-selector" image-selector="posts,1080,100" favicon down src="">
-  <input id="post-send-image-input" style="display:none" type="text" name="image" value="">
-  <button id="post-send-button" button-channel-id="{{$_.channel.id}}" down documenter-icon="send-message" onclick="$Rendex['Posts'].send({{$_.channel.id}}, this.parent.prev,this.prev.children[1],this)"></button>
+  <textarea id="hidden-post-send-text-area" aria-hidden="true" aria-label="Mesaj önizleme" tabindex="-1" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
+  <img ui="textarea-inside-image-selector" over hover id="post-image-selector" image-selector="posts,1080,100" favicon down src="" alt="">
+  <input id="post-send-image-input" aria-hidden="true" aria-label="Gönderi görseli" style="display:none" type="text" name="image" value="">
+  <button id="post-send-button" button-channel-id="{{$_.channel.id}}" down aria-label="Gönder" onclick="$Rendex['Posts'].send({{$_.channel.id}}, this.parent.prev,this.prev.children[1],this)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send-horizontal"/></svg></button>
 </div>
 @else
 <div muted style="text-align:center;border-top:1px solid #8884;padding: .5em;">
@@ -308,7 +306,7 @@
 
 
 <rendex Post_Edit_Button>
-  <div documenter-icon='more' down over position-absolute onclick="
+  <div down over position-absolute aria-label="Daha fazla" onclick="
     App.PostMenu.Open(this, this.getAttribute('target-post'));
   " style="position:absolute;right:0;top:0;"></div>
 </rendex>
@@ -485,7 +483,7 @@
       </div>
 
       <div class="context-menu-item" menu-rendex="Post.Menu.Reactions" onclick="App.Menu.Toggle(this)">
-        <div documenter-icon="socials"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-smile-plus"/></svg>
         {{ Lang('add reaction') }}
         <space></space>
         <span menu-arrow>›</span>
@@ -498,17 +496,17 @@
         title:Lang('edit post'),
         text:$Rendex['Post_Edit']( $Base.get($Base.get('#post')) ),
       });Components.Book.hide();">
-        <div documenter-icon="edit"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>
         {{ Lang('edit post') }}
       </div>
 
       <div class="context-menu-item" onclick="App.PostReply.Set($Base.get($Base.get('#post')));Components.Book.hide();">
-        <div documenter-icon="share" style="transform:scaleX(-1);"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg>
         {{ Lang('reply') }}
       </div>
 
       <div class="context-menu-item" onclick="Copier($Rendex['Posts'].DecodeHTML($Base.get($Base.get('#post')).text));Components.Book.hide();documenter.alert.success(Lang('copied'))">
-        <div documenter-icon="copy"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
         {{ Lang('copy post') }}
       </div>
 
@@ -517,12 +515,12 @@
         text:$Rendex['Post_Info']( $Base.get($Base.get('#post')) ),
         button:false
       });Components.Book.hide();">
-        <div documenter-icon="info"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-info"/></svg>
         {{ Lang('info post') }}
       </div>
 
       <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">
-        <div documenter-icon="build"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-wrench"/></svg>
         {{ Lang('apps') }}
         <space></space>
         <span menu-arrow>›</span>
@@ -530,17 +528,17 @@
       <div class="context-menu-submenu" hidden></div>
 
       <div class="context-menu-item" onclick="App.PostMenu.CopyLink()">
-        <div documenter-icon="share"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg>
         {{ Lang('copy message link') }}
       </div>
 
       <div class="context-menu-item" onclick="App.PostMenu.Share()">
-        <div documenter-icon="share"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg>
         {{ Lang('share link') }}
       </div>
 
       <div $visible="#post_is_other" class="context-menu-item" style="color:#D22" onclick="App.PostMenu.Report();Components.Book.hide();">
-        <div documenter-icon="dangerous"></div>
+        <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-flag"/></svg>
         {{ Lang('report message') }}
       </div>
 
@@ -551,12 +549,12 @@
         api:'/!api/post/del',
         data:{post_id: $Base.get($Base.get('#post')).id }
       });Components.Book.hide();">
-        <div documenter-icon="delete"></div>
+        <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>
         {{ Lang('delete post') }}
       </div>
 
       <div class="context-menu-item" onclick="Copier(String(App.PostMenu.Current().id));documenter.alert(Lang('copied'))">
-        <div documenter-icon="copy"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
         {{ Lang('copy message id') }}
       </div>
     </div>
@@ -737,3 +735,43 @@
     <div style="user-select: text;padding: 1em;background: #8881;border-radius: 1em;margin-top: 1em;cursor: text;">{{MARKTOP(MARKTOP.unescapeHtml($_.text))}}</div>
   </div>
 </rendex>
+
+<css>
+  /* Stitch tasarim sistemi: gonderi ve yazma alani */
+  .post{
+    padding: var(--gutter-sm, 8px) var(--gutter-lg, 16px);
+    border-radius: var(--radius-md, 12px);
+    transition: background var(--dur-state, 120ms) var(--ease, ease);
+  }
+  .post:hover{ background: var(--surface-1, #1A1815); }
+  .post [posts-user-view]{ margin-top: .4em !important; gap: var(--gutter-md, 12px); }
+  .post [posts-user-view] img[icon]{
+    width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+    background: var(--surface-3, #2A2621);
+  }
+  .post [posts-user-view] > b:first-of-type{ font-size: var(--text-title-md, 16px); opacity: 1; }
+  .post [post-text]{ font-size: var(--text-body-md, 14px); line-height: 1.5; padding: 2px 0; }
+  .post [post-reply-line]{
+    border-left: 2px solid var(--primary);
+    background: var(--surface-2, #211E1A);
+    border-radius: var(--radius-xs, 4px);
+    padding: 2px 8px;
+  }
+  [post-reactions]{ display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+  [post-reactions] > *{
+    border-radius: var(--radius-pill, 999px) !important;
+    background: var(--surface-2, #211E1A);
+    border: 1px solid var(--border-strong, #413D36);
+    padding: 1px 10px;
+    font-size: var(--text-label-sm, 12px);
+  }
+  #post-send-text-area{
+    background: var(--surface-2, #211E1A) !important;
+    border: 1px solid var(--border-strong, #413D36) !important;
+  }
+  #post-send-text-area:focus{ border-color: var(--primary) !important; }
+  #post-send-button{
+    background: var(--primary);
+    color: var(--ink, #131210);
+  }
+</css>

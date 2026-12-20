@@ -149,8 +149,7 @@ Apps.create.youtube = function(url) {
 
         // youtube.com linkleri
         if (
-            parsedUrl.hostname === "youtube.com" ||
-            parsedUrl.hostname.endsWith(".youtube.com")
+            parsedUrl.hostname.includes("youtube.com")
         ) {
             videoId = parsedUrl.searchParams.get("v");
 
@@ -164,7 +163,7 @@ Apps.create.youtube = function(url) {
             }
         }
 
-        if (!videoId || !/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) return null;
+        if (!videoId) return null;
 
         return `https://www.youtube.com/embed/${videoId}`;
     } catch (e) {

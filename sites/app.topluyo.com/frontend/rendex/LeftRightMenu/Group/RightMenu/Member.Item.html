@@ -8,8 +8,7 @@ $> $$PATH = $_1
   $nick="=member.{{$_.id}}.name" nick="{{$_.nick}}"
 >
   <img menu-icon $src="=member.{{$_.id}}.image" src="{{ $_.image }}" style="border-radius:1em;" />
-  <div menu-link flex-x center gap
-    onclick="App.Menu.ShowUserCard(this, $Base.get('{{$$GROUP}}.$member.{{$_.id}}'))">
+  <div menu-link flex-x center gap>
     <div $html="=member.{{$_.id}}.name">{{ $_.name }}</div>
     <div tp-badge="{{$_.badges}}"></div>
   </div>

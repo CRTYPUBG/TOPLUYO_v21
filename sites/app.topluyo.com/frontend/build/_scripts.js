@@ -55,10 +55,6 @@ $Base.get = function(data,def=null){
 }
 
 
-$Base._isSafeKeys = function(keys){
-  return keys.every(k => k !== "__proto__" && k !== "constructor" && k !== "prototype")
-}
-
 $Base.list = function(path) {
   const keys = path.split(".").filter(e => e.trim() !== "");
   
@@ -107,7 +103,6 @@ $Base.define = function(data){
     
     let keys = data.split(".").filter(e=>e.trim()!="");
     data = keys.join(".")
-    if(!$Base._isSafeKeys(keys)) return
     let _v = $Data
     for(let i =0 ; i<keys.length-1; i++){
       if(_v[keys[i]] == null) _v[keys[i]] = {}
@@ -164,7 +159,6 @@ $Base.match = function (code, pattern = "groups._.$crew._") {
   const paramNames = [];
 
   let regexStr = pattern
-    .replace(/\\/g, "\\\\")                // backslash escape (must be first)
     .replace(/\./g, "\\.")                // dot escape
     .replace(/\$/g, "\\$")                // $ escape
     .replace(/\*/g, "(.*)")               // * -> greedy capture
@@ -198,7 +192,6 @@ $Base.set = function(data,value,skip=false){
   let is_temp = data[0]=="#" || data[0]=="="
   let keys = data.split(".").filter(e=>e.trim()!="");
   data = keys.join(".")
-  if(!$Base._isSafeKeys(keys)) return
 
   let oldValue = $Base.get(data)
 
@@ -276,7 +269,10 @@ $Base.set = function(data,value,skip=false){
     }else if(e.attr=="rendex" || e.attr=="id" || e.attr=="parameter" || e.attr=="add" || e.attr=="del" || e.attr=="set"){
 
     }else{
-      e.el.setAttribute(e.attr,$Base.get(e.val))
+      // Deger yoksa ozniteligi yazma: img[src] gibi yerlerde yedek deger korunsun
+      let deger = $Base.get(e.val)
+      if(deger == null) return
+      e.el.setAttribute(e.attr,deger)
     }    
   })
 
@@ -312,11 +308,10 @@ $Base.set = function(data,value,skip=false){
 $Base.remove = function(data,skip=false){
   let keys = data.split(".").filter(e=>e.trim()!="");
   data = keys.join(".")
-  if(!$Base._isSafeKeys(keys)) return
 
   let oldValue = $Base.get(data)
 
-  if(!skip && $Base._isSafeKeys(keys)){
+  if(!skip){
     let _v = $Data
     for(let i =0 ; i<keys.length-1; i++){
       if(_v==null) break
@@ -1355,10 +1350,10 @@ Components.DefaultAvatars = [
   "<circle cx='50' cy='50' r='50' fill='#4fd18b'/><circle cx='36' cy='40' r='6' fill='#0f2b1d'/><circle cx='64' cy='40' r='6' fill='#0f2b1d'/><ellipse cx='50' cy='64' rx='13' ry='10' fill='#0f2b1d'/><ellipse cx='50' cy='61' rx='8' ry='4' fill='#e06a7a'/>",
   "<circle cx='50' cy='50' r='50' fill='#5a9fe0'/><circle cx='36' cy='42' r='6' fill='#0d2035'/><circle cx='64' cy='42' r='6' fill='#0d2035'/><path d='M38 64 h24' stroke='#0d2035' stroke-width='6' stroke-linecap='round'/>",
   "<circle cx='50' cy='50' r='50' fill='#b48ce0'/><circle cx='36' cy='42' r='6' fill='#251333'/><circle cx='64' cy='42' r='6' fill='#251333'/><circle cx='28' cy='56' r='5' fill='#e0708d' opacity='.8'/><circle cx='72' cy='56' r='5' fill='#e0708d' opacity='.8'/><path d='M36 60 Q50 76 64 60' stroke='#251333' stroke-width='6' fill='none' stroke-linecap='round'/>"
-].map(inner => "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" + inner + "</svg>"))
+].map(inner => "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" + inner + "</svg>").replace(/'/g, "%27"))
 
 Components.DefaultAvatar = function(id, image){
-  if(image) return image
+  if(image) return Components.CdnUrl ? Components.CdnUrl(image, {w:160,h:160,q:80}) : image
   let n = 0
   if(typeof id == "number"){ n = id }
   else {
@@ -2052,7 +2047,7 @@ Baser.match = function (code, pattern = "*") {
   pattern = pattern.replace(/\//g, ".");
 
   const paramNames = [];
-  const regex = new RegExp("^" + pattern.replace(/\\/g, "\\\\").replace(/\./g, "\\.").replace(/\$/g, "\\$").replace(/\*/g, "(.*)")
+  const regex = new RegExp("^" + pattern.replace(/\./g, "\\.").replace(/\$/g, "\\$").replace(/\*/g, "(.*)")
     .replace(/:([a-zA-Z0-9_]+)/g, (_, name) => {
       paramNames.push(name);
       return "([^\\.]+?)";
@@ -2549,7 +2544,7 @@ function order(arr,key="order"){
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Standart.js
 function base(...url) {
-  const topluyoServer = location.hostname === "topluyo.com" || location.hostname.endsWith(".topluyo.com")
+  const topluyoServer = location.host.endsWith("topluyo.com")
   let urlStr = url.join("");  
   urlStr = trimSpecial(urlStr, "/");
   const domainName = location.host; 
@@ -3295,6 +3290,44 @@ Components.Icons = function(){
     return `<div flex-cy><div documenter-icon='${i}'></div> <div mute>${i}</div></div>`
   }).join("")+"</div>" })
 }
+// ---- Yeni ikon seti eslemesi ----
+// Kalan eski ikon adlari lucide sprite ikonlarina baglanir (marka ikonlari haric).
+;(function(){
+  var esleme = {
+    "double_arrow_down": "chevron-down",
+    "more": "ellipsis",
+    "check": "check",
+    "times": "x",
+    "edit": "pencil",
+    "favorite": "star",
+    "email": "mail",
+    "user": "user-round",
+    "search": "search",
+    "close": "x",
+    "copy": "copy",
+    "waiting": "hourglass",
+    "plus": "plus",
+    "person-cancel": "user-x",
+    "star": "star",
+    "help": "circle-help",
+    "qr": "qr-code",
+    "delete": "trash-2",
+    "verify": "badge-check",
+    "send-message": "send-horizontal",
+    "send": "send-horizontal",
+    "call": "phone",
+    "person-add": "user-plus",
+    "profile": "user-round",
+    "power": "power",
+    "play": "play",
+    "minimize": "minus",
+    "logout": "log-out",
+    "remove": "trash-2"
+  }
+  for (var ad in esleme) {
+    documenter.icons[ad] = '<svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-' + esleme[ad] + '"/></svg>'
+  }
+})()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/!/Tooltip/Tooltip.js
 function Tooltip(text,element){
@@ -3458,9 +3491,46 @@ documenter.on("ready", function() {
 
   watchAllImageSrcChanges(document.body, ({ img, oldSrc, newSrc }) => {
     let src = newSrc
-    if( src && src.startsWith("CDN::/")){
-      img.setAttribute("src", MARKTOP.fixurl(src.replace("CDN::/",CDN_END_POINT+"/")))
+    if(!src) return
+
+    // lazysizes'in yukledigi adresi tekrar isleme sokma
+    if(img.dataset.lazySrc && src === img.dataset.lazySrc) return
+    if(img.dataset.lazySrc){
+      // Uygulama gorseli sonradan degistirdi; eski lazy kaydini temizle
+      delete img.dataset.lazySrc
+      img.removeAttribute("data-src")
+      img.classList.remove("lazyload")
     }
+
+    let optimized = src
+    if(src.startsWith("CDN::/")){
+      optimized = Components.CdnUrl ? Components.CdnUrl(src) : src.replace("CDN::/",CDN_END_POINT+"/")
+    } else if(typeof Components !== "undefined" && Components.ImageKitURL){
+      optimized = Components.ImageKitURL(src)
+    }
+
+    let finalSrc = src
+    if(optimized && optimized !== src){
+      let safe = MARKTOP.fixurl(optimized)
+      if(!safe) return
+      finalSrc = safe
+    }
+
+    // Gorsel ekranin epey disindaysa gercek yuklemeyi lazysizes'e birak.
+    // Gorunur alandakiler eskisi gibi hemen yuklenir.
+    if(typeof lazySizes === "object" && /^https?:\/\//.test(finalSrc)){
+      let rect = img.getBoundingClientRect()
+      let near = rect.bottom > -400 && rect.top < (window.innerHeight || 800) + 400
+      if(!near){
+        img.dataset.lazySrc = finalSrc
+        img.setAttribute("data-src", finalSrc)
+        img.classList.add("lazyload")
+        img.removeAttribute("src")
+        return
+      }
+    }
+
+    if(finalSrc !== src) img.setAttribute("src", finalSrc)
   });
 })
 
@@ -3471,49 +3541,74 @@ documenter.when("img[image-selector][src='']",function(){
 })
 
 documenter.on("click","[image-selector]",function(){
-  let type = this.attr("image-selector")
+  let el = this
+  let type = el.attr("image-selector")
   let size = type.split(",")[1]
   let max = type.split(",")[2]
   type = type.split(",")[0]
-  documenter.readImage().then(src=>{
-    this.parent.classList.add("loading")
 
-    // Banner: 17:6 oranina otomatik kirp (1360x480)
-    let resized = (type == "banner")
-      ? Components.Image.cropToRatio(src, 1360, 480, max)
-      : Components.Image.resizeBase64Image(src, size)
-
-    resized.then(e=>{
-      
-      if( e.length/1024 > max ){
-        this.parent.classList.remove("loading")
-        return documenter.alert.error(Lang("file size great than $0kb",max))
-      }
-      //this.src = e
-      Components.Image.fetch({group_id:Route.group_id,type:type}, Components.Image.base64ToBlob(e) ).then(e=>{
-        this.parent.classList.remove("loading")
-        if(e.status=="success"){
-          this.next.value = e.data
-          this.src  = e.data
-        }else{
-          documenter.alert.error(Lang(e.message))
-        }
-      })
-    }).catch(error=>{
-      this.parent.classList.remove("loading")
-      if(error && error.message == "min-size"){
-        documenter.alert.error("Afiş için en az 680×240 piksel görsel seç")
+  function upload(base64){
+    if( base64.length/1024 > max ){
+      el.parent.classList.remove("loading")
+      return documenter.alert.error(Lang("file size great than $0kb",max))
+    }
+    //this.src = e
+    Components.Image.fetch({group_id:Route.group_id,type:type}, Components.Image.base64ToBlob(base64) ).then(e=>{
+      el.parent.classList.remove("loading")
+      if(e.status=="success"){
+        el.next.value = e.data
+        let preview = (type == "banner")
+          ? Components.CdnUrl(e.data, {w:960,h:339,q:80})
+          : Components.CdnUrl(e.data, {w:parseInt(size, 10) || 128,h:parseInt(size, 10) || 128,q:80})
+        el.src  = preview
+      }else{
+        documenter.alert.error(Lang(e.message))
       }
     })
+  }
+
+  documenter.readImage().then(src=>{
+    el.parent.classList.add("loading")
+
+    if(type == "banner"){
+      // Banner: 17:6 oranina getir; oran uymuyorsa kullanici onayi ile kirp
+      Components.Image.bannerCrop(src, 1360, 480, max).then(result=>{
+        el.parent.classList.remove("loading")
+        if(result.correct){
+          upload(result.data)
+        }else{
+          Components.Question({
+            title: "Afişi kırp",
+            text: '<div flex-y gap style="max-width:26em;"><img src="'+result.data+'" style="width:100%;border-radius:.5em;"/><div muted style="font-size:.85em;">Yüklediğin görsel 17:6 oranına uymuyor. Onaylarsan kırpılıp 1360×480 olarak yüklenecek.</div></div>',
+            button: "Onayla"
+          }, function(){
+            Components.Question.hide()
+            el.parent.classList.add("loading")
+            upload(result.data)
+          })
+        }
+      }).catch(error=>{
+        el.parent.classList.remove("loading")
+        if(error && error.message == "min-size"){
+          documenter.alert.error("Afiş için en az 680×240 piksel görsel seç")
+        }
+      })
+    }else{
+      Components.Image.resizeBase64Image(src,size).then(e=>{
+        el.parent.classList.remove("loading")
+        upload(e)
+      })
+    }
   })
 })
 
 
 Components.Image = {}
 
-// Goruntuyu hedef orana gore ortalayarak kirpar (banner: 17:6 -> 1360x480)
+// Banner gorselini 17:6 oranina getirir (1360x480).
+// Oran zaten uygunsa correct=true doner (dogrudan yuklenebilir).
 // maxKb verilirse kaliteyi otomatik dusurerek limitin altina inmeye calisir.
-Components.Image.cropToRatio = function(base64, targetWidth, targetHeight, maxKb) {
+Components.Image.bannerCrop = function(base64, targetWidth, targetHeight, maxKb) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
@@ -3522,6 +3617,9 @@ Components.Image.cropToRatio = function(base64, targetWidth, targetHeight, maxKb
         return;
       }
       const ratio = targetWidth / targetHeight;
+      const imgRatio = img.width / img.height;
+      const correct = Math.abs(imgRatio - ratio) / ratio < 0.02;
+
       let sw = img.width;
       let sh = img.height;
       if (sw / sh > ratio) {
@@ -3535,15 +3633,14 @@ Components.Image.cropToRatio = function(base64, targetWidth, targetHeight, maxKb
       const canvas = document.createElement("canvas");
       canvas.width = targetWidth;
       canvas.height = targetHeight;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+      canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
 
       const qualities = [0.85, 0.7, 0.55, 0.4];
       let out = canvas.toDataURL("image/webp", qualities[0]);
       for (let i = 1; maxKb && out.length / 1024 > maxKb && i < qualities.length; i++) {
         out = canvas.toDataURL("image/webp", qualities[i]);
       }
-      resolve(out);
+      resolve({ data: out, correct: correct });
     };
     img.onerror = reject;
     img.src = base64;
@@ -3616,6 +3713,10 @@ Components.Image.fetch = function(data,blob) {
 
 }).bind($Rendex['ImageUserText'])()
 
+;// /web/sites/app.topluyo.com/frontend/rendex/!Libs/lazysizes.min.js
+/*! lazysizes - v5.3.2 */
+
+!function(e){var t=function(u,D,f){"use strict";var k,H;if(function(){var e;var t={lazyClass:"lazyload",loadedClass:"lazyloaded",loadingClass:"lazyloading",preloadClass:"lazypreload",errorClass:"lazyerror",autosizesClass:"lazyautosizes",fastLoadedClass:"ls-is-cached",iframeLoadMode:0,srcAttr:"data-src",srcsetAttr:"data-srcset",sizesAttr:"data-sizes",minSize:40,customMedia:{},init:true,expFactor:1.5,hFac:.8,loadMode:2,loadHidden:true,ricTimeout:0,throttleDelay:125};H=u.lazySizesConfig||u.lazysizesConfig||{};for(e in t){if(!(e in H)){H[e]=t[e]}}}(),!D||!D.getElementsByClassName){return{init:function(){},cfg:H,noSupport:true}}var O=D.documentElement,i=u.HTMLPictureElement,P="addEventListener",$="getAttribute",q=u[P].bind(u),I=u.setTimeout,U=u.requestAnimationFrame||I,o=u.requestIdleCallback,j=/^picture$/i,r=["load","error","lazyincluded","_lazyloaded"],a={},G=Array.prototype.forEach,J=function(e,t){if(!a[t]){a[t]=new RegExp("(\\s|^)"+t+"(\\s|$)")}return a[t].test(e[$]("class")||"")&&a[t]},K=function(e,t){if(!J(e,t)){e.setAttribute("class",(e[$]("class")||"").trim()+" "+t)}},Q=function(e,t){var a;if(a=J(e,t)){e.setAttribute("class",(e[$]("class")||"").replace(a," "))}},V=function(t,a,e){var i=e?P:"removeEventListener";if(e){V(t,a)}r.forEach(function(e){t[i](e,a)})},X=function(e,t,a,i,r){var n=D.createEvent("Event");if(!a){a={}}a.instance=k;n.initEvent(t,!i,!r);n.detail=a;e.dispatchEvent(n);return n},Y=function(e,t){var a;if(!i&&(a=u.picturefill||H.pf)){if(t&&t.src&&!e[$]("srcset")){e.setAttribute("srcset",t.src)}a({reevaluate:true,elements:[e]})}else if(t&&t.src){e.src=t.src}},Z=function(e,t){return(getComputedStyle(e,null)||{})[t]},s=function(e,t,a){a=a||e.offsetWidth;while(a<H.minSize&&t&&!e._lazysizesWidth){a=t.offsetWidth;t=t.parentNode}return a},ee=function(){var a,i;var t=[];var r=[];var n=t;var s=function(){var e=n;n=t.length?r:t;a=true;i=false;while(e.length){e.shift()()}a=false};var e=function(e,t){if(a&&!t){e.apply(this,arguments)}else{n.push(e);if(!i){i=true;(D.hidden?I:U)(s)}}};e._lsFlush=s;return e}(),te=function(a,e){return e?function(){ee(a)}:function(){var e=this;var t=arguments;ee(function(){a.apply(e,t)})}},ae=function(e){var a;var i=0;var r=H.throttleDelay;var n=H.ricTimeout;var t=function(){a=false;i=f.now();e()};var s=o&&n>49?function(){o(t,{timeout:n});if(n!==H.ricTimeout){n=H.ricTimeout}}:te(function(){I(t)},true);return function(e){var t;if(e=e===true){n=33}if(a){return}a=true;t=r-(f.now()-i);if(t<0){t=0}if(e||t<9){s()}else{I(s,t)}}},ie=function(e){var t,a;var i=99;var r=function(){t=null;e()};var n=function(){var e=f.now()-a;if(e<i){I(n,i-e)}else{(o||r)(r)}};return function(){a=f.now();if(!t){t=I(n,i)}}},e=function(){var v,m,c,h,e;var y,z,g,p,C,b,A;var n=/^img$/i;var d=/^iframe$/i;var E="onscroll"in u&&!/(gle|ing)bot/.test(navigator.userAgent);var _=0;var w=0;var M=0;var N=-1;var L=function(e){M--;if(!e||M<0||!e.target){M=0}};var x=function(e){if(A==null){A=Z(D.body,"visibility")=="hidden"}return A||!(Z(e.parentNode,"visibility")=="hidden"&&Z(e,"visibility")=="hidden")};var W=function(e,t){var a;var i=e;var r=x(e);g-=t;b+=t;p-=t;C+=t;while(r&&(i=i.offsetParent)&&i!=D.body&&i!=O){r=(Z(i,"opacity")||1)>0;if(r&&Z(i,"overflow")!="visible"){a=i.getBoundingClientRect();r=C>a.left&&p<a.right&&b>a.top-1&&g<a.bottom+1}}return r};var t=function(){var e,t,a,i,r,n,s,o,l,u,f,c;var d=k.elements;if((h=H.loadMode)&&M<8&&(e=d.length)){t=0;N++;for(;t<e;t++){if(!d[t]||d[t]._lazyRace){continue}if(!E||k.prematureUnveil&&k.prematureUnveil(d[t])){R(d[t]);continue}if(!(o=d[t][$]("data-expand"))||!(n=o*1)){n=w}if(!u){u=!H.expand||H.expand<1?O.clientHeight>500&&O.clientWidth>500?500:370:H.expand;k._defEx=u;f=u*H.expFactor;c=H.hFac;A=null;if(w<f&&M<1&&N>2&&h>2&&!D.hidden){w=f;N=0}else if(h>1&&N>1&&M<6){w=u}else{w=_}}if(l!==n){y=innerWidth+n*c;z=innerHeight+n;s=n*-1;l=n}a=d[t].getBoundingClientRect();if((b=a.bottom)>=s&&(g=a.top)<=z&&(C=a.right)>=s*c&&(p=a.left)<=y&&(b||C||p||g)&&(H.loadHidden||x(d[t]))&&(m&&M<3&&!o&&(h<3||N<4)||W(d[t],n))){R(d[t]);r=true;if(M>9){break}}else if(!r&&m&&!i&&M<4&&N<4&&h>2&&(v[0]||H.preloadAfterLoad)&&(v[0]||!o&&(b||C||p||g||d[t][$](H.sizesAttr)!="auto"))){i=v[0]||d[t]}}if(i&&!r){R(i)}}};var a=ae(t);var S=function(e){var t=e.target;if(t._lazyCache){delete t._lazyCache;return}L(e);K(t,H.loadedClass);Q(t,H.loadingClass);V(t,B);X(t,"lazyloaded")};var i=te(S);var B=function(e){i({target:e.target})};var T=function(e,t){var a=e.getAttribute("data-load-mode")||H.iframeLoadMode;if(a==0){e.contentWindow.location.replace(t)}else if(a==1){e.src=t}};var F=function(e){var t;var a=e[$](H.srcsetAttr);if(t=H.customMedia[e[$]("data-media")||e[$]("media")]){e.setAttribute("media",t)}if(a){e.setAttribute("srcset",a)}};var s=te(function(t,e,a,i,r){var n,s,o,l,u,f;if(!(u=X(t,"lazybeforeunveil",e)).defaultPrevented){if(i){if(a){K(t,H.autosizesClass)}else{t.setAttribute("sizes",i)}}s=t[$](H.srcsetAttr);n=t[$](H.srcAttr);if(r){o=t.parentNode;l=o&&j.test(o.nodeName||"")}f=e.firesLoad||"src"in t&&(s||n||l);u={target:t};K(t,H.loadingClass);if(f){clearTimeout(c);c=I(L,2500);V(t,B,true)}if(l){G.call(o.getElementsByTagName("source"),F)}if(s){t.setAttribute("srcset",s)}else if(n&&!l){if(d.test(t.nodeName)){T(t,n)}else{t.src=n}}if(r&&(s||l)){Y(t,{src:n})}}if(t._lazyRace){delete t._lazyRace}Q(t,H.lazyClass);ee(function(){var e=t.complete&&t.naturalWidth>1;if(!f||e){if(e){K(t,H.fastLoadedClass)}S(u);t._lazyCache=true;I(function(){if("_lazyCache"in t){delete t._lazyCache}},9)}if(t.loading=="lazy"){M--}},true)});var R=function(e){if(e._lazyRace){return}var t;var a=n.test(e.nodeName);var i=a&&(e[$](H.sizesAttr)||e[$]("sizes"));var r=i=="auto";if((r||!m)&&a&&(e[$]("src")||e.srcset)&&!e.complete&&!J(e,H.errorClass)&&J(e,H.lazyClass)){return}t=X(e,"lazyunveilread").detail;if(r){re.updateElem(e,true,e.offsetWidth)}e._lazyRace=true;M++;s(e,t,r,i,a)};var r=ie(function(){H.loadMode=3;a()});var o=function(){if(H.loadMode==3){H.loadMode=2}r()};var l=function(){if(m){return}if(f.now()-e<999){I(l,999);return}m=true;H.loadMode=3;a();q("scroll",o,true)};return{_:function(){e=f.now();k.elements=D.getElementsByClassName(H.lazyClass);v=D.getElementsByClassName(H.lazyClass+" "+H.preloadClass);q("scroll",a,true);q("resize",a,true);q("pageshow",function(e){if(e.persisted){var t=D.querySelectorAll("."+H.loadingClass);if(t.length&&t.forEach){U(function(){t.forEach(function(e){if(e.complete){R(e)}})})}}});if(u.MutationObserver){new MutationObserver(a).observe(O,{childList:true,subtree:true,attributes:true})}else{O[P]("DOMNodeInserted",a,true);O[P]("DOMAttrModified",a,true);setInterval(a,999)}q("hashchange",a,true);["focus","mouseover","click","load","transitionend","animationend"].forEach(function(e){D[P](e,a,true)});if(/d$|^c/.test(D.readyState)){l()}else{q("load",l);D[P]("DOMContentLoaded",a);I(l,2e4)}if(k.elements.length){t();ee._lsFlush()}else{a()}},checkElems:a,unveil:R,_aLSL:o}}(),re=function(){var a;var n=te(function(e,t,a,i){var r,n,s;e._lazysizesWidth=i;i+="px";e.setAttribute("sizes",i);if(j.test(t.nodeName||"")){r=t.getElementsByTagName("source");for(n=0,s=r.length;n<s;n++){r[n].setAttribute("sizes",i)}}if(!a.detail.dataAttr){Y(e,a.detail)}});var i=function(e,t,a){var i;var r=e.parentNode;if(r){a=s(e,r,a);i=X(e,"lazybeforesizes",{width:a,dataAttr:!!t});if(!i.defaultPrevented){a=i.detail.width;if(a&&a!==e._lazysizesWidth){n(e,r,i,a)}}}};var e=function(){var e;var t=a.length;if(t){e=0;for(;e<t;e++){i(a[e])}}};var t=ie(e);return{_:function(){a=D.getElementsByClassName(H.autosizesClass);q("resize",t)},checkElems:t,updateElem:i}}(),t=function(){if(!t.i&&D.getElementsByClassName){t.i=true;re._();e._()}};return I(function(){H.init&&t()}),k={cfg:H,autoSizer:re,loader:e,init:t,uP:Y,aC:K,rC:Q,hC:J,fire:X,gW:s,rAF:ee}}(e,e.document,Date);e.lazySizes=t,"object"==typeof module&&module.exports&&(module.exports=t)}("undefined"!=typeof window?window:{});
 ;// /web/sites/app.topluyo.com/frontend/rendex/!Libs/qr-creator.min.js
 /*
  jquery-qrcode v0.14.0 - https://larsjung.de/jquery-qrcode/ */
@@ -3716,6 +3817,14 @@ Components.Book.isDisconnected = function(nodeA, nodeB) {
 
 
 Components.Book.show = function(button,book,direction){
+  // Ayni tiklamada "kapat + yeniden ac" olmasin: az once kapanan menunun
+  // butonuna gelen tiklama yoksayilir
+  if(button && Components.Book.lastHide
+     && Components.Book.lastHide.button === button
+     && Date.now() - Components.Book.lastHide.time < 300){
+    Components.Book.lastHide = null
+    return
+  }
   Components.Book.book = book
   book.isBook = true
 
@@ -3805,6 +3914,7 @@ Components.Book.hide = function(){
   if(Components.Book.book){
     //Components.Book.book.remove()
     let button = Components.Book.book.button
+    Components.Book.lastHide = { button: button, time: Date.now() }
     if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
       button.setAttribute("aria-expanded","false")
     }
@@ -4561,6 +4671,8 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 
 
+
+
 }).bind($Rendex['Posts'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/User.Home/User.Home.html <script>
@@ -4644,6 +4756,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/Explore/Explore.Index.html <script>
  (function(){ let that=$Rendex['Explore.Index'];
+
 
 
 
@@ -4843,8 +4956,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     if(!$Base.get("#logined") && $("#landing-page")){
       Components.Landing.ShowMarketing()
     }
-  })
-}).bind($Rendex['Explore.Index'])()
+  })}).bind($Rendex['Explore.Index'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/toggle-next.js
 documenter.on("click","[toggle-next-button]",function(){
@@ -5050,20 +5162,10 @@ class BaseSearch extends HTMLElement {
 
     if(this.value){
       this.input.value = this.value.name
+      this.image.src = this.value.image || this.searchICON
     }else{
       this.input.value = ""
-    }
-    // Only allow http/https/blob/data or relative image URLs.
-    const rawImage = (this.value && this.value.image) || this.searchICON
-    try {
-      const imageUrl = new URL(rawImage, location.href)
-      if(["http:","https:","blob:","data:"].includes(imageUrl.protocol)){
-        this.image.src = imageUrl.href
-      }else{
-        this.image.src = this.searchICON
-      }
-    }catch(e){
-      this.image.src = this.searchICON
+      this.image.src = this.value.image || this.searchICON
     }
 
     if(this.onselected){
@@ -5386,8 +5488,7 @@ App.Image.BestTextColor = function(c) {
     return l > 0.55
         ? "#111"
         : "#fff";
-}
-}).bind($Rendex['GroupLeftMenu_Content'])()
+}}).bind($Rendex['GroupLeftMenu_Content'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html <script>
  (function(){ let that=$Rendex['ContextMenuCrew'];
@@ -5628,7 +5729,6 @@ documenter.on("ready",function(){
     Route.refresh()
     ContextMenu["#Refresh"]()
     $Rendex['Footer.Notification.Panel']["#Refresh"]()
-    $Rendex['Footer.Message.Panel']["#Refresh"]()
     Cookie.set("lang",Lang.lang)
   })}).bind($Rendex['LanguageSelector'])()
 
@@ -8616,8 +8716,12 @@ documenter.on("click",".topluyo-modal [topluyo-modal-confirm-button], [topluyo-f
   
   if(topluyo_form instanceof HTMLHtmlElement) documenter.alert.error("UI ERROR : Form Not Found")
   if(topluyo_form==null) return
-  
-  Button.loader( this, Route.api({'api':topluyo_form.attr("api"),'data':TopluyoForm(topluyo_form)}).then(e=>{
+
+  // api tanimli degilse istek atma (orn. baska bir modal'in onay butonu)
+  let topluyo_form_api = topluyo_form.attr("api")
+  if(!topluyo_form_api) return
+
+  Button.loader( this, Route.api({'api':topluyo_form_api,'data':TopluyoForm(topluyo_form)}).then(e=>{
     //Route.api({'api':'/!api/role/list','data':{}})
     
     if(e.status=="error"){
@@ -8698,8 +8802,7 @@ function slugify(str) {
       if(number>9) number = "9+";  
     }
     return number
-  }
-}).bind($Rendex['Badge'])()
+  }}).bind($Rendex['Badge'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Footer/Main.Footer.html <script>
  (function(){ let that=$Rendex['Main.Footer'];
@@ -9084,14 +9187,7 @@ $Base.on("all_notification_readed",function(){
 
 
 
-$Rendex['Footer.Message.Panel']["#Refresh"] = function(){
-  $('[view="Footer.Message.Panel"]')?.remove()
-  _=documenter.render($Rendex['Footer.Message.Panel']())
-  $Rendex['Footer.Message.Panel'].Panel = _
-}
-documenter.on("ready",function(){
-  $Rendex['Footer.Message.Panel']["#Refresh"]()
-})
+
 
 
 $Rendex['Footer.Message.Panel.Preview'].Update = function(){
@@ -9106,6 +9202,14 @@ documenter.when("[Footer-Message-Panel-Preview]",function(el){
 
 documenter.on("click","#button-message",function(){
   App.Message.Show()
+})
+
+// Ana DM girişi klavyeyle de açılabilsin (Enter / Space)
+documenter.on("keydown","#button-message",function(event){
+  if(event.key == "Enter" || event.key == " "){
+    event.preventDefault()
+    App.Message.Show()
+  }
 })
 
 
@@ -9131,22 +9235,10 @@ $Base.on("$messages,$messages.*",function(){
 
 //@ Old Messages
 $Rendex['Footer.Message.Panel.Preview'].Show = function(id){
-  if(typeof App != "undefined" && App.Message && App.Message.isOpen()){
-    return App.Message.Open(id)
-  }
-  $Base.define("messages.u"+id)
-  if($("#footer-messages-right-menu")) $("#footer-messages-right-menu").innerHTML = "<a href='/@"+$Base.get("$messages.u"+id+".user_nick")+"' soft-button muted flex-x center gap><img  style='width: 1.6em;border-radius: .5em;height: 1.6em;object-fit: cover;' src='"+$Base.get("$messages.u"+id+".user_image")+"'>" + $Base.get("$messages.u"+id+".user_nick")+"</a>"
-
-  Route.api({"api":"/!api/message/get","data":{"user_id":id},"setify":"messages.u"+id}).then(e=>{
-    $Base.define("messages.u"+id+".messages",[])
-    Components.Book.show( $("#button-message") ,$Rendex['Footer.Message.Panel'].Panel)
-    if(e.status=="success"){
-      $("[footer-message-panel-container]").innerHTML = $Rendex["Footer.Message.Panel.Messages"](e.data,id)
-    }
-    let remoteUSER = idfy(e.data.users)[id]
-    if($("#footer-messages-right-menu")) $("#footer-messages-right-menu").innerHTML = "<a href='/@"+remoteUSER.nick+"' soft-button muted flex-x center gap><img  style='width: 1.6em;border-radius: .5em;height: 1.6em;object-fit: cover;' src='"+remoteUSER.image+"'>" + remoteUSER.nick+"</a>"
-    $("[message-panel-text-input]").focus()
-  })
+  // Açılır pencere yerine ana DM sayfası açılır ve ilgili sohbet seçilir.
+  if(typeof App == "undefined" || !App.Message) return
+  if(!App.Message.isOpen()) App.Message.Show()
+  App.Message.Open(id)
 }
 
 $Base.on("messages._.messages._",function(source,params,oldValue,newValue){
@@ -9392,7 +9484,7 @@ App.Header.update = function(){
   }
 
   if($("#header-join-button")){
-    $("#header-join-button").innerHTML = Lang('join')
+    $("#header-join-button").innerHTML = Lang('join') + '<svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg>'
   }
   /*
   if($Base.get("user")==null){
@@ -9438,7 +9530,7 @@ function TOTPUrl(secretCode, accountName, issuer) {
 
 documenter.when("#install-2fa",function(){
   let code = this.getAttribute('code')
-  let url = TOTPUrl(code,$Base.get('user.email'),"topluyo.com")
+  let url = TOTPUrl(code,$Base.get('user.email'),"Engelsiz Meydan")
   let container = $("#install-2fa-image-container",this)
 
   QrCreator.render({
@@ -9501,21 +9593,9 @@ documenter.when("#install-2fa",function(){
 
 
 
-
-
-
-
-
-  window.Developer = {};
-  Developer.errors = [];
-  window.onerror = function(message, source, lineno, colno, error) {
-    Developer.errors.push({message,source,lineno,colno,error})
-  }
-
-
   let theme = document.createElement("style")
   theme.setAttribute('my_topluyo_theme','my_topluyo_theme')
-  theme.textContent = localStorage.getItem("my_topluyo_theme") || ""
+  theme.innerHTML = localStorage.getItem("my_topluyo_theme") || ""
   document.head.append(theme)
 
 
@@ -9760,8 +9840,7 @@ base.scanner = function(){
     }
   );
   return base._scanner
-} 
-}).bind($Rendex['Login_WithQR_Camera'])()
+} }).bind($Rendex['Login_WithQR_Camera'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuGroupProfile/ContextMenuGroupProfile.html <script>
  (function(){ let that=$Rendex['ContextMenuGroupProfile'];
@@ -9817,7 +9896,20 @@ base.scanner = function(){
 
 
 
-}).bind($Rendex['Form.Group'])()
+
+
+
+
+
+  Components.GroupPartner = {}
+  Components.GroupPartner.Apply = function(button){
+    Button.loader(button, Route.api({api: '/!api/group/partner/apply', data: { group_id: Route.group_id }}).then(e => {
+      documenter.alert.status(e)
+      if(e.status == 'success'){
+        $Base.set('groups.' + Route.group_id + '.partner_status', e.data)
+      }
+    }))
+  }}).bind($Rendex['Form.Group'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Post/Image.js
 window.addEventListener('message', function(event) {
@@ -9843,8 +9935,7 @@ documenter.on("ready",function(){
 
 
 
-    window.parent.postMessage(JSON.stringify({action:"update:turbo"}));
-}).bind($Rendex['Turbo.Iframe'])()
+    window.parent.postMessage(JSON.stringify({action:"update:turbo"}));}).bind($Rendex['Turbo.Iframe'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Turbo/Turbo.Send.html <script>
  (function(){ let that=$Rendex['Turbo.Send'];
@@ -10008,9 +10099,32 @@ Components.Turbo.Send = function(data){
 App.Menu = App.Menu || {}
 
 // CDN::/ ile saklanan gorsel adreslerini gercek CDN adresine cevirir
-Components.CdnUrl = function(src){
+// CDN::/ ile saklanan gorsel adreslerini gercek CDN adresine cevirir
+// ImageKit adreslerine optimize donusum parametreleri ekler (webp/avif + kalite + boyut).
+Components.ImageKitURL = function(src, options){
+  if(!src || typeof src !== 'string') return src || ''
+  let endpoint = (typeof IMAGEKIT_URL_ENDPOINT !== 'undefined' && IMAGEKIT_URL_ENDPOINT) ? String(IMAGEKIT_URL_ENDPOINT) : 'https://ik.imagekit.io/8je6i9yay'
+  endpoint = endpoint.replace(/\/+$/, '')
+  if(src.indexOf(endpoint + '/') !== 0) return src
+  if(/[?&]tr=/.test(src)) return src
+  options = options || {}
+  let width = parseInt(options.w, 10)
+  let height = parseInt(options.h, 10)
+  let quality = parseInt(options.q, 10)
+  let tr = []
+  if(width > 0) tr.push('w-' + width)
+  if(height > 0) tr.push('h-' + height)
+  if(width > 0 && height > 0) tr.push('c-maintain_ratio')
+  tr.push('q-' + (quality > 0 && quality <= 100 ? quality : 80))
+  tr.push('f-auto')
+  if(options.fo) tr.push(String(options.fo))
+  return src + (src.indexOf('?') === -1 ? '?' : '&') + 'tr=' + tr.join(',')
+}
+
+Components.CdnUrl = function(src, options){
   if(!src) return ''
-  return src.startsWith('CDN::/') ? CDN_END_POINT + '/' + src.slice(6) : src
+  let url = src.startsWith('CDN::/') ? CDN_END_POINT + '/' + src.slice(6) : src
+  return Components.ImageKitURL(url, options)
 }
 
 App.Menu.Target = null
@@ -10169,5 +10283,87 @@ documenter.on("ready", function(){
 
 
 
+
 }).bind($Rendex['User.Menu'])()
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/Hero/Hero.js
+(function () {
+  "use strict";
+
+  var INTERVAL_MS = 2000;
+
+  function initHero(root) {
+    var rotator = root.querySelector("[data-em-words]");
+    if (!rotator) return;
+
+    var words = (rotator.getAttribute("data-em-words") || "")
+      .split(",").map(function (w) { return w.trim(); }).filter(Boolean);
+    if (words.length < 2) return;
+
+    var first = rotator.querySelector(".em-hero__word");
+    var nodes = words.map(function (text, i) {
+      if (i === 0 && first) { first.textContent = text; return first; }
+      var el = document.createElement("span");
+      el.className = "em-hero__word";
+      el.textContent = text;
+      rotator.appendChild(el);
+      return el;
+    });
+
+    var reduce = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+
+    var current = 0;
+    var timer = null;
+
+    function show(next) {
+      nodes.forEach(function (el, i) {
+        el.classList.toggle("is-active", i === next);
+        el.classList.toggle("is-before", i !== next && next > i);
+      });
+      current = next;
+    }
+    function tick() { show((current + 1) % nodes.length); }
+    function start() { if (!timer) timer = setInterval(tick, INTERVAL_MS); }
+    function stop() { clearInterval(timer); timer = null; }
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop(); else start();
+    });
+    start();
+  }
+
+  function boot(root) {
+    root = root || document;
+    Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll("[data-em-hero]") : [], initHero);
+    if (root.matches && root.matches("[data-em-hero]")) initHero(root);
+  }
+  // Hero icerigi dinamik olarak eklendigi icin documenter.when kullanilir
+  if (typeof documenter != "undefined" && documenter.when) {
+    documenter.when("[data-em-hero]", function () {
+      if (this.getAttribute("data-em-hero-ready")) return;
+      this.setAttribute("data-em-hero-ready", "1");
+      initHero(this);
+    });
+  } else if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { boot(document) });
+  } else {
+    boot(document);
+  }
+})();
+
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/GroupsRail/GroupsRail.html <script>
+ (function(){ let that=$Rendex['GroupsRail'];
+
+
+  // $set ilk cizimi yalnizca veri degisince yapar; veri hazir geldiyse bir kez elle ciz
+  documenter.when('.group-list', function(){
+    const el = this
+    if (!el.innerHTML.trim()) {
+      el.innerHTML = $Rendex['MyGroupsList']($Base.get('mygroups'))
+    }
+  })
+}).bind($Rendex['GroupsRail'])()
 

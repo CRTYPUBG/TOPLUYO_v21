@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/md5"
@@ -20,6 +21,7 @@ import (
 	"hash/fnv"
 	"io"
 	"log"
+	"mime/multipart"
 	"net"
 	"net/http"
 	"net/mail"
@@ -32,13 +34,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"crypto/subtle"
 	"github.com/SherClockHolmes/webpush-go"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/pquerna/otp/totp"
-	"golang.org/x/crypto/bcrypt"
-	"golang.org/x/crypto/pbkdf2"
 	"golang.org/x/text/unicode/norm"
 )
 
@@ -472,6 +471,15 @@ func main() {
 			return
 		}
 		AnswerResponse(w, Route_Group_Online(r, request))
+	})
+	mux.HandleFunc("/!api/group/partner/apply", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Group_Partner_Apply(r, request))
 	})
 	mux.HandleFunc("/!api/group/popular", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1432,6 +1440,8 @@ func main() {
 				response[index] = Route_Group_List(r, req.Data)
 			} else if req.API == "/!api/group/online" {
 				response[index] = Route_Group_Online(r, req.Data)
+			} else if req.API == "/!api/group/partner/apply" {
+				response[index] = Route_Group_Partner_Apply(r, req.Data)
 			} else if req.API == "/!api/group/popular" {
 				response[index] = Route_Group_Popular(r, req.Data)
 			} else if req.API == "/!api/group/set" {
@@ -1965,7 +1975,7 @@ func Route_Badge_Add(r *http.Request, param map[string]interface{}) Response {
 		return Error(0, "please fill in the required information")
 	}
 
-	if strings.HasPrefix(image, "https://cdn.topluyo.com/") == false {
+	if !Is_Uploaded_Image_URL(image) {
 		return Error(0, "image not found")
 	}
 
@@ -2393,7 +2403,7 @@ func Route_Channel_Add(r *http.Request, param map[string]interface{}) Response {
 	}
 
 	log.Println(Image)
-	if Image != "" && strings.HasPrefix(Image, "https://cdn.topluyo.com/") == false {
+	if Image != "" && !Is_Uploaded_Image_URL(Image) {
 		return Error(0, "image not found")
 	}
 
@@ -2631,7 +2641,7 @@ func Route_Channel_Set(r *http.Request, param map[string]interface{}) Response {
 		return Error(nil, "channel nick must min 3 char")
 	}
 
-	if Image != "" && strings.HasPrefix(Image, "https://cdn.topluyo.com/") == false {
+	if Image != "" && !Is_Uploaded_Image_URL(Image) {
 		return Error(0, "image not found")
 	}
 
@@ -3047,7 +3057,7 @@ func Route_Crew_Add(r *http.Request, param map[string]interface{}) Response {
 	color := String(param, "color")
 	image := String(param, "image")
 
-	if image != "" && strings.HasPrefix(image, "https://cdn.topluyo.com/") == false {
+	if image != "" && !Is_Uploaded_Image_URL(image) {
 		return Error(0, "image not found")
 	}
 	id := Add_Crew(group_id, name, color, image, 9999999)
@@ -3219,7 +3229,7 @@ func Route_Crew_Set(r *http.Request, param map[string]interface{}) Response {
 	color := String(param, "color")
 	image := String(param, "image")
 
-	if image != "" && strings.HasPrefix(image, "https://cdn.topluyo.com/") == false {
+	if image != "" && !Is_Uploaded_Image_URL(image) {
 		return Error(0, "image not found")
 	}
 
@@ -3709,6 +3719,7 @@ type Struct_List_Group_From_User_ID struct {
 	EveryoneMember        int    `db:"everyone_member" json:"everyone_member"`
 	OwnerID               int    `db:"owner_id" json:"owner_id"`
 	DiscoverMe            int    `db:"discover_me" json:"discover_me"`
+	PartnerStatus         int    `db:"partner_status" json:"partner_status"`
 	SocialYoutube         string `db:"social_youtube" json:"social_youtube"`
 	SocialInstagram       string `db:"social_instagram" json:"social_instagram"`
 	SocialLinkedin        string `db:"social_linkedin" json:"social_linkedin"`
@@ -3738,7 +3749,7 @@ func List_Group_From_User_ID(user_id int) []Struct_List_Group_From_User_ID {
 	query := "SELECT  " +
 		"  `group`.`id`,  " +
 		"  `nick`, `name`, `description`, `color`, `image`, `background`, `home`, " +
-		"  `group`.`created_at`, `everyone_member`, `owner_id`, `discover_me`,  " +
+		"  `group`.`created_at`, `everyone_member`, `owner_id`, `discover_me`, `partner_status`,  " +
 		"  `social_youtube`, `social_instagram`, `social_linkedin`, `social_kick`, `social_tiktok`, `social_github`, `social_twitch`, `social_x`,`social_steam`, `bynogame_link`,  " +
 		"  `model`, `updated_at`, `show_kick_chat`, `abuse_filter`, `level`, `multiple_team_join`, `everyone_create_team`, `first_sort_teams`, `enable_ads`, `readonly_member_count`, `readonly_joinlist_count`, " +
 		"  `member`.`order` " +
@@ -3766,6 +3777,7 @@ func List_Group_From_User_ID(user_id int) []Struct_List_Group_From_User_ID {
 			&s.EveryoneMember,
 			&s.OwnerID,
 			&s.DiscoverMe,
+			&s.PartnerStatus,
 			&s.SocialYoutube,
 			&s.SocialInstagram,
 			&s.SocialLinkedin,
@@ -3963,6 +3975,7 @@ type Struct_Model_Group_From_ID struct {
 	EveryoneMember        int    `db:"everyone_member" json:"everyone_member"`
 	OwnerID               int    `db:"owner_id" json:"owner_id"`
 	DiscoverMe            int    `db:"discover_me" json:"discover_me"`
+	PartnerStatus         int    `db:"partner_status" json:"partner_status"`
 	SocialYoutube         string `db:"social_youtube" json:"social_youtube"`
 	SocialInstagram       string `db:"social_instagram" json:"social_instagram"`
 	SocialLinkedin        string `db:"social_linkedin" json:"social_linkedin"`
@@ -3990,7 +4003,7 @@ func Model_Group_From_ID(group_id int) *Struct_Model_Group_From_ID {
 	var s Struct_Model_Group_From_ID
 	query := "SELECT  " +
 		"  `id`, `nick`, `name`, `description`, `color`, `image`, `background`,  " +
-		"  `home`, `created_at`, `everyone_member`, `owner_id`, `discover_me`,  " +
+		"  `home`, `created_at`, `everyone_member`, `owner_id`, `discover_me`, `partner_status`,  " +
 		"  `social_youtube`, `social_instagram`, `social_linkedin`, `social_kick`, `social_steam`, `social_tiktok`, `social_github`, `social_twitch`, `social_x`, `bynogame_link`,  " +
 		"  `model`, `updated_at`, `show_kick_chat`, `abuse_filter`, `level`, `multiple_team_join`, `everyone_create_team`, `first_sort_teams`, `enable_ads`, `readonly_member_count`, `readonly_joinlist_count`  " +
 		"FROM `group`  " +
@@ -4008,6 +4021,7 @@ func Model_Group_From_ID(group_id int) *Struct_Model_Group_From_ID {
 		&s.EveryoneMember,
 		&s.OwnerID,
 		&s.DiscoverMe,
+		&s.PartnerStatus,
 		&s.SocialYoutube,
 		&s.SocialInstagram,
 		&s.SocialLinkedin,
@@ -4053,6 +4067,7 @@ type Struct_Model_Group_From_Nick struct {
 	EveryoneMember        int    `db:"everyone_member" json:"everyone_member"`
 	OwnerID               int    `db:"owner_id" json:"owner_id"`
 	DiscoverMe            int    `db:"discover_me" json:"discover_me"`
+	PartnerStatus         int    `db:"partner_status" json:"partner_status"`
 	SocialYoutube         string `db:"social_youtube" json:"social_youtube"`
 	SocialInstagram       string `db:"social_instagram" json:"social_instagram"`
 	SocialLinkedin        string `db:"social_linkedin" json:"social_linkedin"`
@@ -4080,7 +4095,7 @@ func Model_Group_From_Nick(group_nick string) *Struct_Model_Group_From_Nick {
 	var s Struct_Model_Group_From_Nick
 	query := "SELECT  " +
 		"  `id`, `nick`, `name`, `description`, `color`, `image`, `background`, `home`,  " +
-		"  `created_at`, `everyone_member`, `owner_id`, `discover_me`,  " +
+		"  `created_at`, `everyone_member`, `owner_id`, `discover_me`, `partner_status`,  " +
 		"  `social_youtube`, `social_instagram`, `social_linkedin`, `social_kick`, `social_steam`, `social_tiktok`, `social_github`, `social_twitch`, `social_x`, `bynogame_link`,  " +
 		"  `model`, `updated_at`, `show_kick_chat`, `abuse_filter`, `level`, `multiple_team_join`, `everyone_create_team`, `first_sort_teams`, `enable_ads`, `readonly_member_count`, `readonly_joinlist_count`  " +
 		"FROM `group`  " +
@@ -4098,6 +4113,7 @@ func Model_Group_From_Nick(group_nick string) *Struct_Model_Group_From_Nick {
 		&s.EveryoneMember,
 		&s.OwnerID,
 		&s.DiscoverMe,
+		&s.PartnerStatus,
 		&s.SocialYoutube,
 		&s.SocialInstagram,
 		&s.SocialLinkedin,
@@ -4143,6 +4159,7 @@ type Struct_Model_Group_From_Where struct {
 	EveryoneMember        int     `db:"everyone_member" json:"everyone_member"`
 	OwnerID               int     `db:"owner_id" json:"owner_id"`
 	DiscoverMe            int     `db:"discover_me" json:"discover_me"`
+	PartnerStatus         int     `db:"partner_status" json:"partner_status"`
 	SocialYoutube         string  `db:"social_youtube" json:"social_youtube"`
 	SocialInstagram       string  `db:"social_instagram" json:"social_instagram"`
 	SocialLinkedin        string  `db:"social_linkedin" json:"social_linkedin"`
@@ -4171,7 +4188,7 @@ func Model_Group_From_Where(group_id int, group_nick string) *Struct_Model_Group
 	var s Struct_Model_Group_From_Where
 	query := "SELECT  " +
 		"  `id`, `nick`, `name`, `description`, `color`, `image`, `background`,  " +
-		"  `home`, `created_at`, `everyone_member`, `owner_id`, `discover_me`,  " +
+		"  `home`, `created_at`, `everyone_member`, `owner_id`, `discover_me`, `partner_status`,  " +
 		"  `social_youtube`, `social_instagram`, `social_linkedin`, `social_kick`, `social_steam`, `social_tiktok`, `social_github`, `social_twitch`, `social_x`, `bynogame_link`,  " +
 		"  `model`, `updated_at`, `show_kick_chat`, `abuse_filter`, `level`, `multiple_team_join`, `everyone_create_team`, `first_sort_teams`, `enable_ads`, `readonly_member_count`, `readonly_joinlist_count`, `readonly_group_level` " +
 		"FROM `group`  " +
@@ -4191,6 +4208,7 @@ func Model_Group_From_Where(group_id int, group_nick string) *Struct_Model_Group
 		&s.EveryoneMember,
 		&s.OwnerID,
 		&s.DiscoverMe,
+		&s.PartnerStatus,
 		&s.SocialYoutube,
 		&s.SocialInstagram,
 		&s.SocialLinkedin,
@@ -4266,7 +4284,7 @@ var default_home_text = `
 + İyi eğlenceler
 
 
-Topluyo Ekibi =)
+Engelsiz Meydan Ekibi =)
 `
 
 func Route_Group_Add(r *http.Request, param map[string]interface{}) Response {
@@ -4493,6 +4511,68 @@ func Route_Group_Online(r *http.Request, param map[string]interface{}) Response 
 }
 
 // # Group/Route_Group_Popular
+// Partnerlik basvuru sartlari (frontend Form.Group.html ile ayni degerlerde tutulmali)
+var partner_requirements = map[string]int{
+	"min_members": 10,
+	"min_actives": 3,
+	"min_days":    3,
+}
+
+func Route_Group_Partner_Apply(r *http.Request, param map[string]interface{}) Response {
+	user_id := Func_User_ID(r)
+	if user_id < 1 {
+		return Error(nil, "user not logined")
+	}
+
+	group_id := Int(param, "group_id")
+	owner_id := SelectInt("SELECT `owner_id` FROM `group` WHERE `id`=?", group_id)
+	if owner_id == 0 {
+		return Error(group_id, "group not found")
+	}
+	if owner_id != user_id {
+		return Error(nil, "only the group owner can apply")
+	}
+
+	status := SelectInt("SELECT `partner_status` FROM `group` WHERE `id`=?", group_id)
+	if status == 1 {
+		return Error(nil, "application already pending")
+	}
+	if status == 2 {
+		return Error(nil, "group is already partner")
+	}
+
+	member_count := SelectInt("SELECT `readonly_member_count` FROM `group` WHERE `id`=?", group_id)
+	if member_count < partner_requirements["min_members"] {
+		return Error(nil, "group needs at least "+IntegerToString(partner_requirements["min_members"])+" members")
+	}
+
+	actives := SelectInt("SELECT COUNT(DISTINCT `online`.`id`) FROM `member` LEFT JOIN `online` ON `member`.`user_id`=`online`.`id` WHERE `member`.`group_id`=?", group_id)
+	if actives < partner_requirements["min_actives"] {
+		return Error(nil, "group needs at least "+IntegerToString(partner_requirements["min_actives"])+" active members")
+	}
+
+	age := SelectInt("SELECT DATEDIFF(NOW(), `created_at`) FROM `group` WHERE `id`=?", group_id)
+	if age < partner_requirements["min_days"] {
+		return Error(nil, "group must be at least "+IntegerToString(partner_requirements["min_days"])+" days old")
+	}
+
+	description := SelectString("SELECT `description` FROM `group` WHERE `id`=?", group_id)
+	image := SelectString("SELECT `image` FROM `group` WHERE `id`=?", group_id)
+	if description == "" || image == "" {
+		return Error(nil, "group needs a description and an icon")
+	}
+
+	discover := SelectInt("SELECT `discover_me` FROM `group` WHERE `id`=?", group_id)
+	if discover < 1 {
+		return Error(nil, "group must be discoverable")
+	}
+
+	if Update("UPDATE `group` SET `partner_status`=1 WHERE `id`=?", group_id) == 0 {
+		return Error(nil, "system error")
+	}
+	return Success(1, "partner application sent")
+}
+
 func Route_Group_Popular(r *http.Request, param map[string]interface{}) Response {
 	return Success(List_Group_Popular(), "populars")
 }
@@ -4600,7 +4680,7 @@ func Route_Group_Set_Profile(r *http.Request, param map[string]interface{}) Resp
 	description := String(param, "description")
 
 	image := String(param, "image")
-	if strings.HasPrefix(image, "CDN::/") == false {
+	if !Is_Uploaded_Image_URL(image) {
 		return Error(0, "image not found")
 	}
 
@@ -5208,10 +5288,10 @@ func Route_Market_Add(r *http.Request, param map[string]interface{}) Response {
 	if user_id < 1 {
 		return Error(nil, "user not found")
 	}
-	if image != "" && strings.HasPrefix(image, "https://cdn.topluyo.com/") == false {
+	if image != "" && !Is_Uploaded_Image_URL(image) {
 		return Error(0, "image not found")
 	}
-	if icon != "" && strings.HasPrefix(icon, "https://cdn.topluyo.com/") == false {
+	if icon != "" && !Is_Uploaded_Image_URL(icon) {
 		return Error(0, "icon not found")
 	}
 	image = ""
@@ -5591,10 +5671,10 @@ func Route_Market_Revision_Set_Content(r *http.Request, param map[string]interfa
 	image := String(param, "image")
 	icon := String(param, "icon")
 
-	if image != "" && strings.HasPrefix(image, "https://cdn.topluyo.com/") == false {
+	if image != "" && !Is_Uploaded_Image_URL(image) {
 		return Error(0, "image not found")
 	}
-	if icon != "" && strings.HasPrefix(icon, "https://cdn.topluyo.com/") == false {
+	if icon != "" && !Is_Uploaded_Image_URL(icon) {
 		return Error(0, "icon not found")
 	}
 
@@ -8478,7 +8558,7 @@ func Route_Role_Add(r *http.Request, param map[string]interface{}) Response {
 	}
 	color := String(param, "color")
 	image := String(param, "image")
-	if image != "" && strings.HasPrefix(image, "https://cdn.topluyo.com/") == false {
+	if image != "" && !Is_Uploaded_Image_URL(image) {
 		return Error(0, "image not found")
 	}
 
@@ -8584,7 +8664,7 @@ func Route_Role_Set(r *http.Request, param map[string]interface{}) Response {
 	}
 	color := String(param, "color")
 	image := String(param, "image")
-	if image != "" && strings.HasPrefix(image, "https://cdn.topluyo.com/") == false {
+	if image != "" && !Is_Uploaded_Image_URL(image) {
 		return Error(0, "image not found")
 	}
 
@@ -9763,19 +9843,14 @@ func Route_User_List(r *http.Request, param map[string]interface{}) Response {
 func Route_User_Login(r *http.Request, param map[string]interface{}) Response {
 	email := NormalizeEmail(String(param, "email"))
 	pass := String(param, "pass")
+	hash := hash_user_pass(pass)
 	if Limiter("user/login/"+email, 0, 5, 600) && Limiter("user/login", Func_User_ID(r), 2, 10) && Limiter("user/login", Func_User_ID(r), 10, 600) {
 		var id int
 		var blocked int
 		var email_verify int
-		var storedPass string
-		db.QueryRow("SELECT `id`,`pass`,`blocked`,`email_verify` FROM `user` WHERE `email`=? LIMIT 1", email).Scan(&id, &storedPass, &blocked, &email_verify)
-		if id == 0 || storedPass == "" || !verify_user_pass(storedPass, pass) {
+		db.QueryRow("SELECT `id`,`blocked`,`email_verify` FROM `user` WHERE `email`=? AND `pass`=? LIMIT 1", email, hash).Scan(&id, &blocked, &email_verify)
+		if id == 0 {
 			return Error(nil, "incorrect password")
-		}
-		if user_pass_is_legacy(storedPass) {
-			if upgraded, err := hash_user_pass(pass); err == nil {
-				db.Exec("UPDATE `user` SET `pass`=? WHERE `id`=?", upgraded, id)
-			}
 		}
 		if blocked != 0 {
 			return Error(nil, "you are blocked")
@@ -10045,17 +10120,14 @@ func Route_User_Register(r *http.Request, param map[string]interface{}) Response
 		nick = "u" + random_hex(16)
 	}
 	email_verify_code := "verify" + random_hex(32)
-	user_pass, err := hash_user_pass(password)
-	if err != nil {
-		return Error(nil, "system error")
-	}
+	user_pass := hash_user_pass(password)
 	name := strings.TrimSpace(String(param, "name"))
 	if name == "" {
 		name = RandomUsername()
 	}
 
-	id := Insert("INSERT INTO `user` (`nick`,`name`,`email`,`pass`,`email_verify_code`,`ref`,`created_ip`) VALUES (?,?,?,?,?,?,?)",
-		nick, name, email, user_pass, email_verify_code, ref, ip)
+	id := Insert("INSERT INTO `user` (`hash`,`nick`,`name`,`email`,`pass`,`email_verify_code`,`ref`,`created_ip`) VALUES (?,?,?,?,?,?,?,?)",
+		random_hex(8), nick, name, email, user_pass, email_verify_code, ref, ip)
 
 	if id > 0 {
 		email_subject := name + " topluyo'ya hoşgeldin =)"
@@ -10291,7 +10363,7 @@ func Route_User_Set_Profile(r *http.Request, param map[string]interface{}) Respo
 	//@ BACKGROUND (afis/banner)
 	background := String(param, "background")
 	if user.Background != background {
-		if background != "" && strings.HasPrefix(background, "CDN::/") == false {
+		if background != "" && !Is_Uploaded_Image_URL(background) {
 			error_messages += "background upload error;;"
 		} else {
 			if Update("UPDATE `user` SET `background`=? WHERE `id`=?", background, user_id) == 0 {
@@ -10302,7 +10374,7 @@ func Route_User_Set_Profile(r *http.Request, param map[string]interface{}) Respo
 
 	//@ IMAGE
 	if user.Image != image {
-		if strings.HasPrefix(image, "CDN::/") == false {
+		if !Is_Uploaded_Image_URL(image) {
 			error_messages += "image upload error;;"
 		} else {
 			if Update("UPDATE `user` SET `image`=? WHERE `id`=?", image, user_id) == 0 {
@@ -10491,67 +10563,105 @@ func Bot(action string, group_id int, channel_id int, post_id int, user_id int, 
 }
 
 // # _Utils/Crypt
-// Encrypt encrypts data with password using AES-256-GCM.
-// Key derivation: PBKDF2-HMAC-SHA256 (600000 iterations) with a random
-// per-message salt and a random GCM nonce. Output format:
-// base64(salt || nonce || ciphertext). The previous AES-CBC + MD5
-// checksum format is intentionally not supported any more; Encrypt and
-// Decrypt had no callers storing data in the old format.
+// Encrypt encrypts data with password using AES-256-CBC with checksum
 func Encrypt(data, password string) (string, error) {
-	salt := make([]byte, 16)
-	if _, err := crand.Read(salt); err != nil {
-		return "", err
-	}
-	key := pbkdf2.Key([]byte(password), salt, 600000, 32, sha256.New)
-	block, err := aes.NewCipher(key)
+	// Create password hash using SHA256
+	hasher := sha256.New()
+	hasher.Write([]byte(password))
+	passwordHash := hasher.Sum(nil)
+
+	// Create 16-byte zero IV
+	iv := make([]byte, 16)
+
+	// Create checksum (first 4 characters of MD5 hash)
+	md5Hasher := md5.New()
+	md5Hasher.Write([]byte(data))
+	checksum := hex.EncodeToString(md5Hasher.Sum(nil))[:4]
+	dataWithChecksum := checksum + data
+
+	// Create AES cipher
+	block, err := aes.NewCipher(passwordHash)
 	if err != nil {
 		return "", err
 	}
-	gcm, err := cipher.NewGCM(block)
-	if err != nil {
-		return "", err
+
+	// Pad data to be multiple of block size
+	dataBytes := []byte(dataWithChecksum)
+	padding := aes.BlockSize - len(dataBytes)%aes.BlockSize
+	for i := 0; i < padding; i++ {
+		dataBytes = append(dataBytes, byte(padding))
 	}
-	nonce := make([]byte, gcm.NonceSize())
-	if _, err := crand.Read(nonce); err != nil {
-		return "", err
-	}
-	sealed := gcm.Seal(nil, nonce, []byte(data), nil)
-	out := make([]byte, 0, len(salt)+len(nonce)+len(sealed))
-	out = append(out, salt...)
-	out = append(out, nonce...)
-	out = append(out, sealed...)
-	return base64.StdEncoding.EncodeToString(out), nil
+
+	// Create CBC mode
+	mode := cipher.NewCBCEncrypter(block, iv)
+
+	// Encrypt
+	encrypted := make([]byte, len(dataBytes))
+	mode.CryptBlocks(encrypted, dataBytes)
+
+	// Return base64 encoded result
+	return base64.StdEncoding.EncodeToString(encrypted), nil
 }
 
-// Decrypt decrypts data produced by Encrypt (AES-256-GCM + PBKDF2).
+// Decrypt decrypts data with password using AES-256-CBC with checksum verification
 func Decrypt(data, password string) (string, error) {
-	raw, err := base64.StdEncoding.DecodeString(data)
+	// Create password hash using SHA256
+	hasher := sha256.New()
+	hasher.Write([]byte(password))
+	passwordHash := hasher.Sum(nil)
+
+	// Create 16-byte zero IV
+	iv := make([]byte, 16)
+
+	// Decode base64 data
+	encryptedData, err := base64.StdEncoding.DecodeString(data)
 	if err != nil {
 		return "", err
 	}
-	if len(raw) < 16 {
-		return "", fmt.Errorf("ciphertext too short")
-	}
-	salt := raw[:16]
-	key := pbkdf2.Key([]byte(password), salt, 600000, 32, sha256.New)
-	block, err := aes.NewCipher(key)
+
+	// Create AES cipher
+	block, err := aes.NewCipher(passwordHash)
 	if err != nil {
 		return "", err
 	}
-	gcm, err := cipher.NewGCM(block)
-	if err != nil {
-		return "", err
+
+	// Create CBC mode
+	mode := cipher.NewCBCDecrypter(block, iv)
+
+	// Decrypt
+	decrypted := make([]byte, len(encryptedData))
+	mode.CryptBlocks(decrypted, encryptedData)
+
+	// Remove padding
+	if len(decrypted) == 0 {
+		return "", fmt.Errorf("decrypted data is empty")
 	}
-	if len(raw) < 16+gcm.NonceSize() {
-		return "", fmt.Errorf("ciphertext too short")
+
+	padding := int(decrypted[len(decrypted)-1])
+	if padding > len(decrypted) || padding == 0 {
+		return "", fmt.Errorf("invalid padding")
 	}
-	nonce := raw[16 : 16+gcm.NonceSize()]
-	sealed := raw[16+gcm.NonceSize():]
-	plain, err := gcm.Open(nil, nonce, sealed, nil)
-	if err != nil {
-		return "", err
+
+	decrypted = decrypted[:len(decrypted)-padding]
+
+	// Extract checksum and message
+	if len(decrypted) < 4 {
+		return "", fmt.Errorf("decrypted data too short")
 	}
-	return string(plain), nil
+
+	checksum := string(decrypted[:4])
+	message := string(decrypted[4:])
+
+	// Verify checksum
+	md5Hasher := md5.New()
+	md5Hasher.Write([]byte(message))
+	expectedChecksum := hex.EncodeToString(md5Hasher.Sum(nil))[:4]
+
+	if checksum != expectedChecksum {
+		return "", fmt.Errorf("checksum verification failed")
+	}
+
+	return message, nil
 }
 
 func random_hex(digit int) string {
@@ -10572,47 +10682,8 @@ func md5_hash(text string) string {
 	return hex.EncodeToString(hash[:])
 }
 
-// hash_user_pass_legacy is the pre-bcrypt password hash. It is kept ONLY
-// to verify passwords stored before the bcrypt migration; successful
-// logins are transparently upgraded to bcrypt. Do not use for new hashes.
-func hash_user_pass_legacy(text string) string {
+func hash_user_pass(text string) string {
 	return md5_hash("OGUZ_ATAM_DEDi_Ki:" + text + "GöK ÇADIR GüNEŞ Bayrak OLSUN! 1071 Den beri bu topraklardayız! Bin yıl daha buradayız!")
-}
-
-// hash_user_pass hashes a new password with bcrypt (per-password salt,
-// adaptive cost). bcrypt only uses the first 72 bytes of the password,
-// so longer inputs are truncated explicitly (same semantics as bcrypt).
-func hash_user_pass(text string) (string, error) {
-	pw := []byte(text)
-	if len(pw) > 72 {
-		pw = pw[:72]
-	}
-	hash, err := bcrypt.GenerateFromPassword(pw, bcrypt.DefaultCost)
-	if err != nil {
-		return "", err
-	}
-	return string(hash), nil
-}
-
-// verify_user_pass checks a password against a stored hash. New hashes
-// are bcrypt; legacy (pre-bcrypt) MD5 hashes are still accepted here so
-// existing accounts keep working and are upgraded on successful login
-// (see Route_User_Login). Remove the legacy branch once no legacy
-// hashes remain in the database.
-func verify_user_pass(stored, text string) bool {
-	if strings.HasPrefix(stored, "$2") {
-		pw := []byte(text)
-		if len(pw) > 72 {
-			pw = pw[:72]
-		}
-		return bcrypt.CompareHashAndPassword([]byte(stored), pw) == nil
-	}
-	expected := hash_user_pass_legacy(text)
-	return subtle.ConstantTimeCompare([]byte(stored), []byte(expected)) == 1
-}
-
-func user_pass_is_legacy(stored string) bool {
-	return !strings.HasPrefix(stored, "$2")
 }
 
 func generate_session_hash(userID int) string {
@@ -11806,7 +11877,153 @@ func FirstString(s string, max int) string {
 }
 
 // # _Utils/Upload
-var UPLOAD_PATH string = "/webdn/cdn.topluyo.com/"
+const (
+	imageKitUploadAPI       = "https://upload.imagekit.io/api/v1/files/upload"
+	defaultImageKitEndpoint = "https://ik.imagekit.io/8je6i9yay"
+)
+
+// ImageKit gorsel URL uç noktası (gizli bilgi değil); env ile değiştirilebilir.
+func ImageKitURLEndpoint() string {
+	endpoint := strings.TrimSpace(os.Getenv("IMAGEKIT_URL_ENDPOINT"))
+	if endpoint == "" {
+		if id := strings.TrimSpace(os.Getenv("IMAGEKIT_ID")); id != "" {
+			endpoint = "https://ik.imagekit.io/" + id
+		}
+	}
+	if endpoint == "" {
+		endpoint = defaultImageKitEndpoint
+	}
+	return strings.TrimRight(endpoint, "/")
+}
+
+func ImageKitConfigured() bool {
+	return strings.TrimSpace(os.Getenv("IMAGEKIT_PRIVATE_KEY")) != ""
+}
+
+// Yuklenen gorsel adresi guvenli kaynaklardan birine mi ait?
+func Is_Uploaded_Image_URL(value string) bool {
+	if value == "" {
+		return false
+	}
+	// Kontrol karakterleri ve ters bolu reddet.
+	for _, ch := range value {
+		if ch < 0x20 || ch == 0x7f || ch == '\\' {
+			return false
+		}
+	}
+	if strings.HasPrefix(value, "CDN::/") {
+		rest := strings.TrimPrefix(value, "CDN::/")
+		if rest == "" || strings.HasPrefix(rest, "/") || rest == ".." {
+			return false
+		}
+		for _, segment := range strings.Split(rest, "/") {
+			if segment == ".." {
+				return false
+			}
+		}
+		return true
+	}
+	if strings.HasPrefix(value, "https://cdn.topluyo.com/") {
+		return true
+	}
+	for _, endpoint := range []string{ImageKitURLEndpoint(), defaultImageKitEndpoint} {
+		if endpoint != "" && strings.HasPrefix(value, endpoint+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+type imageKitUploadResult struct {
+	URL     string `json:"url"`
+	Message string `json:"message"`
+}
+
+func UploadToImageKit(data []byte, fileName, folder string) (string, error) {
+	privateKey := strings.TrimSpace(os.Getenv("IMAGEKIT_PRIVATE_KEY"))
+	if privateKey == "" {
+		return "", fmt.Errorf("imagekit private key is not configured")
+	}
+
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	part, err := writer.CreateFormFile("file", fileName)
+	if err != nil {
+		return "", err
+	}
+	if _, err := part.Write(data); err != nil {
+		return "", err
+	}
+	if err := writer.WriteField("fileName", fileName); err != nil {
+		return "", err
+	}
+	if folder != "" {
+		if err := writer.WriteField("folder", "/"+strings.Trim(folder, "/")); err != nil {
+			return "", err
+		}
+	}
+	if err := writer.WriteField("useUniqueFileName", "false"); err != nil {
+		return "", err
+	}
+	if err := writer.Close(); err != nil {
+		return "", err
+	}
+
+	req, err := http.NewRequest("POST", imageKitUploadAPI, &body)
+	if err != nil {
+		return "", err
+	}
+	req.SetBasicAuth(privateKey, "")
+	req.Header.Set("Content-Type", writer.FormDataContentType())
+	req.Header.Set("Accept", "application/json")
+
+	client := &http.Client{Timeout: 25 * time.Second}
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	respBody, err := io.ReadAll(io.LimitReader(resp.Body, 64*1024))
+	if err != nil {
+		return "", err
+	}
+	var result imageKitUploadResult
+	_ = json.Unmarshal(respBody, &result)
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		if result.Message != "" {
+			return "", fmt.Errorf("imagekit upload failed (%d): %s", resp.StatusCode, result.Message)
+		}
+		return "", fmt.Errorf("imagekit upload failed (%d)", resp.StatusCode)
+	}
+	if result.URL == "" {
+		return "", fmt.Errorf("imagekit upload response missing url")
+	}
+	validURL := false
+	for _, endpoint := range []string{ImageKitURLEndpoint(), defaultImageKitEndpoint} {
+		if endpoint != "" && strings.HasPrefix(result.URL, endpoint+"/") {
+			validURL = true
+			break
+		}
+	}
+	if !validURL {
+		return "", fmt.Errorf("imagekit upload returned unexpected url")
+	}
+	return result.URL, nil
+}
+
+var UPLOAD_PATH string = func() string {
+	if custom := strings.TrimSpace(os.Getenv("UPLOAD_PATH")); custom != "" {
+		return custom
+	}
+	if exe, err := os.Executable(); err == nil {
+		root := filepath.Dir(filepath.Dir(exe))
+		if _, err := os.Stat(filepath.Join(root, "router.js")); err == nil {
+			return filepath.Join(root, ".storage", "cdn.topluyo.com") + string(filepath.Separator)
+		}
+	}
+	return "/webdn/cdn.topluyo.com/"
+}()
 
 func Upload(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "POST" {
@@ -11814,10 +12031,20 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	user_id := Func_User_ID(r)
+
 	// Max File Upload Limit 2 MB
 	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
 
 	type_code := r.FormValue("type")
+	switch type_code {
+	case "posts":
+		type_code = "post/static"
+	case "app_icon":
+		type_code = "app/icon"
+	case "app_image":
+		type_code = "app/image"
+	}
 
 	// 1. GÜVENLİK ÖNLEMİ: type_code için whitelist (beyaz liste) kontrolü
 	allowedTypes := map[string]int64{
@@ -11829,8 +12056,8 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 		"group":       40920,  // 40KB
 		"channel":     10240,  // 10KB
 		"app/icon":    10240,  // 10KB
-		"app/image":   50240,  // 50KB
-		"post/static": 100240, // ~100KB
+		"app/image":   102400, // 100KB
+		"post/static": 102400, // 100KB
 	}
 
 	max_size, exists := allowedTypes[type_code]
@@ -11874,10 +12101,10 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 	// type_code'un alt klasör oluşturmasını güvenli hale getirme
 	if type_code == "profile" {
 		subFolder = "profile"
-		file_name = subFolder + "/" + IntegerToString(Func_User_ID(r)) + "-" + random_hex(24) + file_format
+		file_name = subFolder + "/" + IntegerToString(user_id) + "-" + random_hex(24) + file_format
 	} else if type_code == "banner" {
 		subFolder = "banner"
-		file_name = subFolder + "/" + IntegerToString(Func_User_ID(r)) + "-" + random_hex(24) + file_format
+		file_name = subFolder + "/" + IntegerToString(user_id) + "-" + random_hex(24) + file_format
 	} else if type_code == "app/icon" || type_code == "app/image" {
 		subFolder = type_code // İçinde "/" barındırabilir ama whitelist'ten geldiği için güvenli
 		file_name = subFolder + "/" + random_hex(36) + file_format
@@ -11886,65 +12113,63 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 		file_name = subFolder + "/" + IntegerToString(group_id) + "-" + random_hex(24) + file_format
 	}
 
+	data, err := io.ReadAll(io.LimitReader(file, int64(max_size)+1))
+	if err != nil {
+		AnswerResponse(w, Error(group_id, "file upload error"))
+		return
+	}
+	if len(data) == 0 {
+		AnswerResponse(w, Error(group_id, "file upload error"))
+		return
+	}
+	if int64(len(data)) > max_size {
+		AnswerResponse(w, Error(group_id, "file too large"))
+		return
+	}
+	if file_format == ".svg" {
+		data = []byte(SanitizeSVG(string(data)))
+	}
+
+	if ImageKitConfigured() {
+		file_url, err := UploadToImageKit(data, filepath.Base(file_name), subFolder)
+		if err != nil {
+			log.Printf("upload imagekit error (type=%s): %v", type_code, err)
+			AnswerResponse(w, Error(group_id, "file upload error"))
+			return
+		}
+		AnswerResponse(w, Success(file_url))
+		return
+	}
+
+	// ImageKit yapilandirilmamissa yerel CDN'e kaydet (yedek davranis).
 	// 2. GÜVENLİK ÖNLEMİ: savePath'in UPLOAD_PATH dışına çıkmadığını kesin olarak doğrula
+	savePath := filepath.Join(UPLOAD_PATH, file_name)
+
+	// Yol kontrolü (Path traversal koruması)
 	absUploadPath, err := filepath.Abs(UPLOAD_PATH)
 	if err != nil {
 		AnswerResponse(w, Error(group_id, "system error"))
 		return
 	}
-	absSavePath, err := filepath.Abs(filepath.Join(absUploadPath, file_name))
-	if err != nil {
+	absSavePath, err := filepath.Abs(savePath)
+	if err != nil || !strings.HasPrefix(absSavePath, absUploadPath+string(filepath.Separator)) {
 		AnswerResponse(w, Error(group_id, "invalid file path"))
 		return
 	}
-	relPath, err := filepath.Rel(absUploadPath, absSavePath)
-	if err != nil || relPath == ".." || strings.HasPrefix(relPath, ".."+string(filepath.Separator)) || filepath.IsAbs(relPath) {
-		AnswerResponse(w, Error(group_id, "invalid file path"))
-		return
-	}
-	// Validate edilen mutlak yolu kullan: asagidaki tum dosya islemleri
-	// (MkdirAll/Create/WriteFile) bu dogrulanmis degisken uzerinden gider.
-	savePath := absSavePath
 
 	// Hedef dizinin (alt klasörün) var olduğundan emin olun veya os.MkdirAll kullanın
-	dir := filepath.Dir(savePath)
+	dir := filepath.Dir(absSavePath)
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		AnswerResponse(w, Error(group_id, "system error"))
 		return
 	}
 
-	// Dosya kaydetme işlemleri...
-	if file_format == ".webp" {
-		out, err := os.Create(savePath)
-		if err != nil {
-			AnswerResponse(w, Error(group_id, "system error"))
-			return
-		}
-		defer out.Close()
-
-		_, err = io.Copy(out, file)
-		if err != nil {
-			AnswerResponse(w, Error(group_id, "system error"))
-			return
-		}
-
-	} else if file_format == ".svg" {
-		data, err := io.ReadAll(file)
-		if err != nil {
-			AnswerResponse(w, Error(group_id, "failed to read svg"))
-			return
-		}
-
-		clean := SanitizeSVG(string(data))
-
-		err = os.WriteFile(savePath, []byte(clean), 0644)
-		if err != nil {
-			AnswerResponse(w, Error(group_id, "failed to save svg"))
-			return
-		}
+	if err := os.WriteFile(absSavePath, data, 0644); err != nil {
+		AnswerResponse(w, Error(group_id, "file upload error"))
+		return
 	}
 
-	file_url := "CDN::/" + file_name
+	file_url := "CDN::/" + filepath.ToSlash(file_name)
 	AnswerResponse(w, Success(file_url))
 }
 

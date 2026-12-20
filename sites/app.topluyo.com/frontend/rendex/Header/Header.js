@@ -26,7 +26,7 @@ App.Header.update = function(){
   }
 
   if($("#header-join-button")){
-    $("#header-join-button").innerHTML = Lang('join')
+    $("#header-join-button").innerHTML = Lang('join') + '<svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg>'
   }
   /*
   if($Base.get("user")==null){

@@ -1,0 +1,5 @@
+<svg width="256" height="256" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <title>Turbo</title>
+  <rect width="512" height="512" rx="128" fill="#F2B233"/>
+  <path d="M296 72 L148 290 H236 L208 440 L364 220 H274 Z" fill="#1A1508" stroke="#1A1508" stroke-width="20" stroke-linejoin="round"/>
+</svg>

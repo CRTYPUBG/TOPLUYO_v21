@@ -1,0 +1,10 @@
+[package]
+name = "em_store"
+version = "0.1.0"
+edition = "2021"
+description = "Engelsiz Meydan — sqlx + redis storage layer"
+
+[dependencies]
+sqlx = { version = "0.8", features = ["runtime-tokio", "mysql", "uuid", "time", "migrate"] }
+redis = { version = "0.25", features = ["tokio-comp", "connection-manager"] }
+deadpool-redis = { version = "0.23", features = ["tokio-comp"] }

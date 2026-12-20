@@ -7,19 +7,14 @@ Login user and send client key
 func Route_User_Login(r *TopluyoRequest, param *TopluyoParameters) Response {
 	email := NormalizeEmail( String(param,"email") )
 	pass  := String(param,"pass")
+	hash := hash_user_pass(pass)
   if( Limiter("user/login/"+email,0,5,600) && Limiter("user/login",r.UserID(),2,10) && Limiter("user/login",r.UserID(),10,600) ){
     var id int
     var blocked int
 		var email_verify int
-    var storedPass string
-    db.QueryRow("SELECT `id`,`pass`,`blocked`,`email_verify` FROM `user` WHERE `email`=? LIMIT 1",email).Scan(&id,&storedPass,&blocked,&email_verify)
-    if(id==0 || storedPass=="" || !verify_user_pass(storedPass,pass)){
+    db.QueryRow("SELECT `id`,`blocked`,`email_verify` FROM `user` WHERE `email`=? AND `pass`=? LIMIT 1",email,hash).Scan(&id,&blocked,&email_verify)
+    if(id==0){
       return Error(nil,"incorrect password")
-    }
-    if(user_pass_is_legacy(storedPass)){
-      if(upgraded, err := hash_user_pass(pass); err == nil){
-        db.Exec("UPDATE `user` SET `pass`=? WHERE `id`=?",upgraded,id)
-      }
     }
     if(blocked!=0){
       return Error(nil,"you are blocked")

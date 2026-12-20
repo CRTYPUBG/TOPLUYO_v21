@@ -148,3 +148,41 @@ Components.Icons = function(){
     return `<div flex-cy><div documenter-icon='${i}'></div> <div mute>${i}</div></div>`
   }).join("")+"</div>" })
 }
+// ---- Yeni ikon seti eslemesi ----
+// Kalan eski ikon adlari lucide sprite ikonlarina baglanir (marka ikonlari haric).
+;(function(){
+  var esleme = {
+    "double_arrow_down": "chevron-down",
+    "more": "ellipsis",
+    "check": "check",
+    "times": "x",
+    "edit": "pencil",
+    "favorite": "star",
+    "email": "mail",
+    "user": "user-round",
+    "search": "search",
+    "close": "x",
+    "copy": "copy",
+    "waiting": "hourglass",
+    "plus": "plus",
+    "person-cancel": "user-x",
+    "star": "star",
+    "help": "circle-help",
+    "qr": "qr-code",
+    "delete": "trash-2",
+    "verify": "badge-check",
+    "send-message": "send-horizontal",
+    "send": "send-horizontal",
+    "call": "phone",
+    "person-add": "user-plus",
+    "profile": "user-round",
+    "power": "power",
+    "play": "play",
+    "minimize": "minus",
+    "logout": "log-out",
+    "remove": "trash-2"
+  }
+  for (var ad in esleme) {
+    documenter.icons[ad] = '<svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-' + esleme[ad] + '"/></svg>'
+  }
+})()

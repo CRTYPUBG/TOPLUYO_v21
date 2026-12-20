@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engelsiz Meydan - Derin Arayüz Tarama Raporu</title>
+<style>
+  :root{ --amber:#F2B233; --ink:#131210; --card:#1d1a15; --text:#f4efe6; --muted:#b9b2a4; --border:#ffffff14; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--ink); color:var(--text); font-family:"Segoe UI", system-ui, sans-serif; line-height:1.55; }
+  main{ max-width:980px; margin:0 auto; padding:2em 1em 4em; }
+  h1,h2,h3{ font-family:"Space Grotesk", "Segoe UI", sans-serif; line-height:1.15; }
+  h1{ font-size:1.9em; }
+  h2{ margin-top:2.2em; border-bottom:1px solid var(--border); padding-bottom:.3em; }
+  h3{ margin:1.2em 0 .4em; font-size:1.1em; }
+  .meta{ color:var(--muted); font-size:.9em; }
+  .badge{ display:inline-block; border-radius:1em; padding:.05em .7em; font-size:.75em; font-weight:700; white-space:nowrap; }
+  .kritik{ background:#e5484d33; color:#ff8a8e; border:1px solid #e5484d66; }
+  .yuksek{ background:#f2b23322; color:var(--amber); border:1px solid #f2b23355; }
+  .orta{ background:#5a9fe022; color:#8cc4ff; border:1px solid #5a9fe055; }
+  .dusuk{ background:#ffffff0d; color:var(--muted); border:1px solid var(--border); }
+  .bilgi{ background:#06c50522; color:#7fe07f; border:1px solid #06c50555; }
+  table{ width:100%; border-collapse:collapse; font-size:.9em; }
+  th,td{ text-align:left; padding:.5em .6em; border-bottom:1px solid var(--border); vertical-align:top; }
+  th{ color:var(--muted); font-size:.8em; text-transform:uppercase; letter-spacing:.05em; }
+  code{ background:#ffffff10; border-radius:.3em; padding:.1em .35em; font-size:.9em; }
+  .gallery{ display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:.8em; }
+  .gallery figure{ margin:0; background:var(--card); border:1px solid var(--border); border-radius:.7em; overflow:hidden; }
+  .gallery img{ width:100%; display:block; }
+  .gallery figcaption{ padding:.4em .7em; font-size:.8em; color:var(--muted); }
+  a{ color:var(--amber); }
+  .kart{ background:var(--card); border:1px solid var(--border); border-radius:.8em; padding:1em 1.2em; margin:1em 0; }
+  .not{ border-left:3px solid var(--amber); padding:.5em 1em; background:#f2b2330d; border-radius:0 .6em .6em 0; color:var(--muted); font-size:.9em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Engelsiz Meydan - Derin Arayüz Tarama Raporu</h1>
+  <p class="meta">Tarih: 2026-12-19 · Ortam: yerel yığın (<code>http://127.0.0.1:8080</code>) · Tarayıcı: Chromium (Playwright)<br>
+  Kapsam: 9 görünüm - her biri <b>tam yüklenme beklenerek</b> incelendi: tanıtım, giriş sayfası, sunucular paneli,
+  ana sayfa (girişli), profil, grup, market, ayarlar modalı, kullanıcı popup'ı. Profil ayrıca 360/768/1280'de kontrol edildi.<br>
+  Yöntem: <code>networkidle</code> + açılış animasyonu bitişi beklenip DOM denetimi:
+  çift id · işlenmemiş bağlama öznitelikleri · görsel (alt/boş/kırık/ham <code>cdn::</code>) · erişilebilir adsız
+  ikon butonları · etiketsiz form alanları · <code>javascript:</code> linkleri · gizli-odaklanabilir · sıfır boyutlu
+  etkileşim · yaklaşık kontrast (WCAG AA tabanı 3.0) · yatay taşma · metin artefaktları · <code>&lt;head&gt;</code> meta
+  seti · ikon seti durumu.</p>
+
+  <h2>Genel özet</h2>
+  <table>
+    <tr><th>Önem</th><th>Bulgu</th><th>Etkilenen sayfa</th></tr>
+    <tr><td><span class="badge kritik">Kritik</span></td><td>Market sayfası <b>HTTP 404</b> (<code>/-tr/~market/</code>)</td><td>market</td></tr>
+    <tr><td><span class="badge yuksek">Yüksek</span></td><td>Ham <code>cdn::/</code> değeri img src'de (<code>ERR_UNKNOWN_URL_SCHEME</code>)</td><td>profil, popup</td></tr>
+    <tr><td><span class="badge yuksek">Yüksek</span></td><td>Dış alan adına giden <b>3 kırık görsel</b> (<code>api.topluyo.com/app/icon/...</code>, <code>ERR_NAME_NOT_RESOLVED</code>)</td><td>grup</td></tr>
+    <tr><td><span class="badge yuksek">Yüksek</span></td><td>Boş <code>src</code> ile bağlanan img'ler (<code>$src="#member.image"</code>, <code>$src="group.image"</code>)</td><td>tümü (2-4)</td></tr>
+    <tr><td><span class="badge yuksek">Yüksek</span></td><td>Aynı sayfada <b>3×</b> <code>context-menu-member</code> id'si</td><td>tümü</td></tr>
+    <tr><td><span class="badge orta">Orta</span></td><td>Gerçek metinlerde düşük kontrast: "Cihaz Bağla" (1.1), "Ana Sayfayı Düzenle" (1.7)</td><td>profil, grup</td></tr>
+    <tr><td><span class="badge orta">Orta</span></td><td><code>alt</code>'sız görseller</td><td>tümü (5-11)</td></tr>
+    <tr><td><span class="badge orta">Orta</span></td><td><code>aria-label</code>'sız ikon butonları</td><td>tümü (3-6)</td></tr>
+    <tr><td><span class="badge orta">Orta</span></td><td>Etiketsiz form alanları</td><td>ayarlar (22), tanıtım/popup (6)</td></tr>
+    <tr><td><span class="badge orta">Orta</span></td><td>İşlenmemiş bağlama öznitelikleri DOM'da kalıyor (<code>$src</code>, <code>$html</code>...)</td><td>grup (168), ayarlar (42), tümü (31-38)</td></tr>
+    <tr><td><span class="badge dusuk">Düşük</span></td><td><code>javascript:void(0)</code> linkleri (Hero)</td><td>tümü (3)</td></tr>
+    <tr><td><span class="badge dusuk">Düşük</span></td><td>Eski ikon seti (<code>documenter-icon</code>)</td><td>grup 118 · market 71 · ayarlar 62 · diğer 41-47</td></tr>
+    <tr><td><span class="badge bilgi">Bilgi</span></td><td>crty SDK <code>403</code> (<code>app.dynamic.crty-dev.com/api/collect</code>)</td><td>her sayfa (üçüncü taraf)</td></tr>
+  </table>
+  <p class="meta"><code>&lt;head&gt;</code> meta seti (lang, title, description, viewport, manifest, theme-color, og:image) her sayfada tam.
+  Yatay taşma hiçbir sayfa/genişlikte saptanmadı.</p>
+  <div class="not">"İşlenmemiş bağlama" bulgusu işlevsel bir bozukluk değil - bu öznitelikler (<code>$src</code> gibi) DOM'da kalıyor
+  ama değerleri çalışıyor. Yine de DOM analizi yapan bir AI/denetleyici için gürültü; ileride temizlenebilir.</div>
+
+  <h2>Sayfa bazlı tam detaylar</h2>
+
+  <div class="kart">
+    <h3>1. Tanıtım <code>/</code> (misafir)</h3>
+    <ul>
+      <li>İşlenmemiş bağlama 38 · img alt eksik 6 · boş src 2 · adsız buton 3 · <code>javascript:</code> 3 · sıfır boyutlu etkileşim 16 · etiketsiz input 6</li>
+      <li>Düşük kontrast: 31 adet (örnek: mockup baloncuğu, 1.1 - dekoratif)</li>
+      <li>İkon seti: <code>em-icon</code> 25 · eski <code>documenter-icon</code> 46 · <code>icons.css</code> yüklü ✓</li>
+      <li>Konsol: yalnızca crty SDK 403</li>
+    </ul>
+  </div>
+
+  <div class="kart">
+    <h3>2. Giriş sayfası (misafir)</h3>
+    <ul>
+      <li>Tanıtımla aynı küme; sıfır boyutlu etkileşim 21.</li>
+      <li>Form inputları (<code>name</code>, <code>nick</code>, <code>verify_code</code>) <code>&lt;label&gt;</code> dışında.</li>
+    </ul>
+  </div>
+
+  <div class="kart">
+    <h3>3. Sunucular paneli (misafir)</h3>
+    <ul>
+      <li>İşlenmemiş bağlama 38 · alt eksik 8 · boş src 2 · adsız buton 3 · <code>javascript:</code> 3 · sıfır boyut 15 · ikon 25/47</li>
+      <li>Konsol: crty 403 + bir kez <code>ERR_UNKNOWN_URL_SCHEME</code> (panel açılırken üye görseli)</li>
+    </ul>
+  </div>
+
+  <div class="kart">
+    <h3>4. Ana sayfa (girişli)</h3>
+    <ul>
+      <li>İşlenmemiş bağlama 38 · alt eksik 8 · boş src 2 · adsız buton 3 · <code>javascript:</code> 3 · sıfır boyut 23 · etiketsiz 6 · ikon 25/46</li>
+      <li>Düşük kontrast 31 (1.1 - mockup metinleri)</li>
+    </ul>
+  </div>
+
+  <div class="kart">
+    <h3>5. Profil sayfası (<code>@u710aa8dff81d6cd9</code>)</h3>
+    <ul>
+      <li>İşlenmemiş bağlama 31 · alt eksik 7 · boş src 2 · adsız buton 4 · sıfır boyut 2 · etiketsiz 1 · ikon 29/41</li>
+      <li>Konsol: <code>ERR_UNKNOWN_URL_SCHEME</code> (ham <code>cdn::</code> src) + crty 403</li>
+      <li>Düşük kontrast: "Cihaz Bağla" (1.1) - gerçek menü metni</li>
+    </ul>
+  </div>
+
+  <div class="kart">
+    <h3>6. Grup sayfası (<code>/1b0d168b...</code>)</h3>
+    <ul>
+      <li>İşlenmemiş bağlama <b>168</b> · alt eksik 11 · boş src 4 · <b>kırık görsel 3</b> (<code>api.topluyo.com/app/icon/143</code>) · adsız buton 4 · sıfır boyut 17 · etiketsiz 1 · ikon 25/<b>118</b></li>
+      <li>Konsol: <code>ERR_NAME_NOT_RESOLVED</code> + crty 403</li>
+      <li>Düşük kontrast: "Ana Sayfayı Düzenle" (1.7) - gerçek buton</li>
+    </ul>
+  </div>
+
+  <div class="kart">
+    <h3>7. Market (<code>/-tr/~market/</code>)</h3>
+    <ul>
+      <li><b>HTTP 404</b> - rota backend'de yok. Sayfa kabuğu çiziliyor.</li>
+      <li>İşlenmemiş bağlama 32 · alt eksik 5 · ikon 25/71</li>
+    </ul>
+  </div>
+
+  <div class="kart">
+    <h3>8. Ayarlar modalı</h3>
+    <ul>
+      <li>İşlenmemiş bağlama 42 · alt eksik 10 · boş src 2 · adsız buton 5 · <code>javascript:</code> 3 · sıfır boyut <b>45</b> · <b>etiketsiz input 22</b> · ikon 35/62</li>
+      <li>Düşük kontrast 31 (1.1 - mockup)</li>
+    </ul>
+  </div>
+
+  <div class="kart">
+    <h3>9. Kullanıcı popup'ı</h3>
+    <ul>
+      <li>İşlenmemiş bağlama 38 · alt eksik 9 · boş src 2 · adsız buton 4 · <code>javascript:</code> 3 · sıfır boyut 23 · etiketsiz 6 · ikon 29/47</li>
+      <li>Konsol: <code>ERR_UNKNOWN_URL_SCHEME</code> + crty 403 · Düşük kontrast 36 (1.1)</li>
+    </ul>
+  </div>
+
+  <h2>Önerilen düzeltmeler (öncelik sırasıyla)</h2>
+  <ol>
+    <li><b>Market 404</b>: backend'de <code>/-tr/~market/</code> rotasını tanımla (veya linkleri kaldır).</li>
+    <li><b>Ham <code>cdn::</code> değerleri</b>: img src bağlanan her yerde <code>Components.CdnUrl()</code> kullan.</li>
+    <li><b>Boş <code>src</code></b>: <code>$src="..."</code> img'lerine başlangıç değeri ve <code>onerror</code> varsayılan avatar.</li>
+    <li><b>Çift id</b>: <code>context-menu-member</code> book'u 3 kez ekleniyor - tek örnek tut veya id'leri ayrıştır.</li>
+    <li><b>Kırık görseller</b>: <code>api.topluyo.com/app/icon/...</code> yerine yerel <code>/!cdn</code> yolu.</li>
+    <li><b>Kontrast</b>: "Cihaz Bağla" ve "Ana Sayfayı Düzenle" renk değişkenlerini düzelt.</li>
+    <li><b><code>alt</code> / <code>aria-label</code></b>: dekoratif görsellerde <code>alt=""</code>, ikon butonlarına ad.</li>
+    <li><b>Etiketsiz alanlar</b>: <code>&lt;label for&gt;</code> veya <code>aria-label</code> (özellikle ayarlar modalındaki 22 alan).</li>
+    <li><b><code>javascript:void(0)</code></b>: Hero linklerini <code>&lt;button&gt;</code>/<code>role=button</code> yap.</li>
+    <li><b>İşlenmemiş <code>$...</code> öznitelikleri</b>: değer atandıktan sonra özniteliği kaldır (ileri aşama).</li>
+    <li><b>Eski ikon seti</b>: <code>ICON-MAP.md</code>'ye göre <code>documenter-icon</code> → <code>em-icon</code> geçişini sürdür.</li>
+  </ol>
+
+  <h2>Ekran görüntüleri</h2>
+  <div class="gallery">
+    <figure><img src="ui-scan/01-landing-1280.png" alt="Tanıtım 1280"><figcaption>01 - Tanıtım 1280</figcaption></figure>
+    <figure><img src="ui-scan/02-auth-1280.png" alt="Giriş sayfası"><figcaption>02 - Giriş sayfası</figcaption></figure>
+    <figure><img src="ui-scan/03-servers-panel-1280.png" alt="Sunucular paneli"><figcaption>03 - Sunucular paneli</figcaption></figure>
+    <figure><img src="ui-scan/06-home-loggedin-1280.png" alt="Ana sayfa girişli"><figcaption>06 - Ana sayfa (girişli)</figcaption></figure>
+    <figure><img src="ui-scan/07-user-page-1280.png" alt="Profil sayfası"><figcaption>07 - Profil sayfası</figcaption></figure>
+    <figure><img src="ui-scan/08-group-1280.png" alt="Grup sayfası"><figcaption>08 - Grup sayfası</figcaption></figure>
+    <figure><img src="ui-scan/09-market-1280.png" alt="Market"><figcaption>09 - Market (404)</figcaption></figure>
+    <figure><img src="ui-scan/10-settings-1280.png" alt="Ayarlar modalı"><figcaption>10 - Ayarlar modalı</figcaption></figure>
+    <figure><img src="ui-scan/11-user-popup-1280.png" alt="Kullanıcı popup"><figcaption>11 - Kullanıcı popup'ı</figcaption></figure>
+    <figure><img src="ui-scan/12-user-page-360.png" alt="Profil 360"><figcaption>12 - Profil 360px</figcaption></figure>
+    <figure><img src="ui-scan/13-user-page-768.png" alt="Profil 768"><figcaption>13 - Profil 768px</figcaption></figure>
+    <figure><img src="ui-scan/04-landing-360.png" alt="Tanıtım 360"><figcaption>04 - Tanıtım 360px</figcaption></figure>
+    <figure><img src="ui-scan/05-landing-768.png" alt="Tanıtım 768"><figcaption>05 - Tanıtım 768px</figcaption></figure>
+  </div>
+
+  <h2>Notlar / varsayımlar</h2>
+  <ul>
+    <li>Kontrast analizi yaklaşıktır (en yakın opak ata arka planına göre; gradyan/yarı saydam katmanlarda sapabilir).</li>
+    <li>"Sıfır boyutlu etkileşim" ve "işlenmemiş bağlama" çoğunlukla zararsız gürültüdür; şeffaflık için listede.</li>
+    <li>crty SDK 403'ü bizim kodumuzdan kaynaklanmaz; endpoint sunucu tarafında reddediyor.</li>
+    <li>Otomatik tarama nadir yanlış pozitif üretebilir; kesin düzeltme öncesi ilgili görünüm elle açılmalı.</li>
+  </ul>
+
+  <h2>Tam boyut yakalamaları</h2>
+  <p class="meta"><code>D:\tmp\opencode\ui-capture.js</code> ile üretilir: <code>node D:\tmp\opencode\ui-capture.js</code></p>
+
+  <!-- CAPTURE:BASLANGIC -->
+
+  <p class="meta">Son yakalama: 19.12.2026 17:53:34</p>
+  <div class="gallery">
+    <figure><img src="ui-scan/capture/tanitim-masaustu-1280.png" alt="tanitim 1280x800"><figcaption>tanitim - Masaüstü 1280×800</figcaption></figure>
+    <figure><img src="ui-scan/capture/giris-sayfasi-masaustu-1280.png" alt="giris-sayfasi 1280x800"><figcaption>giris-sayfasi - Masaüstü 1280×800</figcaption></figure>
+    <figure><img src="ui-scan/capture/sunucular-paneli-masaustu-1280.png" alt="sunucular-paneli 1280x800"><figcaption>sunucular-paneli - Masaüstü 1280×800</figcaption></figure>
+    <figure><img src="ui-scan/capture/profil-masaustu-1280.png" alt="profil 1280x800"><figcaption>profil - Masaüstü 1280×800</figcaption></figure>
+    <figure><img src="ui-scan/capture/grup-masaustu-1280.png" alt="grup 1280x800"><figcaption>grup - Masaüstü 1280×800</figcaption></figure>
+    <figure><img src="ui-scan/capture/market-masaustu-1280.png" alt="market 1280x800"><figcaption>market - Masaüstü 1280×800</figcaption></figure>
+    <figure><img src="ui-scan/capture/ayarlar-masaustu-1280.png" alt="ayarlar 1280x800"><figcaption>ayarlar - Masaüstü 1280×800</figcaption></figure>
+    <figure><img src="ui-scan/capture/tanitim-masaustu-1440.png" alt="tanitim 1440x900"><figcaption>tanitim - Masaüstü 1440×900</figcaption></figure>
+    <figure><img src="ui-scan/capture/giris-sayfasi-masaustu-1440.png" alt="giris-sayfasi 1440x900"><figcaption>giris-sayfasi - Masaüstü 1440×900</figcaption></figure>
+    <figure><img src="ui-scan/capture/sunucular-paneli-masaustu-1440.png" alt="sunucular-paneli 1440x900"><figcaption>sunucular-paneli - Masaüstü 1440×900</figcaption></figure>
+    <figure><img src="ui-scan/capture/profil-masaustu-1440.png" alt="profil 1440x900"><figcaption>profil - Masaüstü 1440×900</figcaption></figure>
+    <figure><img src="ui-scan/capture/grup-masaustu-1440.png" alt="grup 1440x900"><figcaption>grup - Masaüstü 1440×900</figcaption></figure>
+    <figure><img src="ui-scan/capture/market-masaustu-1440.png" alt="market 1440x900"><figcaption>market - Masaüstü 1440×900</figcaption></figure>
+    <figure><img src="ui-scan/capture/ayarlar-masaustu-1440.png" alt="ayarlar 1440x900"><figcaption>ayarlar - Masaüstü 1440×900</figcaption></figure>
+    <figure><img src="ui-scan/capture/tanitim-masaustu-1920.png" alt="tanitim 1920x1080"><figcaption>tanitim - Masaüstü 1920×1080</figcaption></figure>
+    <figure><img src="ui-scan/capture/giris-sayfasi-masaustu-1920.png" alt="giris-sayfasi 1920x1080"><figcaption>giris-sayfasi - Masaüstü 1920×1080</figcaption></figure>
+    <figure><img src="ui-scan/capture/sunucular-paneli-masaustu-1920.png" alt="sunucular-paneli 1920x1080"><figcaption>sunucular-paneli - Masaüstü 1920×1080</figcaption></figure>
+    <figure><img src="ui-scan/capture/profil-masaustu-1920.png" alt="profil 1920x1080"><figcaption>profil - Masaüstü 1920×1080</figcaption></figure>
+    <figure><img src="ui-scan/capture/grup-masaustu-1920.png" alt="grup 1920x1080"><figcaption>grup - Masaüstü 1920×1080</figcaption></figure>
+    <figure><img src="ui-scan/capture/market-masaustu-1920.png" alt="market 1920x1080"><figcaption>market - Masaüstü 1920×1080</figcaption></figure>
+    <figure><img src="ui-scan/capture/ayarlar-masaustu-1920.png" alt="ayarlar 1920x1080"><figcaption>ayarlar - Masaüstü 1920×1080</figcaption></figure>
+    <figure><img src="ui-scan/capture/tanitim-tablet-1024.png" alt="tanitim 1024x768"><figcaption>tanitim - Tablet 1024×768</figcaption></figure>
+    <figure><img src="ui-scan/capture/giris-sayfasi-tablet-1024.png" alt="giris-sayfasi 1024x768"><figcaption>giris-sayfasi - Tablet 1024×768</figcaption></figure>
+    <figure><img src="ui-scan/capture/sunucular-paneli-tablet-1024.png" alt="sunucular-paneli 1024x768"><figcaption>sunucular-paneli - Tablet 1024×768</figcaption></figure>
+    <figure><img src="ui-scan/capture/profil-tablet-1024.png" alt="profil 1024x768"><figcaption>profil - Tablet 1024×768</figcaption></figure>
+    <figure><img src="ui-scan/capture/grup-tablet-1024.png" alt="grup 1024x768"><figcaption>grup - Tablet 1024×768</figcaption></figure>
+    <figure><img src="ui-scan/capture/market-tablet-1024.png" alt="market 1024x768"><figcaption>market - Tablet 1024×768</figcaption></figure>
+    <figure><img src="ui-scan/capture/ayarlar-tablet-1024.png" alt="ayarlar 1024x768"><figcaption>ayarlar - Tablet 1024×768</figcaption></figure>
+    <figure><img src="ui-scan/capture/tanitim-tablet-768.png" alt="tanitim 768x1024"><figcaption>tanitim - Tablet 768×1024</figcaption></figure>
+    <figure><img src="ui-scan/capture/giris-sayfasi-tablet-768.png" alt="giris-sayfasi 768x1024"><figcaption>giris-sayfasi - Tablet 768×1024</figcaption></figure>
+    <figure><img src="ui-scan/capture/sunucular-paneli-tablet-768.png" alt="sunucular-paneli 768x1024"><figcaption>sunucular-paneli - Tablet 768×1024</figcaption></figure>
+    <figure><img src="ui-scan/capture/profil-tablet-768.png" alt="profil 768x1024"><figcaption>profil - Tablet 768×1024</figcaption></figure>
+    <figure><img src="ui-scan/capture/grup-tablet-768.png" alt="grup 768x1024"><figcaption>grup - Tablet 768×1024</figcaption></figure>
+    <figure><img src="ui-scan/capture/market-tablet-768.png" alt="market 768x1024"><figcaption>market - Tablet 768×1024</figcaption></figure>
+    <figure><img src="ui-scan/capture/ayarlar-tablet-768.png" alt="ayarlar 768x1024"><figcaption>ayarlar - Tablet 768×1024</figcaption></figure>
+    <figure><img src="ui-scan/capture/tanitim-mobil-390.png" alt="tanitim 390x844"><figcaption>tanitim - Mobil 390×844</figcaption></figure>
+    <figure><img src="ui-scan/capture/giris-sayfasi-mobil-390.png" alt="giris-sayfasi 390x844"><figcaption>giris-sayfasi - Mobil 390×844</figcaption></figure>
+    <figure><img src="ui-scan/capture/sunucular-paneli-mobil-390.png" alt="sunucular-paneli 390x844"><figcaption>sunucular-paneli - Mobil 390×844</figcaption></figure>
+    <figure><img src="ui-scan/capture/profil-mobil-390.png" alt="profil 390x844"><figcaption>profil - Mobil 390×844</figcaption></figure>
+    <figure><img src="ui-scan/capture/grup-mobil-390.png" alt="grup 390x844"><figcaption>grup - Mobil 390×844</figcaption></figure>
+    <figure><img src="ui-scan/capture/market-mobil-390.png" alt="market 390x844"><figcaption>market - Mobil 390×844</figcaption></figure>
+    <figure><img src="ui-scan/capture/ayarlar-mobil-390.png" alt="ayarlar 390x844"><figcaption>ayarlar - Mobil 390×844</figcaption></figure>
+    <figure><img src="ui-scan/capture/tanitim-mobil-360.png" alt="tanitim 360x720"><figcaption>tanitim - Mobil 360×720</figcaption></figure>
+    <figure><img src="ui-scan/capture/giris-sayfasi-mobil-360.png" alt="giris-sayfasi 360x720"><figcaption>giris-sayfasi - Mobil 360×720</figcaption></figure>
+    <figure><img src="ui-scan/capture/sunucular-paneli-mobil-360.png" alt="sunucular-paneli 360x720"><figcaption>sunucular-paneli - Mobil 360×720</figcaption></figure>
+    <figure><img src="ui-scan/capture/profil-mobil-360.png" alt="profil 360x720"><figcaption>profil - Mobil 360×720</figcaption></figure>
+    <figure><img src="ui-scan/capture/grup-mobil-360.png" alt="grup 360x720"><figcaption>grup - Mobil 360×720</figcaption></figure>
+    <figure><img src="ui-scan/capture/market-mobil-360.png" alt="market 360x720"><figcaption>market - Mobil 360×720</figcaption></figure>
+    <figure><img src="ui-scan/capture/ayarlar-mobil-360.png" alt="ayarlar 360x720"><figcaption>ayarlar - Mobil 360×720</figcaption></figure>
+  </div>
+
+<!-- CAPTURE:BITIS -->
+</main>
+</body>
+</html>

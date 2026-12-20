@@ -49,10 +49,7 @@ func Route_User_Register(r *TopluyoRequest, param *TopluyoParameters) Response {
   ref := Int(param,"ref")
   nick := "u"+random_hex(16)
   email_verify_code := "verify"+random_hex(32)
-  user_pass, err := hash_user_pass(password)
-  if(err != nil){
-    return Error(nil,"system error")
-  }
+  user_pass := hash_user_pass(password)
   name := RandomUsername()
 
   id := Insert("INSERT INTO `user` (`nick`,`name`,`email`,`pass`,`email_verify_code`,`ref`,`created_ip`) VALUES (?,?,?,?,?,?,?)",

@@ -465,6 +465,36 @@ body{
   --warning: #E8A33D;
   --danger: #E05D4B;
 
+  /* marka tokenlari (DESIGN.md bolum 3) */
+  --em-amber: #F2B233;
+  --em-ink: #131210;
+
+  /* tipografi olcegi (Stitch tasarim sistemi) */
+  --text-display-lg: 56px;
+  --text-display-lg-mobile: 32px;
+  --text-headline-lg: 32px;
+  --text-headline-md: 24px;
+  --text-title-lg: 20px;
+  --text-title-md: 16px;
+  --text-body-lg: 16px;
+  --text-body-md: 14px;
+  --text-label-lg: 14px;
+  --text-label-md: 12px;
+  --text-label-sm: 12px;
+
+  /* bosluk olcegi */
+  --gutter-xs: 4px;
+  --gutter-sm: 8px;
+  --gutter-md: 12px;
+  --gutter-lg: 16px;
+  --gutter-xl: 24px;
+  --section-space: 48px;
+
+  /* gecis sureleri */
+  --dur-state: 120ms;
+  --dur-enter: 220ms;
+  --dur-exit: 150ms;
+
   /* shape */
   --radius-xs: 4px;
   --radius-sm: 8px;
@@ -1471,6 +1501,16 @@ body .groups .groups-separator{
   border-radius: 1px;
 }
 
+/* Hareket azaltma tercihi (DESIGN.md bolum 6) */
+@media (prefers-reduced-motion: reduce){
+  *, *:before, *:after{
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 
 /* /web/sites/app.topluyo.com/frontend/rendex/!/favicon.css */
 [favicon]{
@@ -2012,6 +2052,43 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
 
+  /* Stitch tasarim sistemi: grup baslik karti */
+  .em-grup-karti .em-grup-ikon{
+    width: 64px; height: 64px; flex: none;
+    border-radius: var(--radius-md, 12px);
+    overflow: hidden;
+    background: var(--surface-3, #2A2621);
+    border: 1px solid var(--border-strong, #413D36);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .em-grup-karti .em-grup-ikon img{ width: 100%; height: 100%; object-fit: cover; }
+  .em-grup-ust{ align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+  .em-grup-ad{
+    margin: 0;
+    font-size: var(--text-headline-md, 24px);
+    font-family: "Space Grotesk", sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+  .em-grup-id{
+    font-size: var(--text-label-sm, 12px);
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--surface-3, #2A2621);
+    color: var(--text-muted);
+  }
+  .em-grup-aciklama{ margin: .2em 0 0; color: var(--text-muted); font-size: var(--text-body-md, 14px); }
+  .em-grup-butonlar{ margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .em-grup-metrikler{
+    border-top: 1px solid var(--border, #2C2924);
+    padding-top: 12px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .em-grup-metrik{ font-size: var(--text-label-lg, 14px); font-weight: 600; }
 
 /* /web/sites/app.topluyo.com/frontend/rendex/Main/Group.Home/Group_EditHomePage.html <css>*/
 
@@ -2333,6 +2410,45 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
 
+  /* Stitch tasarim sistemi: gonderi ve yazma alani */
+  .post{
+    padding: var(--gutter-sm, 8px) var(--gutter-lg, 16px);
+    border-radius: var(--radius-md, 12px);
+    transition: background var(--dur-state, 120ms) var(--ease, ease);
+  }
+  .post:hover{ background: var(--surface-1, #1A1815); }
+  .post [posts-user-view]{ margin-top: .4em !important; gap: var(--gutter-md, 12px); }
+  .post [posts-user-view] img[icon]{
+    width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+    background: var(--surface-3, #2A2621);
+  }
+  .post [posts-user-view] > b:first-of-type{ font-size: var(--text-title-md, 16px); opacity: 1; }
+  .post [post-text]{ font-size: var(--text-body-md, 14px); line-height: 1.5; padding: 2px 0; }
+  .post [post-reply-line]{
+    border-left: 2px solid var(--primary);
+    background: var(--surface-2, #211E1A);
+    border-radius: var(--radius-xs, 4px);
+    padding: 2px 8px;
+  }
+  [post-reactions]{ display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+  [post-reactions] > *{
+    border-radius: var(--radius-pill, 999px) !important;
+    background: var(--surface-2, #211E1A);
+    border: 1px solid var(--border-strong, #413D36);
+    padding: 1px 10px;
+    font-size: var(--text-label-sm, 12px);
+  }
+  #post-send-text-area{
+    background: var(--surface-2, #211E1A) !important;
+    border: 1px solid var(--border-strong, #413D36) !important;
+  }
+  #post-send-text-area:focus{ border-color: var(--primary) !important; }
+  #post-send-button{
+    background: var(--primary);
+    color: var(--ink, #131210);
+  }
+
+
 /* /web/sites/app.topluyo.com/frontend/rendex/Main/User.Home/User.Home.html <css>*/
 
 [user-social-accounts]{
@@ -2556,6 +2672,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 */
 
 /* /web/sites/app.topluyo.com/frontend/rendex/Main/Explore/Explore.Index.html <css>*/
+
 
 
 
@@ -3442,6 +3559,82 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
 /* /web/sites/app.topluyo.com/frontend/rendex/Market/Market_Item.html <css>*/
+
+  /* Stitch tasarim sistemi: market */
+  .em-tabs{
+    display:flex; flex-wrap:wrap; align-items:center; gap:var(--gutter-sm, 8px);
+    padding:.2em 0; margin-bottom:1em; overflow-x:auto;
+  }
+  .em-tab{
+    border-radius:var(--radius-pill, 999px);
+    background:var(--surface-2, #211E1A);
+    border:1px solid var(--border, #2C2924);
+    color:var(--text);
+    font-size:var(--text-label-md, 12px);
+    font-weight:600;
+    padding:.35em .9em !important;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .em-tab:hover{ background:var(--surface-3, #2A2621); }
+  .em-tab.aktif{ background:var(--primary); color:var(--ink, #131210); border-color:var(--primary); }
+
+  .em-app-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:var(--gutter-lg, 12px);
+  }
+  .em-app-card{
+    display:flex; flex-direction:column; justify-content:space-between; gap:var(--gutter-md, 12px);
+    padding:var(--gutter-lg, 16px);
+    border-radius:var(--radius-md, 12px);
+    background:var(--surface-1, #1A1815);
+    border:1px solid var(--border, #2C2924);
+    color:inherit; text-decoration:none;
+  }
+  .em-app-card:hover{ border-color:var(--border-strong, #413D36); }
+  .em-app-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md, 12px); }
+  .em-app-card__icon{
+    width:48px; height:48px; flex:none; border-radius:var(--radius-sm, 8px);
+    background:var(--surface-3, #2A2621); overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .em-app-card__icon img{ width:100%; height:100%; object-fit:cover; }
+  .em-app-card__name{
+    margin:0; font-size:var(--text-title-md, 16px); font-weight:700;
+    font-family:"Nunito",sans-serif; text-transform:none; letter-spacing:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .em-app-card__meta{ margin:.15em 0 0; font-size:var(--text-label-sm, 12px); color:var(--text-muted); }
+  .em-app-card__desc{
+    margin:0; font-size:var(--text-body-md, 14px); color:var(--text-muted);
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .em-app-card__foot{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding-top:8px; border-top:1px solid var(--border);
+  }
+  .em-app-card__verified{ display:flex; align-items:center; gap:4px; color:var(--primary); font-size:var(--text-label-md, 12px); }
+  .em-app-card__tag{ font-size:var(--text-label-md, 12px); color:var(--text-muted); }
+
+  /* Market uygulama detay sayfasi */
+  .em-uygulama-ikon{
+    font-size:5.8em;
+    border-radius:var(--radius-lg, 16px);
+    overflow:hidden;
+    background:var(--surface-3, #2A2621);
+    border:1px solid var(--border-strong, #413D36);
+  }
+  .em-uygulama-ikon img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .em-uygulama-ad{
+    font-family:"Space Grotesk",sans-serif;
+    font-size:var(--text-headline-md, 24px);
+    font-weight:700;
+    margin:0;
+    text-transform:none;
+    letter-spacing:0;
+    line-height:1.25;
+  }
 
 
 /* /web/sites/app.topluyo.com/frontend/rendex/Market/Market_Publisher.html <css>*/
@@ -4927,9 +5120,14 @@ body[user="1"] [hide-user-1]{
   }
   /* Banner: sabit yukseklik, kenarlara tam oturuk */
   [user-profile-banner]{
-    height:96px;
+    width:100%;
+    aspect-ratio:17 / 6;
+    max-height:120px;
     margin:0;
     background:linear-gradient(120deg, var(--primary, #F2B233), color-mix(in srgb, var(--primary, #F2B233) 60%, #000));
+    background-size:cover;
+    background-repeat:no-repeat;
+    background-position:center;
     cursor:pointer;
     overflow:hidden;
   }
@@ -5062,6 +5260,244 @@ body[user="1"] [hide-user-1]{
   }
   .context-menu-submenu .context-menu-item{
     font-size:.95em;
+  }
+
+  /* ---- popup revizyonu (Stitch ekrani) ---- */
+  #user-profile-book [book]{ width:320px; }
+  [user-profile-banner]{
+    position:relative;
+    aspect-ratio:17 / 6;
+    max-height:none;
+    height:auto;
+  }
+  [user-profile-banner] .em-popup-kapat{
+    position:absolute; top:8px; right:8px;
+    width:30px; height:30px; border-radius:50%;
+    background:var(--surface-1, #1A1815);
+    border:1px solid var(--border, #2C2924);
+    color:inherit; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; padding:0;
+  }
+  [user-profile-banner] .em-popup-kapat:hover{ border-color:var(--primary); }
+  [user-profile-card-body]{ padding:0 16px 16px; }
+  [user-profile-card-id]{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:8px;
+    margin-top:-2em; padding:0; position:relative; z-index:1;
+  }
+  [user-profile-avatar]{
+    width:64px; height:64px; margin-top:0;
+    border:4px solid var(--surface-1, #1A1815);
+    border-radius:50%; object-fit:cover; flex:none; position:relative; z-index:1;
+  }
+  [user-profile-edit]{
+    min-height:36px; padding:0 12px; font-size:12px;
+    margin:0 0 .2em auto; width:auto;
+    display:inline-flex; align-items:center; gap:4px;
+  }
+  [user-profile-name-block]{ cursor:pointer; line-height:1.25; }
+  [user-profile-name]{
+    display:block; font-size:16px; font-weight:700; font-family:"Space Grotesk",sans-serif;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  [user-profile-nick]{
+    font-size:12px; color:var(--text-muted);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #user-profile-book [user-profile-box]{
+    background:var(--surface-2, #211E1A);
+    border:1px solid var(--border, #2C2924);
+    border-radius:12px;
+    margin:6px 8px;
+    padding:4px;
+  }
+  #user-profile-book .context-menu-item,
+  #user-profile-book [user-profile-box] > div:not([user-profile-actions]){
+    min-height:36px;
+    padding:8px;
+    font-size:14px;
+  }
+  #user-profile-book [user-profile-box-danger]{
+    background:var(--danger, #E05D4B);
+    color:var(--em-ink, #131210);
+    border-color:var(--danger, #E05D4B);
+  }
+  #user-profile-book [user-profile-box-danger] > div{ color:inherit; }
+
+
+/* /web/sites/app.topluyo.com/frontend/rendex/Main/Hero/Hero.css */
+.em-hero {
+  --em-amber: var(--primary, #F2B233);
+  --em-ink: var(--bg, #131210);
+  --em-text: var(--text, #F4F1EA);
+  --em-muted: var(--text-muted, rgba(244,241,234,.6));
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gutter-xl, 24px);
+  padding: 4em 1em;
+  text-align: center;
+  color: var(--em-text);
+  font-family: "Nunito", system-ui, sans-serif;
+}
+
+.em-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gutter-sm, 8px);
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border, #2C2924);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-2, #211E1A);
+  font-size: var(--text-label-md, 12px);
+  font-weight: 600;
+}
+
+.em-hero__title {
+  margin: 0;
+  max-width: 18ch;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: var(--text-display-lg, 56px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  text-transform: none;
+  text-wrap: balance;
+}
+
+.em-hero__accent {
+  color: var(--em-amber);
+}
+
+.em-hero__text {
+  margin: 0;
+  max-width: 42rem;
+  font-size: var(--text-body-lg, 16px);
+  line-height: 1.5;
+  color: var(--em-muted);
+  text-wrap: pretty;
+}
+
+.em-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gutter-md, 12px);
+  padding-top: var(--gutter-sm, 8px);
+}
+
+.em-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gutter-sm, 8px);
+  min-height: 48px;
+  padding: 0 var(--gutter-xl, 24px);
+  border-radius: var(--radius-sm, 8px);
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--text-label-lg, 14px);
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  transition: background var(--dur-state, 120ms) var(--ease, ease), opacity var(--dur-state, 120ms) var(--ease, ease);
+}
+
+.em-btn--primary {
+  background: var(--em-amber);
+  color: var(--ink, #131210);
+  border: 1px solid var(--em-amber);
+}
+
+.em-btn--primary:hover {
+  opacity: .9;
+}
+
+.em-btn--ghost {
+  background: var(--surface-2, #211E1A);
+  color: var(--em-text);
+  border: 1px solid var(--border-strong, #413D36);
+}
+
+.em-btn--ghost:hover {
+  background: var(--surface-3, #2A2621);
+}
+
+.em-btn:focus-visible,
+.em-hero__badge:focus-visible {
+  outline: 2px solid var(--em-amber);
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .em-hero {
+    padding: 2.5em 1em;
+  }
+  .em-hero__title {
+    font-size: var(--text-display-lg-mobile, 32px);
+    line-height: 1.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .em-btn {
+    transition: none;
+  }
+}
+
+
+/* /web/sites/app.topluyo.com/frontend/rendex/Main/GroupsRail/GroupsRail.html <css>*/
+
+  .group-list .group img{
+    width:100%;
+    height:100%;
+    border-radius:26%;
+    object-fit:cover;
+  }
+
+
+
+/* /web/sites/app.topluyo.com/frontend/rendex/Main/NotFound/NotFound.html <css>*/
+
+  .em-404{
+    min-height: 65vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2em;
+    text-align: center;
+    padding: 2em 1em;
+  }
+  .em-404__kod{
+    font-family: "Space Grotesk", sans-serif;
+    font-size: clamp(64px, 12vw, 104px);
+    font-weight: 700;
+    color: var(--primary);
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .em-404__metin-grubu{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4em;
+  }
+  .em-404__baslik{
+    margin: 0;
+    font-size: var(--text-headline-md, 24px);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .em-404__metin{
+    margin: 0;
+    max-width: 40em;
+    color: var(--text-muted);
+    font-size: var(--text-body-md, 14px);
+    line-height: 1.5;
   }
 
 

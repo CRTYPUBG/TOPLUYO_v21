@@ -1,5 +1,4 @@
 sites/auth.topluyo.com/.env
 .playwright-mcp/
-.bin/
-.storage/
-.cloudflared-token.txt
+.yedek/
+.env.local

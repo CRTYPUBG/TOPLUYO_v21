@@ -20,6 +20,13 @@ Topluyo açık kaynağı ("Engelsiz Meydan" kimliği) üzerinde çalışılıyor
 - Kullanıcı menüsü popup'ı (profil kartı) ve paylaşılan `User.Menu`
 - Profil sayfası, afiş (banner) ayarı: 17:6 oranına otomatik kırpma (1360x480)
 - phalanx-master: `phalanxd` L7 DDoS koruma katmanı (Go, stdlib)
+- İkon sistemi: engelsizmeydan ikon paketi (`/icons/`, `/icons/ui/sprite.svg`);
+  header/footer/sol ray ve kullanıcı menüsü yeni `em-icon` setine geçirildi.
+  Kalan şablonlarda eski `documenter-icon` kullanımı ICON-MAP.md'ye göre
+  kademeli değiştirilecek.
+- Hero bileşeni (`Main/Hero/`): kelime döndüren tanıtım hero'su, landing'de.
+  `prefers-reduced-motion` ve sekme gizlenince durur.
+- Sol ray (`Main/GroupsRail/`): `MyGroupsList` - üye olunan sunucular rayda.
 
 ## Arayüz hata listesi
 Bkz. `docs/UI-BUGS.md`.

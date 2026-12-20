@@ -8,10 +8,10 @@
 
 <div view="Market.Index" page="market" padding>
 
-  <div flex-x gap center style="overflow-x:auto;white-space: pre;padding:.2em;margin-bottom:1em;">
+  <div class="em-tabs" role="tablist" aria-label="Uygulama türleri">
     
     @foreach( App.Market.Types ; $i ; $type )
-      <a padding flex-x center gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}">
+      <a class="em-tab" flex-x center gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}">
         @if(documenter.icons[$type])
           <div documenter-icon="{{$type}}"></div>
         @end
@@ -20,7 +20,7 @@
     @end
   </div>
 
-  <div fix gap-1>
+  <div class="em-app-grid">
     @foreach($Base.get("$market",{}) ; $i  ; $app)
       {{ $Rendex["Market_Item"]($app) }}
     @end

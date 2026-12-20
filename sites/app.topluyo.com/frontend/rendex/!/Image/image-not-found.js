@@ -73,8 +73,45 @@ documenter.on("ready", function() {
 
   watchAllImageSrcChanges(document.body, ({ img, oldSrc, newSrc }) => {
     let src = newSrc
-    if( src && src.startsWith("CDN::/")){
-      img.setAttribute("src", MARKTOP.fixurl(src.replace("CDN::/",CDN_END_POINT+"/")))
+    if(!src) return
+
+    // lazysizes'in yukledigi adresi tekrar isleme sokma
+    if(img.dataset.lazySrc && src === img.dataset.lazySrc) return
+    if(img.dataset.lazySrc){
+      // Uygulama gorseli sonradan degistirdi; eski lazy kaydini temizle
+      delete img.dataset.lazySrc
+      img.removeAttribute("data-src")
+      img.classList.remove("lazyload")
     }
+
+    let optimized = src
+    if(src.startsWith("CDN::/")){
+      optimized = Components.CdnUrl ? Components.CdnUrl(src) : src.replace("CDN::/",CDN_END_POINT+"/")
+    } else if(typeof Components !== "undefined" && Components.ImageKitURL){
+      optimized = Components.ImageKitURL(src)
+    }
+
+    let finalSrc = src
+    if(optimized && optimized !== src){
+      let safe = MARKTOP.fixurl(optimized)
+      if(!safe) return
+      finalSrc = safe
+    }
+
+    // Gorsel ekranin epey disindaysa gercek yuklemeyi lazysizes'e birak.
+    // Gorunur alandakiler eskisi gibi hemen yuklenir.
+    if(typeof lazySizes === "object" && /^https?:\/\//.test(finalSrc)){
+      let rect = img.getBoundingClientRect()
+      let near = rect.bottom > -400 && rect.top < (window.innerHeight || 800) + 400
+      if(!near){
+        img.dataset.lazySrc = finalSrc
+        img.setAttribute("data-src", finalSrc)
+        img.classList.add("lazyload")
+        img.removeAttribute("src")
+        return
+      }
+    }
+
+    if(finalSrc !== src) img.setAttribute("src", finalSrc)
   });
 })

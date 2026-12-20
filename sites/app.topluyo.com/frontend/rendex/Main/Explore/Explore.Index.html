@@ -145,203 +145,170 @@
     #landing-page .lp-footer-col a:hover{ color:var(--lp-text); }
     #landing-page .lp-footer-brand{ display:flex; align-items:center; gap:.6em; font-family:"Space Grotesk",sans-serif; font-weight:700; }
     #landing-page .lp-footer-brand img{ width:2em; height:2em; }
-  </style>
+  
+    /* Stitch tasarim sistemi: ozellik kartlari, CTA ve footer */
+    #landing-page .em-features{
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+      gap:var(--gutter-lg, 12px); padding:0 0 3em;
+    }
+    #landing-page .em-card{
+      display:flex; flex-direction:column; gap:var(--gutter-md, 12px);
+      padding:var(--gutter-xl, 24px);
+      background:var(--surface-1, #1A1815);
+      border:1px solid var(--border, #2C2924);
+      border-radius:var(--radius-md, 12px);
+    }
+    #landing-page .em-card__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    #landing-page .em-card__title{ font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); margin:0; text-transform:none; letter-spacing:0; line-height:1.3; }
+    #landing-page .em-card__sub{ font-size:var(--text-label-md, 12px); font-weight:600; color:var(--text-muted); margin:.2em 0 0; }
+    #landing-page .em-card__text{ font-size:var(--text-body-md, 14px); color:var(--text-muted); margin:0; line-height:1.5; }
+    #landing-page .em-cta{ text-align:center; padding:3em 0; display:flex; flex-direction:column; align-items:center; gap:1em; }
+    #landing-page .em-cta h2{ margin:0; text-transform:none; }
+    #landing-page .em-footer{
+      border-top:1px solid var(--border); margin-top:1em; padding:1.4em 0 1em;
+      display:flex; flex-wrap:wrap; gap:1em; align-items:center; justify-content:space-between;
+      font-size:.85em;
+    }
+    #landing-page .em-footer__brand{ display:flex; gap:.6em; align-items:center; }
+    #landing-page .em-footer__brand b{ font-family:"Space Grotesk",sans-serif; display:block; }
+    #landing-page .em-footer__brand span{ color:var(--text-muted); font-size:.85em; }
+    #landing-page .em-footer__links{ display:flex; gap:1.2em; flex-wrap:wrap; }
+    #landing-page .em-footer__links a{ color:var(--text-muted); text-decoration:none; }
+    #landing-page .em-footer__links a:hover{ color:var(--text); }
+    /* Kabuk kurallarindan etkilenen semantik header/footer'lari sifirla */
+    #landing-page header,
+    #landing-page footer{
+      position: static !important;
+      height: auto !important;
+      left: auto;
+      right: auto;
+      bottom: auto;
+      top: auto;
+      z-index: auto !important;
+    }
+
+    /* Stitch tasarim sistemi: kesfet paneli ve sunucu kartlari */
+    .em-panel{
+      padding:var(--gutter-lg, 16px);
+      border-radius:var(--radius-md, 12px);
+      background:var(--surface-1, #1A1815);
+      border:1px solid var(--border, #2C2924);
+      display:flex; flex-direction:column; gap:var(--gutter-md, 12px);
+      margin:0 0 1.5em;
+    }
+    .em-panel__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-headline-md, 24px); line-height:1.25; text-transform:none; letter-spacing:0; }
+    .em-panel__sub{ margin:.2em 0 0; font-size:var(--text-body-md, 14px); color:var(--text-muted); }
+    .em-field{ flex:1; min-width:220px; display:flex; flex-direction:column; gap:var(--gutter-xs, 4px); }
+    .em-field > span{ font-size:var(--text-label-md, 12px); font-weight:600; }
+    .em-field input{
+      width:100%; min-height:40px; padding:8px 12px; margin:0;
+      border-radius:var(--radius-sm, 8px);
+      background:var(--surface-2, #211E1A);
+      border:1px solid var(--border-strong, #413D36);
+      color:var(--text); font-family:inherit; font-size:var(--text-body-md, 14px);
+    }
+    .em-field input:focus{ border-color:var(--primary); outline:1px solid var(--primary); }
+    .em-popular__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:var(--gutter-md, 12px); }
+    .em-popular__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); text-transform:none; letter-spacing:0; }
+    .em-server-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--gutter-lg, 12px); }
+    .em-server-card{
+      display:flex; flex-direction:column; justify-content:space-between; gap:var(--gutter-md, 12px);
+      padding:var(--gutter-lg, 16px);
+      border-radius:var(--radius-md, 12px);
+      background:var(--surface-1, #1A1815);
+      border:1px solid var(--border, #2C2924);
+      color:inherit; text-decoration:none;
+    }
+    .em-server-card:hover{ border-color:var(--border-strong, #413D36); }
+    .em-server-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md, 12px); }
+    .em-server-card__icon{
+      width:48px; height:48px; flex:none; border-radius:var(--radius-sm, 8px);
+      background:var(--surface-3, #2A2621); overflow:hidden;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .em-server-card__icon img{ width:100%; height:100%; object-fit:cover; }
+    .em-server-card__name{ margin:0; font-size:var(--text-title-md, 16px); font-weight:700; font-family:"Nunito",sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .em-server-card__meta{ margin:.15em 0 0; font-size:var(--text-label-md, 12px); color:var(--text-muted); font-variant-numeric:tabular-nums; }
+    .em-server-card__desc{ margin:0; font-size:var(--text-body-md, 14px); color:var(--text-muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+    .em-server-card__foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border); }
+    .em-server-card__tag{ font-size:var(--text-label-md, 12px); color:var(--text-muted); }
+    .em-server-card__tag.canli{ color:var(--success, #4CAF7D); }
+    .em-btn--sm{ min-height:36px; padding:0 12px; font-size:var(--text-label-lg, 14px); }
+</style>
 
   <div class="lp-shell" id="landing-marketing">
 
     <!-- HERO -->
-    <section class="lp-hero">
-      <div class="lp-hero-text">
-        <h1>Grup sohbeti<br><b>tam eğlence</b></h1>
-        <p>Engelsiz Meydan; herkes için erişilebilir, Türkçe topluluk ve sohbet platformu. Odalara katıl, insanlarla tanış, sesli sohbetlerde takıl.</p>
-        <div class="lp-buttons">
-          <button class="lp-btn lp-btn-primary" onclick="Components.Landing.OpenBrowser()">Tarayıcıda Aç</button>
-          <button class="lp-btn lp-btn-ghost" onclick="Components.Landing.ShowAuth()">Giriş Yap</button>
-        </div>
-      </div>
-      <div class="lp-hero-art">
-        <div class="lp-window">
-          <div class="lp-window-bar"><span class="lp-dot amber"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>
-          <div class="lp-chat">
-            <div class="lp-msg">
-              <div class="lp-avatar"></div>
-              <div class="lp-msg-body">
-                <div class="lp-msg-name">Selin <span>bugün 20:14</span></div>
-                <div class="lp-reply-line">Mirac: Hoş geldiniz meydana!</div>
-                <div class="lp-bubble">Merhaba! Sesli odaya katılabilir miyim?</div>
-                <div class="lp-reactions"><span class="lp-reaction mine">👍 2</span><span class="lp-reaction">🎉 1</span></div>
-              </div>
-            </div>
-            <div class="lp-msg">
-              <div class="lp-avatar g2"></div>
-              <div class="lp-msg-body">
-                <div class="lp-msg-name">Mirac <span>bugün 20:15</span></div>
-                <div class="lp-bubble">Tabii, buyur gel — mikrofon açık 🎤</div>
-              </div>
-            </div>
-            <div class="lp-msg">
-              <div class="lp-avatar g3"></div>
-              <div class="lp-msg-body">
-                <div class="lp-msg-name">Ayşe <span>bugün 20:16</span></div>
-                <div class="lp-bubble">Ben de geldim! Ekran okuyucuyla her şey tertemiz okunuyor 👏</div>
-              </div>
-            </div>
-          </div>
-          <div class="lp-composer"><span>Mesaj gönder…</span><span class="lp-send">Gönder</span></div>
-        </div>
-      </div>
-    </section>
+    {{ $Rendex['Hero']() }}
 
-    <!-- ÖZELLİK 1: sohbet -->
-    <section class="lp-feature">
-      <div class="lp-feature-art">
-        <div class="lp-window">
-          <div class="lp-window-bar"><span class="lp-dot rose"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>
-          <div class="lp-chat">
-            <div class="lp-msg">
-              <div class="lp-avatar g2"></div>
-              <div class="lp-msg-body">
-                <div class="lp-msg-name">Deniz</div>
-                <div class="lp-bubble">Yeni kanal açtım: #kitap-kurdu 📚</div>
-                <div class="lp-reactions"><span class="lp-reaction mine">📚 3</span><span class="lp-reaction">❤️ 1</span></div>
-              </div>
-            </div>
-            <div class="lp-msg">
-              <div class="lp-avatar"></div>
-              <div class="lp-msg-body">
-                <div class="lp-msg-name">Selin</div>
-                <div class="lp-bubble">Gönderilere tepki verdim, yanıtladım — sohbet akıyor!</div>
-              </div>
-            </div>
+    <!-- ÖZELLİK KARTLARI -->
+    <section class="em-features" id="ozellikler">
+      <article class="em-card">
+        <header class="em-card__head">
+          <div>
+            <h2 class="em-card__title">Akıcı Metin Kanalları</h2>
+            <p class="em-card__sub">Yanıtlar, tepkiler ve net okuma düzeni</p>
           </div>
-        </div>
-      </div>
-      <div class="lp-feature-text">
-        <h2>Sohbetlerini daha eğlenceli hale getir</h2>
-        <p>Gönderilere tepki ver, yanıtla, bahset. Mesaj menüsüyle kopyala, düzenle, sil. Her şey ekran okuyucularla uyumlu, klavyeyle gezilebilir.</p>
-      </div>
-    </section>
+          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-message-circle"/></svg>
+        </header>
+        <p class="em-card__text">Her gönderi klavye ile gezilebilir, ekran okuyucuya uyumlu menüler taşır ve yüksek kontrastlı mürekkep-kâğıt yüzeyinde sunulur.</p>
+      </article>
 
-    <!-- ÖZELLİK 2: sesli odalar -->
-    <section class="lp-feature alt rev">
-      <div class="lp-feature-art">
-        <div class="lp-window">
-          <div class="lp-window-bar"><span class="lp-dot amber"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>
-          <div class="lp-voice">
-            <div class="lp-voice-channel">🔊 Genel Sesli Oda</div>
-            <div class="lp-voice-user"><span class="lp-status"></span><div class="lp-avatar" style="width:1.6em;height:1.6em;"></div> Selin <span>konuşuyor…</span></div>
-            <div class="lp-voice-user"><span class="lp-status"></span><div class="lp-avatar g2" style="width:1.6em;height:1.6em;"></div> Mirac <span>dinliyor</span></div>
-            <div class="lp-voice-user"><span class="lp-status"></span><div class="lp-avatar g3" style="width:1.6em;height:1.6em;"></div> Ayşe <span>dinliyor</span></div>
-            <div class="lp-voice-user"><span class="lp-status off"></span><div class="lp-avatar" style="width:1.6em;height:1.6em;background:#ffffff22;"></div> <span>Deniz (bağlantı bekliyor)</span></div>
+      <article class="em-card">
+        <header class="em-card__head">
+          <div>
+            <h2 class="em-card__title">Sesli Odalar</h2>
+            <p class="em-card__sub">Tek tuşla mikrofon ve konuşmacı kontrolü</p>
           </div>
-        </div>
-      </div>
-      <div class="lp-feature-text">
-        <h2>Müsait olduğunda gir, arama yapmana gerek yok</h2>
-        <p>Sesli odalara tek tıkla katıl: kanal listesinden hangi oda canlı gör, kimin konuştuğunu anında anla. İster mikrofon aç, ister sadece dinle.</p>
-      </div>
-    </section>
+          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg>
+        </header>
+        <p class="em-card__text">Toplantı kodu ile anında başlayın, canlı katılımcı listesini sesli bildirimlerle takip edin ve gürültüsüz sohbet edin.</p>
+      </article>
 
-    <!-- ÖZELLİK 3: erişilebilirlik -->
-    <section class="lp-feature amber">
-      <div class="lp-feature-art">
-        <div class="lp-window">
-          <div class="lp-window-bar"><span class="lp-dot amber"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>
-          <div class="lp-a11y">
-            <div class="lp-a11y-row focus">Klavyeyle gezinme <span class="lp-key">Tab</span></div>
-            <div class="lp-a11y-row">Yüksek kontrast <span class="lp-toggle"></span></div>
-            <div class="lp-a11y-row">Büyük yazı <span class="lp-toggle"></span></div>
-            <div class="lp-a11y-row">Ekran okuyucu etiketleri <span class="lp-toggle"></span></div>
-            <div class="lp-a11y-row">Hareketi azalt <span class="lp-toggle off"></span></div>
+      <article class="em-card" id="erisilebilirlik">
+        <header class="em-card__head">
+          <div>
+            <h2 class="em-card__title">Önce Erişilebilirlik</h2>
+            <p class="em-card__sub">Hareket azaltma ve amber odak halkası</p>
           </div>
-        </div>
-      </div>
-      <div class="lp-feature-text">
-        <h2>Herkes için erişilebilir</h2>
-        <p>Engelsiz Meydan'ın adı işi: klavye kısayolları, ekran okuyucu uyumu, anlaşılır kontrast ve büyütülebilir yazılar. Engelsiz bir meydan, hep birlikte.</p>
-      </div>
-    </section>
+          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>
+        </header>
+        <p class="em-card__text">ESC ile kapanan menüler, eksiksiz ARIA etiketleri ve sistem düzeyinde hareket azaltma desteği her bileşende standarttır.</p>
+      </article>
 
-    <!-- ÖZELLİK 4: gruplar -->
-    <section class="lp-feature rev">
-      <div class="lp-feature-art">
-        <div class="lp-window">
-          <div class="lp-window-bar"><span class="lp-dot"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>
-          <div class="lp-groups">
-            <div class="lp-group-card">
-              <div class="lp-group-icon"></div>
-              <div class="lp-group-info"><b>Engelsiz Meydan</b><span>ana meydan · sohbet</span></div>
-              <span class="lp-online-pill">● 12 çevrimiçi</span>
-            </div>
-            <div class="lp-group-card">
-              <div class="lp-group-icon b"></div>
-              <div class="lp-group-info"><b>Kitap Kurdu</b><span>kitap · kanal</span></div>
-              <span class="lp-online-pill">● 4 çevrimiçi</span>
-            </div>
-            <div class="lp-group-card">
-              <div class="lp-group-icon c"></div>
-              <div class="lp-group-info"><b>Teknoloji Sohbeti</b><span>yazılım · haber</span></div>
-              <span class="lp-online-pill">● 8 çevrimiçi</span>
-            </div>
+      <article class="em-card" id="topluluklar">
+        <header class="em-card__head">
+          <div>
+            <h2 class="em-card__title">Gruplar ve Market</h2>
+            <p class="em-card__sub">Topluluk eklentileri ve özel temalar</p>
           </div>
-        </div>
-      </div>
-      <div class="lp-feature-text">
-        <h2>Topluluğunu bul, kanallara katıl</h2>
-        <p>Keşfet listesinden ilgi alanına göre grup seç: kitap, teknoloji, oyun, müzik… Her grubun kanalları, üyeleri ve canlı odaları var.</p>
-      </div>
-    </section>
-
-    <!-- ÖZELLİK 5: platformlar -->
-    <section class="lp-feature alt">
-      <div class="lp-feature-art">
-        <div class="lp-window">
-          <div class="lp-window-bar"><span class="lp-dot rose"></span><span class="lp-dot"></span><span class="lp-dot"></span></div>
-          <div style="padding:1em;">
-            <div class="lp-platforms">
-              <span class="lp-platform">🖥 Masaüstü uygulama</span>
-              <span class="lp-platform">📱 Mobil tarayıcı</span>
-              <span class="lp-platform">💻 Tarayıcı</span>
-              <span class="lp-platform">🎧 Sesli sohbet</span>
-              <span class="lp-platform">📹 Görüntülü buluşma</span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="lp-feature-text">
-        <h2>Nerede oynarsan oyna, burada takıl</h2>
-        <p>Masaüstünde, telefonunda ya da tarayıcıda — aynı hesapla, aynı sohbetler. Bildirimler her yerde seninle.</p>
-      </div>
+          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>
+        </header>
+        <p class="em-card__text">Kendi sunucunuzu kurun, kanalları düzenleyin ve Engelsiz Meydan Market üzerinden erişilebilir araçlar ile temalar ekleyin.</p>
+      </article>
     </section>
 
     <!-- ALT CTA -->
-    <section class="lp-cta">
+    <section class="em-cta">
       <h2>Daha fazla kaydıramazsın.<br>Sohbete geçsen iyi olur.</h2>
-      <button class="lp-btn lp-btn-primary" onclick="Components.Landing.Login()">Hemen Katıl</button>
+      <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing.ShowAuth()">Hemen Katıl</button>
     </section>
 
     <!-- ALT BİLGİ -->
-    <div class="lp-footer">
-      <div class="lp-footer-col">
-        <div class="lp-footer-brand"><img src="/_logo.svg" alt="Engelsiz Meydan"/> Engelsiz Meydan</div>
-        <a href="https://engelsizforum.com" target="_blank" rel="noopener">engelsizforum.com</a>
+    <footer class="em-footer">
+      <div class="em-footer__brand">
+        <img src="/_logo.svg" alt="" width="32" height="32">
+        <div>
+          <b>Engelsiz Meydan</b>
+          <span>Topluyo Kraft · Türkçe Topluluk</span>
+        </div>
       </div>
-      <div class="lp-footer-col">
-        <b>Ürün</b>
-        <a href="/-tr/~market/">Market</a>
-        <a href="/">Keşfet</a>
+      <div class="em-footer__links">
+        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Gizlilik</a>
+        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Kullanım Koşulları</a>
+        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Erişilebilirlik Beyanı</a>
       </div>
-      <div class="lp-footer-col">
-        <b>Topluluk</b>
-        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Forum</a>
-        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Sosyal Medya</a>
-      </div>
-      <div class="lp-footer-col">
-        <b>Kaynaklar</b>
-        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Destek</a>
-        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Hakkında</a>
-      </div>
-    </div>
+    </footer>
 
   </div>
 
@@ -351,19 +318,21 @@
     <style>
       #landing-auth{ min-height:70vh; display:flex; align-items:center; justify-content:center; padding:2em 1em; }
       #landing-auth .la-card{
-        width:100%; max-width:480px;
-        background:#1d1a15; border:1px solid #ffffff12; border-radius:1em;
-        padding:2em 1.6em; box-shadow:0 18px 60px #0008;
+        width:100%; max-width:440px;
+        background:#1d1a15; border:1px solid #ffffff12; border-radius:16px;
+        padding:24px; box-shadow:0 18px 60px #0008;
       }
-      #landing-auth .la-brand{ display:flex; align-items:center; gap:.6em; margin-bottom:1.2em; font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:1.05em; }
+      #landing-auth .la-brand{ display:flex; align-items:center; justify-content:center; gap:.6em; margin-bottom:1.2em; font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:1.05em; }
       #landing-auth .la-brand img{ width:2em; height:2em; }
-      #landing-auth h2{ font-family:"Space Grotesk",sans-serif; font-size:1.6em; margin:0 0 .2em; text-transform:none; }
-      #landing-auth .la-sub{ color:#b9b2a4; font-size:.9em; margin:0 0 1.2em; }
-      #landing-auth .la-providers{ display:flex; flex-direction:column; gap:.5em; }
+      #landing-auth h2{ font-family:"Space Grotesk",sans-serif; font-size:1.6em; margin:0 0 .2em; text-transform:none; text-align:center; }
+      #landing-auth .la-sub{ color:#b9b2a4; font-size:.9em; margin:0 0 1.2em; text-align:center; }
+      #landing-auth .la-providers{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+      #landing-auth .la-providers > a:last-child{ grid-column:1 / -1; }
       #landing-auth .la-provider{
-        display:flex; align-items:center; justify-content:center; gap:.6em;
-        background:#EEE; color:#222; border-radius:.4em; padding:.7em .8em;
-        font-size:.9em; font-weight:700; cursor:pointer; text-decoration:none; width:100%;
+        display:flex; align-items:center; justify-content:center; gap:.4em;
+        background:#EEE; color:#222; border-radius:.5em; padding:.6em .5em;
+        font-size:.8em; font-weight:700; cursor:pointer; text-decoration:none; width:100%;
+        min-height:44px;
       }
       #landing-auth .la-provider:hover{ background:#fff; }
       #landing-auth .la-divider{
@@ -375,6 +344,7 @@
       #landing-auth .la-field{ display:flex; flex-direction:column; gap:.3em; margin-bottom:.8em; }
       #landing-auth .la-field > label{ font-size:.72em; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#b9b2a4; }
       #landing-auth .la-field > label b{ color:#f0708d; }
+      #landing-auth .la-hint{ font-size:.72em; color:#b9b2a4; }
       #landing-auth .la-field input{
         background:#131210; border:1px solid #ffffff1a; color:#f7f2e8; border-radius:.5em;
         padding:.8em .9em; font-size:.95em; font-family:inherit; width:100%; margin:0; box-sizing:border-box;
@@ -408,18 +378,18 @@
       <div class="la-providers">
         <a onclick="Button.loader(this)" hide-on-electron down href="https://{{ location.host }}/!auth/!login/google/?go={{ location.host }}" target="_top" class="la-provider">
           <svg style="height:20px;width:20px;" width="800px" height="800px" viewBox="-3 0 262 262" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><path d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027" fill="#4285F4"/><path d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1" fill="#34A853"/><path d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782" fill="#FBBC05"/><path d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251" fill="#EB4335"/></svg>
-          Google ile Oturum Aç
+          Google
         </a>
         <a onclick="Button.loader(this)" hide-on-electron down href="https://{{ location.host }}/!auth/!login/kick/?go={{ location.host }}" target="_top" class="la-provider">
           <svg style="height:20px;" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M37 .036h164.448v113.621h54.71v-56.82h54.731V.036h164.448v170.777h-54.73v56.82h-54.711v56.8h54.71v56.82h54.73V512.03H310.89v-56.82h-54.73v-56.8h-54.711v113.62H37V.036z" fill="#53fc18"/></svg>
-          Kick ile Oturum Aç
+          Kick
         </a>
         <div down over class="la-provider" onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})">
           <div documenter-icon="qr"></div>
-          QR ile Oturum Aç
+          QR
         </div>
         <a onclick="Button.loader(this)" hide-not-electron down href="https://{{ location.host }}" target="_blank" class="la-provider">
-          <img src="/_logo.svg" style="height:20px;">
+          <img src="/_logo.svg" style="height:20px;" alt="">
           Engelsiz Meydan Web ile Oturum Aç
         </a>
       </div>
@@ -450,26 +420,27 @@
           }
         "
       >
-        <input type="number" name="ref" value="{{ localStorage.getItem('ref') || '' }}" style="display:none">
+        <input type="number" name="ref" aria-label="Davet referansı" value="{{ localStorage.getItem('ref') || '' }}" style="display:none">
 
         <div class="la-field" login-register-only style="display:none">
-          <label>Görünen Ad <b>*</b></label>
-          <input name="name" autocomplete="name">
+          <label for="la-name">Görünen Ad <b>*</b></label>
+          <input id="la-name" name="name" aria-label="Görünen Ad" autocomplete="name" placeholder="Örn: Ahmet Yıldız">
         </div>
         <div class="la-field" login-register-only style="display:none">
-          <label>Kullanıcı Adı <b>*</b></label>
-          <input name="nick" autocomplete="username">
+          <label for="la-nick">Kullanıcı Adı <b>*</b></label>
+          <input id="la-nick" name="nick" aria-label="Kullanıcı Adı" autocomplete="username" placeholder="ahmety">
+          <div class="la-hint">Kullanıcı adın profilinde @ ile görünür.</div>
         </div>
 
         <div class="la-field">
           <label for="la-email">E-posta <b>*</b></label>
-          <input id="la-email" name="email" autocomplete="username">
+          <input id="la-email" name="email" autocomplete="username" placeholder="ornek@eposta.com">
         </div>
 
         <div class="la-field">
           <label for="la-pass">Şifre <b>*</b></label>
           <div class="la-pass-wrap">
-            <input id="la-pass" name="pass" type="password" autocomplete="current-password">
+            <input id="la-pass" name="pass" type="password" autocomplete="current-password" placeholder="En az 8 karakter, bir özel karakter">
             <span class="la-eye" title="Şifreyi göster/gizle" onclick="let i=this.previousElementSibling; i.type = i.type=='password' ? 'text' : 'password'">👁</span>
           </div>
         </div>
@@ -481,7 +452,7 @@
         <div login-verify-box flex-y gap style="display:none">
           <div muted>E-posta doğrulama kodu</div>
           <div flex-x gap>
-            <input name="verify_code" placeholder="Doğrulama kodu..." style="flex:1">
+            <input name="verify_code" aria-label="Doğrulama kodu" placeholder="Doğrulama kodu..." style="flex:1">
             <button type="button" down onclick="Button.loader(this, Route.api({api:'/!api/user/register/verify',data:{code:$('[name=verify_code]').value}}).then(e=>{
               if(e.status=='success'){
                 const formData = new URLSearchParams();
@@ -506,13 +477,19 @@
 <div page="explore" view="Explore.Index" id="explore-home">
 
   
-  <div padding="" flex-cy="" style="background: #8881;margin: 1em 0.5em;border-radius: 1em;">
-    <h2>{{ Lang("connect with meet code") }}</h2>
-    <div flex-x="" center="" gap="">
-      <input connect-with-meet-code-input type="text" placeholder="{{ Lang('meet code') }}" random-input-value="">
-      <button connect-with-meet-code-button>{{ Lang("connect meet") }}</button>
+  <section class="em-panel" aria-labelledby="kesfet-baslik">
+    <div>
+      <h1 id="kesfet-baslik" class="em-panel__title">Keşfet</h1>
+      <p class="em-panel__sub">Toplantı kodu ile sesli odaya başlayın veya popüler topluluklara göz atın.</p>
     </div>
-  </div>
+    <div flex-x center gap wrap>
+      <label class="em-field">
+        <span>Toplantı Kodu</span>
+        <input connect-with-meet-code-input aria-label="Toplantı kodu" type="text" placeholder="Örn: MEYDAN-2026" random-input-value="">
+      </label>
+      <button connect-with-meet-code-button class="em-btn em-btn--primary" style="min-height:40px;">Odaya Başla</button>
+    </div>
+  </section>
 
     <!--
   <div padding="" flex-cy="" style="background: #8881;margin: 1em 0.5em;border-radius: 1em;">
@@ -593,11 +570,16 @@
 
   </script>
   <!-- <h1 style="font-size:2em;padding:1em 0;text-align: center;">{{Lang("popular groups")}}</h1> -->
-  <div fix padding>
-    @foreach($Base.get("populars",{}) ; $i  ; $group)
-      {{ $Rendex["Explore.Item"]($group) }}
-    @end
-  </div>
+  <section class="em-popular" aria-labelledby="populer-baslik">
+    <div class="em-popular__head">
+      <h2 id="populer-baslik" class="em-popular__title">Popüler Sunucular</h2>
+    </div>
+    <div class="em-server-grid">
+      @foreach($Base.get("populars",{}) ; $i  ; $group)
+        {{ $Rendex["Explore.Item"]($group) }}
+      @end
+    </div>
+  </section>
 </div>
 
 
@@ -606,31 +588,24 @@
     <div fix padding>
       @foreach($_ ; $i  ; $group)
         
-        <a explore-index-group flex-x down
+        <a class="em-server-card"
           href="/{{$group['nick']}}" 
           in-content="group"  
-          is-live="{{$group['is_live']}}" 
-          style="order:var(--order);--order:{{ -$group['actives']*10000 - $group['readonly_member_count'] }}"
         >
-          @if($group['is_live'])
-            <b explore-index-group-is-live>{{ Lang("live") }} <span mute>({{$group['viewer_count']}})</span> </b>
-          @end
-          <div favicon style="font-size:82px;">
-            <img src="{{$group['image']}}" />
-          </div>
-          <div explore-index-group-box flex-y gap space>
-            <b explore-index-group-name>{{$group['name']}}</b>
-            <b explore-index-group-name mute>{{$group['description']}}</b>
-            <div style="font-size: .75em;">
-              @if($group['actives']!=0)
-                <b style="color:var(--primary);">●</b>
-                <b x--explore-index-group-status>{{$group['actives']}} {{Lang('online')}}</b>
-              @else
-                <b>●</b>
-                <b x--explore-index-group-status>{{$group['readonly_member_count']}} {{Lang('member')}}</b>
-              @end
+          <header class="em-server-card__head">
+            <div class="em-server-card__icon">
+              <img src="{{ Components.CdnUrl($group['image'] || '') || '/_logo.svg' }}" onerror="this.src='/_logo.svg'" alt="">
             </div>
-          </div>
+            <div style="min-width:0">
+              <h3 class="em-server-card__name">{{$group['name']}}</h3>
+              <p class="em-server-card__meta">{{$group['readonly_member_count']}} üye · {{$group['actives']}} çevrimiçi</p>
+            </div>
+          </header>
+          <p class="em-server-card__desc">{{$group['description']}}</p>
+          <footer class="em-server-card__foot">
+            <span class="em-server-card__tag">{{ $group['actives'] != 0 ? Lang('online') : Lang('member') }}</span>
+            <span class="em-btn em-btn--primary em-btn--sm">Katıl</span>
+          </footer>
         </a>
 
 
@@ -641,37 +616,46 @@
 
 
 <rendex Explore.Item>
-  <a explore-index-group flex-x down
+  $> let uye = !!$Base.get('mygroups.' + $_['id'])
+  $> let kurucu = $Base.get('mygroups.' + $_['id'] + '.owner_id') == $Base.get('user.id')
+  <a class="em-server-card"
     $on-del="populars.{{$_['id']}}"
     href="{{base($_['nick'])}}" 
     href-path="group"
     href-data='{{ attr(JSON.stringify($_)) }}'
     in-content="group"  
-    is-live="{{$_['is_live']}}" 
     group-background-image="{{ attr($_['background']) }}"
     group-color="{{ attr($_['color']) }}" 
-    group-name="{{ attr($_['name']) }}" 
-    style="order:var(--order);--order:{{ -$_['actives']*10000 - $_['readonly_member_count'] }}"
+    group-name="{{ attr($_['name']) }}"
   >
-    @if($_['is_live'])
-      <b explore-index-group-is-live>{{ Lang("live") }} <span mute>({{$_['viewer_count']}})</span> </b>
-    @end
-    <div favicon style="font-size:82px;">
-      <img src="{{$_['image']}}" />
-    </div>
-    <div explore-index-group-box flex-y gap space>
-      <b explore-index-group-name>{{$_['name']}}</b>
-      <b explore-index-group-name mute>{{$_['description']}}</b>
-      <div style="font-size: .75em;">
-        @if($_['actives']!=0)
-          <b style="color:var(--primary);">●</b>
-          <b x--explore-index-group-status>{{$_['actives']}} {{Lang('online')}}</b>
-        @else
-          <b>●</b>
-          <b x--explore-index-group-status>{{$_['readonly_member_count']}} {{Lang('member')}}</b>
-        @end
+    <header class="em-server-card__head">
+      <div class="em-server-card__icon">
+        <img src="{{ Components.CdnUrl($_['image'] || '') || '/_logo.svg' }}" onerror="this.src='/_logo.svg'" alt="">
       </div>
-    </div>
+      <div style="min-width:0">
+        <h3 class="em-server-card__name">{{$_['name']}}</h3>
+        <p class="em-server-card__meta">{{$_['readonly_member_count']}} üye · {{$_['actives']}} çevrimiçi</p>
+      </div>
+    </header>
+    <p class="em-server-card__desc">{{$_['description']}}</p>
+    <footer class="em-server-card__foot">
+      <span class="em-server-card__tag {{ $_['is_live'] ? 'canli' : '' }}">
+        @if(kurucu)
+          Kurucu
+        @elseif(uye)
+          Üye
+        @elseif($_['is_live'])
+          {{ Lang('live') }}
+        @else
+          Topluluk
+        @end
+      </span>
+      @if(uye)
+        <span class="em-btn em-btn--ghost em-btn--sm">Aç</span>
+      @else
+        <span class="em-btn em-btn--primary em-btn--sm">Katıl</span>
+      @end
+    </footer>
   </a>
 </rendex>
 

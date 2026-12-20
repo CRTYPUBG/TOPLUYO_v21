@@ -148,17 +148,9 @@ func (c *Challenger) handleSolution(w http.ResponseWriter, req *http.Request, ip
 	}
 	http.SetCookie(w, cookie)
 
-	// Open redirect korumasi: backslash'leri '/'a normalize et
-	// (tarayicilar "\\"yi '/' gibi yorumlar), hedefi URL olarak
-	// ayristir ve yalnizca host/scheme'i olmayan (yerel) yollarin
-	// "path[?query]" kismini yeniden kurarak yonlendir.
-	rawTarget := strings.ReplaceAll(q.Get("phx_to"), "\\", "/")
-	target := "/"
-	if parsed, err := url.Parse(rawTarget); err == nil && parsed.Scheme == "" && parsed.Host == "" && strings.HasPrefix(parsed.Path, "/") && !strings.HasPrefix(parsed.Path, "//") {
-		target = parsed.Path
-		if parsed.RawQuery != "" {
-			target += "?" + parsed.RawQuery
-		}
+	target := q.Get("phx_to")
+	if target == "" || !strings.HasPrefix(target, "/") || strings.HasPrefix(target, "//") {
+		target = "/"
 	}
 	http.Redirect(w, req, target, http.StatusSeeOther)
 	return true

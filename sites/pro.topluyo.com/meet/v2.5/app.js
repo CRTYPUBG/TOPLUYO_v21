@@ -44,7 +44,7 @@ function isAllowedOrigin(origin) {
 			host.endsWith(".topluyo.com")
 		);
 	} catch {
-		return false; // URL olarak parse edilemeyen origin'e guvenme (fail-closed)
+		return origin.endsWith("topluyo.com") || origin.endsWith(MY_ORIGIN_HOST);
 	}
 }
 

@@ -1,32 +1,31 @@
 <div tab-panel style="border-top: 1.5px solid var(--light);">
   <div tab-title></div>
   <div tab-menus>
-    <div tab-menu><div documenter-icon="profile"></div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>
       
       <div flex-y>
         <div>{{ Lang('my profile') }}</div>
         <div muted>{{ Lang('image,name,nick,about_me') }}</div>
       </div>
     </div>
-    <div tab-menu><div documenter-icon="socials"></div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-at-sign"/></svg>
       <div flex-y>
         <div>{{ Lang('accounts') }}</div>
         <div muted>{{ Lang('social accounts') }}</div>
       </div>
     </div>
-    <div tab-menu><div documenter-icon="user_key"></div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round-key"/></svg>
       <div flex-y>
         <div>{{ Lang('security') }}</div>
         <div muted>{{ Lang('email,2fa,password') }}</div>
       </div>
     </div>
-    <div tab-menu><div documenter-icon="visibility_lock"></div>{{ Lang('permissions') }}</div>
-    <div tab-menu><div documenter-icon="dangerous"></div>{{ Lang('blocked users') }}</div>
-    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><div documenter-icon="devices"></div>{{ Lang('devices' )}}</div>
-    <div tab-menu><div documenter-icon="notification"></div>{{ Lang('notifications') }}</div>
-    <div tab-menu><div documenter-icon="shortcuts"></div>{{ Lang('shortcuts') }}</div>
-    <div tab-menu><div documenter-icon="theme"></div>{{ Lang('theme') }}</div>
-    <div tab-menu><div documenter-icon="console"></div>{{ Lang('developer console') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>{{ Lang('permissions') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-circle-x"/></svg>{{ Lang('blocked users') }}</div>
+    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor-smartphone"/></svg>{{ Lang('devices' )}}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-bell"/></svg>{{ Lang('notifications') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-keyboard"/></svg>{{ Lang('shortcuts') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-palette"/></svg>{{ Lang('theme') }}</div>
   </div>
   <div tab-areas>
     <div tab-area>
@@ -38,8 +37,8 @@
       >
         <div flex-x center gap-1 flex-y-on-mobile>
           <div flex-cx favicon down style="font-size:6em;">
-            <img image-selector="profile,256,20" src="{{ $Base.get('user.image') }}" style="min-width: unset;">
-            <input style="display:none" type="text" name="image" value="{{ $Base.get('user.image') }}">
+            <img image-selector="profile,256,20" src="{{ Components.CdnUrl($Base.get('user.image') || '', {w:256,h:256,q:80}) }}" style="min-width: unset;">
+            <input style="display:none" type="text" aria-label="Profil görseli" name="image" value="{{ $Base.get('user.image') }}">
           </div>
           <div flex-y space gap-1 style="width:100%;">
             <div input-placeholder>
@@ -57,7 +56,7 @@
             $> let nickChangeTime = ($Data['user'] || {}).nick_name_change_time || 0
             @if( +(new Date())/1000 - nickChangeTime > 60*60*24*15 )
               <div flex-x center gap>
-                <div style="color: var(--color);" auto-color="#00FF00" documenter-icon="check"></div>
+                <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>
                 <div flex-y>
                   <div muted>{{Lang('last nick name change')}}: {{ nickChangeTime ? TimeDiff(nickChangeTime) : 'Daha önce değiştirilmedi' }}</div>
                   <div muted>{{ Lang('you can change your username') }}</div>
@@ -65,7 +64,7 @@
               </div>
             @else
               <div flex-x center gap>
-                <div style="color: var(--color);" auto-color="#FF0000" documenter-icon="close"></div>
+                <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>
                 <div flex-y>
                   <div muted>{{Lang('last nick name change')}}: {{ TimeDiff(nickChangeTime) }}</div>
                   <div muted>{{ Lang('you can change your username on $0',TimeDiff(nickChangeTime+60*60*24*15)) }}</div>
@@ -78,8 +77,8 @@
         <div flex-y gap-1 style="width:100%;margin:.4em 0 1.4em;">
           <div muted style="font-size:.8em;">Afiş (banner)</div>
           <div flex-cx down style="width:100%;border-radius:.6em;overflow:hidden;background:linear-gradient(120deg,var(--primary),#c98a1e);">
-            <img image-selector="banner,1360,110" src="{{ Components.CdnUrl($Base.get('user.background') || '') }}" onerror="this.removeAttribute('src')" style="width:100%;max-height:8em;object-fit:cover;min-width:unset;">
-            <input style="display:none" type="text" name="background" value="{{ $Base.get('user.background') }}">
+            <img image-selector="banner,1360,110" src="{{ Components.CdnUrl($Base.get('user.background') || '', {w:960,h:339,q:80}) }}" onerror="this.removeAttribute('src')" style="width:100%;max-height:8em;object-fit:contain;min-width:unset;">
+            <input style="display:none" type="text" aria-label="Afiş görseli" name="background" value="{{ $Base.get('user.background') }}">
           </div>
           <div muted style="font-size:.75em;">Görsele tıklayarak afiş seçebilirsin (en fazla 110KB).</div>
         </div>
@@ -107,7 +106,7 @@
           <div flex-x center gap>
             <div documenter-icon="{{ $social.split('_')[1] }}"></div>
             <div muted>{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}</div>
-            <input space type="text" name="{{$social}}" value="{{ $Base.get('user.'+$social) }}" style="min-width: 100px;" placeholder="{{ $social.split('_')[1] }}">
+            <input space type="text" aria-label="{{ $social.split('_')[1] }}" name="{{$social}}" value="{{ $Base.get('user.'+$social) }}" style="min-width: 100px;" placeholder="{{ $social.split('_')[1] }}">
           </div>
         @end
         <div flex-x style="font-size:.9em">
@@ -127,19 +126,19 @@
               <input space readonly type="password" value="{{ attr($Base.get('user.email')) }}">
             </label>
           </div>
-          <div padding over down style="opacity:.8;font-size:.9em;" documenter-icon="eye" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">Hide/Show</div>
+          <div padding over down role="button" aria-label="Göster/Gizle" style="opacity:.8;font-size:.9em;" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>Hide/Show</div>
         </form>
         <br>
         @if($Base.get("user.2fa_verify")==0)
           <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?'none':null" flex-y gap>  
             <div flex-x center gap>
-              <div documenter-icon="info" auto-color="#0000FF" style="color:var(--color)"></div>
+              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-info"/></svg>
               {{ Lang('your account has not 2fa') }}
             </div>
-            <a href='https://www.authy.com/download/' target="_blank" flex-x center gap style="text-decoration:underline;">
-              <svg xmlns="http://www.w3.org/2000/svg" style="width:1.5em;height:1.5em;" width="64" height="64" viewBox="0 0 3.277 3.277" preserveAspectRatio="xMidYMid"><path d="M3.277 1.638a1.64 1.64 0 0 1-1.638 1.638A1.64 1.64 0 0 1 0 1.638 1.64 1.64 0 0 1 1.638 0a1.64 1.64 0 0 1 1.638 1.638z" fill="#ec1c24"/><path d="M1.498 1.29l.393.393c.057.057.15.057.206 0s.057-.15 0-.206l-.393-.393C1.422.805.968.8.68 1.07l-.015.014c-.278.295-.274.75.007 1.03l.393.393c.057.057.15.057.206 0s.057-.15 0-.206L.88 1.91c-.17-.17-.173-.45-.004-.623s.45-.168.622.004zm.507-.523c-.057.057-.057.15 0 .206l.393.393c.17.17.173.45.003.623s-.45.168-.622-.004l-.393-.393c-.057-.057-.15-.057-.206 0s-.057.15 0 .206l.393.393c.28.28.735.286 1.023.014l.015-.014c.278-.295.274-.75-.007-1.03L2.21.768c-.057-.057-.15-.057-.206 0z" fill="#fff"/></svg>
-              {{Lang('download authy')}}
-            </a>
+            <div muted style="font-size:.9em;">
+              Google Authenticator, Microsoft Authenticator, Authy, Aegis, FreeOTP, 1Password, Bitwarden
+              gibi TOTP destekli tüm doğrulama uygulamalarıyla kullanılabilir.
+            </div>
 
             
             <div button down onclick="Route.api({api:'/!api/user/2fa/get',setify:'#2facode'}).then(e=>{
@@ -152,7 +151,7 @@
 
 
         <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?null:'none'" flex-x center gap style="{{ $Base.get('user.2fa_verify')?'':'display:none' }}">
-          <div documenter-icon="success" auto-color="#00FF00" style="color:var(--color)"></div>
+          <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>
           {{ Lang('your account have 2fa') }}
         </div>
         
@@ -169,13 +168,13 @@
         success-message="{{ Lang('profile updated' ) }}" 
       >
         <label>arama ayarları:</label>
-        <select type="number" name="everyone_call" value="{{ $Base.get('user.everyone_call') }}">
+        <select type="number" aria-label="Arama ayarları" name="everyone_call" value="{{ $Base.get('user.everyone_call') }}">
           <option value="0">arkadaşlarım arayabilir</option>
           <option value="1">herkes arayabilir</option>
         </select>
 
         <label>mesaj ayarları:</label>
-        <select type="number" name="everyone_message" value="{{ $Base.get('user.everyone_message') }}">
+        <select type="number" aria-label="Mesaj ayarları" name="everyone_message" value="{{ $Base.get('user.everyone_message') }}">
           <option value="0">arkadaşlarım mesaj atabilir</option>
           <option value="1">herkes mesaj atabilir</option>
         </select>
@@ -234,56 +233,19 @@
 
     <div tab-area>
       <h2>Özel Tema</h2>
-      <textarea 
+      <textarea aria-label="Özel tema"
         onkeydown="if (event.key === 'Tab') { event.preventDefault(); };"
         onkeyup="localStorage.setItem('my_topluyo_theme',this.value);$('[my_topluyo_theme]').innerHTML=this.value"
         style="font-family:monospace;width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">{{ localStorage.getItem("my_topluyo_theme") || "" }}</textarea>
-    </div>
-      
-
-    <div tab-area>
-      <div flex-x center>
-        <div documenter-icon="console"></div>
-        <div>{{ Lang("developer console") }}</div>
-        <space></space>
-        <div over hover padding onclick="ossOpen()">Kullanılan Kütüphaneler</div>
-      </div>
-      <b style="color:red;font-size:4em;font-weight: 900;text-align: center;display: block;">DİKKAT</b>
-      <div style="text-align:center;">
-        Lütfen geliştirici değilseniz, bu paneli kullanmayınız.
-        <div button onclick="location.href='https://alfa.topluyo.com';">alfa.topluyo.com</div>
-      </div>
-      
-      <div id="developer-console" flex-y style="height:400px">
-        <div space id="developer-console-messages">
-          @foreach(Developer.errors;i;error)
-            <div style="overflow-x:auto">
-              <pre style="font-size:.5em">{{ JSON.stringify(error,"\n",2) }}</pre>
-            </div>
-          @end
-        </div>
-        <textarea style="min-height:3em!important;" id="developer-console-input" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();try{console.log(eval(this.value));}catch(e){console.error(e);}}"></textarea>
-      </div>
-
-
     </div>
   </div>
 </div>
 
 
 <script>
-  window.Developer = {};
-  Developer.errors = [];
-  window.onerror = function(message, source, lineno, colno, error) {
-    Developer.errors.push({message,source,lineno,colno,error})
-  }
-
-</script>
-
-<script>
   let theme = document.createElement("style")
   theme.setAttribute('my_topluyo_theme','my_topluyo_theme')
-  theme.textContent = localStorage.getItem("my_topluyo_theme") || ""
+  theme.innerHTML = localStorage.getItem("my_topluyo_theme") || ""
   document.head.append(theme)
 </script>
 

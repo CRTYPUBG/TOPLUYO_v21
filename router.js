@@ -13,12 +13,14 @@ const ROOT = __dirname;
 
 // Uzun prefix once eslesir.
 const ROUTES = [
+  ['/servers/search', 3070], // Rust (axum) — apis 30301'de devam eder, çakışma yok
   ['/!upload', 30301],
   ['/!online', 3021],
   ['/!access', 3031],
   ['/!direct', 3041],
   ['/!cable', 3051],
   ['/!auth', 3061],
+  ['/!apis', 30301],
   ['/!api', 30301],
 ];
 

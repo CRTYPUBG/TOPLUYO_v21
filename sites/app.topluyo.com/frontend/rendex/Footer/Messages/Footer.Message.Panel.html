@@ -1,15 +1,3 @@
-<div view="Footer.Message.Panel" style="padding: 0.4em;width: calc(0.4em + 320px);height: 400px;max-width: 100%;max-height: calc(-4em + 100vh);">
-  <div book flex-y style="height:100%;padding:0;overflow:hidden;">
-    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">
-      <div muted down soft-button onclick="$Rendex['Footer.Message.Panel.Preview'].Update()">{{ Lang('messages') }}</div>
-      <space></space>
-      <div id="footer-messages-right-menu" oninput="$Rendex['Footer.Message.Panel.Preview'].Search()"></div>
-    </div>
-    <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>
-    <div space style="overflow:auto;" footer-message-panel-container></div>
-  </div>
-</div>
-
 <rendex Footer.Message.Panel.Preview>
   <div Footer-Message-Panel-Preview flex-y>
     @foreach($_ ; $_id ; $preview)
@@ -270,16 +258,6 @@ $> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("mess
 <script>
 
 
-$Rendex['Footer.Message.Panel']["#Refresh"] = function(){
-  $('[view="Footer.Message.Panel"]')?.remove()
-  _=documenter.render($Rendex['Footer.Message.Panel']())
-  $Rendex['Footer.Message.Panel'].Panel = _
-}
-documenter.on("ready",function(){
-  $Rendex['Footer.Message.Panel']["#Refresh"]()
-})
-
-
 $Rendex['Footer.Message.Panel.Preview'].Update = function(){
   $("[footer-message-panel-container]").innerHTML = $Rendex['Footer.Message.Panel.Preview']($Base.get('$messages'))
   $("#footer-messages-right-menu").innerHTML = "<input placeholder='"+Lang("search")+"' style='font-size:.8em;'/>"
@@ -292,6 +270,14 @@ documenter.when("[Footer-Message-Panel-Preview]",function(el){
 
 documenter.on("click","#button-message",function(){
   App.Message.Show()
+})
+
+// Ana DM girişi klavyeyle de açılabilsin (Enter / Space)
+documenter.on("keydown","#button-message",function(event){
+  if(event.key == "Enter" || event.key == " "){
+    event.preventDefault()
+    App.Message.Show()
+  }
 })
 
 
@@ -317,22 +303,10 @@ $Base.on("$messages,$messages.*",function(){
 
 //@ Old Messages
 $Rendex['Footer.Message.Panel.Preview'].Show = function(id){
-  if(typeof App != "undefined" && App.Message && App.Message.isOpen()){
-    return App.Message.Open(id)
-  }
-  $Base.define("messages.u"+id)
-  if($("#footer-messages-right-menu")) $("#footer-messages-right-menu").innerHTML = "<a href='/@"+$Base.get("$messages.u"+id+".user_nick")+"' soft-button muted flex-x center gap><img  style='width: 1.6em;border-radius: .5em;height: 1.6em;object-fit: cover;' src='"+$Base.get("$messages.u"+id+".user_image")+"'>" + $Base.get("$messages.u"+id+".user_nick")+"</a>"
-  
-  Route.api({"api":"/!api/message/get","data":{"user_id":id},"setify":"messages.u"+id}).then(e=>{
-    $Base.define("messages.u"+id+".messages",[])
-    Components.Book.show( $("#button-message") ,$Rendex['Footer.Message.Panel'].Panel)
-    if(e.status=="success"){
-      $("[footer-message-panel-container]").innerHTML = $Rendex["Footer.Message.Panel.Messages"](e.data,id)
-    }
-    let remoteUSER = idfy(e.data.users)[id]
-    if($("#footer-messages-right-menu")) $("#footer-messages-right-menu").innerHTML = "<a href='/@"+remoteUSER.nick+"' soft-button muted flex-x center gap><img  style='width: 1.6em;border-radius: .5em;height: 1.6em;object-fit: cover;' src='"+remoteUSER.image+"'>" + remoteUSER.nick+"</a>"
-    $("[message-panel-text-input]").focus()
-  })
+  // Açılır pencere yerine ana DM sayfası açılır ve ilgili sohbet seçilir.
+  if(typeof App == "undefined" || !App.Message) return
+  if(!App.Message.isOpen()) App.Message.Show()
+  App.Message.Open(id)
 }
 
 $Base.on("messages._.messages._",function(source,params,oldValue,newValue){

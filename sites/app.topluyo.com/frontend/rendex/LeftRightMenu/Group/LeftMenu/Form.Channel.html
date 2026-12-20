@@ -365,20 +365,10 @@ class BaseSearch extends HTMLElement {
     
     if(this.value){
       this.input.value = this.value.name
+      this.image.src = this.value.image || this.searchICON
     }else{
       this.input.value = ""
-    }
-    // Only allow http/https/blob/data or relative image URLs.
-    const rawImage = (this.value && this.value.image) || this.searchICON
-    try {
-      const imageUrl = new URL(rawImage, location.href)
-      if(["http:","https:","blob:","data:"].includes(imageUrl.protocol)){
-        this.image.src = imageUrl.href
-      }else{
-        this.image.src = this.searchICON
-      }
-    }catch(e){
-      this.image.src = this.searchICON
+      this.image.src = this.value.image || this.searchICON
     }
     
     if(this.onselected){

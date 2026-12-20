@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131210">
+  <title>Engelsiz Meydan</title>
+  <link rel="manifest" href="icons/site.webmanifest">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">İçeriğe geç</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/logo.svg" alt="" width="36" height="36">
+      <span data-i18n="brand">Engelsiz Meydan</span>
+    </div>
+    <nav aria-label="Üst menü">
+      <div class="dropdown" id="joinDropdown">
+        <button type="button" class="btn btn-primary" id="joinButton"
+          aria-haspopup="menu" aria-expanded="false" aria-controls="joinPanel">
+          <span data-i18n="join">Katıl</span>
+        </button>
+        <div class="dropdown-panel" id="joinPanel" role="menu" aria-label="Sunucuya katıl" hidden>
+          <label class="skip-link" for="serverSearch" data-i18n="join">Katıl</label>
+          <input id="serverSearch" type="search" data-i18n-ph="searchServerPh" placeholder="Sunucu ara…" autocomplete="off">
+          <p class="dropdown-state" id="serverState" role="status" data-i18n="searchPrompt">Aramak için en az 2 karakter yazın.</p>
+          <ul class="dropdown-list" id="serverList"></ul>
+        </div>
+      </div>
+      <button type="button" class="btn" data-i18n="login">Giriş Yap</button>
+      <button type="button" class="btn" data-i18n="register">Kayıt Ol</button>
+    </nav>
+  </header>
+
+  <div class="shell">
+    <div class="rail" aria-label="Hızlı erişim">
+      <button type="button" data-i18n-aria="home" aria-label="Ana sayfa">⌂</button>
+      <button type="button" data-i18n-aria="friends" aria-label="Arkadaşlar">👥</button>
+      <button type="button" data-i18n-aria="servers" aria-label="Sunucular">▦</button>
+    </div>
+
+    <aside class="sidebar">
+      <nav aria-label="Kenar menü">
+        <button type="button" class="side-item" data-i18n="friends">Arkadaşlar</button>
+        <button type="button" class="side-item" data-i18n="servers">Sunucular</button>
+      </nav>
+      <div class="userbar">
+        <button type="button" id="profileButton" class="btn user-profile-btn" aria-haspopup="dialog" aria-controls="userMenuDialog" aria-expanded="false">
+          <img src="icons/app/avatar-default.svg" alt="" width="40" height="40">
+          <span class="who">
+            <strong id="userBarName" data-i18n="userName">Misafir</strong>
+            <span id="userBarCode" data-i18n="userCode">@misafir</span>
+          </span>
+        </button>
+        <button type="button" class="btn" id="settingsButton" data-i18n-aria="settings" aria-label="Ayarlar" aria-haspopup="dialog" aria-controls="settingsDialog">⚙</button>
+      </div>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <section id="homePage" class="page" aria-label="Ana sayfa">
+        <h1 data-i18n="welcomeTitle">Herkes için engelsiz bir meydan</h1>
+        <p data-i18n="welcomeText">Sunucunu bul, topluluğa katıl. Klavyeyle tam kullanılabilir.</p>
+        <section aria-label="Popüler sunucular">
+          <div class="server-grid" id="serverGrid"></div>
+        </section>
+      </section>
+
+      <section id="profilePage" class="page hidden" aria-label="Profil" tabindex="-1">
+        <button type="button" class="btn back" id="backToHome" data-i18n="back">Geri</button>
+        <div class="profile-header">
+          <div class="profile-banner" role="img" aria-label="Afiş"></div>
+          <div class="profile-avatar-wrap">
+            <img src="icons/app/avatar-default.svg" alt="" width="80" height="80" class="profile-avatar">
+          </div>
+          <div class="profile-meta">
+            <h2 id="profileName" data-i18n="userName">Misafir</h2>
+            <p id="profileCode" data-i18n="userCode">@misafir</p>
+            <p id="profileJoined" class="profile-hint" data-i18n-ph="joinedPlaceholder">…</p>
+            <p id="profileAbout"></p>
+          </div>
+        </div>
+        <section aria-label="Kurucusu olduğu sunucular">
+          <h3 data-i18n="foundedServers">Kurucusu Olduğu Sunucular</h3>
+          <div class="server-grid" id="foundedGrid"></div>
+          <p id="foundedEmpty" class="profile-hint" hidden data-i18n="noFoundedServers">Henüz kurucusu olduğun bir sunucu yok.</p>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="userMenuDialog" class="user-menu-dialog" aria-labelledby="userMenuTitle">
+    <div class="user-menu-card">
+      <div class="user-menu-banner"></div>
+      <div class="user-menu-avatar"><img src="icons/app/avatar-default.svg" alt="" width="56" height="56"></div>
+      <div class="user-menu-meta">
+        <h3 id="userMenuTitle" data-i18n="userName">Misafir</h3>
+        <p class="user-menu-code" id="userMenuCode" data-i18n="userCode">@misafir</p>
+      </div>
+      <nav class="user-menu-list" role="menu" aria-label="Kullanıcı menüsü">
+        <button type="button" class="user-menu-item" role="menuitem" id="menuGoProfile"><span data-i18n="menuProfile">Profil</span></button>
+        <button type="button" class="user-menu-item" role="menuitem" id="menuApps"><span data-i18n="menuApps">Uygulamalar</span></button>
+        <button type="button" class="user-menu-item" role="menuitem" id="menuDevices"><span data-i18n="menuDevices">Cihaz Bağla</span></button>
+        <button type="button" class="user-menu-item" role="menuitem" id="menuSettings"><span data-i18n="menuSettings">Ayarlar</span></button>
+        <button type="button" class="user-menu-item user-menu-item--danger" role="menuitem" id="menuLogout"><span data-i18n="menuLogout">Çıkış Yap</span></button>
+      </nav>
+    </div>
+  </dialog>
+
+  <dialog id="settingsDialog" class="settings-dialog" aria-labelledby="settingsTitle">
+    <form id="settingsForm">
+      <div class="modal-head">
+        <h2 id="settingsTitle" data-i18n="settings">Ayarlar</h2>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="settingsUsername" data-i18n="username">Kullanıcı adı</label>
+          <input id="settingsUsername" name="username" type="text" autocomplete="username" data-i18n-ph="usernamePh" placeholder="kullanici_adi">
+          <p class="field-hint">
+            <span data-i18n="nameChangedLabel">Kullanıcı adını değiştirme zamanı</span>:
+            <span id="nameChangedAt">—</span>
+          </p>
+        </div>
+        <div class="field">
+          <span id="bannerLabel" data-i18n="bannerLabel">Afiş (banner)</span>
+          <div class="banner-preview" role="img" aria-labelledby="bannerLabel"></div>
+          <p class="field-hint" data-i18n="bannerHint">17:6 oranına otomatik kırpılır (1360×480).</p>
+        </div>
+        <div class="field">
+          <label for="settingsAbout" data-i18n="aboutLabel">Hakkında</label>
+          <textarea id="settingsAbout" name="about" rows="4" data-i18n-ph="aboutPh" placeholder="Kendinden kısaca bahset…"></textarea>
+        </div>
+        <p class="save-state" id="saveState" role="status" hidden data-i18n="saved">Kaydedildi.</p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="settingsCancel" data-i18n="cancel">Vazgeç</button>
+        <button type="submit" class="btn btn-primary" data-i18n="save">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="assets/i18n.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

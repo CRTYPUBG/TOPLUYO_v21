@@ -2,21 +2,21 @@
   <div tab-title></div>
   <div tab-menus>
     <div tab-menu>
-      <div documenter-icon="profile"></div>
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>
       <div flex-y>
         <div>{{ Lang('application') }}</div>
         <div muted>{{ Lang('application name, description, image') }}</div>
       </div>
     </div>
     <div tab-menu>
-      <div documenter-icon="visibility_lock"></div>
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>
       <div flex-y>
         <div>{{ Lang('settings') }}</div>
       </div>
     </div>
-    <div tab-menu><div documenter-icon="key"></div>{{ Lang('api keys') }}</div>
-    <div tab-menu><div documenter-icon="check"></div>{{ Lang('publish') }}</div>
-    <div tab-menu><div documenter-icon="delete"></div>{{ Lang('delete') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-key"/></svg>{{ Lang('api keys') }}</div>
+    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>{{ Lang('publish') }}</div>
+    <div tab-menu><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>{{ Lang('delete') }}</div>
   </div>
   <div tab-areas>
 
@@ -129,7 +129,7 @@
         <div flex-y gap>
           <div flex-x center gap>
             <b space>APP_ID</b>
-            <div icon-button documenter-icon="copy" onclick="Input.copyToClipboard(this.next)"></div>
+            <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>
             <input readonly type="text" value="{{ $Base.get('#revision.id') }}">
           </div>
           <div flex-x center gap>
@@ -137,8 +137,8 @@
             <div down over padding onclick="
               Button.loader(this,Route.api({api:'/!api/market/api/reset',data:{app_id:$Base.get('#revision.id')},'setify':'#revision.app_key' }))
             ">RESET</div>
-            <div icon-button documenter-icon="eye" onclick="Input.toggleVisibility(this.next.next)"></div>
-            <div icon-button documenter-icon="copy" onclick="Input.copyToClipboard(this.next)"></div>
+            <div icon-button aria-label="Göster/Gizle" onclick="Input.toggleVisibility(this.next.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg></div>
+            <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>
             <input readonly type="password" value="{{ $Base.get('#revision.app_key') }}">
           </div>
         </div>
@@ -148,7 +148,7 @@
 
 
     <div tab-area>
-      <h2 flex-x center><div documenter-icon="check"></div>Yayınlama Kuralları</h2>
+      <h2 flex-x center><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>Yayınlama Kuralları</h2>
       <div markdown hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>
         + Uygulamanızın görselleri olmalıdır.
         + Uygulamalarınızda oturum aç, yada üye ol benzeri bir aksiyon yada buton olmamalıdır. TopluyoAPI'lerini kullanarak kullanıcı adı,fotoğraf bilgilerini çekebilirsiniz.
@@ -186,12 +186,12 @@
       <rendex Form.PublishEdit_Request>
         @if($_.reason=="" && $_.request)
           <div flex-x gap center style="margin-top:1em;">
-            <div documenter-icon="check" auto-color="#00FF00" style="color:var(--color)"></div>
+            <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>
             <div space>{{ $_.request_time ? Lang("request sended at $0",$_.request_time) : Lang('you can publish request') }}</div>
           </div>
         @elseif($_.reason!="")
         <div flex-x gap center style="margin-top:1em;">
-            <div documenter-icon="times" auto-color="#FF0000" style="color:var(--color)"></div>
+            <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>
             <div space>{{ $_.reason }}</div>
           </div>
         @end
@@ -210,7 +210,7 @@
 
 
     <div tab-area>
-      <h2 flex-x center><div documenter-icon="delete"></div>{{ Lang('delete my app') }}</h2>
+      <h2 flex-x center><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>{{ Lang('delete my app') }}</h2>
       <div markdown>
         + Bu ayar ile uygulamanızı geçici olarak kaldırabilirsiniz.
         + Kaldırılmış uygulamalar sadece kendi hesabınızda görünebilir.
@@ -224,7 +224,7 @@
             Components.Modal.hide();
           }));
         ">
-          <div documenter-icon="delete"></div>
+          <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>
           {{ Lang('delete') }}
         </div>
       </div>

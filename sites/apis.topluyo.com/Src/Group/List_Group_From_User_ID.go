@@ -51,7 +51,7 @@ func List_Group_From_User_ID(user_id int, ) ([]Struct_List_Group_From_User_ID) {
   query := "SELECT  " +
     "  `group`.`id`,  " +
     "  `nick`, `name`, `description`, `color`, `image`, `background`, `home`, " +
-    "  `group`.`created_at`, `everyone_member`, `owner_id`, `discover_me`,  " +
+    "  `group`.`created_at`, `everyone_member`, `owner_id`, `discover_me`, `partner_status`,  " +
     "  `social_youtube`, `social_instagram`, `social_linkedin`, `social_kick`, `social_tiktok`, `social_github`, `social_twitch`, `social_x`,`social_steam`, `bynogame_link`,  " +
     "  `model`, `updated_at`, `show_kick_chat`, `abuse_filter`, `level`, `multiple_team_join`, `everyone_create_team`, `first_sort_teams`, `enable_ads`, `readonly_member_count`, `readonly_joinlist_count`, " +
     "  `member`.`order` " +

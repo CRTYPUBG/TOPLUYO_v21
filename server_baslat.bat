@@ -37,20 +37,17 @@ call :build direct "sites\direct.topluyo.com" 3041
 call :build cable "sites\cable.topluyo.com" 3051
 call :build auth "sites\auth.topluyo.com" 3061
 
-if defined FAILED echo UYARI: Bazi servisler derlenemedi, mevcut exe varsa...
+if defined FAILED echo UYARI: Bazi servisler derlenemedi, mevcut exe varsa onlar da denenecek.
 
-rem --- auth icin .env yukle (varsa) ---
-if not exist "sites\auth.topluyo.com\.env" goto env_bitti
-echo auth .env yukleniyor: sites\auth.topluyo.com\.env
-for /f "usebackq tokens=1* delims==" %%A in ("sites\auth.topluyo.com\.env") do if not "%%A"=="" set "%%A=%%B"
-:env_bitti
-
+rem auth/.env yukleme, veritabani, servisler ve cloudflared tuneli
+rem server.ps1 tarafindan gizli pencerelerde (tek konsolda) baslatilir.
 echo.
-echo Tum servisler TEK pencerede baslatiliyor. Durdurmak icin Ctrl+C.
+echo Servisler TEK pencerede baslatiliyor (servis pencereleri gizli).
+echo Durdurmak icin Ctrl+C veya bu pencereyi kapat.
 echo.
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0server.ps1"
+powershell -NoProfile -NoLogo -ExecutionPolicy Bypass -File "%~dp0server.ps1"
 echo.
-echo Tum servisler durduruldu.
+echo Sunucu penceresi kapandi.
 echo Yerel adres : http://127.0.0.1:8080/
 echo Public adres: https://engelsizmeydan.engelsizforum.com
 pause

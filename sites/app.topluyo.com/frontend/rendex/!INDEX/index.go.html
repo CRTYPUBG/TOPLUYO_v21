@@ -11,7 +11,23 @@ $> PROPS := DATA.(map[string]string)
   <title>{{ PROPS["PageTitle"] }}</title>
   <meta name="description" content="{{ PROPS["PageDescription"] }}"></meta>
   <meta name="keywords" content="engelsiz meydan, engelsizmeydan, topluyo, kanal, sohbet odaları, topluluk, grup"></meta>
-  <link id="group/image" rel="icon" sizes="any" type="image" href="{{ PROPS["AppImage"] }}"></link>
+
+  <!-- Engelsiz Meydan ikonlari -->
+  <link rel="icon" href="/icons/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="/icons/favicon-16.png" type="image/png" sizes="16x16">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="mask-icon" href="/icons/safari-pinned-tab.svg" color="#F2B233">
+  <link rel="manifest" href="/icons/site.webmanifest">
+  <meta name="msapplication-config" content="/icons/browserconfig.xml">
+  <meta name="theme-color" content="#131210">
+  <meta property="og:image" content="/icons/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="/icons/og-image.png">
+  <link rel="stylesheet" href="/icons/ui/icons.css">
   
   <script> const API_END_POINT = {{ PROPS["API_END_POINT"] }}</script>
   <script> const CDN_END_POINT = {{ PROPS["CDN_END_POINT"] }}</script>
@@ -34,7 +50,6 @@ $> PROPS := DATA.(map[string]string)
   <!--  <script src="https://app.kodluyo.com/1d791c42d8af96d5b5428453a186c2cf/onlines/"></script> --> 
   <!-- PWA -->
   <meta name="apple-mobile-web-app-status-bar"content="white">
-  <meta name="theme-color" content="#131210">
   <!-- <link rel="manifest" href="/manifest.json"> -->
 
   <style>
@@ -115,8 +130,8 @@ $> PROPS := DATA.(map[string]string)
 
 <header body-class="show-menu theme-dark tab-system disable-error">
   
-  <div icon-button down onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-left-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-right-menu');document.body.classList.add('open-left-menu'); }else{ document.body.classList.remove('open-left-menu'); }" desktop-style="x-display:none">
-    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M120-240v-80h720v80H120Zm0-200v-80h720v80H120Zm0-200v-80h720v80H120Z"/></svg>
+  <div icon-button down aria-label="Menü" onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-left-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-right-menu');document.body.classList.add('open-left-menu'); }else{ document.body.classList.remove('open-left-menu'); }" desktop-style="x-display:none">
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-menu"/></svg>
   </div>
   
   
@@ -130,8 +145,8 @@ $> PROPS := DATA.(map[string]string)
 
 
   <div down --tooltip-bottom="Lang('invite')">
-    <div icon-button down share-link>
-      <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M680-80q-50 0-85-35t-35-85q0-6 3-28L282-392q-16 15-37 23.5t-45 8.5q-50 0-85-35t-35-85q0-50 35-85t85-35q24 0 45 8.5t37 23.5l281-164q-2-7-2.5-13.5T560-760q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35q-24 0-45-8.5T598-672L317-508q2 7 2.5 13.5t.5 14.5q0 8-.5 14.5T317-452l281 164q16-15 37-23.5t45-8.5q50 0 85 35t35 85q0 50-35 85t-85 35Zm0-80q17 0 28.5-11.5T720-200q0-17-11.5-28.5T680-240q-17 0-28.5 11.5T640-200q0 17 11.5 28.5T680-160ZM200-440q17 0 28.5-11.5T240-480q0-17-11.5-28.5T200-520q-17 0-28.5 11.5T160-480q0 17 11.5 28.5T200-440Zm480-280q17 0 28.5-11.5T720-760q0-17-11.5-28.5T680-800q-17 0-28.5 11.5T640-760q0 17 11.5 28.5T680-720Zm0 520ZM200-480Zm480-280Z"/></svg>
+    <div icon-button down share-link aria-label="Paylaş">
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg>
     </div>
   </div>
 
@@ -146,7 +161,7 @@ $> PROPS := DATA.(map[string]string)
         opacity: .8;
       }
     </style>
-    <input id="channel-code-input" style="font-size: .8em;max-width: 76px;box-shadow: none;padding-left: 1.65em;" placeholder="*****" onkeydown="if(event.key === 'Enter'){
+    <input id="channel-code-input" aria-label="Kanal kodu" style="font-size: .8em;max-width: 76px;box-shadow: none;padding-left: 1.65em;" placeholder="*****" onkeydown="if(event.key === 'Enter'){
       Route.api({api:'/!api/channel/show/info',data:{channel_id:parseInt(this.value)} }).then(e=&gt;App.Channel.Show(e.data))
       }">
   </div>
@@ -187,7 +202,7 @@ $> PROPS := DATA.(map[string]string)
   </div>
 
 
-  <div id="header-join-button" down button event="group/join" aria-haspopup="menu" aria-expanded="false"
+  <div id="header-join-button" down button event="group/join" aria-haspopup="menu" aria-expanded="false" aria-controls="servers-panel"
     hide-permission-is-member-1
     hide-page-user
     hide-page-main-and-user-1
@@ -201,9 +216,12 @@ $> PROPS := DATA.(map[string]string)
   <!-- Katil: sunucular paneli (populer 3 sunucu + arama) -->
   <div id="servers-panel" class="context-menu" role="menu" aria-label="Sunucular" style="display:none;min-width:17em;max-width:min(21em, calc(100vw - 2em));background:var(--surface-1,#1d1a15);backdrop-filter:none;-webkit-backdrop-filter:none;">
     <div flex-y gap padding>
-      <input server-search-input type="search" aria-label="Sunucu ara" placeholder="Sunucu ara..."
-        oninput="Components.ServersPanel.Search(this.value)"
-        style="margin:0;background:#ffffff0f;border:1px solid #ffffff22;color:inherit;">
+      <div style="position:relative;">
+        <svg class="em-icon" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>
+        <input server-search-input type="search" aria-label="Sunucu ara" placeholder="Sunucu ara..."
+          oninput="Components.ServersPanel.Search(this.value)"
+          style="margin:0;padding-left:2.2em;background:#ffffff0f;border:1px solid #ffffff22;color:inherit;">
+      </div>
       <div server-search-results flex-y aria-live="polite"></div>
       <div class="context-menu-separator"></div>
       <div id="servers-auth-area" flex-y></div>
@@ -211,6 +229,58 @@ $> PROPS := DATA.(map[string]string)
   </div>
   <style>
     #servers-panel{ margin:0; }
+
+    /* Kabuk disindaki semantik header/footer'lar normal akista kalsin
+       (kabuk kurallari header/footer ETIKETLERINI hedefliyor) */
+    body > div header, body > div footer,
+    body > section header, body > section footer{
+      position: static !important;
+      height: auto !important;
+      left: auto; right: auto; top: auto; bottom: auto;
+      z-index: auto !important;
+    }
+
+    /* ---- Stitch kabuk olculeri (masaustu) ---- */
+    @media (min-width: 991px){
+      body > header{ height: 56px; padding: 0 16px; gap: 8px; }
+      .top-area{ top: 56px !important; height: 56px !important; }
+      body .main{ top: 56px !important; bottom: 64px !important; height: auto !important; }
+      .main .groups{ width: 64px; }
+      .main .groups .group{ width: 44px; height: 44px; min-width: 44px; border-radius: 12px; }
+      .main .left-menu, .main .right-menu{ width: 240px; min-width: 240px; }
+      footer{ height: 56px; }
+    }
+
+    /* ---- DM (ana mesaj) giris butonu ---- */
+    .main .groups .rail-message{ cursor:pointer; }
+    .main .groups .rail-message:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+    body:has([message-home]) .main .groups .rail-message{
+      box-shadow: inset 0 0 0 2px var(--primary);
+      background: color-mix(in srgb, var(--primary) 16%, var(--surface-2));
+    }
+
+    /* Footer: orta fazlalik kaldirilsin - profil solda, ikonlar sagda */
+    footer .widgets{ flex: 0 1 auto !important; margin-left: auto; }
+    footer{ padding: 0 8px; }
+    /* Yan menuler footer'in altina tasmasin */
+    .main .left-menu,
+    .main .right-menu{ max-height: 100%; overflow: hidden; }
+
+    /* Kaydirma cubuklari gizli, kaydirma (tekerlek/dokunma/klavye) aktif */
+    .main .content, .main .content *,
+    .main .left-menu, .main .left-menu *,
+    .main .right-menu, .main .right-menu *{
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      scrollbar-gutter: auto;
+    }
+    .main .content::-webkit-scrollbar, .main .content *::-webkit-scrollbar,
+    .main .left-menu::-webkit-scrollbar, .main .left-menu *::-webkit-scrollbar,
+    .main .right-menu::-webkit-scrollbar, .main .right-menu *::-webkit-scrollbar{
+      display: none;
+      width: 0;
+      height: 0;
+    }
     #servers-panel .context-menu-item{
       align-items:center; gap:.6em; min-height:2.2em; color:inherit; text-decoration:none;
     }
@@ -221,10 +291,64 @@ $> PROPS := DATA.(map[string]string)
     #servers-panel [server-search-results] a:focus-visible{
       outline:2px solid var(--primary); outline-offset:-2px;
     }
+
+    /* ---- Yuzen kart footer (Discord tarzi) ----
+       footer gorunmez katman; sadece sol profil karti ve sag buton karti gorunur */
+    footer{
+      background: transparent !important;
+      border-top: 0 !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      pointer-events: none;
+      justify-content: space-between !important;
+      align-items: flex-end !important;
+      padding: 0 !important;
+      gap: 0 !important;
+      height: auto !important;
+      z-index: 50 !important;
+    }
+    footer > *{ pointer-events: auto; }
+    #user-profile-dock *, #footer-actions *{ pointer-events: auto; }
+
+    #user-profile-dock{
+      position: static !important;
+      height: auto !important;
+      min-height: 3.2em;
+      width: calc(var(--sol-panel-genislik, 240px) + 1em);
+      max-width: 40%;
+      margin: 0 0 .5em .5em;
+      padding: .4em .5em;
+      background: var(--surface-1, #1A1815);
+      border: 1px solid var(--border, rgba(255,255,255,.06));
+      border-radius: .75em;
+      display: flex;
+      align-items: center;
+      z-index: 2;
+    }
+    #footer-actions{
+      display: flex;
+      align-items: center;
+      gap: .25em;
+      background: var(--surface-1, #1A1815);
+      border: 1px solid var(--border, rgba(255,255,255,.06));
+      border-radius: .75em;
+      padding: .4em .6em;
+      margin: 0 .5em .5em 0;
+      margin-left: auto;
+    }
+    #footer-actions .widgets{ flex: 0 1 auto !important; height: auto !important; }
+
+    /* Icerik en alta kadar uzansin; paneller kartlarin altinda kalmasin */
+    body .main{ bottom: 0 !important; }
+    .main .left-menu, .main .right-menu{
+      padding-bottom: calc(3.2em + .5em) !important;
+      box-sizing: border-box;
+    }
   </style>
 
 
-  <div down icon-button onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }" desktop-style="x-display:none">
+  <div down icon-button aria-label="Üyeler" onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }" desktop-style="x-display:none">
     <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z"/></svg>
   </div>
   
@@ -266,10 +390,10 @@ $> PROPS := DATA.(map[string]string)
 <footer flex-cx center gap>
 
   <!-- Kullanıcı paneli: Discord'daki gibi sol altta -->
-  <div id="user-profile-dock">
+  <div id="user-profile-dock" $on="#logined" $call="this.style.display=$Data['#logined']?null:'none'">
     <div down $on="#logined" $call="this.style.display=$Data['#logined']?null:'none'" onclick="App.Menu.ShowOwnProfile(this)" id="user-profile" aria-haspopup="menu" aria-expanded="false" flex-x center gap>
       <div favicon style="font-size:2em;">
-        <img $on="user.image" $call="this.src = Components.DefaultAvatar($Data['user.id'], $Data['user.image'])" src="/_logo.svg"/>
+        <img $on="user.image" $call="this.src = Components.DefaultAvatar($Base.get('user.id'), $Base.get('user.image'))" src="/_logo.svg" alt=""/>
       </div>
       <div flex-y mobile-style="display:none;" style="min-width:0;line-height:1.15;text-align:left;">
         <div style="font-size:.85em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" $html="user.name">•••</div>
@@ -285,17 +409,20 @@ $> PROPS := DATA.(map[string]string)
         height:2.4em; padding:0 .4em; border-radius:.5em; overflow:hidden; cursor:pointer;
       }
       #user-profile-dock #user-profile:hover{ background:var(--hover); }
+    #user-profile-dock #user-profile:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; }
       #user-profile-dock #user-profile favicon{ width:1.9em; height:1.9em; min-width:1.9em; }
       #user-profile-dock #user-profile favicon img{ width:100%; height:100%; object-fit:cover; }
     </style>
   </div>
 
-  <div enable-on-debug icon-button onclick="
+  <div id="footer-actions" flex-x center gap>
+
+<div enable-on-debug icon-button onclick="
     Components.Modal({
       text:'<button onclick=Components.Icons()>Components.Icons()</button><pre padding style=cursor:text;user-select:text; >'+Route.messages+'</pre>'
     })
   ">
-    <div documenter-icon="info"></div>
+    <div aria-hidden="true"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-info"/></svg></div>
   </div>
 
   <div enable-on-debug icon-button onclick="
@@ -320,25 +447,26 @@ $> PROPS := DATA.(map[string]string)
   <space class="widgets" flex-x center style="height:100%"></space>
 
 
-  <div icon-button button-language-selector>
-    <div documenter-icon="language"></div>
+  <div icon-button button-language-selector aria-label="Dil">
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-globe"/></svg>
   </div>
 
-  <div icon-button id="button-widget">
-    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M440-440H240q-17 0-28.5-11.5T200-480q0-17 11.5-28.5T240-520h200v-200q0-17 11.5-28.5T480-760q17 0 28.5 11.5T520-720v200h200q17 0 28.5 11.5T760-480q0 17-11.5 28.5T720-440H520v200q0 17-11.5 28.5T480-200q-17 0-28.5-11.5T440-240v-200Z"/></svg>
+  <div icon-button id="button-widget" aria-label="Widgetlar">
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg>
     <div badge="widget"></div>
   </div>
 
   
-  <div icon-button id="button-search">
-    <div documenter-icon="search"></div>
+  <div icon-button id="button-search" aria-label="Ara">
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-search"/></svg>
   </div>
 
 
 
-  <div icon-button id="button-notification">
-    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M160-200v-80h80v-280q0-83 50-147.5T420-792v-28q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v28q80 20 130 84.5T720-560v280h80v80H160Zm320-300Zm0 420q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM320-280h320v-280q0-66-47-113t-113-47q-66 0-113 47t-47 113v280Z"/></svg>
+  <div icon-button id="button-notification" aria-label="Bildirimler">
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-bell"/></svg>
     <div badge="notifications"></div>
+  </div>
   </div>
 </footer>
 
@@ -347,19 +475,19 @@ $> PROPS := DATA.(map[string]string)
 <div class="main" flex-x>
   <div class="groups">
       <!-- Anasayfa -->
-      <a down over class="group" href="/"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path fill="currentColor" d="M160-120v-480l320-240 320 240v480H560v-280H400v280H160Z"/></svg></a>
+      <a down over class="group" href="/" aria-label="Ana sayfa"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-house"/></svg></a>
       <!-- Mesajlar (DM) -->
-      <div down over class="group rail-message" id="button-message">
-        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm320-280L160-640v400h640v-400L480-440Zm0-80 320-200H160l320 200ZM160-640v-80 480-400Z"/></svg>
+      <div down over class="group rail-message" id="button-message" role="button" tabindex="0" title="Mesajlar (DM)" aria-label="Mesajlar (DM)">
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>
         <div badge="messages"></div>
       </div>
       <div class="groups-separator"></div>
       <!-- Market -->
-      <a down over class="group" href="/-tr/~market/" style="background:transparent;"><img src="/_market.svg"></a>
+      <a down over class="group" href="/-tr/~market/" style="background:transparent;"><img src="/_market.svg" alt="Market"></a>
       <!-- Sunucu Oluştur -->
-      <div down over class="group" event="group/new"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path fill="currentColor" d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg></div>
+      <div down over class="group" event="group/new" aria-label="Sunucu oluştur"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>
       <!-- Sunucular -->
-      <div class="group-list" $add="mygroups" $rendex="MyGroupsList"></div>
+      <div class="group-list" $set="mygroups" $rendex="MyGroupsList"></div>
   </div>
 
 

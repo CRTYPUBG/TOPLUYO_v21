@@ -2,7 +2,7 @@
   <div flex-x center menu-title>
     <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("online")) }} </div>
     <space></space>
-    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
   </div>
   <div $add="friends." $rendex="Friend.Item" view="online-friends">
     @foreach($Base.get("friends",{}); $key ; $user)
@@ -13,7 +13,7 @@
   <div flex-x center menu-title>
     <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("offline")) }} </div>
     <space></space>
-    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
   </div>
   <div $add="friends." $rendex="Friend.Item" view="offline-friends">
     @foreach($Base.get("friends",{}); $key ; $user)
@@ -24,7 +24,7 @@
   <div flex-x center menu-title>
     <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("friend want list")) }} </div>
     <space></space>
-    <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over></div>
+    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
   </div>
   <div $add="friends." $rendex="Friend.Item" view="waiting-friends">
     @foreach($Base.get("friends",{}); $key ; $user)

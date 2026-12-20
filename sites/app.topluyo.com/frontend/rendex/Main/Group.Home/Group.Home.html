@@ -4,28 +4,41 @@
   <div
     flex-y gap
     app_image_get_palette="{{ $_.image }}"
-    style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;padding: .5em;margin:0 1em;margin-top:0;"
+    class="em-grup-karti"
+    style="border-radius: var(--radius-md, 12px);overflow: hidden;background: var(--surface-1, #1A1815);border:1px solid var(--border, #2C2924);padding: var(--gutter-xl, 24px);margin:0 1em;margin-top:1em;"
     mobile-style="margin-top:.5em!important;"
     >
-    <div flex-x center gap>
-      <img src='{{ $Group.image }}' favicon style="font-size: 3.6em;box-shadow: none;background:none;">
-      <h1 single space style="margin: 0;padding: 0;font-size: 1.2em;" $html="{{ $$GROUP }}.name">{{ $Group.name }}</h1>  
+    <div class="em-grup-ust" flex-x gap>
+      <div class="em-grup-ikon">
+        <img src='{{ Components.CdnUrl($Group.image || "") || "/_logo.svg" }}' onerror="this.src='/_logo.svg'" alt="">
+      </div>
+      <div flex-y style="min-width:0;gap:.2em;">
+        <div flex-x center gap style="flex-wrap:wrap;">
+          <h1 single space class="em-grup-ad" $html="{{ $$GROUP }}.name">{{ $Group.name }}</h1>
+          <span class="em-grup-id">#{{ $_["id"] }}</span>
+        </div>
+        <p single space class="em-grup-aciklama" $html="{{ $$GROUP }}.description">{{ $Group.description }}</p>
+      </div>
+      <div class="em-grup-butonlar">
+        <div button down hide-permission-is-member-1 style="color:inherit;" event="group/join">
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>
+          {{ Lang('join') }}
+        </div>
+        <div $$loading-box="group" button down hide-permission-group-0 style="font-size:.85em;color:inherit;" onclick="
+          Components.Modal({
+            title:Lang('edit home page'),
+            text:$Rendex['Group_EditHomePage'](),
+            button:Lang('save')
+          })
 
-      <div button down hide-permission-is-member-1 style="color:var(--text);" event="group/join">{{ Lang('join') }}</div>
-      <div $$loading-box="group" button down hide-permission-group-0 style="font-size:.85em;color:var(--text);" onclick="
-        Components.Modal({
-          title:Lang('edit home page'),
-          text:$Rendex['Group_EditHomePage'](),
-          button:Lang('save')
-        })
-
-      ">{{ Lang('edit home page') }}</div>
+        ">{{ Lang('edit home page') }}</div>
+      </div>
     </div>
-    <p single space muted style="margin:0;font-size:1em;" $html="{{ $$GROUP }}.description">{{ $Group.description }}</p>
-    <div flex-x gap>
-      <div muted>#{{ $_["id"] }}</div>
-      <div space></div>
-      <div mute>{{ Lang('$0 user joined', $_["readonly_member_count"] ) }}</div>
+    <div class="em-grup-metrikler" flex-x gap>
+      <div flex-x center gap class="em-grup-metrik">
+        <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-users-round"/></svg>
+        {{ Lang('$0 user joined', $_["readonly_member_count"] ) }}
+      </div>
     </div>
   </div>
   @else
@@ -86,3 +99,43 @@
     <div style="padding-left:1em;padding-right:1em;padding-top:1em;">{{ $_["home"]  }}</div>
   </div>
 </rendex>
+
+<css>
+  /* Stitch tasarim sistemi: grup baslik karti */
+  .em-grup-karti .em-grup-ikon{
+    width: 64px; height: 64px; flex: none;
+    border-radius: var(--radius-md, 12px);
+    overflow: hidden;
+    background: var(--surface-3, #2A2621);
+    border: 1px solid var(--border-strong, #413D36);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .em-grup-karti .em-grup-ikon img{ width: 100%; height: 100%; object-fit: cover; }
+  .em-grup-ust{ align-items: flex-start; flex-wrap: wrap; gap: 16px; }
+  .em-grup-ad{
+    margin: 0;
+    font-size: var(--text-headline-md, 24px);
+    font-family: "Space Grotesk", sans-serif;
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.25;
+  }
+  .em-grup-id{
+    font-size: var(--text-label-sm, 12px);
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill, 999px);
+    background: var(--surface-3, #2A2621);
+    color: var(--text-muted);
+  }
+  .em-grup-aciklama{ margin: .2em 0 0; color: var(--text-muted); font-size: var(--text-body-md, 14px); }
+  .em-grup-butonlar{ margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .em-grup-metrikler{
+    border-top: 1px solid var(--border, #2C2924);
+    padding-top: 12px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+    gap: 24px;
+  }
+  .em-grup-metrik{ font-size: var(--text-label-lg, 14px); font-weight: 600; }
+</css>

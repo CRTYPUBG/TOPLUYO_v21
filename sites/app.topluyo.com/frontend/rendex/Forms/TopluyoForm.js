@@ -63,8 +63,12 @@ documenter.on("click",".topluyo-modal [topluyo-modal-confirm-button], [topluyo-f
   
   if(topluyo_form instanceof HTMLHtmlElement) documenter.alert.error("UI ERROR : Form Not Found")
   if(topluyo_form==null) return
-  
-  Button.loader( this, Route.api({'api':topluyo_form.attr("api"),'data':TopluyoForm(topluyo_form)}).then(e=>{
+
+  // api tanimli degilse istek atma (orn. baska bir modal'in onay butonu)
+  let topluyo_form_api = topluyo_form.attr("api")
+  if(!topluyo_form_api) return
+
+  Button.loader( this, Route.api({'api':topluyo_form_api,'data':TopluyoForm(topluyo_form)}).then(e=>{
     //Route.api({'api':'/!api/role/list','data':{}})
     
     if(e.status=="error"){
