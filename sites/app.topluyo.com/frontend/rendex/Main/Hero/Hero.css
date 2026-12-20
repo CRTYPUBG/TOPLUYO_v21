@@ -8,7 +8,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--gutter-xl, 24px);
-  padding: 4em 1em;
+  padding: clamp(2em, 6vw, 4em) 1em;
   text-align: center;
   color: var(--em-text);
   font-family: "Nunito", system-ui, sans-serif;
@@ -29,9 +29,9 @@
 
 .em-hero__title {
   margin: 0;
-  max-width: 18ch;
+  max-width: 20ch;
   font-family: "Space Grotesk", sans-serif;
-  font-size: var(--text-display-lg, 56px);
+  font-size: clamp(2rem, 5.5vw, var(--text-display-lg, 56px));
   line-height: 1.1;
   letter-spacing: -0.02em;
   font-weight: 700;
@@ -39,8 +39,34 @@
   text-wrap: balance;
 }
 
-.em-hero__accent {
+/* Dönen kelime: aynı ızgarada üst üste durur, yüksekliği en uzun kelime belirler */
+.em-hero__rotator {
+  display: inline-grid;
+  vertical-align: bottom;
+  overflow: hidden;
   color: var(--em-amber);
+  text-align: center;
+}
+
+.em-hero__word {
+  grid-area: 1 / 1;
+  display: block;
+  opacity: 0;
+  transform: translateY(60%);
+  transition:
+    transform var(--dur-slow, 320ms) var(--ease, cubic-bezier(.2, .7, .3, 1)),
+    opacity var(--dur-slow, 320ms) var(--ease, ease);
+  will-change: transform, opacity;
+}
+
+.em-hero__word.is-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.em-hero__word.is-before {
+  opacity: 0;
+  transform: translateY(-60%);
 }
 
 .em-hero__text {
@@ -110,13 +136,27 @@
     padding: 2.5em 1em;
   }
   .em-hero__title {
-    font-size: var(--text-display-lg-mobile, 32px);
+    font-size: clamp(1.8rem, 8vw, 2rem);
     line-height: 1.15;
+  }
+  .em-hero__actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .em-hero__actions .em-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .em-hero__title {
+    font-size: 1.7rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .em-btn {
+  .em-btn,
+  .em-hero__word {
     transition: none;
   }
 }

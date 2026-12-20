@@ -6504,8 +6504,10 @@ _ += `    <svg class="em-icon em-icon--amber" aria-hidden="true"><use href="/ico
 _ += `    <span>WCAG AA · Klavye ve Ekran Okuyucu Öncelikli</span>\n`;
 _ += `  </div>\n`;
 
-_ += `  <h1 class="em-hero__title" id="em-hero-title">\n`;
-_ += `    Herkes için engelsiz <span class="em-hero__accent">topluluk</span> alanı\n`;
+_ += `  <h1 class="em-hero__title" id="em-hero-title" aria-label="Herkes için engelsiz topluluk alanı">\n`;
+_ += `    Herkes için engelsiz\n`;
+_ += `    <span class="em-hero__rotator" data-em-words="topluluk,sohbet,dayanışma,paylaşım" aria-hidden="true"><span class="em-hero__word">topluluk</span></span>\n`;
+_ += `    alanı\n`;
 _ += `  </h1>\n`;
 
 _ += `  <p class="em-hero__text">\n`;
@@ -6526,6 +6528,7 @@ _ += `    </button>\n`;
 _ += `  </div>\n`;
 _ += `</section>\n`;
 ;return _; };
+
 ;// /web/sites/app.topluyo.com/frontend/rendex/Main/GroupsRail/GroupsRail.html
 $Rendex["GroupsRail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupsRail"];
 let _ = "";
