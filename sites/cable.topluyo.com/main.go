@@ -218,13 +218,8 @@ func main() {
 	PUBLIC_CABLE = NewCable(mux, BASE+"/!public/", PUBLIC_ON_JOIN, PUBLIC_ON_DISCONNECT, PUBLIC_ON_KICK)
 	PRIVATE_CABLE = NewCable(mux, BASE+"/!private/", PRIVATE_ON_JOIN, PRIVATE_ON_DISCONNECT, PRIVATE_ON_KICK)
 
-	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == "/" {
-			http.ServeFile(w, r, "test/index.html")
-			return
-		}
-		http.ServeFile(w, r, "test"+r.URL.Path)
-	})
+	// Statik dosyalar: yol birlestirme yerine FileServer kullan (path traversal korumasi dahil).
+	mux.Handle("/", http.FileServer(http.Dir("test")))
 
 	// --- REQUEST LOGGING MIDDLEWARE ---
 	// Gelen tüm HTTP isteklerini yakalayıp loglayan sarmalayıcı (wrapper)

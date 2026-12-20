@@ -12090,8 +12090,13 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 
 	file_format := strings.ToLower(filepath.Ext(header.Filename))
 
-	// Desteklenen format kontrolü
-	if file_format != ".webp" && file_format != ".svg" {
+	// Desteklenen format kontrolü (sabit degerlere indirgenir)
+	switch file_format {
+	case ".webp":
+		file_format = ".webp"
+	case ".svg":
+		file_format = ".svg"
+	default:
 		AnswerResponse(w, Error(group_id, "file format problem"))
 		return
 	}
@@ -12106,10 +12111,31 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 		subFolder = "banner"
 		file_name = subFolder + "/" + IntegerToString(user_id) + "-" + random_hex(24) + file_format
 	} else if type_code == "app/icon" || type_code == "app/image" {
-		subFolder = type_code // İçinde "/" barındırabilir ama whitelist'ten geldiği için güvenli
+		switch type_code {
+		case "app/icon":
+			subFolder = "app/icon"
+		case "app/image":
+			subFolder = "app/image"
+		}
 		file_name = subFolder + "/" + random_hex(36) + file_format
 	} else {
-		subFolder = type_code
+		switch type_code {
+		case "group":
+			subFolder = "group"
+		case "channel":
+			subFolder = "channel"
+		case "role":
+			subFolder = "role"
+		case "crew":
+			subFolder = "crew"
+		case "badge":
+			subFolder = "badge"
+		case "post/static":
+			subFolder = "post/static"
+		default:
+			AnswerResponse(w, Error(group_id, "invalid type"))
+			return
+		}
 		file_name = subFolder + "/" + IntegerToString(group_id) + "-" + random_hex(24) + file_format
 	}
 
