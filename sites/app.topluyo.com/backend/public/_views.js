@@ -6517,7 +6517,7 @@ _ += `    Türkçe sohbet platformudur.\n`;
 _ += `  </p>\n`;
 
 _ += `  <div class="em-hero__actions">\n`;
-_ += `    <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing.ShowAuth()">\n`;
+_ += `    <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing.ShowAuth('register')">\n`;
 _ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
 _ += `      Ücretsiz Hesap Oluştur\n`;
 _ += `    </button>\n`;

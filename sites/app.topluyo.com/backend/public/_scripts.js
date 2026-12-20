@@ -1457,7 +1457,7 @@ Components.ServersPanel.AuthUpdate = function(){
       '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();App.Menu.ShowOwnProfile($(\'#user-profile\'))"><div documenter-icon="profile"></div>Profil</div>'
       + '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();User.logout()"><div documenter-icon="power"></div>Çıkış Yap</div>'
   } else {
-    area.innerHTML = '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();Components.Auth.Open()"><div documenter-icon="user"></div>Giriş Yap / Kayıt Ol</div>'
+    area.innerHTML = '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()"><div documenter-icon="user"></div>Giriş Yap / Kayıt Ol</div>'
   }
 }
 
@@ -4934,10 +4934,25 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     if(explore) explore.style.display = show ? "none" : null
   }
 
-  Components.Landing.ShowAuth = function(){
-    $("#landing-marketing").style.display = "none"
-    $("#landing-auth").style.display = null
-    window.scrollTo(0,0)
+  Components.Landing.ShowAuth = function(mode){
+    let auth = $("#landing-auth")
+    let marketing = $("#landing-marketing")
+    let show = function(){
+      let a = $("#landing-auth")
+      let m = $("#landing-marketing")
+      if(!a || !m) return
+      m.style.display = "none"
+      a.style.display = null
+      if(mode && Components.Landing.AuthMode) Components.Landing.AuthMode(mode)
+      window.scrollTo(0,0)
+    }
+    if(!auth || !marketing){
+      // Ana sayfa kabuğunda değiliz: önce ana sayfaya dön, sonra giriş/kayıt bölümünü göster
+      Route.go("/")
+      setTimeout(show, 350)
+      return
+    }
+    show()
   }
 
   Components.Landing.OpenBrowser = function(){

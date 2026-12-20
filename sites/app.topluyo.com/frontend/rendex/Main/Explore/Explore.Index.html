@@ -699,10 +699,25 @@
     if(explore) explore.style.display = show ? "none" : null
   }
 
-  Components.Landing.ShowAuth = function(){
-    $("#landing-marketing").style.display = "none"
-    $("#landing-auth").style.display = null
-    window.scrollTo(0,0)
+  Components.Landing.ShowAuth = function(mode){
+    let auth = $("#landing-auth")
+    let marketing = $("#landing-marketing")
+    let show = function(){
+      let a = $("#landing-auth")
+      let m = $("#landing-marketing")
+      if(!a || !m) return
+      m.style.display = "none"
+      a.style.display = null
+      if(mode && Components.Landing.AuthMode) Components.Landing.AuthMode(mode)
+      window.scrollTo(0,0)
+    }
+    if(!auth || !marketing){
+      // Ana sayfa kabuğunda değiliz: önce ana sayfaya dön, sonra giriş/kayıt bölümünü göster
+      Route.go("/")
+      setTimeout(show, 350)
+      return
+    }
+    show()
   }
 
   Components.Landing.OpenBrowser = function(){
