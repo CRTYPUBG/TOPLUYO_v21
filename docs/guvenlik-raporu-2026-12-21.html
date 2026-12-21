@@ -70,16 +70,16 @@
 
 <h2>1. Yönetici özeti</h2>
 <p>
-Bu denetimde 15 bulgu kayda geçirildi: <b>12'si düzeltildi</b>, <b>2'si azaltıldı/kabul edildi</b>, <b>1'i öneri olarak açık</b>.
+Bu denetimde 15 bulgu kayda geçirildi: <b>14'ü düzeltildi</b>, <b>1'i kabul edildi (F13, oturum çerezi mimarisi)</b>.
 En yüksek etkili bulgular oturum güvenliğiyle ilgiliydi: oturum belirteçlerinin kriptografik olmayan rastgelelikten üretilmesi,
 OAuth dönüş adresinin doğrulanmaması ve CORS yapılandırmasının rastgele kökenlere kimlik bilgisi izni vermesi.
 Bunların tamamı düzeltildi ve yerel testlerle doğrulandı.
 </p>
 <div class="kpis">
   <div class="kpi"><div class="n">15</div><div class="l">Toplam bulgu</div></div>
-  <div class="kpi"><div class="n">12</div><div class="l">Düzeltildi</div></div>
-  <div class="kpi"><div class="n">2</div><div class="l">Azaltıldı / kabul edildi</div></div>
-  <div class="kpi"><div class="n">1</div><div class="l">Öneri olarak açık</div></div>
+  <div class="kpi"><div class="n">14</div><div class="l">Düzeltildi</div></div>
+  <div class="kpi"><div class="n">1</div><div class="l">Kabul edildi (tasarım)</div></div>
+  <div class="kpi"><div class="n">0</div><div class="l">Açık öneri</div></div>
 </div>
 <p class="note">
 Kapsam dışı: canlı/üretim sistemine saldırı testi, mobil istemciler, üçüncü taraf servisler (ImageKit, Google, Kick), işletim sistemi ve ağ yapılandırması.
@@ -106,10 +106,10 @@ Hiçbir bulgu canlı bir sisteme karşı denenmedi; tüm doğrulamalar kaynak in
     <tr><td>F6</td><td>cable: dosya yolu enjeksiyonu (CodeQL)</td><td class="sev high">Yüksek</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F7</td><td>Prototype pollution (CodeQL)</td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F8</td><td>phalanx: açık yönlendirme (CodeQL)</td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
-    <tr><td>F9</td><td>Eski MD5 parola hash'leri</td><td class="sev med">Orta</td><td><span class="tag open">Azaltıldı / açık</span></td></tr>
+    <tr><td>F9</td><td>Eski MD5 parola hash'leri</td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F10</td><td>SQL <code>IN</code> dizesi birleştirme</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F11</td><td>Kullanılmayan <code>Fetch()</code> SSRF yardımcısı</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
-    <tr><td>F12</td><td>Derlenmeyen eski kopya kaynak ağaçları</td><td class="sev low">Bilgi</td><td><span class="tag info">Açık öneri</span></td></tr>
+    <tr><td>F12</td><td>Derlenmeyen eski kopya kaynak ağaçları</td><td class="sev low">Bilgi</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F13</td><td><code>auth_session</code> çerezi JS ile okunabilir</td><td class="sev low">Düşük</td><td><span class="tag info">Kabul / azaltıldı</span></td></tr>
     <tr><td>F14</td><td><code>id_token</code> imzası doğrulanmıyor</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F15</td><td>MARKTOP iframe sandbox: <code>allow-scripts</code> + <code>allow-same-origin</code></td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
@@ -203,11 +203,11 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
 
 <div class="finding">
   <h3>F9 · Eski MD5 parola hash'leri hâlâ geçerli</h3>
-  <div class="row"><span class="k">Önem / durum:</span> Orta · Azaltıldı / açık</div>
-  <div class="row"><span class="k">Yer:</span> <code>hash_user_pass_legacy</code>, <code>verify_user_pass</code> (<code>main.go</code>)</div>
-  <div class="row"><span class="k">Sorun:</span> Eski hesaplar tuzsuz MD5 tabanlı hash kullanıyor (ör. yerel veritabanındaki iki hesap). Yeni kayıtlar bcrypt. Doğru parola ile girişte otomatik bcrypt'e yükseltme var.</div>
-  <div class="row"><span class="k">Neden açık:</span> Parola olmadan hash yükseltilemez; zorla sıfırlama kullanıcı kararıdır.</div>
-  <div class="row"><span class="k">Öneri:</span> Eski algoritmalı hesaplar için bir sonraki girişte zorunlu parola güncelleme ekranı veya e-posta ile sıfırlama; geçiş bitince eski doğrulama dalını kaldırma.</div>
+  <div class="row"><span class="k">Önem / durum:</span> Orta · Düzeltildi (<code>0e7c49f</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>hash_user_pass_legacy</code>, <code>hash_user_pass</code>, <code>verify_user_pass</code>, <code>Wrap_Legacy_Passwords</code> (<code>main.go</code>)</div>
+  <div class="row"><span class="k">Sorun:</span> Geri yüklenen sürümde giriş doğrudan tuzsuz MD5 karşılaştırması yapıyordu; yeni kayıtlar da MD5 üretiyordu. Veritabanında kalan 64 karakterlik eski özetler de kırılabilir durumdaydı.</div>
+  <div class="row"><span class="k">Düzeltme:</span> Yeni parolalar bcrypt ile özetleniyor. Giriş; bcrypt, <code>LEGACY1$</code> (MD5'in bcrypt ile sarılmış hâli) ve ham MD5'i doğrulayıp başarılı girişte hesabı tam bcrypt'e yükseltiyor. Başlangıçta <code>Wrap_Legacy_Passwords</code> ham MD5 özetlerini bcrypt ile sarıyor; böylece veritabanı sızsa bile doğrudan kırılabilir MD5 kalmıyor.</div>
+  <div class="row"><span class="k">Kanıt:</span> Geçici Go birim testi (bcrypt / eski MD5 / sarılmış doğrulama ve yanlış parola reddi) geçti. Yeniden başlatmada 3 hesap sarıldı. Demo hesabıyla giriş: <code>success</code> ve kayıt <code>$2a$10$…</code>'e yükseldi; yanlış parola <code>incorrect password</code> ile reddedildi.</div>
 </div>
 
 <div class="finding">
@@ -228,10 +228,10 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
 
 <div class="finding">
   <h3>F12 · Derlenmeyen eski kopya kaynak ağaçları</h3>
-  <div class="row"><span class="k">Önem / durum:</span> Bilgi · Açık öneri</div>
+  <div class="row"><span class="k">Önem / durum:</span> Bilgi · Düzeltildi (<code>6ffd2e1</code>)</div>
   <div class="row"><span class="k">Yer:</span> <code>sites/apis.topluyo.com/Src/</code>, <code>Main/</code></div>
   <div class="row"><span class="k">Sorun:</span> Aynı kodun eski kopyaları (ör. <code>Src/Post/List_Post_Reactions.go</code> hâlâ birleştirilmiş SQL içeriyor). Geliştirici yanlışlıkla eski kopyayı düzeltebilir, yeni açıklar eski kodda gizli kalabilir.</div>
-  <div class="row"><span class="k">Öneri:</span> Arşivleyip kaldırın veya salt-okunur olduklarını belirtin; tek doğru kaynak <code>Build/main.go</code> kalsın.</div>
+  <div class="row"><span class="k">Düzeltme:</span> <code>Src/</code> ve <code>Main/</code> önce <code>D:\Games\Projeler\topluyo-yedek-legacy-src-main-20261221-090740.zip</code> olarak yedeklendi (233 giriş), sonra <code>git rm</code> ile kaldırıldı; tek doğru kaynak <code>Build/main.go</code> kaldı.</div>
 </div>
 
 <div class="finding">
@@ -277,15 +277,14 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
     <tr><td>Kullanıcı adı çıktı kaçışı</td><td>DB'ye geçici <code>&lt;b&gt;XSS-TEST&lt;/b&gt;</code> yazılıp profil sayfası yüklendi</td><td><code>&amp;lt;b&amp;gt;XSS-TEST</code> olarak kaçışlandı, ham element oluşmadı (veri geri yüklendi)</td></tr>
     <tr><td>Google id_token</td><td>geçici Go birim testi (yerel RSA anahtarı + JWKS)</td><td>geçerli kabul; yanlış aud/iss/exp/alg/kid/imza reddedildi</td></tr>
     <tr><td>OAuth state (CSRF)</td><td>curl: çerez yok / yanlış çerez / doğru çerez</td><td>çerez yok ve yanlış çerez reddedildi; doğru çerezde state geçip "code yok" hatasına ulaştı</td></tr>
+    <tr><td>Parola özetleri</td><td>geçici Go birim testi + yeniden başlatma + demo girişi</td><td>bcrypt/MD5/sarmal doğrulandı; 3 hesap sarıldı; giriş sonrası <code>$2a$</code>'ya yükseldi; yanlış parola reddedildi</td></tr>
   </tbody>
 </table>
 
 <h2>6. Açık riskler ve öneriler</h2>
 <ul>
-  <li><b>Eski parolalar (F9):</b> MD5 hash'li hesaplar için zorunlu parola sıfırlama akışı ekleyin; geçiş bitince eski doğrulama dalını silin.</li>
   <li><b>OAuth:</b> Dönüş host'u, <code>id_token</code> imzası ve <code>state</code> nonce'u artık doğrulanıyor (F3/F14 kapandı). Kalan: oturum çerezi mimarisi (F13).</li>
   <li><b>Oturum (F13):</b> Uzun vadede HttpOnly çerez + CSRF belirteci mimarisine geçin.</li>
-  <li><b>Kod tabanı (F12):</b> Eski kopya ağaçlarını kaldırın; tüm düzeltmeleri tek doğru kaynakta yapın.</li>
   <li><b>Sürekli kontrol:</b> CI'da <code>govulncheck</code>, CodeQL ve tasarım lint'ini zorunlu hale getirin.</li>
   <li><b>Doğrulanmayan alanlar:</b> Zengin içerik (post/mesaj/grup ana sayfası) XSS yüzeyi için dinamik içerikle ayrı bir doğrulama turu önerilir; bu raporda MARKTOP'un düz HTML metnini kaçışladığı ve yalnızca http(s) URL kabul ettiği yerel tarayıcı testiyle gösterildi (F15), ancak her render yolu tek tek denenmedi.</li>
 </ul>
@@ -294,7 +293,7 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
 <h3>7.1 Sürüm kontrolü</h3>
 <ul>
   <li>Çalışma dalı: <code>tasarim-gecisi</code> (main'e dokunulmadı)</li>
-  <li>Güvenlik commit'leri: <code>e2b5e45</code>, <code>a500387</code>, <code>08e77d8</code>, <code>129ea51</code>, <code>5a6cb7f</code>, <code>cb47244</code></li>
+  <li>Güvenlik commit'leri: <code>e2b5e45</code>, <code>a500387</code>, <code>08e77d8</code>, <code>129ea51</code>, <code>5a6cb7f</code>, <code>cb47244</code>, <code>6ffd2e1</code>, <code>0e7c49f</code></li>
   <li>Bu denetimden önce alınan yedek: etiket <code>yedek-design1-20261221-021652</code>, dal <code>yedek/design1-20261221-021652</code>, zip <code>topluyo-yedek-design1-20261221-021652.zip</code></li>
 </ul>
 <h3>7.2 Sınırlamalar</h3>
@@ -335,10 +334,10 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
 </table>
 <h3>9.2 Rust API katmanı (<code>crates/</code>)</h3>
 <p>Küçük Rust API (<code>axum</code> + <code>sqlx</code>) incelendi: sorgular parametreli (<code>.bind()</code>), sunucu yalnızca <code>127.0.0.1:3070</code>'e bağlanıyor, hata yanıtları Go zarfıyla uyumlu. Güvenlik açığı bulunmadı. Not: <code>/servers/search</code> için kimlik doğrulama henüz uygulanmamış ve <code>q</code> parametresi sorguya uygulanmıyor (işlevsel eksik).</p>
-<h3>9.3 Karar bekleyen noktalar</h3>
+<h3>9.3 Uygulanan kararlar</h3>
 <ul>
-  <li><b>F9:</b> eski MD5 parola hash'li hesaplar için zorunlu parola güncelleme akışı (ürün kararı).</li>
-  <li><b>F12:</b> derlenmeyen eski <code>Src/</code>/<code>Main/</code> kopyalarının kaldırılması (silme onayı).</li>
+  <li><b>F9:</b> Tüm eski hesaplar için bcrypt sarma + girişte yükseltme uygulandı (<code>0e7c49f</code>).</li>
+  <li><b>F12:</b> Eski kopyalar yedeklendikten sonra kaldırıldı (<code>6ffd2e1</code>).</li>
 </ul>
 
 <footer>
