@@ -148,6 +148,7 @@ ACCESS Origin: http://127.0.0.1:8080  -> 200, allow-origin + allow-credentials: 
   <div class="row"><span class="k">Sorun:</span> <code>state</code>/<code>go</code> parametreleri doğrulanmadan dönüş adresine yazılıyordu; son yönlendirme oturum belirtecini URL fragment'ında taşıyor.</div>
   <div class="row"><span class="k">Etki:</span> Sahte bir dönüş host'u verilirse oturum belirteci dış alan adına yönlendirilebilir (token sızması) veya kullanıcı başka bir siteye yönlendirilebilir. OAuth <code>redirect_uri</code> bağlaması etkiyi kısıtlar ama tek savunma olmamalıdır.</div>
   <div class="row"><span class="k">Düzeltme:</span> <code>safeReturnHost()</code> eklendi: yalnızca <code>engelsizforum.com</code>, <code>engelsizmeydan.com</code>, <code>topluyo.com</code> ve localhost/127.0.0.1 kabul edilir; <code>@</code>, <code>/</code>, boşluk, satır sonu, kontrol karakterleri reddedilir.</div>
+  <div class="row"><span class="k">Ek düzeltme (CSRF):</span> <code>state</code> artık tek kullanımlık rastgele nonce + HttpOnly çerez ile doğrulanıyor (<code>cb47244</code>).</div>
   <div class="row"><span class="k">Kanıt:</span></div>
   <pre>go test -run TestSafeReturnHost -> ok (5 kabul, 7 ret senaryosu)
 kabul: "", 127.0.0.1:8080, engelsizmeydan.engelsizforum.com, engelsizforum.com, sub.topluyo.com
@@ -275,13 +276,14 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
     <tr><td>XSS yüzeyi (MARKTOP)</td><td>headless Chrome'da <code>MARKTOP(...)</code> çıktısı</td><td>HTML kaçışlandı; <code>javascript:</code>/<code>data:</code> iframe yok; sandbox'ta <code>allow-same-origin</code> yok</td></tr>
     <tr><td>Kullanıcı adı çıktı kaçışı</td><td>DB'ye geçici <code>&lt;b&gt;XSS-TEST&lt;/b&gt;</code> yazılıp profil sayfası yüklendi</td><td><code>&amp;lt;b&amp;gt;XSS-TEST</code> olarak kaçışlandı, ham element oluşmadı (veri geri yüklendi)</td></tr>
     <tr><td>Google id_token</td><td>geçici Go birim testi (yerel RSA anahtarı + JWKS)</td><td>geçerli kabul; yanlış aud/iss/exp/alg/kid/imza reddedildi</td></tr>
+    <tr><td>OAuth state (CSRF)</td><td>curl: çerez yok / yanlış çerez / doğru çerez</td><td>çerez yok ve yanlış çerez reddedildi; doğru çerezde state geçip "code yok" hatasına ulaştı</td></tr>
   </tbody>
 </table>
 
 <h2>6. Açık riskler ve öneriler</h2>
 <ul>
   <li><b>Eski parolalar (F9):</b> MD5 hash'li hesaplar için zorunlu parola sıfırlama akışı ekleyin; geçiş bitince eski doğrulama dalını silin.</li>
-  <li><b>OAuth (F3):</b> <code>state</code> için rastgele nonce + çerez doğrulaması ekleyin (dönüş host'u artık doğrulanıyor; <code>id_token</code> imzası da doğrulanıyor - F14 kapandı).</li>
+  <li><b>OAuth:</b> Dönüş host'u, <code>id_token</code> imzası ve <code>state</code> nonce'u artık doğrulanıyor (F3/F14 kapandı). Kalan: oturum çerezi mimarisi (F13).</li>
   <li><b>Oturum (F13):</b> Uzun vadede HttpOnly çerez + CSRF belirteci mimarisine geçin.</li>
   <li><b>Kod tabanı (F12):</b> Eski kopya ağaçlarını kaldırın; tüm düzeltmeleri tek doğru kaynakta yapın.</li>
   <li><b>Sürekli kontrol:</b> CI'da <code>govulncheck</code>, CodeQL ve tasarım lint'ini zorunlu hale getirin.</li>
@@ -292,7 +294,7 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
 <h3>7.1 Sürüm kontrolü</h3>
 <ul>
   <li>Çalışma dalı: <code>tasarim-gecisi</code> (main'e dokunulmadı)</li>
-  <li>Güvenlik commit'leri: <code>e2b5e45</code>, <code>a500387</code>, <code>08e77d8</code>, <code>129ea51</code>, <code>5a6cb7f</code></li>
+  <li>Güvenlik commit'leri: <code>e2b5e45</code>, <code>a500387</code>, <code>08e77d8</code>, <code>129ea51</code>, <code>5a6cb7f</code>, <code>cb47244</code></li>
   <li>Bu denetimden önce alınan yedek: etiket <code>yedek-design1-20261221-021652</code>, dal <code>yedek/design1-20261221-021652</code>, zip <code>topluyo-yedek-design1-20261221-021652.zip</code></li>
 </ul>
 <h3>7.2 Sınırlamalar</h3>
