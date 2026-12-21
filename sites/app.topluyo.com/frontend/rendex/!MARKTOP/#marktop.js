@@ -403,7 +403,7 @@ const MARKTOP = function(code){
   return joined.join("")
 }
 
-MARKTOP.DEFAULT_IFRAME_SANDBOX = "allow-scripts allow-same-origin allow-presentation allow-popups";
+MARKTOP.DEFAULT_IFRAME_SANDBOX = "allow-scripts allow-presentation allow-popups";
 
 MARKTOP.escapeHtml = function(code) {
   return code
@@ -797,6 +797,11 @@ MARKTOP.RULES = {
 
       let el = document.createElement(element)
       el[attribute] = url
+      if(element === "iframe"){
+        el.setAttribute("sandbox", MARKTOP.DEFAULT_IFRAME_SANDBOX)
+        el.setAttribute("referrerpolicy", "no-referrer")
+        el.setAttribute("loading", "lazy")
+      }
 
       if(type) el.classList.add("marktop-" + type)
       if(attribute === "href"){
