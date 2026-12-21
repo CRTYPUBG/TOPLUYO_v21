@@ -5008,7 +5008,7 @@ _ += `        <br>\n`;
 _ += `        <div flex-y gap-1 style="width:100%;margin:.4em 0 1.4em;">\n`;
 _ += `          <div muted style="font-size:.8em;">Afiş (banner)</div>\n`;
 _ += `          <div flex-cx down style="width:100%;border-radius:.6em;overflow:hidden;background:linear-gradient(120deg,var(--primary),#c98a1e);">\n`;
-_ += `            <img image-selector="banner,1360,110" src="${ Components.CdnUrl($Base.get('user.background') || '', {w:960,h:339,q:80}) }" onerror="this.removeAttribute('src')" style="width:100%;max-height:8em;object-fit:contain;min-width:unset;">\n`;
+_ += `            <img image-selector="banner,1360,110" src="${ Components.CdnUrl($Base.get('user.background') || '', {w:960,h:339,q:80}) }" onerror="this.removeAttribute('src')" style="width:100%;display:block;aspect-ratio:17/6;max-height:12em;object-fit:cover;min-width:unset;">\n`;
 _ += `            <input style="display:none" type="text" aria-label="Afiş görseli" name="background" value="${ $Base.get('user.background') }">\n`;
 _ += `          </div>\n`;
 _ += `          <div muted style="font-size:.75em;">Görsele tıklayarak afiş seçebilirsin (en fazla 110KB).</div>\n`;
@@ -5325,54 +5325,108 @@ _ += `  </topluyo-form>\n`;
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuUserProfile/Form.ProfileDevices.html
 $Rendex["Form.ProfileDevices"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.ProfileDevices"];
 let _ = "";
-_ += `<div flex-y>\n`;
-_ += `  <style>\n`;
-_ += `    [current-device=true]{\n`;
-_ += `      order:-1;\n`;
-_ += `    }\n`;
-
-
-_ += `  </style>\n`;
+_ += `<div flex-y>\n`;
+_ += `  <style>\n`;
+_ += `    [current-device=true]{\n`;
+_ += `      order:-1;\n`;
+_ += `    }\n`;
+_ += `    [device-card]{\n`;
+_ += `      border:1px solid var(--border, #8884);\n`;
+_ += `      border-radius:12px;\n`;
+_ += `      padding:.6em .7em;\n`;
+_ += `      margin-top:.8em;\n`;
+_ += `      background:var(--surface-2, #211E1A);\n`;
+_ += `      min-width:0;\n`;
+_ += `    }\n`;
+_ += `    [device-card][current-device=true]{\n`;
+_ += `      border-color:var(--primary);\n`;
+_ += `      box-shadow:inset 0 0 0 1px var(--primary);\n`;
+_ += `    }\n`;
+_ += `    [device-card] [device-head]{\n`;
+_ += `      flex-wrap:wrap;\n`;
+_ += `      min-width:0;\n`;
+_ += `    }\n`;
+_ += `    [device-card] [device-fields]{\n`;
+_ += `      min-width:0;\n`;
+_ += `      flex-wrap:nowrap;\n`;
+_ += `    }\n`;
+_ += `    [device-card] [device-fields] [input-placeholder]{\n`;
+_ += `      flex:1 1 auto;\n`;
+_ += `      min-width:0;\n`;
+_ += `    }\n`;
+_ += `    [device-card] .device-action{\n`;
+_ += `      flex:0 0 40px;\n`;
+_ += `      width:40px;\n`;
+_ += `      height:40px;\n`;
+_ += `      min-width:40px;\n`;
+_ += `      min-height:40px;\n`;
+_ += `    }\n`;
+_ += `    .em-sr{\n`;
+_ += `      position:absolute;\n`;
+_ += `      width:1px;\n`;
+_ += `      height:1px;\n`;
+_ += `      padding:0;\n`;
+_ += `      margin:-1px;\n`;
+_ += `      overflow:hidden;\n`;
+_ += `      clip:rect(0,0,0,0);\n`;
+_ += `      white-space:nowrap;\n`;
+_ += `      border:0;\n`;
+_ += `    }\n`;
+_ += `  </style>\n`;
 for (let [$i , $device] of Object.entries($_ )) {
-_ += `    <div $del="#devices.${ $i }" flex-x gap style="margin-top:1.5em;" current-device="${ $device.current ? "true" : "false" }">\n`;
-_ += `      <div flex-y gap center>\n`;
-_ += `        <div documenter-icon="${ JSON.parse($device.info.split("\n")[0])['browser'].toLowerCase() }"></div>\n`;
-if ( (device=JSON.parse($device.info.split("\n")[0])['device']) && documenter.icons[device] ) {
-_ += `          <div documenter-icon="${ JSON.parse($device.info.split("\n")[0])['device']?.toLowerCase() }"></div>\n`;
+ let deviceInfo = {}
+ try { deviceInfo = JSON.parse($device.info.split("\n")[0]) || {} } catch(e) { deviceInfo = {} }
+ let deviceBrowser = String(deviceInfo['browser'] || '').toLowerCase()
+ let deviceName = String(deviceInfo['device'] || '').toLowerCase()
+_ += `    <div $del="#devices.${ $i }" device-card flex-x gap current-device="${ $device.current ? "true" : "false" }">\n`;
+_ += `      <div flex-y gap center>\n`;
+if ( deviceBrowser && documenter.icons[deviceBrowser] ) {
+_ += `          <div documenter-icon="${ deviceBrowser }"></div>\n`;
+} else {
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor-smartphone"/></svg>\n`;
 }
-_ += `        <div padding over down style="font-size:.9em;color:var(--danger, #E05D4B)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'${ $device.id }'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.${ $i }')})) })"><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>EXIT</div>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-y gap-1 space>\n`;
-_ += `        <div flex-x center gap>\n`;
-_ += `          <div style="padding-left:.8em;opacity:.8">${ JSON.parse($device.info.split("\n")[0])['os'] }</div>\n`;
-_ += `          <!-- <div>${ $device.info.split("\n")[1] }</div> -->\n`;
-_ += `          <div muted>${ TimeDiff($device.expire) }</div>\n`;
+if ( deviceName && documenter.icons[deviceName] ) {
+_ += `          <div documenter-icon="${ deviceName }"></div>\n`;
+}
+_ += `        <button type="button" class="icon-button device-action" aria-label="Çıkış" style="color:var(--danger, #E05D4B)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'${ $device.id }'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.${ $i }')})) })">\n`;
+_ += `          <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>\n`;
+_ += `          <span class="em-sr">Çıkış</span>\n`;
+_ += `        </button>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-y gap-1 space>\n`;
+_ += `        <div device-head flex-x center gap>\n`;
+_ += `          <div style="padding-left:.8em;opacity:.8">${ deviceInfo['os'] || '' }</div>\n`;
+_ += `          <div muted>${ TimeDiff($device.expire) }</div>\n`;
 if ( $device.current ) {
-_ += `            <div auto-color="#00FF00" style="font-weight:bold;color:var(--color)">${ Lang('this device') }</div>\n`;
-_ += `            <div button onclick="\n`;
-_ += `              Button.loader(this,Route.api([\n`;
-_ += `                {api:'/!api/user/logout',data:{other_id:'${ $device.id }'} },\n`;
-_ += `                {api:'/!api/user/devices',idfy:'#devices'}\n`;
-_ += `              ]))\n`;
-_ += `            ">${ Lang('logout other devices') }</div>\n`;
+_ += `            <div auto-color="#00FF00" style="font-weight:bold;color:var(--color)">${ Lang('this device') }</div>\n`;
+_ += `            <div button onclick="\n`;
+_ += `              Button.loader(this,Route.api([\n`;
+_ += `                {api:'/!api/user/logout',data:{other_id:'${ $device.id }' },\n`;
+_ += `                {api:'/!api/user/devices',idfy:'#devices'}\n`;
+_ += `              ]))\n`;
+_ += `            ">${ Lang('logout other devices') }</div>\n`;
 }
-_ += `        </div>\n`;
-_ += `        <div flex-x center gap>\n`;
-_ += `          <div input-placeholder space>\n`;
-_ += `            <label aria-label="${ Lang('ip address') }">\n`;
-_ += `              <input type="password" style="padding: .5em 1em;" disabled placeholder="${ Lang('ip address') }" value="${ $device.ip }">\n`;
-_ += `            </label>\n`;
-_ += `          </div>\n`;
-_ += `          <div padding over down role="button" aria-label="Göster/Gizle" style="opacity:.8;font-size:.9em;" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>Hide/Show</div>\n`;
-_ += `          <div padding over down role="button" aria-label="Kopyala" style="opacity:.8;font-size:.9em;" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>Copy</div>\n`;
-_ += `        </div>\n`;
-
-
-_ += `      </div>\n`;
-
-_ += `    </div>\n`;
+_ += `        </div>\n`;
+_ += `        <div device-fields flex-x center gap>\n`;
+_ += `          <div input-placeholder space>\n`;
+_ += `            <label aria-label="${ Lang('ip address') }">\n`;
+_ += `              <input type="password" style="padding: .5em 1em;" disabled placeholder="${ Lang('ip address') }" value="${ $device.ip }">\n`;
+_ += `            </label>\n`;
+_ += `          </div>\n`;
+_ += `          <button type="button" class="icon-button device-action" aria-label="Göster/Gizle" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>\n`;
+_ += `            <span class="em-sr">Göster/Gizle</span>\n`;
+_ += `          </button>\n`;
+_ += `          <button type="button" class="icon-button device-action" aria-label="Kopyala" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)">\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
+_ += `            <span class="em-sr">Kopyala</span>\n`;
+_ += `          </button>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
 }
-_ += `</div>\n`;;return _; };
+_ += `</div>\n`;
+;return _; };
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuUserProfile/Form.Profile_BlockedUsers.html
 $Rendex["Form.Profile_BlockedUsers"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Profile_BlockedUsers"];
 let _ = "";
@@ -6249,17 +6303,17 @@ _ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprit
 _ += `      </button>\n`;
 _ += `    </div>\n`;
 _ += `    <div user-profile-card-body flex-y gap>\n`;
-_ += `      <div class="user-profile-card-id">\n`;
+_ += `      <div class="user-profile-card-id" user-profile-card-id>\n`;
 _ += `        <img user-profile-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
-_ += `        <button type="button" class="em-btn em-btn--primary em-btn--sm user-profile-edit"\n`;
+_ += `        <button type="button" class="em-btn em-btn--primary em-btn--sm user-profile-edit" user-profile-edit\n`;
 _ += `          onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
 _ += `          <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
 _ += `          Profili Düzenle\n`;
 _ += `        </button>\n`;
 _ += `      </div>\n`;
-_ += `      <div class="user-profile-name-block" onclick="Route.go('/@${ u.nick }');Components.Book.hide()">\n`;
+_ += `      <div class="user-profile-name-block" user-profile-name-block onclick="Route.go('/@${ u.nick }');Components.Book.hide()">\n`;
 _ += `        <b user-profile-name>${ u.name }</b>\n`;
-_ += `        <div class="user-profile-nick">${ '@' + u.nick } · #${ u.id }</div>\n`;
+_ += `        <div class="user-profile-nick" user-profile-nick>${ '@' + u.nick } · #${ u.id }</div>\n`;
 _ += `      </div>\n`;
 if (badges.length) {
 _ += `        <div user-profile-badges flex-x gap>\n`;

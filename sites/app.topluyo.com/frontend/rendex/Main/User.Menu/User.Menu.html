@@ -20,17 +20,17 @@
       </button>
     </div>
     <div user-profile-card-body flex-y gap>
-      <div class="user-profile-card-id">
+      <div class="user-profile-card-id" user-profile-card-id>
         <img user-profile-avatar src="{{ Components.DefaultAvatar(u.id, u.image) }}" onerror="this.src='/_logo.svg'" alt=""/>
-        <button type="button" class="em-btn em-btn--primary em-btn--sm user-profile-edit"
+        <button type="button" class="em-btn em-btn--primary em-btn--sm user-profile-edit" user-profile-edit
           onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">
           <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>
           Profili Düzenle
         </button>
       </div>
-      <div class="user-profile-name-block" onclick="Route.go('/@{{ u.nick }}');Components.Book.hide()">
+      <div class="user-profile-name-block" user-profile-name-block onclick="Route.go('/@{{ u.nick }}');Components.Book.hide()">
         <b user-profile-name>{{ u.name }}</b>
-        <div class="user-profile-nick">{{ '@' + u.nick }} · #{{ u.id }}</div>
+        <div class="user-profile-nick" user-profile-nick>{{ '@' + u.nick }} · #{{ u.id }}</div>
       </div>
       @if(badges.length)
         <div user-profile-badges flex-x gap>
@@ -533,16 +533,16 @@ documenter.on("ready", function(){
   /* Avatar banner'a yari yariya binsin, isim blogu banner altindan baslasin */
   [user-profile-card-id]{
     display:flex;
-    align-items:flex-start;
+    align-items:flex-end;
     gap:12px;
     padding:0 16px 12px;
-    margin:0;
+    margin-top:-36px;
     cursor:pointer;
   }
   [user-profile-avatar]{
     width:72px;
     height:72px;
-    margin-top:-36px;
+    margin-top:0;
     border-radius:50%;
     object-fit:cover;
     border:4px solid var(--surface-1, #1d1a15);
@@ -550,6 +550,18 @@ documenter.on("ready", function(){
     z-index:1;
     position:relative;
     background:var(--surface-1, #1d1a15);
+  }
+  [user-profile-edit]{
+    margin-left:auto;
+    width:auto;
+  }
+  [user-profile-name-block]{
+    padding:.4em .8em 0;
+    min-width:0;
+  }
+  [user-profile-nick]{
+    font-size:.8em;
+    opacity:.7;
   }
   [user-profile-card-id] > div:last-child{
     min-width:0;
@@ -672,10 +684,10 @@ documenter.on("ready", function(){
   [user-profile-card-body]{ padding:0 16px 16px; }
   [user-profile-card-id]{
     display:flex; align-items:flex-end; justify-content:space-between; gap:8px;
-    margin-top:-2em; padding:0; position:relative; z-index:1;
+    margin-top:-36px; padding:0; position:relative; z-index:1;
   }
   [user-profile-avatar]{
-    width:64px; height:64px; margin-top:0;
+    width:72px; height:72px; margin-top:0;
     border:4px solid var(--surface-1, #1A1815);
     border-radius:50%; object-fit:cover; flex:none; position:relative; z-index:1;
   }

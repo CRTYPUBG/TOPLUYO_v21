@@ -77,7 +77,7 @@
         <div flex-y gap-1 style="width:100%;margin:.4em 0 1.4em;">
           <div muted style="font-size:.8em;">Afiş (banner)</div>
           <div flex-cx down style="width:100%;border-radius:.6em;overflow:hidden;background:linear-gradient(120deg,var(--primary),#c98a1e);">
-            <img image-selector="banner,1360,110" src="{{ Components.CdnUrl($Base.get('user.background') || '', {w:960,h:339,q:80}) }}" onerror="this.removeAttribute('src')" style="width:100%;max-height:8em;object-fit:contain;min-width:unset;">
+            <img image-selector="banner,1360,110" src="{{ Components.CdnUrl($Base.get('user.background') || '', {w:960,h:339,q:80}) }}" onerror="this.removeAttribute('src')" style="width:100%;display:block;aspect-ratio:17/6;max-height:12em;object-fit:cover;min-width:unset;">
             <input style="display:none" type="text" aria-label="Afiş görseli" name="background" value="{{ $Base.get('user.background') }}">
           </div>
           <div muted style="font-size:.75em;">Görsele tıklayarak afiş seçebilirsin (en fazla 110KB).</div>

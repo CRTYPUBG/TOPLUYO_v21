@@ -3,22 +3,72 @@
     [current-device=true]{
       order:-1;
     }
-
-
+    [device-card]{
+      border:1px solid var(--border, #8884);
+      border-radius:12px;
+      padding:.6em .7em;
+      margin-top:.8em;
+      background:var(--surface-2, #211E1A);
+      min-width:0;
+    }
+    [device-card][current-device=true]{
+      border-color:var(--primary);
+      box-shadow:inset 0 0 0 1px var(--primary);
+    }
+    [device-card] [device-head]{
+      flex-wrap:wrap;
+      min-width:0;
+    }
+    [device-card] [device-fields]{
+      min-width:0;
+      flex-wrap:nowrap;
+    }
+    [device-card] [device-fields] [input-placeholder]{
+      flex:1 1 auto;
+      min-width:0;
+    }
+    [device-card] .device-action{
+      flex:0 0 40px;
+      width:40px;
+      height:40px;
+      min-width:40px;
+      min-height:40px;
+    }
+    .em-sr{
+      position:absolute;
+      width:1px;
+      height:1px;
+      padding:0;
+      margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      white-space:nowrap;
+      border:0;
+    }
   </style>
   @foreach($_ ; $i ; $device)
-    <div $del="#devices.{{$i}}" flex-x gap style="margin-top:1.5em;" current-device="{{ $device.current ? "true" : "false" }}">
+    $> let deviceInfo = {}
+    $> try { deviceInfo = JSON.parse($device.info.split("\n")[0]) || {} } catch(e) { deviceInfo = {} }
+    $> let deviceBrowser = String(deviceInfo['browser'] || '').toLowerCase()
+    $> let deviceName = String(deviceInfo['device'] || '').toLowerCase()
+    <div $del="#devices.{{$i}}" device-card flex-x gap current-device="{{ $device.current ? "true" : "false" }}">
       <div flex-y gap center>
-        <div documenter-icon="{{ JSON.parse($device.info.split("\n")[0])['browser'].toLowerCase() }}"></div>
-        @if( (device=JSON.parse($device.info.split("\n")[0])['device']) && documenter.icons[device] )
-          <div documenter-icon="{{ JSON.parse($device.info.split("\n")[0])['device']?.toLowerCase() }}"></div>
+        @if( deviceBrowser && documenter.icons[deviceBrowser] )
+          <div documenter-icon="{{ deviceBrowser }}"></div>
+        @else
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor-smartphone"/></svg>
         @end
-        <div padding over down style="font-size:.9em;color:var(--danger, #E05D4B)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'{{$device.id}}'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.{{$i}}')})) })"><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>EXIT</div>
+        @if( deviceName && documenter.icons[deviceName] )
+          <div documenter-icon="{{ deviceName }}"></div>
+        @end
+        <button type="button" class="icon-button device-action" aria-label="Çıkış" style="color:var(--danger, #E05D4B)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'{{$device.id}}'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.{{$i}}')})) })">
+          <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>
+          <span class="em-sr">Çıkış</span>
+        </button>
       </div>
       <div flex-y gap-1 space>
-        <div flex-x center gap>
-          <div style="padding-left:.8em;opacity:.8">{{ JSON.parse($device.info.split("\n")[0])['os'] }}</div>
-          <!-- <div>{{ $device.info.split("\n")[1] }}</div> -->
+        <div device-head flex-x center gap>
+          <div style="padding-left:.8em;opacity:.8">{{ deviceInfo['os'] || '' }}</div>
           <div muted>{{ TimeDiff($device.expire) }}</div>
           @if( $device.current )
             <div auto-color="#00FF00" style="font-weight:bold;color:var(--color)">{{Lang('this device')}}</div>
@@ -30,18 +80,22 @@
             ">{{ Lang('logout other devices') }}</div>
           @end
         </div>
-        <div flex-x center gap>
+        <div device-fields flex-x center gap>
           <div input-placeholder space>
             <label aria-label="{{ Lang('ip address') }}">
               <input type="password" style="padding: .5em 1em;" disabled placeholder="{{ Lang('ip address') }}" value="{{ $device.ip }}">
             </label>
           </div>
-          <div padding over down role="button" aria-label="Göster/Gizle" style="opacity:.8;font-size:.9em;" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>Hide/Show</div>
-          <div padding over down role="button" aria-label="Kopyala" style="opacity:.8;font-size:.9em;" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>Copy</div>
+          <button type="button" class="icon-button device-action" aria-label="Göster/Gizle" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">
+            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>
+            <span class="em-sr">Göster/Gizle</span>
+          </button>
+          <button type="button" class="icon-button device-action" aria-label="Kopyala" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)">
+            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
+            <span class="em-sr">Kopyala</span>
+          </button>
         </div>
-
       </div>
-
     </div>
   @end
 </div>
