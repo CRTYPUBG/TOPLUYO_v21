@@ -5500,7 +5500,7 @@ body[user="1"] [hide-user-1]{
   }
   [user-profile-edit]{
     min-height:36px; padding:0 12px; font-size:12px;
-    margin:0 0 .2em auto; width:auto;
+    margin:0 10px -12px auto; width:auto;
     display:inline-flex; align-items:center; gap:4px;
   }
   [user-profile-name-block]{ cursor:pointer; line-height:1.25; }
