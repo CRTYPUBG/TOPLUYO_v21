@@ -70,16 +70,16 @@
 
 <h2>1. Yönetici özeti</h2>
 <p>
-Bu denetimde 15 bulgu kayda geçirildi: <b>11'i düzeltildi</b>, <b>2'si azaltıldı/kabul edildi</b>, <b>2'si öneri olarak açık</b>.
+Bu denetimde 15 bulgu kayda geçirildi: <b>12'si düzeltildi</b>, <b>2'si azaltıldı/kabul edildi</b>, <b>1'i öneri olarak açık</b>.
 En yüksek etkili bulgular oturum güvenliğiyle ilgiliydi: oturum belirteçlerinin kriptografik olmayan rastgelelikten üretilmesi,
 OAuth dönüş adresinin doğrulanmaması ve CORS yapılandırmasının rastgele kökenlere kimlik bilgisi izni vermesi.
 Bunların tamamı düzeltildi ve yerel testlerle doğrulandı.
 </p>
 <div class="kpis">
   <div class="kpi"><div class="n">15</div><div class="l">Toplam bulgu</div></div>
-  <div class="kpi"><div class="n">11</div><div class="l">Düzeltildi</div></div>
+  <div class="kpi"><div class="n">12</div><div class="l">Düzeltildi</div></div>
   <div class="kpi"><div class="n">2</div><div class="l">Azaltıldı / kabul edildi</div></div>
-  <div class="kpi"><div class="n">2</div><div class="l">Öneri olarak açık</div></div>
+  <div class="kpi"><div class="n">1</div><div class="l">Öneri olarak açık</div></div>
 </div>
 <p class="note">
 Kapsam dışı: canlı/üretim sistemine saldırı testi, mobil istemciler, üçüncü taraf servisler (ImageKit, Google, Kick), işletim sistemi ve ağ yapılandırması.
@@ -111,7 +111,7 @@ Hiçbir bulgu canlı bir sisteme karşı denenmedi; tüm doğrulamalar kaynak in
     <tr><td>F11</td><td>Kullanılmayan <code>Fetch()</code> SSRF yardımcısı</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F12</td><td>Derlenmeyen eski kopya kaynak ağaçları</td><td class="sev low">Bilgi</td><td><span class="tag info">Açık öneri</span></td></tr>
     <tr><td>F13</td><td><code>auth_session</code> çerezi JS ile okunabilir</td><td class="sev low">Düşük</td><td><span class="tag info">Kabul / azaltıldı</span></td></tr>
-    <tr><td>F14</td><td><code>id_token</code> imzası doğrulanmıyor</td><td class="sev low">Düşük</td><td><span class="tag info">Açık öneri</span></td></tr>
+    <tr><td>F14</td><td><code>id_token</code> imzası doğrulanmıyor</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F15</td><td>MARKTOP iframe sandbox: <code>allow-scripts</code> + <code>allow-same-origin</code></td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
   </tbody>
 </table>
@@ -244,11 +244,11 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
 
 <div class="finding">
   <h3>F14 · <code>id_token</code> imzası doğrulanmıyor</h3>
-  <div class="row"><span class="k">Önem / durum:</span> Düşük · Açık öneri</div>
-  <div class="row"><span class="k">Yer:</span> <code>sites/auth.topluyo.com/main.go</code> (googleCallback)</div>
-  <div class="row"><span class="k">Sorun:</span> <code>id_token</code> yalnızca base64 olarak çözülüyor; imza ve <code>aud</code>/<code>iss</code> kontrolü yapılmıyor.</div>
-  <div class="row"><span class="k">Etki:</span> Belirteç doğrudan Google'ın TLS korumalı token uç noktasından alındığı için pratik etki düşüktür; yine de derinlemesine savunma için doğrulanmalı.</div>
-  <div class="row"><span class="k">Öneri:</span> Google JWKS ile imza, <code>aud</code> (client_id), <code>iss</code> ve <code>exp</code> kontrolü.</div>
+  <div class="row"><span class="k">Önem / durum:</span> Düşük · Düzeltildi (<code>5a6cb7f</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>sites/auth.topluyo.com/main.go</code> (googleCallback, verifyGoogleIDToken)</div>
+  <div class="row"><span class="k">Sorun:</span> <code>id_token</code> yalnızca base64 olarak çözülüyordu; imza ve <code>aud</code>/<code>iss</code> kontrolü yapılmıyordu.</div>
+  <div class="row"><span class="k">Düzeltme:</span> Google JWKS (<code>oauth2/v3/certs</code>, 1 saat önbellek) ile RS256 imza doğrulaması; <code>iss</code>, <code>aud</code> (client_id), <code>exp</code> ve e-posta kontrolü eklendi.</div>
+  <div class="row"><span class="k">Kanıt:</span> Geçici Go birim testi: geçerli token kabul; yanlış audience, yanlış issuer, süresi dolmuş, alg=none, bilinmeyen kid ve bozulmuş imza reddedildi (test dosyası silindi). JWKS uç noktası: HTTP 200, 2 RSA anahtar.</div>
 </div>
 
 <div class="finding">
@@ -274,13 +274,14 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
     <tr><td>OAuth host doğrulama</td><td>geçici Go birim testi</td><td>12 senaryo geçti; test dosyası silindi</td></tr>
     <tr><td>XSS yüzeyi (MARKTOP)</td><td>headless Chrome'da <code>MARKTOP(...)</code> çıktısı</td><td>HTML kaçışlandı; <code>javascript:</code>/<code>data:</code> iframe yok; sandbox'ta <code>allow-same-origin</code> yok</td></tr>
     <tr><td>Kullanıcı adı çıktı kaçışı</td><td>DB'ye geçici <code>&lt;b&gt;XSS-TEST&lt;/b&gt;</code> yazılıp profil sayfası yüklendi</td><td><code>&amp;lt;b&amp;gt;XSS-TEST</code> olarak kaçışlandı, ham element oluşmadı (veri geri yüklendi)</td></tr>
+    <tr><td>Google id_token</td><td>geçici Go birim testi (yerel RSA anahtarı + JWKS)</td><td>geçerli kabul; yanlış aud/iss/exp/alg/kid/imza reddedildi</td></tr>
   </tbody>
 </table>
 
 <h2>6. Açık riskler ve öneriler</h2>
 <ul>
   <li><b>Eski parolalar (F9):</b> MD5 hash'li hesaplar için zorunlu parola sıfırlama akışı ekleyin; geçiş bitince eski doğrulama dalını silin.</li>
-  <li><b>OAuth (F3/F14):</b> <code>state</code> için rastgele nonce + çerez doğrulaması ve <code>id_token</code> imza kontrolü ekleyin.</li>
+  <li><b>OAuth (F3):</b> <code>state</code> için rastgele nonce + çerez doğrulaması ekleyin (dönüş host'u artık doğrulanıyor; <code>id_token</code> imzası da doğrulanıyor - F14 kapandı).</li>
   <li><b>Oturum (F13):</b> Uzun vadede HttpOnly çerez + CSRF belirteci mimarisine geçin.</li>
   <li><b>Kod tabanı (F12):</b> Eski kopya ağaçlarını kaldırın; tüm düzeltmeleri tek doğru kaynakta yapın.</li>
   <li><b>Sürekli kontrol:</b> CI'da <code>govulncheck</code>, CodeQL ve tasarım lint'ini zorunlu hale getirin.</li>
@@ -291,7 +292,7 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
 <h3>7.1 Sürüm kontrolü</h3>
 <ul>
   <li>Çalışma dalı: <code>tasarim-gecisi</code> (main'e dokunulmadı)</li>
-  <li>Güvenlik commit'leri: <code>e2b5e45</code>, <code>a500387</code>, <code>08e77d8</code>, <code>129ea51</code></li>
+  <li>Güvenlik commit'leri: <code>e2b5e45</code>, <code>a500387</code>, <code>08e77d8</code>, <code>129ea51</code>, <code>5a6cb7f</code></li>
   <li>Bu denetimden önce alınan yedek: etiket <code>yedek-design1-20261221-021652</code>, dal <code>yedek/design1-20261221-021652</code>, zip <code>topluyo-yedek-design1-20261221-021652.zip</code></li>
 </ul>
 <h3>7.2 Sınırlamalar</h3>
