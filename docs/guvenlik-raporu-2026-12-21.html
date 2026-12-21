@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Engelsiz Meydan · Güvenlik Denetimi Raporu</title>
+<style>
+  :root { --ink:#191714; --muted:#6b665e; --line:#d9d4ca; --gold:#F3B335; --dark:#19130A; --ok:#1f7a45; --open:#a3541c; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:0; background:#fff; color:var(--ink); font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height:1.5; }
+  .page { max-width: 190mm; margin: 0 auto; padding: 14mm 10mm 18mm; }
+  header.cover { border-bottom: 4px solid var(--gold); padding-bottom: 10mm; margin-bottom: 8mm; }
+  .brand { display:flex; align-items:center; gap: 10px; font-weight: 800; letter-spacing:.02em; }
+  .brand img { width: 38px; height: 38px; }
+  h1 { font-size: 26pt; line-height:1.15; margin: 8mm 0 2mm; letter-spacing:-.02em; }
+  h2 { font-size: 15pt; margin: 10mm 0 3mm; padding-bottom: 2mm; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 11.5pt; margin: 6mm 0 1.5mm; }
+  p { margin: 0 0 3mm; }
+  .lead { color: var(--muted); font-size: 11.5pt; }
+  .meta { display:grid; grid-template-columns: 1fr 1fr; gap: 2mm 8mm; margin-top: 6mm; font-size: 9.5pt; color: var(--muted); }
+  .meta b { color: var(--ink); }
+  .kpis { display:grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; margin: 8mm 0; }
+  .kpi { border:1px solid var(--line); border-radius: 3mm; padding: 4mm; }
+  .kpi .n { font-size: 20pt; font-weight: 800; line-height:1; }
+  .kpi .l { font-size: 8.5pt; color: var(--muted); margin-top: 1.5mm; }
+  table { width:100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9pt; }
+  th, td { text-align:left; vertical-align: top; border-bottom: 1px solid var(--line); padding: 2mm 2mm; }
+  th { background: #faf7f0; font-size: 8.5pt; text-transform: uppercase; letter-spacing:.04em; }
+  .tag { display:inline-block; padding: .3mm 2mm; border-radius: 20px; font-size: 8pt; font-weight: 700; white-space:nowrap; }
+  .tag.ok { background:#e6f4ec; color:var(--ok); }
+  .tag.open { background:#fbeeda; color:var(--open); }
+  .tag.info { background:#eee9df; color:#4a463f; }
+  .sev { font-weight:800; font-size:8.5pt; }
+  .sev.high { color:#a12c2c; }
+  .sev.med { color:#8a5a00; }
+  .sev.low { color:#4a463f; }
+  .finding { border:1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 2mm; padding: 4mm 5mm; margin: 4mm 0; break-inside: avoid; }
+  .finding h3 { margin-top: 0; }
+  .finding .row { margin: 1.5mm 0; }
+  .finding .k { font-weight: 700; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 8.5pt; background:#f6f3ec; border-radius: 1.5mm; }
+  code { padding: 0 1mm; }
+  pre { padding: 3mm; overflow: hidden; white-space: pre-wrap; word-break: break-word; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  .note { background:#faf7f0; border:1px solid var(--line); border-radius:2mm; padding:3mm 4mm; font-size:9pt; color:#4a463f; }
+  footer { margin-top: 12mm; border-top: 1px solid var(--line); padding-top: 4mm; font-size: 8.5pt; color: var(--muted); }
+  @page { size: A4; margin: 12mm 10mm; }
+  @media print { .page { max-width:none; padding: 0; } a { color: inherit; text-decoration:none; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="cover">
+  <div class="brand">
+    <img src="file:///D:/Games/Projeler/engelsizmeydan/sites/app.topluyo.com/backend/public/_logo.svg" alt="">
+    <span>ENGELSİZ MEYDAN</span>
+  </div>
+  <h1>Güvenlik Denetimi Raporu</h1>
+  <p class="lead">Kaynak öncelikli (source-first) statik inceleme, bağımlılık ve sır taraması, sınırlı yerel doğrulama ve uygulanan düzeltmeler.</p>
+  <div class="meta">
+    <div><b>Tarih:</b> 21 Aralık 2026</div>
+    <div><b>Proje:</b> Engelsiz Meydan (Topluyo fork)</div>
+    <div><b>Kapsam:</b> Go servisleri, frontend, router, dağıtım betikleri</div>
+    <div><b>Dal:</b> tasarim-gecisi (main'e dokunulmadı)</div>
+    <div><b>Hedef konumu:</b> D:\Games\Projeler\engelsizmeydan</div>
+    <div><b>Yöntem:</b> statik + sınırlı yerel test</div>
+  </div>
+</header>
+
+<h2>1. Yönetici özeti</h2>
+<p>
+Bu denetimde 15 bulgu kayda geçirildi: <b>11'i düzeltildi</b>, <b>2'si azaltıldı/kabul edildi</b>, <b>2'si öneri olarak açık</b>.
+En yüksek etkili bulgular oturum güvenliğiyle ilgiliydi: oturum belirteçlerinin kriptografik olmayan rastgelelikten üretilmesi,
+OAuth dönüş adresinin doğrulanmaması ve CORS yapılandırmasının rastgele kökenlere kimlik bilgisi izni vermesi.
+Bunların tamamı düzeltildi ve yerel testlerle doğrulandı.
+</p>
+<div class="kpis">
+  <div class="kpi"><div class="n">15</div><div class="l">Toplam bulgu</div></div>
+  <div class="kpi"><div class="n">11</div><div class="l">Düzeltildi</div></div>
+  <div class="kpi"><div class="n">2</div><div class="l">Azaltıldı / kabul edildi</div></div>
+  <div class="kpi"><div class="n">2</div><div class="l">Öneri olarak açık</div></div>
+</div>
+<p class="note">
+Kapsam dışı: canlı/üretim sistemine saldırı testi, mobil istemciler, üçüncü taraf servisler (ImageKit, Google, Kick), işletim sistemi ve ağ yapılandırması.
+Hiçbir bulgu canlı bir sisteme karşı denenmedi; tüm doğrulamalar kaynak incelemesi, birim testi veya yerel süreçlerle sınırlı tutuldu.
+</p>
+
+<h2>2. Kapsam ve yöntem</h2>
+<ul>
+  <li><b>Kaynak incelemesi:</b> 268 Go dosyası (9 modül), 101 JS, 104 HTML, 53 CSS + dağıtım betikleri (<code>router.js</code>, <code>server.ps1</code>).</li>
+  <li><b>Statik desen taraması:</b> SQL dizesi birleştirme, komut çalıştırma, kullanıcı URL'i, zayıf hash, CORS, TLS doğrulama, şablon HTML.</li>
+  <li><b>Araçlar:</b> <code>go vet</code>, <code>govulncheck</code>, <code>npm audit</code>, <code>gofmt</code>, GitHub CodeQL uyarıları, gizli anahtar desen taraması.</li>
+  <li><b>Sınırlı yerel doğrulama:</b> geçici Go birim testi (<code>safeReturnHost</code>), <code>curl</code> ile CORS başlık kontrolü, headless Chrome ile davranış kontrolü.</li>
+</ul>
+
+<h2>3. Bulgu özeti</h2>
+<table>
+  <thead><tr><th>No</th><th>Bulgu</th><th>Önem</th><th>Durum</th></tr></thead>
+  <tbody>
+    <tr><td>F1</td><td>CORS: rastgele Origin yansıtma + kimlik bilgisi</td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+    <tr><td>F2</td><td>Oturum belirteci ve dosya adlarında math/rand</td><td class="sev high">Yüksek</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+    <tr><td>F3</td><td>OAuth dönüş adresi (state/go) doğrulanmıyor</td><td class="sev high">Yüksek</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+    <tr><td>F4</td><td>Go bağımlılık açıkları (x/text, x/net)</td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+    <tr><td>F5</td><td>Upload: dosya yolu enjeksiyonu (CodeQL)</td><td class="sev high">Yüksek</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+    <tr><td>F6</td><td>cable: dosya yolu enjeksiyonu (CodeQL)</td><td class="sev high">Yüksek</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+    <tr><td>F7</td><td>Prototype pollution (CodeQL)</td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+    <tr><td>F8</td><td>phalanx: açık yönlendirme (CodeQL)</td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+    <tr><td>F9</td><td>Eski MD5 parola hash'leri</td><td class="sev med">Orta</td><td><span class="tag open">Azaltıldı / açık</span></td></tr>
+    <tr><td>F10</td><td>SQL <code>IN</code> dizesi birleştirme</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+    <tr><td>F11</td><td>Kullanılmayan <code>Fetch()</code> SSRF yardımcısı</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+    <tr><td>F12</td><td>Derlenmeyen eski kopya kaynak ağaçları</td><td class="sev low">Bilgi</td><td><span class="tag info">Açık öneri</span></td></tr>
+    <tr><td>F13</td><td><code>auth_session</code> çerezi JS ile okunabilir</td><td class="sev low">Düşük</td><td><span class="tag info">Kabul / azaltıldı</span></td></tr>
+    <tr><td>F14</td><td><code>id_token</code> imzası doğrulanmıyor</td><td class="sev low">Düşük</td><td><span class="tag info">Açık öneri</span></td></tr>
+    <tr><td>F15</td><td>MARKTOP iframe sandbox: <code>allow-scripts</code> + <code>allow-same-origin</code></td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
+  </tbody>
+</table>
+
+<h2>4. Bulgu detayları</h2>
+
+<div class="finding">
+  <h3>F1 · CORS: rastgele Origin yansıtma ve etkisiz köken kontrolü</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Orta · Düzeltildi (<code>a500387</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>sites/apis.topluyo.com/Build/main.go</code> (corsMiddleware), <code>sites/access.topluyo.com/main.go</code> (originAllowed)</div>
+  <div class="row"><span class="k">Sorun:</span> apis gelen her <code>Origin</code> değerini <code>Access-Control-Allow-Origin</code> olarak yansıtıp <code>Allow-Credentials: true</code> veriyordu. access servisinde <code>originAllowed()</code> fonksiyonunun ilk satırı koşulsuz <code>return true</code> olduğu için arkadaki doğru kontrol hiç çalışmıyordu.</div>
+  <div class="row"><span class="k">Etki:</span> Kötü niyetli bir site, kurbanın tarayıcısından kimlik bilgili istekler atabilir; <code>/!access</code> üzerinden kurbanın çerezini saldırganın oturumuna ayarlayabilir (login CSRF). SameSite=Lax çerezler etkiyi kısmen sınırlar.</div>
+  <div class="row"><span class="k">Düzeltme:</span> Yalnızca aynı host (apis) / aynı kayıtlı alan adı (access) için CORS başlıkları veriliyor; access'te ölü <code>return true</code> kaldırıldı.</div>
+  <div class="row"><span class="k">Kanıt:</span></div>
+  <pre>APIS  Origin: http://evil.example     -> 204, Access-Control-Allow-Origin YOK
+APIS  Origin: http://127.0.0.1:8080   -> 204, allow-origin + allow-credentials: true
+ACCESS Origin: http://evil.example    -> 403 Forbidden origin
+ACCESS Origin: http://127.0.0.1:8080  -> 200, allow-origin + allow-credentials: true</pre>
+</div>
+
+<div class="finding">
+  <h3>F2 · Oturum belirteçlerinde kriptografik olmayan rastgelelik</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Yüksek · Düzeltildi (<code>a500387</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>sites/apis.topluyo.com/Build/main.go</code> (<code>random_hex</code>, <code>generate_session_hash</code>)</div>
+  <div class="row"><span class="k">Sorun:</span> Oturum belirteçleri ve yüklenen dosya adları <code>math/rand</code> kaynağından üretiliyordu; bu kaynak kriptografik güvenlik için tasarlanmamıştır.</div>
+  <div class="row"><span class="k">Etki:</span> Belirteç tahmini zor olsa da, yeterli gözlem/öngörülebilirlik durumunda oturum ele geçirme riski doğar.</div>
+  <div class="row"><span class="k">Düzeltme:</span> Her iki fonksiyon <code>crypto/rand</code> (<code>crand</code>) kullanacak şekilde değiştirildi; 32 baytlık rastgele belirteç üretiliyor.</div>
+</div>
+
+<div class="finding">
+  <h3>F3 · OAuth dönüş adresi doğrulanmadan yönlendirme</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Yüksek · Düzeltildi (<code>a500387</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>sites/auth.topluyo.com/main.go</code> (Google ve Kick login/callback)</div>
+  <div class="row"><span class="k">Sorun:</span> <code>state</code>/<code>go</code> parametreleri doğrulanmadan dönüş adresine yazılıyordu; son yönlendirme oturum belirtecini URL fragment'ında taşıyor.</div>
+  <div class="row"><span class="k">Etki:</span> Sahte bir dönüş host'u verilirse oturum belirteci dış alan adına yönlendirilebilir (token sızması) veya kullanıcı başka bir siteye yönlendirilebilir. OAuth <code>redirect_uri</code> bağlaması etkiyi kısıtlar ama tek savunma olmamalıdır.</div>
+  <div class="row"><span class="k">Düzeltme:</span> <code>safeReturnHost()</code> eklendi: yalnızca <code>engelsizforum.com</code>, <code>engelsizmeydan.com</code>, <code>topluyo.com</code> ve localhost/127.0.0.1 kabul edilir; <code>@</code>, <code>/</code>, boşluk, satır sonu, kontrol karakterleri reddedilir.</div>
+  <div class="row"><span class="k">Kanıt:</span></div>
+  <pre>go test -run TestSafeReturnHost -> ok (5 kabul, 7 ret senaryosu)
+kabul: "", 127.0.0.1:8080, engelsizmeydan.engelsizforum.com, engelsizforum.com, sub.topluyo.com
+ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
+       //evil.com, evil.com/path, "evil.com\nX-Injected: 1", javascript:alert(1)</pre>
+</div>
+
+<div class="finding">
+  <h3>F4 · Go bağımlılık açıkları</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Orta · Düzeltildi (<code>a500387</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>sites/apis.topluyo.com/Build/go.mod</code>, <code>sites/app.topluyo.com/backend/go.mod</code></div>
+  <div class="row"><span class="k">Sorun:</span> govulncheck iki ulaşılabilir açık buldu:</div>
+  <ul>
+    <li><b>GO-2026-5970</b> · <code>golang.org/x/text</code> v0.21.0 / v0.3.8 · geçersiz girdide sonsuz döngü (düzeltme: v0.39.0)</li>
+    <li><b>GO-2025-3595</b> · <code>golang.org/x/net</code> v0.26.0 · HTML tokenizer'da yanlış nötralizasyon (düzeltme: v0.38.0)</li>
+  </ul>
+  <div class="row"><span class="k">Düzeltme:</span> <code>go get golang.org/x/text@v0.39.0 golang.org/x/net@v0.38.0</code> + <code>go mod tidy</code>.</div>
+  <div class="row"><span class="k">Kanıt:</span> yeniden tarama: <code>No vulnerabilities found</code> · <code>affected by 0 vulnerabilities</code> (apis ve app).</div>
+</div>
+
+<div class="finding">
+  <h3>F5 · Upload: doğrulanmamış veri ile dosya yolu (CodeQL go/path-injection ×3)</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Yüksek · Düzeltildi (<code>e2b5e45</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>sites/apis.topluyo.com/Build/main.go</code> (Upload)</div>
+  <div class="row"><span class="k">Sorun:</span> İstekten gelen <code>type</code> ve dosya uzantısı, yerel CDN yoluna yazılıyordu; CodeQL üç ayrı akışta yol enjeksiyonu işaretledi.</div>
+  <div class="row"><span class="k">Düzeltme:</span> Alt klasör ve uzantı yalnızca beyaz listedeki sabit değerlere indirgeniyor; mutlak yol <code>UPLOAD_PATH</code> altında olacak şekilde doğrulanıyor; ImageKit yapılandırıldığında dosya oraya yükleniyor.</div>
+</div>
+
+<div class="finding">
+  <h3>F6 · cable: statik dosya yolunda yol geçişi (CodeQL go/path-injection)</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Yüksek · Düzeltildi (<code>e2b5e45</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>sites/cable.topluyo.com/main.go</code></div>
+  <div class="row"><span class="k">Sorun:</span> <code>http.ServeFile(w, r, "test"+r.URL.Path)</code> - kullanıcı yolu doğrudan dosya sistemine gidiyordu (<code>/../../</code> ile dizin dışına çıkılabilir).</div>
+  <div class="row"><span class="k">Düzeltme:</span> <code>http.FileServer(http.Dir("test"))</code> - standart kütüphanenin yol temizliği ve kök dizin sınırlaması kullanılıyor.</div>
+</div>
+
+<div class="finding">
+  <h3>F7 · Prototype pollution (CodeQL js/prototype-polluting-assignment ×10)</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Orta · Düzeltildi (<code>e2b5e45</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>$Data.js</code> → <code>_scripts.js</code> (<code>$Base.define</code>, <code>$Base.set</code>, <code>$Base.remove</code>)</div>
+  <div class="row"><span class="k">Sorun:</span> Veri yolu parçaları <code>__proto__</code>, <code>constructor</code> veya <code>prototype</code> içerdiğinde <code>Object.prototype</code> değiştirilebiliyordu.</div>
+  <div class="row"><span class="k">Düzeltme:</span> Üç fonksiyonda anahtar doğrulaması eklendi; kaynak ve iki JS paketi senkron güncellendi.</div>
+</div>
+
+<div class="finding">
+  <h3>F8 · phalanx: doğrulanmamış URL yönlendirmesi (CodeQL go/unvalidated-url-redirection)</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Orta · Düzeltildi (<code>e2b5e45</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>phalanx-master/internal/challenge/challenge.go</code></div>
+  <div class="row"><span class="k">Sorun:</span> <code>phx_to</code> parametresi yalnızca "/" önekiyle kontrol edilip yönlendirmede kullanılıyordu (<code>/\evil.com</code> gibi atlatmalar).</div>
+  <div class="row"><span class="k">Düzeltme:</span> Ters bölü, şema ve host içeren hedefler reddediliyor; <code>url.Parse</code> ile göreli yol doğrulanıyor.</div>
+</div>
+
+<div class="finding">
+  <h3>F9 · Eski MD5 parola hash'leri hâlâ geçerli</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Orta · Azaltıldı / açık</div>
+  <div class="row"><span class="k">Yer:</span> <code>hash_user_pass_legacy</code>, <code>verify_user_pass</code> (<code>main.go</code>)</div>
+  <div class="row"><span class="k">Sorun:</span> Eski hesaplar tuzsuz MD5 tabanlı hash kullanıyor (ör. yerel veritabanındaki iki hesap). Yeni kayıtlar bcrypt. Doğru parola ile girişte otomatik bcrypt'e yükseltme var.</div>
+  <div class="row"><span class="k">Neden açık:</span> Parola olmadan hash yükseltilemez; zorla sıfırlama kullanıcı kararıdır.</div>
+  <div class="row"><span class="k">Öneri:</span> Eski algoritmalı hesaplar için bir sonraki girişte zorunlu parola güncelleme ekranı veya e-posta ile sıfırlama; geçiş bitince eski doğrulama dalını kaldırma.</div>
+</div>
+
+<div class="finding">
+  <h3>F10 · SQL <code>IN</code> listesinde dize birleştirme</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Düşük · Düzeltildi (<code>08e77d8</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>Attach_Post_Reactions</code></div>
+  <div class="row"><span class="k">Sorun:</span> <code>post_id IN (" + strings.Join(ids, ",") + ")</code> - değerler veritabanından gelen tamsayılar olsa da savunmasız desen.</div>
+  <div class="row"><span class="k">Düzeltme:</span> <code>?</code> yer tutucuları üretilip parametre olarak bağlanıyor.</div>
+</div>
+
+<div class="finding">
+  <h3>F11 · Kullanılmayan <code>Fetch()</code> SSRF yardımcısı</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Düşük · Düzeltildi (<code>08e77d8</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>main.go</code></div>
+  <div class="row"><span class="k">Sorun:</span> Herhangi bir URL'i olduğu gibi getiren, çağrısı olmayan bir fonksiyon; ileride kullanılırsa SSRF güvenlik açığına dönüşebilirdi.</div>
+  <div class="row"><span class="k">Düzeltme:</span> Kaldırıldı.</div>
+</div>
+
+<div class="finding">
+  <h3>F12 · Derlenmeyen eski kopya kaynak ağaçları</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Bilgi · Açık öneri</div>
+  <div class="row"><span class="k">Yer:</span> <code>sites/apis.topluyo.com/Src/</code>, <code>Main/</code></div>
+  <div class="row"><span class="k">Sorun:</span> Aynı kodun eski kopyaları (ör. <code>Src/Post/List_Post_Reactions.go</code> hâlâ birleştirilmiş SQL içeriyor). Geliştirici yanlışlıkla eski kopyayı düzeltebilir, yeni açıklar eski kodda gizli kalabilir.</div>
+  <div class="row"><span class="k">Öneri:</span> Arşivleyip kaldırın veya salt-okunur olduklarını belirtin; tek doğru kaynak <code>Build/main.go</code> kalsın.</div>
+</div>
+
+<div class="finding">
+  <h3>F13 · <code>auth_session</code> çerezi JavaScript tarafından okunabilir</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Düşük · Kabul (azaltıldı)</div>
+  <div class="row"><span class="k">Yer:</span> <code>Login.js</code>, <code>App.js</code></div>
+  <div class="row"><span class="k">Sorun:</span> Oturum belirteci <code>auth_session</code> JS ile okunup API çağrılarında <code>Authorization</code> başlığına konuyor; bu, XSS durumunda belirtecin çalınmasını kolaylaştırır. <code>TopluyoACCESS</code> çerezi HttpOnly'dir.</div>
+  <div class="row"><span class="k">Neden kabul:</span> Arayüz WS ve fetch çağrılarında başlığı kullanıyor; HttpOnly'ye geçmek akışın yeniden yazılmasını gerektirir. SameSite=Lax ve çıkış akışı mevcut riski sınırlıyor.</div>
+  <div class="row"><span class="k">Öneri:</span> Uzun vadede yalnızca HttpOnly çerez + sunucu tarafı CSRF korumasına geçin; XSS yüzeyini bu arada daraltın.</div>
+</div>
+
+<div class="finding">
+  <h3>F14 · <code>id_token</code> imzası doğrulanmıyor</h3>
+  <div class="row"><span class="k">Önem / durum:</span> Düşük · Açık öneri</div>
+  <div class="row"><span class="k">Yer:</span> <code>sites/auth.topluyo.com/main.go</code> (googleCallback)</div>
+  <div class="row"><span class="k">Sorun:</span> <code>id_token</code> yalnızca base64 olarak çözülüyor; imza ve <code>aud</code>/<code>iss</code> kontrolü yapılmıyor.</div>
+  <div class="row"><span class="k">Etki:</span> Belirteç doğrudan Google'ın TLS korumalı token uç noktasından alındığı için pratik etki düşüktür; yine de derinlemesine savunma için doğrulanmalı.</div>
+  <div class="row"><span class="k">Öneri:</span> Google JWKS ile imza, <code>aud</code> (client_id), <code>iss</code> ve <code>exp</code> kontrolü.</div>
+</div>
+
+<div class="finding">
+  <h3>F15 · MARKTOP iframe sandbox: <code>allow-scripts</code> + <code>allow-same-origin</code></h3>
+  <div class="row"><span class="k">Önem / durum:</span> Orta · Düzeltildi (<code>129ea51</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>sites/app.topluyo.com/frontend/rendex/!MARKTOP/#marktop.js</code> (<code>DEFAULT_IFRAME_SANDBOX</code>)</div>
+  <div class="row"><span class="k">Sorun:</span> Kullanıcı içeriğinden üretilen iframe'lerde sandbox hem <code>allow-scripts</code> hem <code>allow-same-origin</code> içeriyordu. Bu kombinasyon, çerçevelenen içerik aynı kökendense sandbox'ın kaldırılmasına ve üst sayfaya erişime yol açabilir.</div>
+  <div class="row"><span class="k">Düzeltme:</span> <code>allow-same-origin</code> kaldırıldı; otomatik gömülen YouTube/Kick iframe'lerine de <code>sandbox</code>, <code>referrerpolicy=no-referrer</code> ve <code>loading=lazy</code> eklendi.</div>
+  <div class="row"><span class="k">Kanıt:</span> headless Chrome'da MARKTOP testi: <code>sandbox="allow-scripts allow-presentation allow-popups"</code>; düz HTML metni kaçışlandı; <code>javascript:</code> ve <code>data:</code> kaynaklı iframe <code>src</code>'leri reddedildi.</div>
+</div>
+
+<h2>5. Doğrulama kanıtları</h2>
+<table>
+  <thead><tr><th>Kontrol</th><th>Komut / yöntem</th><th>Sonuç</th></tr></thead>
+  <tbody>
+    <tr><td>Gizli anahtar taraması</td><td>izlenen dosyalarda desen taraması</td><td>temiz (bilinen anahtar deseni yok)</td></tr>
+    <tr><td>Go statik analiz</td><td><code>go vet ./...</code> (8 modül)</td><td>geçti; yalnızca güvenlik dışı eski uyarılar</td></tr>
+    <tr><td>Bağımlılık açıkları</td><td><code>govulncheck ./...</code></td><td>öncesi: 3 erişilebilir; sonrası: 0</td></tr>
+    <tr><td>Node bağımlılıkları</td><td><code>npm audit</code> (skeleton)</td><td>0 açık</td></tr>
+    <tr><td>Derleme</td><td><code>go build</code> (apis, app, auth, access, cable, phalanx)</td><td>geçti</td></tr>
+    <tr><td>Format</td><td><code>gofmt -l</code></td><td>temiz</td></tr>
+    <tr><td>CORS</td><td><code>curl</code> ile kötü/iyi Origin</td><td>kötü: başlık yok / 403 · iyi: başlık var</td></tr>
+    <tr><td>OAuth host doğrulama</td><td>geçici Go birim testi</td><td>12 senaryo geçti; test dosyası silindi</td></tr>
+    <tr><td>XSS yüzeyi (MARKTOP)</td><td>headless Chrome'da <code>MARKTOP(...)</code> çıktısı</td><td>HTML kaçışlandı; <code>javascript:</code>/<code>data:</code> iframe yok; sandbox'ta <code>allow-same-origin</code> yok</td></tr>
+    <tr><td>Kullanıcı adı çıktı kaçışı</td><td>DB'ye geçici <code>&lt;b&gt;XSS-TEST&lt;/b&gt;</code> yazılıp profil sayfası yüklendi</td><td><code>&amp;lt;b&amp;gt;XSS-TEST</code> olarak kaçışlandı, ham element oluşmadı (veri geri yüklendi)</td></tr>
+  </tbody>
+</table>
+
+<h2>6. Açık riskler ve öneriler</h2>
+<ul>
+  <li><b>Eski parolalar (F9):</b> MD5 hash'li hesaplar için zorunlu parola sıfırlama akışı ekleyin; geçiş bitince eski doğrulama dalını silin.</li>
+  <li><b>OAuth (F3/F14):</b> <code>state</code> için rastgele nonce + çerez doğrulaması ve <code>id_token</code> imza kontrolü ekleyin.</li>
+  <li><b>Oturum (F13):</b> Uzun vadede HttpOnly çerez + CSRF belirteci mimarisine geçin.</li>
+  <li><b>Kod tabanı (F12):</b> Eski kopya ağaçlarını kaldırın; tüm düzeltmeleri tek doğru kaynakta yapın.</li>
+  <li><b>Sürekli kontrol:</b> CI'da <code>govulncheck</code>, CodeQL ve tasarım lint'ini zorunlu hale getirin.</li>
+  <li><b>Doğrulanmayan alanlar:</b> Zengin içerik (post/mesaj/grup ana sayfası) XSS yüzeyi için dinamik içerikle ayrı bir doğrulama turu önerilir; bu raporda MARKTOP'un düz HTML metnini kaçışladığı ve yalnızca http(s) URL kabul ettiği yerel tarayıcı testiyle gösterildi (F15), ancak her render yolu tek tek denenmedi.</li>
+</ul>
+
+<h2>7. Ekler</h2>
+<h3>7.1 Sürüm kontrolü</h3>
+<ul>
+  <li>Çalışma dalı: <code>tasarim-gecisi</code> (main'e dokunulmadı)</li>
+  <li>Güvenlik commit'leri: <code>e2b5e45</code>, <code>a500387</code>, <code>08e77d8</code>, <code>129ea51</code></li>
+  <li>Bu denetimden önce alınan yedek: etiket <code>yedek-design1-20261221-021652</code>, dal <code>yedek/design1-20261221-021652</code>, zip <code>topluyo-yedek-design1-20261221-021652.zip</code></li>
+</ul>
+<h3>7.2 Sınırlamalar</h3>
+<ul>
+  <li>Canlı sisteme karşı sızma testi yapılmadı; bulgular kaynak ve yerel doğrulamaya dayanır.</li>
+  <li>CodeQL uyarıları GitHub tarafındaki taramadan alındı; düzeltmelerin yeni taramada kapanması CI çalışmasına bağlıdır.</li>
+  <li>Bağımlılık taraması yalnızca erişilebilir sembolleri bildirir; erişilemeyen paket açıkları ayrıca değerlendirilmedi.</li>
+  <li>Üçüncü taraf servisler (ImageKit, Google, Kick) ve dağıtım ortamı bu denetimin dışındadır.</li>
+</ul>
+
+<h2>8. Referanslar ve OWASP eşlemesi</h2>
+<p>Dış referans: <b>OWASP Top 10:2025</b> (https://owasp.org/Top10/2025/). Bulguların ilgili kategorilerle eşlemesi:</p>
+<table>
+  <thead><tr><th>OWASP kategorisi</th><th>İlgili bulgular</th></tr></thead>
+  <tbody>
+    <tr><td>A01 Broken Access Control</td><td>F1 (CORS), F3 (OAuth dönüş host'u), F8 (açık yönlendirme)</td></tr>
+    <tr><td>A02 Security Misconfiguration</td><td>F1 (CORS), F15 (iframe sandbox)</td></tr>
+    <tr><td>A03 Software Supply Chain Failures</td><td>F4 (Go bağımlılıkları), F12 (eski kopya kaynaklar)</td></tr>
+    <tr><td>A04 Cryptographic Failures</td><td>F2 (zayıf rastgelelik), F9 (MD5 parola hash'i)</td></tr>
+    <tr><td>A05 Injection</td><td>F5/F6 (yol enjeksiyonu), F7 (prototype pollution), F10 (SQL birleştirme), F15 (XSS/sandbox)</td></tr>
+    <tr><td>A06 Insecure Design</td><td>F11 (kullanılmayan SSRF yardımcısı)</td></tr>
+    <tr><td>A07 Authentication Failures</td><td>F2, F3, F13 (cookie), F14 (id_token)</td></tr>
+    <tr><td>A08 Software or Data Integrity Failures</td><td>F12 (eski kaynak kopyaları)</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  Engelsiz Meydan güvenlik denetimi · 21 Aralık 2026 · Hazırlayan: OpenCode ajanı (SubQ Savant 1.4) ·
+  Yöntem: source-first inceleme + sınırlı yerel doğrulama. Bu rapor canlı sistem testi değildir.
+</footer>
+
+</div>
+</body>
+</html>
