@@ -2,7 +2,9 @@ package main
 
 import (
 	"bufio"
+	"crypto"
 	"crypto/rand"
+	"crypto/rsa"
 	"crypto/sha256"
 	"database/sql"
 	"encoding/base64"
@@ -11,11 +13,13 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math/big"
 	"net/http"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	_ "github.com/go-sql-driver/mysql"
@@ -137,6 +141,168 @@ func safeReturnHost(host, requestHost string) string {
 	return requestHost
 }
 
+// -- Google id_token doğrulaması (JWKS + imza + aud/iss/exp) ----------
+
+type googleJWK struct {
+	Kid string `json:"kid"`
+	Kty string `json:"kty"`
+	Alg string `json:"alg"`
+	Use string `json:"use"`
+	N   string `json:"n"`
+	E   string `json:"e"`
+}
+
+type googleJWKS struct {
+	Keys []googleJWK `json:"keys"`
+}
+
+var googleKeysCache struct {
+	sync.Mutex
+	keys    googleJWKS
+	expires time.Time
+}
+
+func googleJWKSFetch() (googleJWKS, error) {
+	googleKeysCache.Lock()
+	defer googleKeysCache.Unlock()
+	if len(googleKeysCache.keys.Keys) > 0 && time.Now().Before(googleKeysCache.expires) {
+		return googleKeysCache.keys, nil
+	}
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Get("https://www.googleapis.com/oauth2/v3/certs")
+	if err != nil {
+		return googleJWKS{}, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return googleJWKS{}, fmt.Errorf("google jwks: %s", resp.Status)
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	if err != nil {
+		return googleJWKS{}, err
+	}
+	var jwks googleJWKS
+	if err := json.Unmarshal(body, &jwks); err != nil {
+		return googleJWKS{}, err
+	}
+	googleKeysCache.keys = jwks
+	googleKeysCache.expires = time.Now().Add(time.Hour)
+	return jwks, nil
+}
+
+func googleRSAPublicKey(nStr, eStr string) (*rsa.PublicKey, error) {
+	nBytes, err := base64.RawURLEncoding.DecodeString(nStr)
+	if err != nil || len(nBytes) == 0 {
+		return nil, fmt.Errorf("geçersiz modulus")
+	}
+	eBytes, err := base64.RawURLEncoding.DecodeString(eStr)
+	if err != nil || len(eBytes) == 0 {
+		return nil, fmt.Errorf("geçersiz exponent")
+	}
+	e := 0
+	for _, b := range eBytes {
+		e = e<<8 | int(b)
+	}
+	if e < 3 {
+		return nil, fmt.Errorf("geçersiz exponent")
+	}
+	return &rsa.PublicKey{N: new(big.Int).SetBytes(nBytes), E: e}, nil
+}
+
+type googleClaims struct {
+	Email         string          `json:"email"`
+	EmailVerified bool            `json:"email_verified"`
+	Name          string          `json:"name"`
+	Picture       string          `json:"picture"`
+	Aud           json.RawMessage `json:"aud"`
+	Iss           string          `json:"iss"`
+	Exp           int64           `json:"exp"`
+}
+
+func googleAudienceContains(raw json.RawMessage, clientID string) bool {
+	if clientID == "" || len(raw) == 0 {
+		return false
+	}
+	var single string
+	if err := json.Unmarshal(raw, &single); err == nil {
+		return single == clientID
+	}
+	var many []string
+	if err := json.Unmarshal(raw, &many); err == nil {
+		for _, aud := range many {
+			if aud == clientID {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// verifyGoogleIDToken imzayı JWKS ile, ayrıca iss/aud/exp alanlarını doğrular.
+func verifyGoogleIDToken(idToken string, keys googleJWKS, clientID string, now time.Time) (*googleClaims, error) {
+	parts := strings.Split(idToken, ".")
+	if len(parts) != 3 {
+		return nil, fmt.Errorf("geçersiz id_token")
+	}
+	headerBytes, err := base64.RawURLEncoding.DecodeString(parts[0])
+	if err != nil {
+		return nil, fmt.Errorf("geçersiz başlık")
+	}
+	var header struct {
+		Alg string `json:"alg"`
+		Kid string `json:"kid"`
+	}
+	if err := json.Unmarshal(headerBytes, &header); err != nil {
+		return nil, fmt.Errorf("geçersiz başlık")
+	}
+	if header.Alg != "RS256" {
+		return nil, fmt.Errorf("desteklenmeyen algoritma: %s", header.Alg)
+	}
+	var key *googleJWK
+	for i := range keys.Keys {
+		if keys.Keys[i].Kid == header.Kid {
+			key = &keys.Keys[i]
+			break
+		}
+	}
+	if key == nil {
+		return nil, fmt.Errorf("imza anahtarı bulunamadı")
+	}
+	pub, err := googleRSAPublicKey(key.N, key.E)
+	if err != nil {
+		return nil, err
+	}
+	sig, err := base64.RawURLEncoding.DecodeString(parts[2])
+	if err != nil {
+		return nil, fmt.Errorf("geçersiz imza")
+	}
+	hashed := sha256.Sum256([]byte(parts[0] + "." + parts[1]))
+	if err := rsa.VerifyPKCS1v15(pub, crypto.SHA256, hashed[:], sig); err != nil {
+		return nil, fmt.Errorf("imza doğrulanamadı")
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return nil, fmt.Errorf("geçersiz gövde")
+	}
+	var claims googleClaims
+	if err := json.Unmarshal(payload, &claims); err != nil {
+		return nil, fmt.Errorf("geçersiz gövde")
+	}
+	if claims.Iss != "https://accounts.google.com" && claims.Iss != "accounts.google.com" {
+		return nil, fmt.Errorf("geçersiz issuer")
+	}
+	if !googleAudienceContains(claims.Aud, clientID) {
+		return nil, fmt.Errorf("geçersiz audience")
+	}
+	if claims.Exp == 0 || now.Unix() >= claims.Exp {
+		return nil, fmt.Errorf("id_token süresi dolmuş")
+	}
+	if claims.Email == "" {
+		return nil, fmt.Errorf("e-posta yok")
+	}
+	return &claims, nil
+}
+
 func googleLogin(w http.ResponseWriter, r *http.Request) {
 	goHost := safeReturnHost(r.URL.Query().Get("go"), r.Host)
 	q := url.Values{
@@ -183,24 +349,17 @@ func googleCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// id_token payload (JWT'nin 2. parçası)
-	parts := strings.Split(tr.IDToken, ".")
-	if len(parts) < 2 {
-		fail(w, "geçersiz id_token")
-		return
-	}
-	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	// id_token: JWKS ile imza + iss/aud/exp doğrulaması
+	keys, err := googleJWKSFetch()
 	if err != nil {
-		fail(w, "id_token çözülemedi")
+		fail(w, "Google imza anahtarları alınamadı")
 		return
 	}
-	var claims struct {
-		Email         string `json:"email"`
-		EmailVerified bool   `json:"email_verified"`
-		Name          string `json:"name"`
-		Picture       string `json:"picture"`
+	claims, err := verifyGoogleIDToken(tr.IDToken, keys, env("GOOGLE_CLIENT_ID", ""), time.Now())
+	if err != nil {
+		fail(w, "id_token doğrulanamadı: "+err.Error())
+		return
 	}
-	json.Unmarshal(payload, &claims)
 	if claims.Email == "" {
 		fail(w, "e-posta alınamadı")
 		return
