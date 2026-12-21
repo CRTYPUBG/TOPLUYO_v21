@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Tek kaynak palet: renk değişikliği buradan yapılır. */
+:root {
+  --bg: #1e1f22;
+  --surface: #24262b;
+  --surface-2: #2b2d31;
+  --surface-3: #313338;
+  --skeleton: #3f4248;
+  --skeleton-strong: #4a4d54;
+  --accent: #248046;
+  --accent-soft: #1f6b3b;
+  --line: rgba(255, 255, 255, 0.06);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: #f2f3f5;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* İskelet çubuğu ve daireleri için ortak sınıflar */
+.sk-bar {
+  display: block;
+  height: 0.625rem;
+  border-radius: 9999px;
+  background: var(--skeleton);
+}
+
+.sk-dot {
+  display: block;
+  border-radius: 9999px;
+  background: var(--skeleton);
+}
+
+.sk-block {
+  display: block;
+  border-radius: 0.5rem;
+  background: var(--skeleton);
+}
