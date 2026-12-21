@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"crypto/sha256"
+	"crypto/subtle"
 	"database/sql"
 	"encoding/base64"
 	"encoding/hex"
@@ -303,6 +304,44 @@ func verifyGoogleIDToken(idToken string, keys googleJWKS, clientID string, now t
 	return &claims, nil
 }
 
+func requestSecure(r *http.Request) bool {
+	if r.TLS != nil {
+		return true
+	}
+	return strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+}
+
+// setOAuthState, OAuth state parametresini tek kullanımlık bir nonce ile üretir
+// ve nonce'u kısa ömürlü HttpOnly çerezde saklar. Dönen değer: "<nonce>|<dönüş host'u>".
+func setOAuthState(w http.ResponseWriter, r *http.Request, goHost string) string {
+	nonce := randHex(16)
+	http.SetCookie(w, &http.Cookie{
+		Name: "oauth_state", Value: nonce, Path: "/!auth/!login/",
+		HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 600, Secure: requestSecure(r),
+	})
+	return nonce + "|" + goHost
+}
+
+// verifyOAuthState, callback'te state nonce'unu çerezle karşılaştırır ve
+// dönüş host'unu doğrular. Çerez tek kullanımlıktır.
+func verifyOAuthState(w http.ResponseWriter, r *http.Request) (string, bool) {
+	parts := strings.SplitN(r.URL.Query().Get("state"), "|", 2)
+	if len(parts) != 2 || parts[0] == "" {
+		return "", false
+	}
+	cookie, err := r.Cookie("oauth_state")
+	if err != nil || cookie.Value == "" ||
+		len(cookie.Value) != len(parts[0]) ||
+		subtle.ConstantTimeCompare([]byte(cookie.Value), []byte(parts[0])) != 1 {
+		return "", false
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name: "oauth_state", Value: "", Path: "/!auth/!login/", MaxAge: -1,
+		HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: requestSecure(r),
+	})
+	return safeReturnHost(parts[1], r.Host), true
+}
+
 func googleLogin(w http.ResponseWriter, r *http.Request) {
 	goHost := safeReturnHost(r.URL.Query().Get("go"), r.Host)
 	q := url.Values{
@@ -310,7 +349,7 @@ func googleLogin(w http.ResponseWriter, r *http.Request) {
 		"redirect_uri":  {redirectURI(goHost)},
 		"response_type": {"code"},
 		"scope":         {"openid email profile"},
-		"state":         {goHost},
+		"state":         {setOAuthState(w, r, goHost)},
 		"access_type":   {"online"},
 	}
 	http.Redirect(w, r, "https://accounts.google.com/o/oauth2/v2/auth?"+q.Encode(), http.StatusFound)
@@ -318,7 +357,11 @@ func googleLogin(w http.ResponseWriter, r *http.Request) {
 
 func googleCallback(w http.ResponseWriter, r *http.Request) {
 	code := r.URL.Query().Get("code")
-	goHost := safeReturnHost(r.URL.Query().Get("state"), r.Host)
+	goHost, stateOK := verifyOAuthState(w, r)
+	if !stateOK {
+		fail(w, "OAuth state doğrulanamadı")
+		return
+	}
 	if code == "" {
 		fail(w, "code yok")
 		return
@@ -418,14 +461,14 @@ func kickLogin(w http.ResponseWriter, r *http.Request) {
 	challenge := base64.RawURLEncoding.EncodeToString(sum[:])
 	http.SetCookie(w, &http.Cookie{
 		Name: "kick_verifier", Value: verifier, Path: "/!auth/!login/kick/",
-		HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 600,
+		HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 600, Secure: requestSecure(r),
 	})
 	q := url.Values{
 		"client_id":             {env("KICK_CLIENT_ID", "")},
 		"redirect_uri":          {callbackURL(goHost, "kick")},
 		"response_type":         {"code"},
 		"scope":                 {"user:read"},
-		"state":                 {goHost},
+		"state":                 {setOAuthState(w, r, goHost)},
 		"code_challenge":        {challenge},
 		"code_challenge_method": {"S256"},
 	}
@@ -434,7 +477,11 @@ func kickLogin(w http.ResponseWriter, r *http.Request) {
 
 func kickCallback(w http.ResponseWriter, r *http.Request) {
 	code := r.URL.Query().Get("code")
-	goHost := safeReturnHost(r.URL.Query().Get("state"), r.Host)
+	goHost, stateOK := verifyOAuthState(w, r)
+	if !stateOK {
+		fail(w, "OAuth state doğrulanamadı")
+		return
+	}
 	verifier := ""
 	if c, err := r.Cookie("kick_verifier"); err == nil {
 		verifier = c.Value
