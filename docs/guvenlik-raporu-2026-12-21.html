@@ -321,6 +321,26 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
   </tbody>
 </table>
 
+<h2>9. Ek doğrulama ve kapsam notları</h2>
+<h3>9.1 Tüm düzeltmelerden sonra duman testi</h3>
+<table>
+  <thead><tr><th>İstek</th><th>Sonuç</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /</code></td><td>200</td></tr>
+    <tr><td><code>GET /@demohesap</code></td><td>200</td></tr>
+    <tr><td><code>GET /e4897… (grup sayfası)</code></td><td>200</td></tr>
+    <tr><td><code>POST /!apis</code> (toplu: group/list + group/popular)</td><td>200, geçerli JSON</td></tr>
+    <tr><td><code>POST /!upload</code> (profil görseli)</td><td>success, ImageKit URL</td></tr>
+  </tbody>
+</table>
+<h3>9.2 Rust API katmanı (<code>crates/</code>)</h3>
+<p>Küçük Rust API (<code>axum</code> + <code>sqlx</code>) incelendi: sorgular parametreli (<code>.bind()</code>), sunucu yalnızca <code>127.0.0.1:3070</code>'e bağlanıyor, hata yanıtları Go zarfıyla uyumlu. Güvenlik açığı bulunmadı. Not: <code>/servers/search</code> için kimlik doğrulama henüz uygulanmamış ve <code>q</code> parametresi sorguya uygulanmıyor (işlevsel eksik).</p>
+<h3>9.3 Karar bekleyen noktalar</h3>
+<ul>
+  <li><b>F9:</b> eski MD5 parola hash'li hesaplar için zorunlu parola güncelleme akışı (ürün kararı).</li>
+  <li><b>F12:</b> derlenmeyen eski <code>Src/</code>/<code>Main/</code> kopyalarının kaldırılması (silme onayı).</li>
+</ul>
+
 <footer>
   Engelsiz Meydan güvenlik denetimi · 21 Aralık 2026 · Hazırlayan: OpenCode ajanı (SubQ Savant 1.4) ·
   Yöntem: source-first inceleme + sınırlı yerel doğrulama. Bu rapor canlı sistem testi değildir.
