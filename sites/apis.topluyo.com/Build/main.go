@@ -16,6 +16,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	crand "crypto/rand"
+	"crypto/subtle"
 	"database/sql"
 	"encoding/json"
 	"hash/fnv"
@@ -38,6 +39,7 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/pquerna/otp/totp"
+	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/text/unicode/norm"
 )
 
@@ -119,6 +121,9 @@ func main() {
 		log.Fatal(err)
 	}
 	defer db.Close()
+
+	// Eski MD5 parola ozetlerini bcrypt ile sar (arka planda)
+	go Wrap_Legacy_Passwords()
 
 	Init_Svg_Policy()
 
@@ -9855,14 +9860,20 @@ func Route_User_List(r *http.Request, param map[string]interface{}) Response {
 func Route_User_Login(r *http.Request, param map[string]interface{}) Response {
 	email := NormalizeEmail(String(param, "email"))
 	pass := String(param, "pass")
-	hash := hash_user_pass(pass)
 	if Limiter("user/login/"+email, 0, 5, 600) && Limiter("user/login", Func_User_ID(r), 2, 10) && Limiter("user/login", Func_User_ID(r), 10, 600) {
 		var id int
 		var blocked int
 		var email_verify int
-		db.QueryRow("SELECT `id`,`blocked`,`email_verify` FROM `user` WHERE `email`=? AND `pass`=? LIMIT 1", email, hash).Scan(&id, &blocked, &email_verify)
-		if id == 0 {
+		var stored_pass string
+		db.QueryRow("SELECT `id`,`pass`,`blocked`,`email_verify` FROM `user` WHERE `email`=? LIMIT 1", email).Scan(&id, &stored_pass, &blocked, &email_verify)
+		if id == 0 || verify_user_pass(stored_pass, pass) == false {
 			return Error(nil, "incorrect password")
+		}
+		if user_pass_is_legacy(stored_pass) {
+			// Basarili girisde eski ozet tam bcrypt'e yukseltilir
+			if upgraded := hash_user_pass(pass); upgraded != "" {
+				Update("UPDATE `user` SET `pass`=? WHERE `id`=?", upgraded, id)
+			}
 		}
 		if blocked != 0 {
 			return Error(nil, "you are blocked")
@@ -10694,8 +10705,89 @@ func md5_hash(text string) string {
 	return hex.EncodeToString(hash[:])
 }
 
-func hash_user_pass(text string) string {
+func hash_user_pass_legacy(text string) string {
 	return md5_hash("OGUZ_ATAM_DEDi_Ki:" + text + "GöK ÇADIR GüNEŞ Bayrak OLSUN! 1071 Den beri bu topraklardayız! Bin yıl daha buradayız!")
+}
+
+// hash_user_pass yeni parolalari bcrypt ile ozetler (tuzlu, yavas).
+func hash_user_pass(text string) string {
+	pw := []byte(text)
+	if len(pw) > 72 {
+		pw = pw[:72]
+	}
+	hash, err := bcrypt.GenerateFromPassword(pw, bcrypt.DefaultCost)
+	if err != nil {
+		log.Println("bcrypt error:", err)
+		return ""
+	}
+	return string(hash)
+}
+
+const legacyPassPrefix = "LEGACY1$"
+
+// verify_user_pass bcrypt, LEGACY1$ (MD5'in bcrypt ile sarilmis hali) ve ham MD5'i destekler.
+func verify_user_pass(stored, text string) bool {
+	if stored == "" {
+		return false
+	}
+	if strings.HasPrefix(stored, legacyPassPrefix) {
+		return bcrypt.CompareHashAndPassword([]byte(stored[len(legacyPassPrefix):]), []byte(hash_user_pass_legacy(text))) == nil
+	}
+	if strings.HasPrefix(stored, "$2") {
+		pw := []byte(text)
+		if len(pw) > 72 {
+			pw = pw[:72]
+		}
+		return bcrypt.CompareHashAndPassword([]byte(stored), pw) == nil
+	}
+	legacy := hash_user_pass_legacy(text)
+	return subtle.ConstantTimeCompare([]byte(stored), []byte(legacy)) == 1
+}
+
+// user_pass_is_legacy: parola bcrypt degilse (ham MD5 veya LEGACY1$ sarmal) true.
+func user_pass_is_legacy(stored string) bool {
+	return stored != "" && !strings.HasPrefix(stored, "$2")
+}
+
+// Wrap_Legacy_Passwords: veritabanindaki ham MD5 ozetleri bcrypt ile sarar.
+// Boylece veritabani sizsa bile dogrudan kirilabilir MD5 kalmaz; kullanici
+// girisiyle hesap tam bcrypt'e yukseltilir.
+func Wrap_Legacy_Passwords() {
+	var rows *sql.Rows
+	var err error
+	for attempt := 0; attempt < 30; attempt++ {
+		rows, err = db.Query("SELECT `id`, `pass` FROM `user` WHERE `pass` <> '' AND `pass` NOT LIKE '$2%' AND `pass` NOT LIKE 'LEGACY1$%'")
+		if err == nil {
+			break
+		}
+		time.Sleep(time.Second)
+	}
+	if err != nil {
+		log.Println("(Wrap_Legacy_Passwords) #SQL:", err)
+		return
+	}
+	type legacyItem struct {
+		id   int
+		pass string
+	}
+	var list []legacyItem
+	for rows.Next() {
+		var item legacyItem
+		if err := rows.Scan(&item.id, &item.pass); err == nil {
+			list = append(list, item)
+		}
+	}
+	rows.Close()
+	for _, item := range list {
+		wrapped, err := bcrypt.GenerateFromPassword([]byte(item.pass), bcrypt.DefaultCost)
+		if err != nil {
+			continue
+		}
+		Update("UPDATE `user` SET `pass`=? WHERE `id`=? AND `pass`=?", legacyPassPrefix+string(wrapped), item.id, item.pass)
+	}
+	if len(list) > 0 {
+		log.Println("Wrap_Legacy_Passwords: islenen hesap:", len(list))
+	}
 }
 
 func generate_session_hash(userID int) string {
