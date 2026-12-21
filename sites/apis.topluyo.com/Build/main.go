@@ -7886,7 +7886,12 @@ func Attach_Post_Reactions(l []Struct_List_Post) []Struct_List_Post {
 	if len(ids) == 0 {
 		return l
 	}
-	rows, err := db.Query("SELECT post_id, emoji, user_id FROM post_reaction WHERE post_id IN (" + strings.Join(ids, ",") + ") ORDER BY id")
+	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
+	args := make([]interface{}, len(ids))
+	for i, id := range ids {
+		args[i] = id
+	}
+	rows, err := db.Query("SELECT post_id, emoji, user_id FROM post_reaction WHERE post_id IN ("+placeholders+") ORDER BY id", args...)
 	if err != nil {
 		log.Println("(Attach_Post_Reactions) #SQL:  ", err)
 		return l
@@ -11211,23 +11216,6 @@ func Signal(group_id int, channel_id int, user_id int, message string) int {
 	}
 	defer resp.Body.Close()
 	return 1
-}
-
-func Fetch(fetch_url string) string {
-	resp, err := http.Get(fetch_url)
-	if err != nil {
-		fmt.Println("Error sending signal:", err)
-		return ""
-	}
-	defer resp.Body.Close()
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		fmt.Println("Error reading response:", err)
-		return ""
-	}
-
-	return string(body)
 }
 
 // # _Utils/Static
