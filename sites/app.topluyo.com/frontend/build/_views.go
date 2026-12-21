@@ -58,7 +58,7 @@ CODE.WriteString("@import url('https://fonts.googleapis.com/css2?family=Nunito:i
 CODE.WriteString("body{\n")
 CODE.WriteString("font-family: \"Nunito\", sans-serif;\n")
 CODE.WriteString("font-optical-sizing: auto;\n")
-CODE.WriteString("--primary:#F2B233;\n")
+CODE.WriteString("--primary:#F3B335;\n")
 CODE.WriteString("}\n")
 CODE.WriteString("</style>\n")
 

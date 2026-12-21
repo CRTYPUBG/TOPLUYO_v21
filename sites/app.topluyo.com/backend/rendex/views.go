@@ -37,7 +37,7 @@ CODE.WriteString("<link rel=\"icon\" href=\"/icons/favicon.svg\" type=\"image/sv
 CODE.WriteString("<link rel=\"icon\" href=\"/icons/favicon-32.png\" type=\"image/png\" sizes=\"32x32\">\n")
 CODE.WriteString("<link rel=\"icon\" href=\"/icons/favicon-16.png\" type=\"image/png\" sizes=\"16x16\">\n")
 CODE.WriteString("<link rel=\"apple-touch-icon\" href=\"/icons/apple-touch-icon.png\">\n")
-CODE.WriteString("<link rel=\"mask-icon\" href=\"/icons/safari-pinned-tab.svg\" color=\"#F2B233\">\n")
+CODE.WriteString("<link rel=\"mask-icon\" href=\"/icons/safari-pinned-tab.svg\" color=\"#F3B335\">\n")
 CODE.WriteString("<link rel=\"manifest\" href=\"/icons/site.webmanifest\">\n")
 CODE.WriteString("<meta name=\"msapplication-config\" content=\"/icons/browserconfig.xml\">\n")
 CODE.WriteString("<meta name=\"theme-color\" content=\"#131210\">\n")
@@ -76,7 +76,7 @@ CODE.WriteString("@import url('https://fonts.googleapis.com/css2?family=Nunito:i
 CODE.WriteString("body{\n")
 CODE.WriteString("font-family: \"Nunito\", sans-serif;\n")
 CODE.WriteString("font-optical-sizing: auto;\n")
-CODE.WriteString("--primary:#F2B233;\n")
+CODE.WriteString("--primary:#F3B335;\n")
 CODE.WriteString("}\n")
 CODE.WriteString("</style>\n")
 

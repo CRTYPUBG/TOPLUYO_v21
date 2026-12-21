@@ -719,7 +719,7 @@ _ += `  [user-page-banner]{\n`;
 _ += `    width: 100%;\n`;
 _ += `    aspect-ratio: 17 / 6;\n`;
 _ += `    max-height: 260px;\n`;
-_ += `    background: linear-gradient(120deg, var(--primary, #F2B233), color-mix(in srgb, var(--primary, #F2B233) 55%, #000));\n`;
+_ += `    background: linear-gradient(120deg, var(--primary, #F3B335), color-mix(in srgb, var(--primary, #F3B335) 55%, #000));\n`;
 _ += `    background-size: cover;\n`;
 _ += `    background-repeat: no-repeat;\n`;
 _ += `    background-position: center;\n`;
@@ -1161,7 +1161,7 @@ _ += `    #landing-page{\n`;
 _ += `      --lp-bg:#131210;\n`;
 _ += `      --lp-text:#f7f2e8;\n`;
 _ += `      --lp-muted:#b9b2a4;\n`;
-_ += `      --lp-amber:#F2B233;\n`;
+_ += `      --lp-amber:#F3B335;\n`;
 _ += `      --lp-rose:#f0708d;\n`;
 _ += `      --lp-card:#1d1a15;\n`;
 _ += `      color:var(--lp-text);\n`;
@@ -1222,7 +1222,7 @@ _ += `    #landing-page .lp-msg-name span{ color:var(--lp-muted); font-weight:40
 _ += `    #landing-page .lp-bubble{ background:#ffffff0f; border-radius:.3em .8em .8em .8em; padding:.5em .8em; font-size:.85em; margin-top:.2em; }\n`;
 _ += `    #landing-page .lp-reactions{ display:flex; gap:.35em; margin-top:.35em; }\n`;
 _ += `    #landing-page .lp-reaction{ background:#ffffff10; border:1px solid #ffffff18; border-radius:1em; padding:.1em .55em; font-size:.75em; }\n`;
-_ += `    #landing-page .lp-reaction.mine{ border-color:var(--lp-amber); background:#F2B23322; }\n`;
+_ += `    #landing-page .lp-reaction.mine{ border-color:var(--lp-amber); background:#F3B33522; }\n`;
 _ += `    #landing-page .lp-reply-line{ border-left:3px solid var(--lp-amber); padding-left:.5em; margin-bottom:.2em; font-size:.75em; color:var(--lp-muted); }\n`;
 _ += `    #landing-page .lp-composer{\n`;
 _ += `      margin:0 1em 1em; background:#ffffff0c; border:1px solid #ffffff14; border-radius:.7em;\n`;
@@ -1396,7 +1396,7 @@ _ += `    <!-- HERO -->\n`;
 _ += `    ${ $Rendex['Hero']() }\n`;
 
 _ += `    <!-- ÖZELLİK KARTLARI -->\n`;
-_ += `    <section class="em-features" id="ozellikler">\n`;
+_ += `    <section class="em-features" id="ozellikler" data-deal>\n`;
 _ += `      <article class="em-card">\n`;
 _ += `        <header class="em-card__head">\n`;
 _ += `          <div>\n`;
@@ -1503,18 +1503,18 @@ _ += `      #landing-auth .la-field input{\n`;
 _ += `        background:#131210; border:1px solid #ffffff1a; color:#f7f2e8; border-radius:.5em;\n`;
 _ += `        padding:.8em .9em; font-size:.95em; font-family:inherit; width:100%; margin:0; box-sizing:border-box;\n`;
 _ += `      }\n`;
-_ += `      #landing-auth .la-field input:focus{ outline:2px solid #F2B233; border-color:transparent; }\n`;
+_ += `      #landing-auth .la-field input:focus{ outline:2px solid #F3B335; border-color:transparent; }\n`;
 _ += `      #landing-auth .la-pass-wrap{ position:relative; }\n`;
 _ += `      #landing-auth .la-pass-wrap input{ padding-right:2.8em; }\n`;
 _ += `      #landing-auth .la-eye{ position:absolute; right:.6em; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.7; }\n`;
 _ += `      #landing-auth .la-eye:hover{ opacity:1; }\n`;
 _ += `      #landing-auth .la-submit{\n`;
-_ += `        width:100%; background:#F2B233; color:#241a04; border:0; border-radius:.5em;\n`;
+_ += `        width:100%; background:#F3B335; color:#241a04; border:0; border-radius:.5em;\n`;
 _ += `        padding:.9em; font-size:1em; font-weight:800; cursor:pointer; font-family:inherit; margin-top:.4em;\n`;
 _ += `      }\n`;
 _ += `      #landing-auth .la-submit:hover{ filter:brightness(1.08); }\n`;
 _ += `      #landing-auth .la-switch{ margin-top:.9em; font-size:.9em; color:#b9b2a4; }\n`;
-_ += `      #landing-auth .la-switch a{ color:#F2B233; cursor:pointer; font-weight:700; }\n`;
+_ += `      #landing-auth .la-switch a{ color:#F3B335; cursor:pointer; font-weight:700; }\n`;
 _ += `      #landing-auth .la-back{ margin-top:1.4em; font-size:.85em; text-align:center; }\n`;
 _ += `      #landing-auth .la-back a{ color:#b9b2a4; cursor:pointer; }\n`;
 _ += `      #landing-auth .la-back a:hover{ color:#f7f2e8; }\n`;
@@ -5510,7 +5510,7 @@ _ += `      background: var(--hover, rgba(255,255,255,.07));\n`;
 _ += `    }\n`;
 _ += `    [login-tab].active{\n`;
 _ += `      opacity:1;\n`;
-_ += `      background: var(--primary, #F2B233);\n`;
+_ += `      background: var(--primary, #F3B335);\n`;
 _ += `      color: var(--primary-text, #1A1508);\n`;
 _ += `    }\n`;
 _ += `    [login-verify-box]{\n`;

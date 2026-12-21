@@ -103,7 +103,7 @@ body{
    ============================================================ */
 :root{
   /* brand */
-  --brand: #F2B233;
+  --brand: #F3B335;
   --brand-deep: #D99A1B;
   --brand-soft: rgba(242, 178, 51, .14);
   --brand-contrast: #1A1508;
@@ -117,7 +117,7 @@ body{
   --danger: #E05D4B;
 
   /* marka tokenlari (DESIGN.md bolum 3) */
-  --em-amber: #F2B233;
+  --em-amber: #F3B335;
   --em-ink: #131210;
 
   /* tipografi olcegi (Stitch tasarim sistemi) */
