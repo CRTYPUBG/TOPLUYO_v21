@@ -96,8 +96,7 @@ $Base.on("#login_qr/public_key",function(){
     let response = $Base.get("#login_qr/public_key.client_key")
     Components.Question.hide();
     navigator.vibrate(100);
-    Cookie.set('auth_session',response);
-    Route.api({api:'/!api/user/info',setify:'user'});
+        Route.api({api:'/!api/user/info',setify:'user'});
     history.pushState({}, 'Topluyo');
     Route.connectDirect();
     clearInterval( base.interval )

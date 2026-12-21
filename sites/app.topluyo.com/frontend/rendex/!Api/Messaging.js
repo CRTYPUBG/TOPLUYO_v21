@@ -109,7 +109,7 @@ window.addEventListener('message', function(event) {
 
       if(Route.channel_id>0){
         Cable.channels[channel_id] = Cable(SIGNAL_SOCKET_END_POINT+"/!private/"+channel_id,
-          channel_id+";;"+Cookie.get("auth_session")+";;"+$Base.get("user.name","Guest")+";;"+$Base.get("user.image","") )
+          channel_id+";;NONE;;"+$Base.get("user.name","Guest")+";;"+$Base.get("user.image","") )
       }else{
         Cable.channels[channel_id] = Cable(SIGNAL_SOCKET_END_POINT+"/!public/"+channel_id,
           $Base.get("user.name","Guest")+";;"+$Base.get("user.image","") )

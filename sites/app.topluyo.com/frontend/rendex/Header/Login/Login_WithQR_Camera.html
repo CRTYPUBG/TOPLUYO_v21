@@ -71,8 +71,7 @@ base.scanner = function(){
           }else if(res.message=="login success"){
             Components.Question.hide();
             navigator.vibrate(100);
-            Cookie.set('auth_session',res.data.client_key);
-            Route.api({api:'/!api/user/info',setify:'user'});
+                        Route.api({api:'/!api/user/info',setify:'user'});
             Route.connectDirect();
           }else{
             //

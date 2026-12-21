@@ -55,6 +55,7 @@ Route.sync = function(){
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'X-CSRF-Token': Cookie.get("csrf_token") || ''
       //'Authorization': 'Bearer ' + Cookie.get("auth_session")
     },
     body: JSON.stringify( body ),
@@ -726,7 +727,7 @@ Route.set = function(message){
 //-------------- Direct Socket ---------------//
 
 Route.connectDirect = function(){
-  let token = Cookie.get("auth_session") || "NONE";
+  let token = "NONE";
 
 
   if(Route.direct) Route.direct.close()
@@ -789,7 +790,7 @@ Route.connectDirect()
 
 
 Route.connectOnlineWS = function(){
-  let token = Cookie.get("auth_session") || "NONE";
+  let token = "NONE";
 
 
   if(Route.onlineWS) Route.onlineWS.close()

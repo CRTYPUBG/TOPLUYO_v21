@@ -164,7 +164,7 @@ Components.Image.fetch = function(data,blob) {
   return fetch(API_END_POINT+"!upload", {
     method: "POST",
     headers: {
-      'Authorization': 'Bearer ' + Cookie.get("auth_session")
+      'X-CSRF-Token': Cookie.get("csrf_token") || ''
     },
     body: formData,
   }).then(e=>e.json())

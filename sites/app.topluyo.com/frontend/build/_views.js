@@ -5334,24 +5334,24 @@ _ += `    }\n`;
 
 _ += `  </style>\n`;
 for (let [$i , $device] of Object.entries($_ )) {
-_ += `    <div $del="#devices.${ $i }" flex-x gap style="margin-top:1.5em;" current-device="${ $device.token == Cookie.get('auth_session') ? "true" : "false" }">\n`;
+_ += `    <div $del="#devices.${ $i }" flex-x gap style="margin-top:1.5em;" current-device="${ $device.current ? "true" : "false" }">\n`;
 _ += `      <div flex-y gap center>\n`;
 _ += `        <div documenter-icon="${ JSON.parse($device.info.split("\n")[0])['browser'].toLowerCase() }"></div>\n`;
 if ( (device=JSON.parse($device.info.split("\n")[0])['device']) && documenter.icons[device] ) {
 _ += `          <div documenter-icon="${ JSON.parse($device.info.split("\n")[0])['device']?.toLowerCase() }"></div>\n`;
 }
-_ += `        <div padding over down style="font-size:.9em;color:var(--danger, #E05D4B)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{token:'${ $device.token }'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.${ $i }')})) })"><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>EXIT</div>\n`;
+_ += `        <div padding over down style="font-size:.9em;color:var(--danger, #E05D4B)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'${ $device.id }'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.${ $i }')})) })"><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>EXIT</div>\n`;
 _ += `      </div>\n`;
 _ += `      <div flex-y gap-1 space>\n`;
 _ += `        <div flex-x center gap>\n`;
 _ += `          <div style="padding-left:.8em;opacity:.8">${ JSON.parse($device.info.split("\n")[0])['os'] }</div>\n`;
 _ += `          <!-- <div>${ $device.info.split("\n")[1] }</div> -->\n`;
 _ += `          <div muted>${ TimeDiff($device.expire) }</div>\n`;
-if ( $device.token == Cookie.get('auth_session') ) {
+if ( $device.current ) {
 _ += `            <div auto-color="#00FF00" style="font-weight:bold;color:var(--color)">${ Lang('this device') }</div>\n`;
 _ += `            <div button onclick="\n`;
 _ += `              Button.loader(this,Route.api([\n`;
-_ += `                {api:'/!api/user/logout',data:{other:'${ $device.token }'} },\n`;
+_ += `                {api:'/!api/user/logout',data:{other_id:'${ $device.id }'} },\n`;
 _ += `                {api:'/!api/user/devices',idfy:'#devices'}\n`;
 _ += `              ]))\n`;
 _ += `            ">${ Lang('logout other devices') }</div>\n`;
@@ -5367,15 +5367,7 @@ _ += `          <div padding over down role="button" aria-label="Göster/Gizle" 
 _ += `          <div padding over down role="button" aria-label="Kopyala" style="opacity:.8;font-size:.9em;" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>Copy</div>\n`;
 _ += `        </div>\n`;
 
-_ += `        <div flex-x center gap>\n`;
-_ += `          <div input-placeholder space>\n`;
-_ += `            <label aria-label="${ Lang('client key') }">\n`;
-_ += `              <input type="password" style="padding: .5em 1em;" disabled placeholder="${ Lang('client key') }" value="${ $device.token }">\n`;
-_ += `            </label>\n`;
-_ += `          </div>\n`;
-_ += `          <div padding over down role="button" aria-label="Göster/Gizle" style="opacity:.8;font-size:.9em;" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>Hide/Show</div>\n`;
-_ += `          <div padding over down role="button" aria-label="Kopyala" style="opacity:.8;font-size:.9em;" onclick="Input.copyToClipboard(this.prev.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>Copy</div>\n`;
-_ += `        </div>\n`;
+
 _ += `      </div>\n`;
 
 _ += `    </div>\n`;

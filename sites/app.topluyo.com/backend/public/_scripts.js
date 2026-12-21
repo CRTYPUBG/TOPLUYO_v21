@@ -525,6 +525,7 @@ Route.sync = function(){
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'X-CSRF-Token': Cookie.get("csrf_token") || ''
       //'Authorization': 'Bearer ' + Cookie.get("auth_session")
     },
     body: JSON.stringify( body ),
@@ -1196,7 +1197,7 @@ Route.set = function(message){
 //-------------- Direct Socket ---------------//
 
 Route.connectDirect = function(){
-  let token = Cookie.get("auth_session") || "NONE";
+  let token = "NONE";
 
 
   if(Route.direct) Route.direct.close()
@@ -1259,7 +1260,7 @@ Route.connectDirect()
 
 
 Route.connectOnlineWS = function(){
-  let token = Cookie.get("auth_session") || "NONE";
+  let token = "NONE";
 
 
   if(Route.onlineWS) Route.onlineWS.close()
@@ -1589,7 +1590,7 @@ documenter.on("ready", function(){
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/App_Signal.js
 Route.xsignalOnlineWS = function(){
-  let token = Cookie.get("auth_session") || "NONE";
+  let token = "NONE";
 
 
   if(Route.signalWS) Route.signalWS.close()
@@ -1796,8 +1797,7 @@ documenter.on("ready",function(){
     Route.api({api:"/!api/user/register/verify",data:{code:code}}).then(e=>{
       if(e.status=="success"){
         //GET TOKEN SAVE
-        Cookie.set("auth_session",e.data)
-        setTimeout(e=>{
+                setTimeout(e=>{
           window.location="/"  
         },1000)
       }else{
@@ -1813,7 +1813,7 @@ window.addEventListener("message", (event) => {
   if (event.origin !== "https://auth.topluyo.com") return;
   if (event.data.type === "AUTH_TOKEN") {
     const token = event.data.token;
-    Cookie.set("auth_session",token) 
+    
     window.location="/"
   }
 });
@@ -3735,7 +3735,7 @@ Components.Image.fetch = function(data,blob) {
   return fetch(API_END_POINT+"!upload", {
     method: "POST",
     headers: {
-      'Authorization': 'Bearer ' + Cookie.get("auth_session")
+      'X-CSRF-Token': Cookie.get("csrf_token") || ''
     },
     body: formData,
   }).then(e=>e.json())
@@ -8352,7 +8352,7 @@ window.addEventListener('message', function(event) {
 
       if(Route.channel_id>0){
         Cable.channels[channel_id] = Cable(SIGNAL_SOCKET_END_POINT+"/!private/"+channel_id,
-          channel_id+";;"+Cookie.get("auth_session")+";;"+$Base.get("user.name","Guest")+";;"+$Base.get("user.image","") )
+          channel_id+";;NONE;;"+$Base.get("user.name","Guest")+";;"+$Base.get("user.image","") )
       }else{
         Cable.channels[channel_id] = Cable(SIGNAL_SOCKET_END_POINT+"/!public/"+channel_id,
           $Base.get("user.name","Guest")+";;"+$Base.get("user.image","") )
@@ -9936,8 +9936,7 @@ let user_nick_name_debounce = documenter.debounce(function(){
       Route.api({api:"/!api/user/pass",data:{"code":pass.substring(1)}}).then(response=>{
         if(response.message=='login success'){
           Components.Modal.hide();
-          Cookie.set('auth_session',response.data);
-          Route.api({api:'/!api/user/info',setify:'user'});
+                    Route.api({api:'/!api/user/info',setify:'user'});
           history.pushState({}, 'Topluyo');
           Route.connectDirect();
         }
@@ -10002,8 +10001,7 @@ $Base.on("#login_qr/public_key",function(){
     let response = $Base.get("#login_qr/public_key.client_key")
     Components.Question.hide();
     navigator.vibrate(100);
-    Cookie.set('auth_session',response);
-    Route.api({api:'/!api/user/info',setify:'user'});
+        Route.api({api:'/!api/user/info',setify:'user'});
     history.pushState({}, 'Topluyo');
     Route.connectDirect();
     clearInterval( base.interval )
@@ -10049,8 +10047,7 @@ base.scanner = function(){
           }else if(res.message=="login success"){
             Components.Question.hide();
             navigator.vibrate(100);
-            Cookie.set('auth_session',res.data.client_key);
-            Route.api({api:'/!api/user/info',setify:'user'});
+                        Route.api({api:'/!api/user/info',setify:'user'});
             Route.connectDirect();
           }else{
             //

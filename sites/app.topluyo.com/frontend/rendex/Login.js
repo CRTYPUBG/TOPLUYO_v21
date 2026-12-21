@@ -16,8 +16,7 @@ documenter.on("ready",function(){
     Route.api({api:"/!api/user/register/verify",data:{code:code}}).then(e=>{
       if(e.status=="success"){
         //GET TOKEN SAVE
-        Cookie.set("auth_session",e.data)
-        setTimeout(e=>{
+                setTimeout(e=>{
           window.location="/"  
         },1000)
       }else{
@@ -33,7 +32,7 @@ window.addEventListener("message", (event) => {
   if (event.origin !== "https://auth.topluyo.com") return;
   if (event.data.type === "AUTH_TOKEN") {
     const token = event.data.token;
-    Cookie.set("auth_session",token) 
+
     window.location="/"
   }
 });

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"compress/gzip"
+	"crypto/rand"
 	"crypto/sha1"
 	"database/sql"
 	"embed"
@@ -187,7 +188,28 @@ var pageCache = &Cache{}
 
 // var main_template *template.Template
 // var basic_template = template.Must(template.ParseFiles("public/index.html"))
+// setCSRFCookie: JS'in okuyabildigi, sunucunun da dogruladigi cift gonderim belirteci.
+// Deger varsa korunur; sekme basina farkli deger uretmek dogrulamayi bozardi.
+func setCSRFCookie(w http.ResponseWriter, r *http.Request) {
+	if c, err := r.Cookie("csrf_token"); err == nil && len(c.Value) >= 32 {
+		return
+	}
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name:     "csrf_token",
+		Value:    hex.EncodeToString(b),
+		Path:     "/",
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   86400 * 365,
+	})
+}
+
 func MainPage(w http.ResponseWriter, r *http.Request) {
+
+	setCSRFCookie(w, r)
 
 	path := r.URL.Path
 	if path == "/" {

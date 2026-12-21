@@ -1,5 +1,5 @@
 Route.xsignalOnlineWS = function(){
-  let token = Cookie.get("auth_session") || "NONE";
+  let token = "NONE";
 
 
   if(Route.signalWS) Route.signalWS.close()

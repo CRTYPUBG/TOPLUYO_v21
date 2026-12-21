@@ -167,8 +167,7 @@
       Route.api({api:"/!api/user/pass",data:{"code":pass.substring(1)}}).then(response=>{
         if(response.message=='login success'){
           Components.Modal.hide();
-          Cookie.set('auth_session',response.data);
-          Route.api({api:'/!api/user/info',setify:'user'});
+                    Route.api({api:'/!api/user/info',setify:'user'});
           history.pushState({}, 'Engelsiz Meydan');
           Route.connectDirect();
         }

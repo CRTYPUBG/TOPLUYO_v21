@@ -1229,7 +1229,9 @@ func main() {
 			AnswerResponse(w, Error(0, "Invalid JSON"))
 			return
 		}
-		AnswerResponse(w, Route_User_Login(r, request))
+		res := Route_User_Login(r, request)
+		maybeSetAuthSessionCookie(w, r, res)
+		AnswerResponse(w, res)
 	})
 	mux.HandleFunc("/!api/user/logout", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1265,7 +1267,9 @@ func main() {
 			AnswerResponse(w, Error(0, "Invalid JSON"))
 			return
 		}
-		AnswerResponse(w, Route_User_Pass(r, request))
+		res := Route_User_Pass(r, request)
+		maybeSetAuthSessionCookie(w, r, res)
+		AnswerResponse(w, res)
 	})
 	mux.HandleFunc("/!api/user/qr/get", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1274,7 +1278,9 @@ func main() {
 			AnswerResponse(w, Error(0, "Invalid JSON"))
 			return
 		}
-		AnswerResponse(w, Route_User_QR_Get(r, request))
+		res := Route_User_QR_Get(r, request)
+		maybeSetAuthSessionCookie(w, r, res)
+		AnswerResponse(w, res)
 	})
 	mux.HandleFunc("/!api/user/qr/set", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1283,7 +1289,9 @@ func main() {
 			AnswerResponse(w, Error(0, "Invalid JSON"))
 			return
 		}
-		AnswerResponse(w, Route_User_QR_Set(r, request))
+		res := Route_User_QR_Set(r, request)
+		maybeSetAuthSessionCookie(w, r, res)
+		AnswerResponse(w, res)
 	})
 	mux.HandleFunc("/!api/user/register", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1301,7 +1309,9 @@ func main() {
 			AnswerResponse(w, Error(0, "Invalid JSON"))
 			return
 		}
-		AnswerResponse(w, Route_User_Register_Verify(r, request))
+		res := Route_User_Register_Verify(r, request)
+		maybeSetAuthSessionCookie(w, r, res)
+		AnswerResponse(w, res)
 	})
 	mux.HandleFunc("/!api/user/set/privacy", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1374,6 +1384,11 @@ func main() {
 		response := make(map[int]Response)
 		response_start := time.Now()
 		for index, req := range requests {
+
+			if !checkCSRF(r, req.API) {
+				response[index] = Error(nil, "csrf token invalid")
+				continue
+			}
 
 			if 0 == 1 {
 			} else if req.API == "/!api/abuse/market" {
@@ -1618,6 +1633,7 @@ func main() {
 				response[index] = Route_User_List(r, req.Data)
 			} else if req.API == "/!api/user/login" {
 				response[index] = Route_User_Login(r, req.Data)
+				maybeSetAuthSessionCookie(w, r, response[index])
 			} else if req.API == "/!api/user/logout" {
 				response[index] = Route_User_Logout(r, req.Data)
 			} else if req.API == "/!api/user/notification/info" {
@@ -1626,14 +1642,18 @@ func main() {
 				response[index] = Route_User_Notification_Set(r, req.Data)
 			} else if req.API == "/!api/user/pass" {
 				response[index] = Route_User_Pass(r, req.Data)
+				maybeSetAuthSessionCookie(w, r, response[index])
 			} else if req.API == "/!api/user/qr/get" {
 				response[index] = Route_User_QR_Get(r, req.Data)
+				maybeSetAuthSessionCookie(w, r, response[index])
 			} else if req.API == "/!api/user/qr/set" {
 				response[index] = Route_User_QR_Set(r, req.Data)
+				maybeSetAuthSessionCookie(w, r, response[index])
 			} else if req.API == "/!api/user/register" {
 				response[index] = Route_User_Register(r, req.Data)
 			} else if req.API == "/!api/user/register/verify" {
 				response[index] = Route_User_Register_Verify(r, req.Data)
+				maybeSetAuthSessionCookie(w, r, response[index])
 			} else if req.API == "/!api/user/set/privacy" {
 				response[index] = Route_User_Set_Privacy(r, req.Data)
 			} else if req.API == "/!api/user/set/profile" {
@@ -9116,25 +9136,30 @@ func Func_User_ID(r *http.Request) int {
 	}
 
 	var user_id int = 0
-	var token string = ""
 
-	// Get from Authorization header
+	// Token kaynaklari: Authorization Bearer, TopluyoACCESS ve auth_session cookie.
+	// Gecersiz bir Bearer degeri, gecerli cookie'nin onune gecmemeli; bu yuzden
+	// adaylarin hepsi sirayla denenir.
+	var tokens []string
 	authHeader := r.Header.Get("Authorization")
-	if authHeader != "" && strings.HasPrefix(authHeader, "Bearer ") {
-		token = strings.TrimPrefix(authHeader, "Bearer ")
+	if strings.HasPrefix(authHeader, "Bearer ") {
+		if token := strings.TrimSpace(strings.TrimPrefix(authHeader, "Bearer ")); token != "" && token != "NONE" {
+			tokens = append(tokens, token)
+		}
 	}
-
-	// Get from Cookie
-	if token == "" {
-		cookie, err := r.Cookie("TopluyoACCESS")
-		if err == nil {
-			token = cookie.Value
+	for _, cookieName := range []string{"TopluyoACCESS", "auth_session"} {
+		if cookie, err := r.Cookie(cookieName); err == nil && cookie.Value != "" && cookie.Value != "NONE" {
+			tokens = append(tokens, cookie.Value)
 		}
 	}
 
 	// DB lookup
-	if token != "" {
-		_ = db.QueryRow("SELECT `user_id` FROM `session` WHERE `token` = ? AND `expire` > UNIX_TIMESTAMP()", token).Scan(&user_id)
+	for _, token := range tokens {
+		var uid int
+		if err := db.QueryRow("SELECT `user_id` FROM `session` WHERE `token` = ? AND `expire` > UNIX_TIMESTAMP()", token).Scan(&uid); err == nil && uid > 0 {
+			user_id = uid
+			break
+		}
 	}
 
 	if user_id == 0 {
@@ -9152,6 +9177,11 @@ func Func_Client_Key(r *http.Request) string {
 	authHeader := r.Header.Get("Authorization")
 	if authHeader != "" && strings.HasPrefix(authHeader, "Bearer ") {
 		token = strings.TrimPrefix(authHeader, "Bearer ")
+	}
+	if token == "" {
+		if cookie, err := r.Cookie("TopluyoACCESS"); err == nil {
+			token = cookie.Value
+		}
 	}
 	if token == "" {
 		cookie, err := r.Cookie("auth_session")
@@ -9236,15 +9266,16 @@ func List_User_BlockedList(user_id int) []Struct_List_User_BlockedList {
 type Struct_List_User_Devices struct {
 	ID        int    `db:"id" json:"id"`
 	UserID    int    `db:"user_id" json:"user_id"`
-	Token     string `db:"token" json:"token"`
+	Token     string `db:"token" json:"-"`
 	Ip        string `db:"ip" json:"ip"`
 	Info      string `db:"info" json:"info"`
 	CreatedAt int    `db:"created_at" json:"created_at"`
 	Expire    int    `db:"expire" json:"expire"`
 	Name      string `db:"name" json:"name"`
+	Current   bool   `json:"current"`
 }
 
-func List_User_Devices(user_id int) []Struct_List_User_Devices {
+func List_User_Devices(user_id int, current_token string) []Struct_List_User_Devices {
 	var l []Struct_List_User_Devices
 	query := "SELECT id,user_id,token,ip,info,created_at,expire,name FROM `session` WHERE `user_id`=?"
 	rows, err := db.Query(query, user_id)
@@ -9266,6 +9297,7 @@ func List_User_Devices(user_id int) []Struct_List_User_Devices {
 			&s.Name,
 		)
 		if err == nil {
+			s.Current = current_token != "" && s.Token == current_token
 			l = append(l, s)
 		}
 	}
@@ -9772,7 +9804,7 @@ func Route_User_Devices(r *http.Request, param map[string]interface{}) Response 
 	if user_id < 1 {
 		return Error(nil, "user not logined")
 	}
-	list := List_User_Devices(user_id)
+	list := List_User_Devices(user_id, Func_Client_Key(r))
 	//! Bağlı Cihazın Nereden Bağlandığını belirt daha sonrasında
 
 	return Success(list)
@@ -9952,9 +9984,25 @@ func login(r *http.Request, userID int) string {
 // # User/Route_User_Logout
 func Route_User_Logout(r *http.Request, param map[string]interface{}) Response {
 
+	user_id := Func_User_ID(r)
+
+	// Cihaz listesinden çıkış: yalnızca kendi oturumları üzerinde işlem yapılabilir
+	device_id := Int(param, "device_id")
+	if device_id > 0 {
+		Delete("DELETE FROM `session` WHERE `id`=? AND `user_id`=?", device_id, user_id)
+		return Success(1, "logged out of the device")
+	}
+
 	other := String(param, "other")
 	if other != "" {
-		count := Delete("DELETE FROM `session` WHERE `token` != ? AND `user_id`=?", other, Func_User_ID(r))
+		count := Delete("DELETE FROM `session` WHERE `token` != ? AND `user_id`=?", other, user_id)
+		return Success(count, "logged out of other the device")
+	}
+
+	// Cihaz listesinden "diğer cihazları kapat": verilen oturum hariç hepsi
+	other_id := Int(param, "other_id")
+	if other_id > 0 {
+		count := Delete("DELETE FROM `session` WHERE `id` != ? AND `user_id`=?", other_id, user_id)
 		return Success(count, "logged out of other the device")
 	}
 
@@ -9962,13 +10010,13 @@ func Route_User_Logout(r *http.Request, param map[string]interface{}) Response {
 
 	if token == "" {
 		token = Func_Client_Key(r)
-		Delete("DELETE FROM `session` WHERE `token` = ? AND `user_id`=?", token, Func_User_ID(r))
+		Delete("DELETE FROM `session` WHERE `token` = ? AND `user_id`=?", token, user_id)
 		return Success(1, "logged out of the device")
 	} else {
 		if len(token) < 10 {
 			return Error(0, "user not found")
 		}
-		Delete("DELETE FROM `session` WHERE `token` = ?", token)
+		Delete("DELETE FROM `session` WHERE `token` = ? AND `user_id`=?", token, user_id)
 		return Success(1, "logged out of the device")
 	}
 
@@ -11262,6 +11310,69 @@ func ToJson(data interface{}) string {
 	return string(bytes)
 }
 
+// setAuthSessionCookie: oturum belirtecini JS'in okuyamayacagi HttpOnly cereze yazar.
+func setAuthSessionCookie(w http.ResponseWriter, r *http.Request, token string) {
+	if token == "" {
+		return
+	}
+	secure := r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+	http.SetCookie(w, &http.Cookie{
+		Name:     "auth_session",
+		Value:    token,
+		Path:     "/",
+		HttpOnly: true,
+		SameSite: http.SameSiteLaxMode,
+		Secure:   secure,
+		MaxAge:   86400 * 365,
+	})
+}
+
+// maybeSetAuthSessionCookie: yalnizca oturum belirteci donduren yanitlarda cerezi yazar.
+func maybeSetAuthSessionCookie(w http.ResponseWriter, r *http.Request, res Response) {
+	if res.Status != "success" {
+		return
+	}
+	switch data := res.Data.(type) {
+	case string:
+		if len(data) == 64 {
+			setAuthSessionCookie(w, r, data)
+		}
+	case map[string]interface{}:
+		if key, ok := data["client_key"].(string); ok && key != "" {
+			setAuthSessionCookie(w, r, key)
+		}
+	}
+}
+
+// On-oturum uclari: CSRF belirteci henuz yokken cagrilir.
+var csrfExemptAPIs = map[string]bool{
+	"/!api/user/login":           true,
+	"/!api/user/register":        true,
+	"/!api/user/register/verify": true,
+	"/!api/user/pass":            true,
+	"/!api/user/qr/get":          true,
+	"/!api/user/qr/set":          true,
+	"/!api/user/logout":          true,
+}
+
+// checkCSRF: Bearer tabanli istemciler haric, cerezle kimlik dogrulanan
+// degistirici isteklerde cift gonderim belirtecini dogrular.
+func checkCSRF(r *http.Request, api string) bool {
+	if csrfExemptAPIs[api] {
+		return true
+	}
+	if strings.HasPrefix(r.Header.Get("Authorization"), "Bearer ") {
+		return true
+	}
+	cookie, err := r.Cookie("csrf_token")
+	if err != nil || cookie.Value == "" {
+		return false
+	}
+	header := r.Header.Get("X-CSRF-Token")
+	return header != "" && len(header) == len(cookie.Value) &&
+		subtle.ConstantTimeCompare([]byte(header), []byte(cookie.Value)) == 1
+}
+
 func AnswerResponse(w http.ResponseWriter, res Response) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(res)
@@ -12117,6 +12228,11 @@ var UPLOAD_PATH string = func() string {
 func Upload(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "POST" {
 		AnswerResponse(w, Error(0, "file not uploaded"))
+		return
+	}
+
+	if !checkCSRF(r, "/!upload") {
+		AnswerResponse(w, Error(0, "csrf token invalid"))
 		return
 	}
 
