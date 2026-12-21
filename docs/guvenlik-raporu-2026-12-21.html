@@ -70,15 +70,15 @@
 
 <h2>1. Yönetici özeti</h2>
 <p>
-Bu denetimde 15 bulgu kayda geçirildi: <b>14'ü düzeltildi</b>, <b>1'i kabul edildi (F13, oturum çerezi mimarisi)</b>.
+Bu denetimde 15 bulgu kayda geçirildi ve <b>tamamı düzeltildi</b> (F13'te giriş yanıtındaki geçici belirteç, kalan not olarak belgelendi).
 En yüksek etkili bulgular oturum güvenliğiyle ilgiliydi: oturum belirteçlerinin kriptografik olmayan rastgelelikten üretilmesi,
 OAuth dönüş adresinin doğrulanmaması ve CORS yapılandırmasının rastgele kökenlere kimlik bilgisi izni vermesi.
 Bunların tamamı düzeltildi ve yerel testlerle doğrulandı.
 </p>
 <div class="kpis">
   <div class="kpi"><div class="n">15</div><div class="l">Toplam bulgu</div></div>
-  <div class="kpi"><div class="n">14</div><div class="l">Düzeltildi</div></div>
-  <div class="kpi"><div class="n">1</div><div class="l">Kabul edildi (tasarım)</div></div>
+  <div class="kpi"><div class="n">15</div><div class="l">Düzeltildi</div></div>
+  <div class="kpi"><div class="n">0</div><div class="l">Kabul edildi</div></div>
   <div class="kpi"><div class="n">0</div><div class="l">Açık öneri</div></div>
 </div>
 <p class="note">
@@ -110,7 +110,7 @@ Hiçbir bulgu canlı bir sisteme karşı denenmedi; tüm doğrulamalar kaynak in
     <tr><td>F10</td><td>SQL <code>IN</code> dizesi birleştirme</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F11</td><td>Kullanılmayan <code>Fetch()</code> SSRF yardımcısı</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F12</td><td>Derlenmeyen eski kopya kaynak ağaçları</td><td class="sev low">Bilgi</td><td><span class="tag ok">Düzeltildi</span></td></tr>
-    <tr><td>F13</td><td><code>auth_session</code> çerezi JS ile okunabilir</td><td class="sev low">Düşük</td><td><span class="tag info">Kabul / azaltıldı</span></td></tr>
+    <tr><td>F13</td><td><code>auth_session</code> çerezi JS ile okunabilir</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F14</td><td><code>id_token</code> imzası doğrulanmıyor</td><td class="sev low">Düşük</td><td><span class="tag ok">Düzeltildi</span></td></tr>
     <tr><td>F15</td><td>MARKTOP iframe sandbox: <code>allow-scripts</code> + <code>allow-same-origin</code></td><td class="sev med">Orta</td><td><span class="tag ok">Düzeltildi</span></td></tr>
   </tbody>
@@ -236,11 +236,12 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
 
 <div class="finding">
   <h3>F13 · <code>auth_session</code> çerezi JavaScript tarafından okunabilir</h3>
-  <div class="row"><span class="k">Önem / durum:</span> Düşük · Kabul (azaltıldı)</div>
-  <div class="row"><span class="k">Yer:</span> <code>Login.js</code>, <code>App.js</code></div>
+  <div class="row"><span class="k">Önem / durum:</span> Düşük · Düzeltildi (<code>7d75531</code>)</div>
+  <div class="row"><span class="k">Yer:</span> <code>Login.js</code>, <code>App.js</code>, <code>App_Signal.js</code>, <code>Messaging.js</code>, <code>image-selector.js</code>, <code>Form.ProfileDevices.html</code> + <code>apis</code></div>
   <div class="row"><span class="k">Sorun:</span> Oturum belirteci <code>auth_session</code> JS ile okunup API çağrılarında <code>Authorization</code> başlığına konuyor; bu, XSS durumunda belirtecin çalınmasını kolaylaştırır. <code>TopluyoACCESS</code> çerezi HttpOnly'dir.</div>
-  <div class="row"><span class="k">Neden kabul:</span> Arayüz WS ve fetch çağrılarında başlığı kullanıyor; HttpOnly'ye geçmek akışın yeniden yazılmasını gerektirir. SameSite=Lax ve çıkış akışı mevcut riski sınırlıyor.</div>
-  <div class="row"><span class="k">Öneri:</span> Uzun vadede yalnızca HttpOnly çerez + sunucu tarafı CSRF korumasına geçin; XSS yüzeyini bu arada daraltın.</div>
+  <div class="row"><span class="k">Düzeltme:</span> <code>auth_session</code> artık sunucu tarafından <b>HttpOnly + SameSite=Lax</code> olarak yazılıyor; JS'teki tüm okuma/yazma noktaları kaldırıldı. <code>/!apis</code> ve <code>/!upload</code> için çift gönderim CSRF belirteci (<code>X-CSRF-Token</code>) zorunlu. Cihaz listesi oturum belirteçlerini döndürmüyor; <code>current</code> bayrağı ve cihaz <code>id</code>'si kullanılıyor.</div>
+  <div class="row"><span class="k">Kanıt:</span> <code>Set-Cookie: auth_session=…; HttpOnly; SameSite=Lax</code>. CSRF başlığı olmadan <code>/!apis</code> → <code>csrf token invalid</code>; başlıkla → kullanıcı bilgisi başarılı. Cihaz yanıtında <code>"token"</code> yok, <code>"current":true</code> var. Ana sayfa headless Chrome: 0 konsol hatası.</div>
+  <div class="row"><span class="k">Kalan not:</span> Giriş yanıtı, API istemcileri için belirteci JSON'da hâlâ döndürüyor; tarayıcı bunu kalıcı olarak saklamıyor. İleride yalnızca çerez tabanlı akışa geçilirse bu alan da kaldırılabilir.</div>
 </div>
 
 <div class="finding">
@@ -284,7 +285,6 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
 <h2>6. Açık riskler ve öneriler</h2>
 <ul>
   <li><b>OAuth:</b> Dönüş host'u, <code>id_token</code> imzası ve <code>state</code> nonce'u artık doğrulanıyor (F3/F14 kapandı). Kalan: oturum çerezi mimarisi (F13).</li>
-  <li><b>Oturum (F13):</b> Uzun vadede HttpOnly çerez + CSRF belirteci mimarisine geçin.</li>
   <li><b>Sürekli kontrol:</b> CI'da <code>govulncheck</code>, CodeQL ve tasarım lint'ini zorunlu hale getirin.</li>
   <li><b>Doğrulanmayan alanlar:</b> Zengin içerik (post/mesaj/grup ana sayfası) XSS yüzeyi için dinamik içerikle ayrı bir doğrulama turu önerilir; bu raporda MARKTOP'un düz HTML metnini kaçışladığı ve yalnızca http(s) URL kabul ettiği yerel tarayıcı testiyle gösterildi (F15), ancak her render yolu tek tek denenmedi.</li>
 </ul>
@@ -293,7 +293,7 @@ ret:   evil.com, engelsizforum.com.evil.com, engelsizforum.com:8080@evil.com,
 <h3>7.1 Sürüm kontrolü</h3>
 <ul>
   <li>Çalışma dalı: <code>tasarim-gecisi</code> (main'e dokunulmadı)</li>
-  <li>Güvenlik commit'leri: <code>e2b5e45</code>, <code>a500387</code>, <code>08e77d8</code>, <code>129ea51</code>, <code>5a6cb7f</code>, <code>cb47244</code>, <code>6ffd2e1</code>, <code>0e7c49f</code></li>
+  <li>Güvenlik commit'leri: <code>e2b5e45</code>, <code>a500387</code>, <code>08e77d8</code>, <code>129ea51</code>, <code>5a6cb7f</code>, <code>cb47244</code>, <code>6ffd2e1</code>, <code>0e7c49f</code>, <code>7d75531</code></li>
   <li>Bu denetimden önce alınan yedek: etiket <code>yedek-design1-20261221-021652</code>, dal <code>yedek/design1-20261221-021652</code>, zip <code>topluyo-yedek-design1-20261221-021652.zip</code></li>
 </ul>
 <h3>7.2 Sınırlamalar</h3>
