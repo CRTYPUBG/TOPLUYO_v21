@@ -57,16 +57,23 @@ func corsMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 
 		origin := r.Header.Get("Origin")
+		originAllowed := false
 		if origin != "" {
-			// "*" yerine gelen Origin'i dönmek daha güvenlidir
+			// Yalnızca aynı köken (aynı host) için kimlik bilgili CORS'a izin ver.
+			if parsed, err := url.Parse(origin); err == nil && parsed.Host != "" &&
+				strings.EqualFold(parsed.Host, r.Host) {
+				originAllowed = true
+			}
+		}
+		if originAllowed {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
+			w.Header().Set("Access-Control-Allow-Credentials", "true")
 		}
 
 		w.Header().Set("Vary", "Origin")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
 		w.Header().Set("Access-Control-Expose-Headers", "Content-Length, Content-Type")
-		w.Header().Set("Access-Control-Allow-Credentials", "true")
 		w.Header().Set("Access-Control-Max-Age", "86400")
 
 		// Preflight isteği burada bitir
@@ -10670,7 +10677,7 @@ func random_hex(digit int) string {
 	}
 
 	bytes := make([]byte, digit/2)
-	_, err := rand.Read(bytes)
+	_, err := crand.Read(bytes)
 	if err != nil {
 		panic(err)
 	}
@@ -10687,10 +10694,12 @@ func hash_user_pass(text string) string {
 }
 
 func generate_session_hash(userID int) string {
-	// similar to PHP uniqid with randomness
-	seed := fmt.Sprintf("sess_%d_%d_%d", userID, time.Now().UnixNano(), rand.Int())
-	hash := sha256.Sum256([]byte(seed))
-	return hex.EncodeToString(hash[:])
+	// Oturum belirteci kriptografik rastgele olmalı (math/rand yeterli değil).
+	bytes := make([]byte, 32)
+	if _, err := crand.Read(bytes); err != nil {
+		panic(err)
+	}
+	return hex.EncodeToString(bytes)
 }
 
 // # _Utils/Fixs

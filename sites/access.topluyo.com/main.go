@@ -80,8 +80,6 @@ func isHTTPS(r *http.Request) bool {
 }
 
 func originAllowed(origin, requestHost string) bool {
-	return true
-
 	parsed, err := url.Parse(origin)
 	if err != nil || parsed.Host == "" || parsed.User != nil || parsed.Path != "" || parsed.RawQuery != "" || parsed.Fragment != "" {
 		return false

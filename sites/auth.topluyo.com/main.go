@@ -98,11 +98,47 @@ func redirectURI(host string) string {
 	return scheme + "://" + host + "/!auth/!login/google/callback"
 }
 
-func googleLogin(w http.ResponseWriter, r *http.Request) {
-	goHost := r.URL.Query().Get("go")
-	if goHost == "" {
-		goHost = r.Host
+// safeReturnHost, OAuth sonrası yönlendirme hedefini doğrular.
+// Yalnızca kendi alan adlarımız ve yerel geliştirme host'ları kabul edilir;
+// aksi halde istek host'una dönülür. Böylece state parametresi üzerinden
+// oturum belirteci başka bir alan adına sızdırılamaz.
+func safeReturnHost(host, requestHost string) string {
+	host = strings.TrimSpace(host)
+	if host == "" {
+		return requestHost
 	}
+	for _, ch := range host {
+		ok := ch == '.' || ch == '-' || ch == ':' || ch == '[' || ch == ']' ||
+			(ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z')
+		if !ok {
+			return requestHost
+		}
+	}
+	hostname := host
+	if strings.HasPrefix(hostname, "[") {
+		if i := strings.Index(hostname, "]"); i > 0 {
+			hostname = hostname[1:i]
+		}
+	} else if i := strings.LastIndex(hostname, ":"); i > -1 {
+		hostname = hostname[:i]
+	}
+	hostname = strings.ToLower(strings.TrimSuffix(hostname, "."))
+	if hostname == "" {
+		return requestHost
+	}
+	if hostname == "127.0.0.1" || hostname == "localhost" || hostname == "::1" {
+		return host
+	}
+	for _, allowed := range []string{"engelsizforum.com", "engelsizmeydan.com", "topluyo.com"} {
+		if hostname == allowed || strings.HasSuffix(hostname, "."+allowed) {
+			return host
+		}
+	}
+	return requestHost
+}
+
+func googleLogin(w http.ResponseWriter, r *http.Request) {
+	goHost := safeReturnHost(r.URL.Query().Get("go"), r.Host)
 	q := url.Values{
 		"client_id":     {env("GOOGLE_CLIENT_ID", "")},
 		"redirect_uri":  {redirectURI(goHost)},
@@ -116,7 +152,7 @@ func googleLogin(w http.ResponseWriter, r *http.Request) {
 
 func googleCallback(w http.ResponseWriter, r *http.Request) {
 	code := r.URL.Query().Get("code")
-	goHost := r.URL.Query().Get("state")
+	goHost := safeReturnHost(r.URL.Query().Get("state"), r.Host)
 	if code == "" {
 		fail(w, "code yok")
 		return
@@ -217,10 +253,7 @@ func callbackURL(host, provider string) string {
 }
 
 func kickLogin(w http.ResponseWriter, r *http.Request) {
-	goHost := r.URL.Query().Get("go")
-	if goHost == "" {
-		goHost = r.Host
-	}
+	goHost := safeReturnHost(r.URL.Query().Get("go"), r.Host)
 	verifier := randHex(32)
 	sum := sha256.Sum256([]byte(verifier))
 	challenge := base64.RawURLEncoding.EncodeToString(sum[:])
@@ -242,7 +275,7 @@ func kickLogin(w http.ResponseWriter, r *http.Request) {
 
 func kickCallback(w http.ResponseWriter, r *http.Request) {
 	code := r.URL.Query().Get("code")
-	goHost := r.URL.Query().Get("state")
+	goHost := safeReturnHost(r.URL.Query().Get("state"), r.Host)
 	verifier := ""
 	if c, err := r.Cookie("kick_verifier"); err == nil {
 		verifier = c.Value
