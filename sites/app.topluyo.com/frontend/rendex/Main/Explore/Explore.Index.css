@@ -98,3 +98,7 @@
   border-radius: 100%;
 }
 */
+body .em-kod-satiri{ display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px; }
+body .em-kod-satiri .em-field{ margin:0; flex:1 1 220px; }
+body .em-kod-satiri .em-field input{ height:40px; box-sizing:border-box; }
+body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:flex-end; }

@@ -1636,7 +1636,7 @@ _ += `    <div>\n`;
 _ += `      <h1 id="kesfet-baslik" class="em-panel__title">Keşfet</h1>\n`;
 _ += `      <p class="em-panel__sub">Toplantı kodu ile sesli odaya başlayın veya popüler topluluklara göz atın.</p>\n`;
 _ += `    </div>\n`;
-_ += `    <div flex-x center gap wrap>\n`;
+_ += `    <div class="em-kod-satiri" flex-x center gap wrap>\n`;
 _ += `      <label class="em-field">\n`;
 _ += `        <span>Toplantı Kodu</span>\n`;
 _ += `        <input connect-with-meet-code-input aria-label="Toplantı kodu" type="text" placeholder="Örn: MEYDAN-2026" random-input-value="">\n`;
