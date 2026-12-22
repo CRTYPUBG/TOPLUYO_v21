@@ -13,7 +13,7 @@ func write(values ...interface{}) {
 func init() {
 	Rendex = map[string]func(interface{}) string{}
 
-;// /web/sites/app.topluyo.com/frontend/rendex/!INDEX/index.go.html
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!INDEX/index.go.html
 Rendex["index"] = func(DATA interface{}) string{
 var CODE strings.Builder
 
@@ -137,10 +137,15 @@ CODE.WriteString("class=\"allow-animation theme-dark disable-error opening\"\n")
 CODE.WriteString("onload='\n")
 CODE.WriteString("document.body.classList.remove(\"theme-dark\");\n")
 CODE.WriteString("document.body.classList.remove(\"theme-light\");\n")
-CODE.WriteString("document.documentElement.classList.add(localStorage._theme==\"theme-light\"?\"theme-light\":\"theme-dark\");\n")
+CODE.WriteString("let _theme = localStorage._theme || \"theme-dark\";\n")
+CODE.WriteString("document.body.classList.remove(\"theme-contrast\");\n")
+CODE.WriteString("if (_theme == \"theme-contrast\") document.body.classList.add(\"theme-contrast\");\n")
+CODE.WriteString("document.documentElement.classList.add(_theme==\"theme-light\"?\"theme-light\":\"theme-dark\");\n")
+CODE.WriteString("document.documentElement.setAttribute(\"data-theme\", _theme==\"theme-light\" ? \"light\" : (_theme==\"theme-contrast\" ? \"contrast\" : \"dark\"));\n")
 CODE.WriteString("setTimeout(()=>document.body.classList.remove(\"opening\"),5000);\n")
 CODE.WriteString("'\n")
 CODE.WriteString(">\n")
+
 CODE.WriteString("<a class=\"skip-link\" href=\"#main\">Ana içeriğe geç</a>\n")
 
 
@@ -159,7 +164,7 @@ CODE.WriteString("<div down flex-cx gap style=\"background:transparent;color:inh
 CODE.WriteString("<div favicon style=\"font-size:2.5em;\">\n")
 CODE.WriteString("<img $src=\"#header.image\" alt=\"Engelsiz Meydan logo\" src=\"/_logo.svg\">\n")
 CODE.WriteString("</div>\n")
-CODE.WriteString("<h1 style=\"margin:0;font-size:1em;\" hide-on-mobile $html=\"#header.name\">Engelsiz Meydan</h1>\n")
+CODE.WriteString("<div style=\"margin:0;font-size:1em;\" hide-on-mobile $html=\"#header.name\">Engelsiz Meydan</div>\n")
 CODE.WriteString("</div>\n")
 
 
@@ -269,6 +274,7 @@ CODE.WriteString("font-weight:700; text-decoration:none;\n")
 CODE.WriteString("transition:top .15s;\n")
 CODE.WriteString("}\n")
 CODE.WriteString(".skip-link:focus{ top:8px; }\n")
+
 CODE.WriteString("/* ---- Stitch kabuk olculeri (masaustu) ---- */\n")
 CODE.WriteString("@media (min-width: 991px){\n")
 CODE.WriteString("body > header{ height: 56px; padding: 0 16px; gap: 8px; }\n")
@@ -279,10 +285,15 @@ CODE.WriteString(".main .groups .group{ width: 44px; height: 44px; min-width: 44
 CODE.WriteString(".main .left-menu, .main .right-menu{ width: 240px; min-width: 240px; }\n")
 CODE.WriteString("footer{ height: 56px; }\n")
 CODE.WriteString("}\n")
+
 CODE.WriteString("/* ---- DM (ana mesaj) giris butonu ---- */\n")
 CODE.WriteString(".main .groups .rail-message{ cursor:pointer; }\n")
 CODE.WriteString(".main .groups .rail-message:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }\n")
-CODE.WriteString("body:has([message-home]) .main .groups .rail-message{ box-shadow: inset 0 0 0 2px var(--primary); background: color-mix(in srgb, var(--primary) 16%, var(--surface-2)); }\n")
+CODE.WriteString("body:has([message-home]) .main .groups .rail-message{\n")
+CODE.WriteString("box-shadow: inset 0 0 0 2px var(--primary);\n")
+CODE.WriteString("background: color-mix(in srgb, var(--primary) 16%, var(--surface-2));\n")
+CODE.WriteString("}\n")
+CODE.WriteString("/* DM acikken uye paneli dugmesi alt dock'ta (sag alttaki ikonlarin solunda) */\n")
 CODE.WriteString("#footer-button-members{ display:none; }\n")
 CODE.WriteString("body:has([message-home]) #footer-button-members{ display:inline-flex; }\n")
 CODE.WriteString("body:has([message-home]) #button-members{ display:none !important; }\n")
@@ -478,6 +489,7 @@ CODE.WriteString("<space class=\"widgets\" flex-x center style=\"height:100%\"><
 CODE.WriteString("<div icon-button id=\"footer-button-members\" aria-label=\"Üyeler\" onclick=\"setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }\">\n")
 CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-users\"/></svg>\n")
 CODE.WriteString("</div>\n")
+
 CODE.WriteString("<div icon-button button-language-selector aria-label=\"Dil\">\n")
 CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-globe\"/></svg>\n")
 CODE.WriteString("</div>\n")
