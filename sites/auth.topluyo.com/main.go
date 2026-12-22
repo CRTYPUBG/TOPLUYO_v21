@@ -75,7 +75,7 @@ func randHex(n int) string {
 func main() {
 	loadEnv()
 	var err error
-	db, err = sql.Open("mysql", env("MYSQL_DSN", "master:master@tcp(127.0.0.1:3306)/db?parseTime=true"))
+	db, err = sql.Open("mysql", env("MYSQL_DSN", "master:master@tcp(127.0.0.1:3306)/db_crty?parseTime=true"))
 	if err != nil {
 		log.Fatal(err)
 	}

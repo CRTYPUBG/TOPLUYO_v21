@@ -1,131 +1,111 @@
-// Engelsiz Meydan yerel router (:8080 -> servisler)
-// Onceden D:\tmp\opencode\router.js olarak yasiyordu; proje kopyasiyla
-// birlikte calismasi icin kok dizine tasindi. Bagimlilik: yalnizca Node stdlib.
-// Kullanim: node router.js [port]   (varsayilan 8080)
-'use strict';
+// Topluyo yerel router: 8080 -> servisler
+// Kullanim: node D:\tmp\opencode\router.js
 const http = require('http');
+const net = require('net');
 const fs = require('fs');
 const path = require('path');
-const net = require('net');
 
-const PORT = parseInt(process.argv[2] || process.env.ROUTER_PORT || '8080', 10);
-const ROOT = __dirname;
-
-// Uzun prefix once eslesir.
-const ROUTES = [
-  ['/servers/search', 3070], // Rust (axum) — apis 30301'de devam eder, çakışma yok
-  ['/!upload', 30301],
-  ['/!online', 3021],
-  ['/!access', 3031],
-  ['/!direct', 3041],
-  ['/!cable', 3051],
-  ['/!auth', 3061],
-  ['/!apis', 30301],
-  ['/!api', 30301],
+const APP_PORT = 3101;
+const SITES = 'D:\\topluyo-new\\sites';
+const CDN_DIRS = [
+  'D:\\webdn\\cdn.topluyo.com',
+  'D:\\web\\sites\\cdn.topluyo.com',
+  path.join(SITES, 'cdn.topluyo.com'),
+  'D:\\tmp\\opencode\\cdn',
 ];
 
-// Statik alt alanlar (varsa): /!cdn ve /!pro altindaki dosyalar
-const STATIC = [
-  ['/!cdn', path.join(ROOT, '.storage', 'cdn.topluyo.com')],
-  ['/!pro', path.join(ROOT, 'sites', 'pro.topluyo.com')],
+// önek -> hedef port (uzun önek önce denenir)
+const PROXY = [
+  { prefix: '/!auth', port: 3161 },
+  { prefix: '/!apis', port: 31301 },
+  { prefix: '/!api', port: 31301 },
+  { prefix: '/!upload', port: 31301 },
+  { prefix: '/!access', port: 3131 },
+  { prefix: '/!onlines', port: 3121 },
+  { prefix: '/!online', port: 3121 },
+  { prefix: '/!direct', port: 3141 },
+  { prefix: '/!cable', port: 3151 },
 ];
 
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.gif': 'image/gif',
-  '.svg': 'image/svg+xml',
-  '.webp': 'image/webp',
-  '.ico': 'image/x-icon',
-  '.woff': 'font/woff',
-  '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf',
-  '.mp4': 'video/mp4',
-  '.mp3': 'audio/mpeg',
-  '.txt': 'text/plain; charset=utf-8',
-};
-
-function targetPort(urlPath) {
-  for (const [prefix, port] of ROUTES) {
-    if (urlPath === prefix || urlPath.startsWith(prefix + '/') || urlPath.startsWith(prefix + '?')) {
-      return port;
+function matchPort(url) {
+  for (const r of PROXY) {
+    if (url === r.prefix || url.startsWith(r.prefix + '/') || url.startsWith(r.prefix + '?')) {
+      return r.port;
     }
   }
-  return 3001; // "/" -> uygulama
+  return APP_PORT;
 }
 
-function serveStatic(req, res, prefix, baseDir) {
-  let rel;
-  try {
-    rel = decodeURIComponent(new URL(req.url, 'http://localhost').pathname.slice(prefix.length));
-  } catch (_) {
-    res.writeHead(400); res.end('bad request'); return true;
-  }
-  if (rel === '' || rel === '/') rel = '/index.html';
-  const filePath = path.join(baseDir, path.normalize('/' + rel));
-  if (filePath !== baseDir && !filePath.startsWith(baseDir + path.sep)) {
-    res.writeHead(404); res.end('not found'); return true;
-  }
-  fs.readFile(filePath, (err, data) => {
-    if (err) { res.writeHead(404); res.end('not found'); return; }
-    res.writeHead(200, { 'content-type': MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream' });
-    res.end(data);
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
+  '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4',
+  '.pdf': 'application/pdf', '.php': 'text/html; charset=utf-8',
+};
+
+function serveStatic(res, file) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404); res.end('not found'); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
   });
-  return true;
+}
+
+function safeJoin(root, sub) {
+  const p = path.normalize(path.join(root, sub));
+  return p.startsWith(root) ? p : null;
 }
 
 const server = http.createServer((req, res) => {
-  const urlPath = req.url.split('?')[0];
-  for (const [prefix, dir] of STATIC) {
-    if (urlPath === prefix || urlPath.startsWith(prefix + '/')) {
-      serveStatic(req, res, prefix, dir);
-      return;
+  const url = req.url || '/';
+
+  if (url.startsWith('/!cdn')) {
+    const sub = decodeURIComponent(url.split('?')[0].slice(5)).replace(/^\/+/, '');
+    let dirs = CDN_DIRS;
+    let rest = sub;
+    if (sub.startsWith('cdn.topluyo.com/')) { dirs = [CDN_DIRS[0]]; rest = sub.slice(16); }
+    for (const d of dirs) {
+      const f = safeJoin(d, rest);
+      if (f && fs.existsSync(f)) return serveStatic(res, f);
     }
+    res.writeHead(404); res.end('not found'); return;
   }
-  const port = targetPort(urlPath);
-  const headers = Object.assign({}, req.headers);
-  const remote = req.socket.remoteAddress || '';
-  headers['x-forwarded-for'] = headers['x-forwarded-for'] ? headers['x-forwarded-for'] + ', ' + remote : remote;
-  headers['x-forwarded-proto'] = 'http';
-  const proxy = http.request(
-    { host: '127.0.0.1', port, path: req.url, method: req.method, headers },
-    (up) => {
-      res.writeHead(up.statusCode || 502, up.headers);
-      up.pipe(res);
-    }
+
+  if (url.startsWith('/!pro/')) {
+    const sub = decodeURIComponent(url.split('?')[0].slice(5)).replace(/^\/+/, '');
+    let f = safeJoin(SITES + '\\pro.topluyo.com', sub);
+    if (f && fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+    if (f && fs.existsSync(f)) return serveStatic(res, f);
+    res.writeHead(404); res.end('not found'); return;
+  }
+
+  const port = matchPort(url);
+  const proxyReq = http.request(
+    { host: '127.0.0.1', port, method: req.method, path: url, headers: req.headers },
+    (proxyRes) => { res.writeHead(proxyRes.statusCode, proxyRes.headers); proxyRes.pipe(res); }
   );
-  proxy.on('error', () => {
-    if (!res.headersSent) res.writeHead(502, { 'content-type': 'text/plain; charset=utf-8' });
-    res.end('502 - servis kapalI (port ' + port + ')');
-  });
-  req.pipe(proxy);
+  proxyReq.on('error', () => { res.writeHead(502); res.end('bad gateway'); });
+  req.pipe(proxyReq);
 });
 
-// WebSocket upgrade'lerini ilgili servise ham TCP ile aktar.
+// WebSocket / upgrade yönlendirmesi
 server.on('upgrade', (req, socket, head) => {
-  const urlPath = req.url.split('?')[0];
-  const port = targetPort(urlPath);
-  const upstream = net.connect(port, '127.0.0.1', () => {
-    const lines = [`${req.method} ${req.url} HTTP/${req.httpVersion}`];
+  const port = matchPort(req.url || '/');
+  const up = net.connect(port, '127.0.0.1', () => {
+    let raw = `${req.method} ${req.url} HTTP/1.1\r\n`;
     for (let i = 0; i < req.rawHeaders.length; i += 2) {
-      lines.push(`${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}`);
+      raw += `${req.rawHeaders[i]}: ${req.rawHeaders[i + 1]}\r\n`;
     }
-    upstream.write(lines.join('\r\n') + '\r\n\r\n');
-    if (head && head.length) upstream.write(head);
-    upstream.pipe(socket);
-    socket.pipe(upstream);
+    raw += '\r\n';
+    up.write(raw);
+    if (head && head.length) up.write(head);
+    up.pipe(socket); socket.pipe(up);
   });
-  upstream.on('error', () => socket.destroy());
-  socket.on('error', () => upstream.destroy());
+  up.on('error', () => socket.destroy());
+  socket.on('error', () => up.destroy());
 });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Engelsiz Meydan router http://0.0.0.0:${PORT} uzerinde dinleniyor`);
-  for (const [prefix, port] of ROUTES) console.log(`  ${prefix}  -> 127.0.0.1:${port}`);
-  console.log('  /        -> 127.0.0.1:3001 (uygulama)');
-});
+server.listen(8090, () => console.log('router 8080 hazir'));

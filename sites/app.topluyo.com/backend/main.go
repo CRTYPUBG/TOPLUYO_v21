@@ -116,7 +116,7 @@ func main() {
 
 	table("STARTING:" + PORT)
 	write("RELASE:", RELASE)
-	db, _ = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db")
+	db, _ = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db_crty")
 
 	viewsData, err := publicFiles.ReadFile("public/_views.js")
 	if err != nil {

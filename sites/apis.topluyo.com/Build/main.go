@@ -91,10 +91,10 @@ func corsMiddleware(next http.Handler) http.Handler {
 func main() {
 	var err error
 
-	//db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db")
+	//db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db_crty")
 	db, err = sql.Open(
 		"mysql",
-		"master:master@tcp(127.0.0.1:3306)/db?parseTime=true",
+		"master:master@tcp(127.0.0.1:3306)/db_crty?parseTime=true",
 	)
 
 	db.SetMaxOpenConns(50)
@@ -103,7 +103,7 @@ func main() {
 
 	dblog, _ = sql.Open(
 		"mysql",
-		"master:master@tcp(127.0.0.1:3306)/log?parseTime=true",
+		"master:master@tcp(127.0.0.1:3306)/log_crty?parseTime=true",
 	)
 	dblog.SetMaxOpenConns(50)
 	dblog.SetMaxIdleConns(50)
@@ -111,7 +111,7 @@ func main() {
 
 	dbPark, _ = sql.Open(
 		"mysql",
-		"master:master@tcp(127.0.0.1:3306)/park?parseTime=true",
+		"master:master@tcp(127.0.0.1:3306)/park_crty?parseTime=true",
 	)
 	dbPark.SetMaxOpenConns(50)
 	dbPark.SetMaxIdleConns(50)
