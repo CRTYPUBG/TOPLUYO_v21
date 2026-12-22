@@ -2,8 +2,9 @@ documenter.on("ready",function(){
 
   // ref yoksa "null" string'i yazma; varsa yaz, yoksa temizle (number input "null" hatasini onler).
   var ref = (new URLSearchParams(location.search)).get("ref")
-  if (ref) localStorage.setItem("ref", ref)
+  if (ref && ref !== "null") localStorage.setItem("ref", ref)
   else localStorage.removeItem("ref")
+  if (localStorage.getItem("ref") === "null") localStorage.removeItem("ref")
 
 
   if( (new URLSearchParams(location.search)).get("auth")=="token" ){

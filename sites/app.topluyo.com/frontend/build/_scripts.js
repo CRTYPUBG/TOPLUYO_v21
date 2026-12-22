@@ -1784,7 +1784,10 @@ function InitNotification() {
 ;// /web/sites/app.topluyo.com/frontend/rendex/Login.js
 documenter.on("ready",function(){
 
-  localStorage.setItem("ref",(new URLSearchParams(location.search)).get("ref"))
+  var ref = (new URLSearchParams(location.search)).get("ref")
+  if (ref && ref !== "null") localStorage.setItem("ref", ref)
+  else localStorage.removeItem("ref")
+  if (localStorage.getItem("ref") === "null") localStorage.removeItem("ref")
 
 
   if( (new URLSearchParams(location.search)).get("auth")=="token" ){

@@ -1574,7 +1574,7 @@ _ += `            documenter.alert.status(response);\n`;
 _ += `          }\n`;
 _ += `        "\n`;
 _ += `      >\n`;
-_ += `        <input type="number" name="ref" aria-label="Davet referansı" value="${ localStorage.getItem('ref') || '' }" style="display:none">\n`;
+_ += `        <input type="number" name="ref" aria-label="Davet referansı" value="${ parseInt(localStorage.getItem('ref')) || '' }" style="display:none">\n`;
 
 _ += `        <div class="la-field" login-register-only style="display:none">\n`;
 _ += `          <label for="la-name">Görünen Ad <b>*</b></label>\n`;
@@ -5601,7 +5601,7 @@ _ += `      document.querySelectorAll('[login-register-only]').forEach(function(
 _ += `    ">Kayıt</div>\n`;
 _ += `  </div>\n`;
 
-_ += `  <input type="number" name="ref" aria-label="Davet referansı" value="${ localStorage.getItem('ref') || '' }" style="display:none">\n`;
+_ += `  <input type="number" name="ref" aria-label="Davet referansı" value="${ parseInt(localStorage.getItem('ref')) || '' }" style="display:none">\n`;
 
 _ += `  <div class="auth-field" login-register-only style="display:none;">\n`;
 _ += `    <label>Görünen Ad</label>\n`;

@@ -110,7 +110,7 @@
     ">Kayıt</div>
   </div>
 
-  <input type="number" name="ref" aria-label="Davet referansı" value="{{ localStorage.getItem('ref') || '' }}" style="display:none">
+  <input type="number" name="ref" aria-label="Davet referansı" value="{{ parseInt(localStorage.getItem('ref')) || '' }}" style="display:none">
 
   <div class="auth-field" login-register-only style="display:none;">
     <label>Görünen Ad</label>

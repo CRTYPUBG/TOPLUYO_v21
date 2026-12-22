@@ -420,7 +420,7 @@
           }
         "
       >
-        <input type="number" name="ref" aria-label="Davet referansı" value="{{ localStorage.getItem('ref') || '' }}" style="display:none">
+        <input type="number" name="ref" aria-label="Davet referansı" value="{{ parseInt(localStorage.getItem('ref')) || '' }}" style="display:none">
 
         <div class="la-field" login-register-only style="display:none">
           <label for="la-name">Görünen Ad <b>*</b></label>
