@@ -789,7 +789,7 @@ _ += `      (on)="#user.background -> this.style.backgroundImage = value ? 'url(
 _ += `    ></div>\n`;
 _ += `    <div flex-x center gap user-page-user-row>\n`;
 _ += `      <div favicon style="font-size:4.5em;">\n`;
-_ += `        <img\n`;
+_ += `        <img user-page-avatar\n`;
 _ += `          (on)="#user.image -> this.src = Components.DefaultAvatar($Base.get('#user.nick'), value);"\n`;
 _ += `          onerror="this.onerror=null;this.src=Components.DefaultAvatar($Base.get('#user.nick'),'')"\n`;
 _ += `        >\n`;
@@ -1574,7 +1574,7 @@ _ += `            documenter.alert.status(response);\n`;
 _ += `          }\n`;
 _ += `        "\n`;
 _ += `      >\n`;
-_ += `        <input type="number" name="ref" aria-label="Davet referansı" value="${ localStorage.getItem('ref') || '' }" style="display:none">\n`;
+_ += `        <input type="number" name="ref" aria-label="Davet referansı" value="${ parseInt(localStorage.getItem('ref')) || '' }" style="display:none">\n`;
 
 _ += `        <div class="la-field" login-register-only style="display:none">\n`;
 _ += `          <label for="la-name">Görünen Ad <b>*</b></label>\n`;
@@ -1636,7 +1636,7 @@ _ += `    <div>\n`;
 _ += `      <h1 id="kesfet-baslik" class="em-panel__title">Keşfet</h1>\n`;
 _ += `      <p class="em-panel__sub">Toplantı kodu ile sesli odaya başlayın veya popüler topluluklara göz atın.</p>\n`;
 _ += `    </div>\n`;
-_ += `    <div flex-x center gap wrap>\n`;
+_ += `    <div class="em-kod-satiri" flex-x center gap wrap>\n`;
 _ += `      <label class="em-field">\n`;
 _ += `        <span>Toplantı Kodu</span>\n`;
 _ += `        <input connect-with-meet-code-input aria-label="Toplantı kodu" type="text" placeholder="Örn: MEYDAN-2026" random-input-value="">\n`;
@@ -2447,7 +2447,7 @@ _ += `  on-call="#member.background -> this.style.setProperty('--slide-backgroun
 _ += `>\n`;
 _ += `  <div flex-x center gap>\n`;
 _ += `    <div flex-cx favicon role="button" tabindex="0" aria-label="Kapat" style="font-size:4.5em;min-width:1em;" onclick="Components.Book.hide()">\n`;
-_ += `      <img\n`;
+_ += `      <img member-card-avatar\n`;
 _ += `        $on="member.image"\n`;
 _ += `        $call="this.src = Components.CdnUrl($Base.get('#member.image') || '') || Components.DefaultAvatar($Base.get('#member.nick'), '')"\n`;
 _ += `        onerror="this.src = Components.DefaultAvatar('', '')"\n`;
@@ -5601,7 +5601,7 @@ _ += `      document.querySelectorAll('[login-register-only]').forEach(function(
 _ += `    ">Kayıt</div>\n`;
 _ += `  </div>\n`;
 
-_ += `  <input type="number" name="ref" aria-label="Davet referansı" value="${ localStorage.getItem('ref') || '' }" style="display:none">\n`;
+_ += `  <input type="number" name="ref" aria-label="Davet referansı" value="${ parseInt(localStorage.getItem('ref')) || '' }" style="display:none">\n`;
 
 _ += `  <div class="auth-field" login-register-only style="display:none;">\n`;
 _ += `    <label>Görünen Ad</label>\n`;
