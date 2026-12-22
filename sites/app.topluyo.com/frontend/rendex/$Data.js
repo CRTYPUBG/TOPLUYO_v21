@@ -101,7 +101,7 @@ $Base.define = function(data){
     
     let keys = data.split(".").filter(e=>e.trim()!="");
     // Prototype kirletmeyi engelle
-    for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
+    for(let i=0; i<keys.length; i++){ if(keys[i]==="__proto__" || keys[i]==="constructor" || keys[i]==="prototype") return }
     data = keys.join(".")
     let _v = $Data
     for(let i =0 ; i<keys.length-1; i++){
@@ -159,8 +159,7 @@ $Base.match = function (code, pattern = "groups._.$crew._") {
   const paramNames = [];
 
   let regexStr = pattern
-    .replace(/\./g, "\\.")                // dot escape
-    .replace(/\$/g, "\\$")                // $ escape
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&") // tum regex metakarakterlerini kacir (* haric)
     .replace(/\*/g, "(.*)")               // * -> greedy capture
     .replace(/:([a-zA-Z0-9_]+)/g, (_, name) => {
       paramNames.push(name);
@@ -192,7 +191,7 @@ $Base.set = function(data,value,skip=false){
   let is_temp = data[0]=="#" || data[0]=="="
   let keys = data.split(".").filter(e=>e.trim()!="");
   // Prototype kirletmeyi engelle
-  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
+  for(let i=0; i<keys.length; i++){ if(keys[i]==="__proto__" || keys[i]==="constructor" || keys[i]==="prototype") return }
   data = keys.join(".")
 
   let oldValue = $Base.get(data)
@@ -310,7 +309,7 @@ $Base.set = function(data,value,skip=false){
 $Base.remove = function(data,skip=false){
   let keys = data.split(".").filter(e=>e.trim()!="");
   // Prototype kirletmeyi engelle
-  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
+  for(let i=0; i<keys.length; i++){ if(keys[i]==="__proto__" || keys[i]==="constructor" || keys[i]==="prototype") return }
   data = keys.join(".")
 
   let oldValue = $Base.get(data)

@@ -149,12 +149,14 @@ func (c *Challenger) handleSolution(w http.ResponseWriter, req *http.Request, ip
 	http.SetCookie(w, cookie)
 
 	target := q.Get("phx_to")
-	if target == "" || !strings.HasPrefix(target, "/") || strings.HasPrefix(target, "//") || strings.Contains(target, "\\") {
+	// Yalnizca ayni kokene ait goreli yol: sema, host veya // ile baslayan yol kabul edilmez.
+	parsedTarget, err := url.Parse(target)
+	if err != nil || parsedTarget.IsAbs() || parsedTarget.Host != "" ||
+		!strings.HasPrefix(parsedTarget.Path, "/") || strings.HasPrefix(parsedTarget.Path, "//") ||
+		strings.Contains(parsedTarget.Path, "\\") {
 		target = "/"
-	}
-	// Yalnizca ayni kokene ait goreli yol: sema veya host kabul etme.
-	if parsedTarget, err := url.Parse(target); err != nil || parsedTarget.IsAbs() || parsedTarget.Host != "" {
-		target = "/"
+	} else {
+		target = parsedTarget.RequestURI()
 	}
 	http.Redirect(w, req, target, http.StatusSeeOther)
 	return true
