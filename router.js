@@ -5,8 +5,8 @@ const net = require('net');
 const fs = require('fs');
 const path = require('path');
 
-const APP_PORT = 3101;
-const SITES = 'D:\\topluyo-new\\sites';
+const APP_PORT = 3001;
+const SITES = path.join(__dirname, 'sites');
 const CDN_DIRS = [
   'D:\\webdn\\cdn.topluyo.com',
   'D:\\web\\sites\\cdn.topluyo.com',
@@ -16,15 +16,15 @@ const CDN_DIRS = [
 
 // önek -> hedef port (uzun önek önce denenir)
 const PROXY = [
-  { prefix: '/!auth', port: 3161 },
-  { prefix: '/!apis', port: 31301 },
-  { prefix: '/!api', port: 31301 },
-  { prefix: '/!upload', port: 31301 },
-  { prefix: '/!access', port: 3131 },
-  { prefix: '/!onlines', port: 3121 },
-  { prefix: '/!online', port: 3121 },
-  { prefix: '/!direct', port: 3141 },
-  { prefix: '/!cable', port: 3151 },
+  { prefix: '/!auth', port: 3061 },
+  { prefix: '/!apis', port: 30301 },
+  { prefix: '/!api', port: 30301 },
+  { prefix: '/!upload', port: 30301 },
+  { prefix: '/!access', port: 3031 },
+  { prefix: '/!onlines', port: 3021 },
+  { prefix: '/!online', port: 3021 },
+  { prefix: '/!direct', port: 3041 },
+  { prefix: '/!cable', port: 3051 },
 ];
 
 function matchPort(url) {
@@ -108,4 +108,4 @@ server.on('upgrade', (req, socket, head) => {
   socket.on('error', () => up.destroy());
 });
 
-server.listen(8090, () => console.log('router 8080 hazir'));
+server.listen(8080, () => console.log('router 8080 hazir'));
