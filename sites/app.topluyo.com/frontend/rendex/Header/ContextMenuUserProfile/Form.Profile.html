@@ -245,7 +245,7 @@
 <script>
   let theme = document.createElement("style")
   theme.setAttribute('my_topluyo_theme','my_topluyo_theme')
-  theme.innerHTML = localStorage.getItem("my_topluyo_theme") || ""
+  theme.textContent = localStorage.getItem("my_topluyo_theme") || ""
   document.head.append(theme)
 </script>
 
