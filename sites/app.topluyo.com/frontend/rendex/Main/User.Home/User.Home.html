@@ -131,7 +131,7 @@
     ></div>
     <div flex-x center gap user-page-user-row>
       <div favicon style="font-size:4.5em;">
-        <img
+        <img user-page-avatar
           (on)="#user.image -> this.src = Components.DefaultAvatar($Base.get('#user.nick'), value);"
           onerror="this.onerror=null;this.src=Components.DefaultAvatar($Base.get('#user.nick'),'')"
         >

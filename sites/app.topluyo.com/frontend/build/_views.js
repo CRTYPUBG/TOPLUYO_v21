@@ -789,7 +789,7 @@ _ += `      (on)="#user.background -> this.style.backgroundImage = value ? 'url(
 _ += `    ></div>\n`;
 _ += `    <div flex-x center gap user-page-user-row>\n`;
 _ += `      <div favicon style="font-size:4.5em;">\n`;
-_ += `        <img\n`;
+_ += `        <img user-page-avatar\n`;
 _ += `          (on)="#user.image -> this.src = Components.DefaultAvatar($Base.get('#user.nick'), value);"\n`;
 _ += `          onerror="this.onerror=null;this.src=Components.DefaultAvatar($Base.get('#user.nick'),'')"\n`;
 _ += `        >\n`;
@@ -2447,7 +2447,7 @@ _ += `  on-call="#member.background -> this.style.setProperty('--slide-backgroun
 _ += `>\n`;
 _ += `  <div flex-x center gap>\n`;
 _ += `    <div flex-cx favicon role="button" tabindex="0" aria-label="Kapat" style="font-size:4.5em;min-width:1em;" onclick="Components.Book.hide()">\n`;
-_ += `      <img\n`;
+_ += `      <img member-card-avatar\n`;
 _ += `        $on="member.image"\n`;
 _ += `        $call="this.src = Components.CdnUrl($Base.get('#member.image') || '') || Components.DefaultAvatar($Base.get('#member.nick'), '')"\n`;
 _ += `        onerror="this.src = Components.DefaultAvatar('', '')"\n`;

@@ -3,7 +3,7 @@
 >
   <div flex-x center gap>
     <div flex-cx favicon role="button" tabindex="0" aria-label="Kapat" style="font-size:4.5em;min-width:1em;" onclick="Components.Book.hide()">
-      <img
+      <img member-card-avatar
         $on="member.image"
         $call="this.src = Components.CdnUrl($Base.get('#member.image') || '') || Components.DefaultAvatar($Base.get('#member.nick'), '')"
         onerror="this.src = Components.DefaultAvatar('', '')"
