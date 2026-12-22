@@ -118,7 +118,11 @@ $> PROPS := DATA.(map[string]string)
   onload='
     document.body.classList.remove("theme-dark");
     document.body.classList.remove("theme-light");
-    document.documentElement.classList.add(localStorage._theme=="theme-light"?"theme-light":"theme-dark");
+    let _theme = localStorage._theme || "theme-dark";
+    document.body.classList.remove("theme-contrast");
+    if (_theme == "theme-contrast") document.body.classList.add("theme-contrast");
+    document.documentElement.classList.add(_theme=="theme-light"?"theme-light":"theme-dark");
+    document.documentElement.setAttribute("data-theme", _theme=="theme-light" ? "light" : (_theme=="theme-contrast" ? "contrast" : "dark"));
     setTimeout(()=>document.body.classList.remove("opening"),5000);
   '
 >
@@ -141,7 +145,7 @@ $> PROPS := DATA.(map[string]string)
     <div favicon style="font-size:2.5em;">
       <img $src="#header.image" alt="Engelsiz Meydan logo" src="/_logo.svg">
     </div>
-    <h1 style="margin:0;font-size:1em;" hide-on-mobile $html="#header.name">Engelsiz Meydan</h1>    
+    <div style="margin:0;font-size:1em;" hide-on-mobile $html="#header.name">Engelsiz Meydan</div>    
   </div>
   
 

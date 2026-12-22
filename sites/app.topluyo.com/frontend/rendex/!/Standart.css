@@ -162,7 +162,7 @@ body{
   --shadow-lg: 0 18px 50px rgba(0,0,0,.38);
 }
 
-:root.theme-light,:root.theme-light body {
+:root.theme-light,:root.theme-light body,:root[data-theme="light"],:root[data-theme="light"] body {
   color-scheme: light;
   --bg: #F6F3EC;
   --surface-1: #FFFFFF;
@@ -179,7 +179,7 @@ body{
   --light: rgba(26,24,21,.06);
 }
 
-:root.theme-dark,:root.theme-dark body {
+:root.theme-dark,:root.theme-dark body,:root[data-theme="dark"],:root[data-theme="dark"] body {
   color-scheme: dark;
   --bg: #131210;
   --surface-1: #1A1815;
@@ -194,6 +194,45 @@ body{
   --back: var(--bg);
   --back-opacity: rgba(19,18,16,.8);
   --light: rgba(244,240,230,.07);
+}
+
+/* Yuksek kararlilik temasi (tasarim sistemi: contrast) */
+:root[data-theme="contrast"],:root[data-theme="contrast"] body {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface-1: #000000;
+  --surface-2: #0F0F0F;
+  --surface-3: #1A1A1A;
+  --border: #8C8C8C;
+  --border-strong: #FFFFFF;
+  --text: #FFFFFF;
+  --text-muted: #D6D6D6;
+  --hover: rgba(255,255,255,.14);
+  --front: var(--text);
+  --back: var(--bg);
+  --back-opacity: rgba(0,0,0,.85);
+  --light: rgba(255,255,255,.12);
+  --brand: #FFC940;
+  --brand-deep: #E6B12E;
+  --brand-contrast: #000000;
+}
+
+/* ---- em-* uyumluluk katmani ----
+   Tasarim sistemi belirtecleri (tokens.css) mevcut KRAFT degiskenlerine
+   baglanir; boylece iki adlandirma ayni degeri paylasir. */
+:root{
+  --em-amber: var(--brand);
+  --em-on-amber: var(--brand-contrast);
+  --em-accent-text: var(--brand);
+  --em-bg: var(--bg);
+  --em-surface-1: var(--surface-1);
+  --em-surface-2: var(--surface-2);
+  --em-surface-elevated: var(--surface-3);
+  --em-border: var(--border);
+  --em-text: var(--text);
+  --em-text-2: var(--text-muted);
+  --em-text-muted: var(--text-muted);
+  --em-focus-ring: var(--brand);
 }
 
 @media (prefers-color-scheme: light) {
@@ -643,7 +682,7 @@ body [posts-user-view]{
   gap: .55em;
 }
 body [posts-user-view] img[icon]{
-  border-radius: 50%;
+  border-radius: 25%;
   box-shadow: 0 0 0 2px var(--back), 0 0 0 3px var(--border-strong);
 }
 body [posts-user-view] b{
@@ -697,7 +736,7 @@ body [menu-item]{
   transition: background .15s var(--ease);
 }
 body [menu-item] img[menu-icon]{
-  border-radius: 50%;
+  border-radius: 25%;
   box-shadow: 0 0 0 1px var(--border);
 }
 body [menu-link]{
@@ -1021,10 +1060,10 @@ body div[flex-cx][padding][onclick*="Login_With"]:active{
 
 /* ---- avatars ---- */
 body img[icon]{
-  border-radius: 50%;
+  border-radius: 25%;
 }
 body [favicon]{
-  border-radius: 26%;
+  border-radius: 25%;
 }
 body [down][favicon]{
   transition: transform .2s var(--ease);

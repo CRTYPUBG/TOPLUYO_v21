@@ -80,15 +80,16 @@
     
     <div tab-area>
       <topluyo-form flex-y gap
-        api="/!api/user/set/socials" 
-        ondone="Route.api({api:'/!api/user/info','setify':'user'})"
+        api="/!api/group/set/socials" 
+        ondone="Route.api({api:'/!api/group/get',data:{nick:$Base.get('group.nick')},callify:(res)=>{ if(res && res.id) $Base.set('groups.'+res.id,res) }})"
       >
+        <input type="number" name="group_id" value="{{ Route.group_id }}" style="display:none">
         $> let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_steam","social_github","social_linkedin","social_website"]
         @foreach( socials ; $i ;$social )
           <div flex-x center gap>
             <div documenter-icon="{{ $social.split('_')[1] }}"></div>
             <div muted>{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}</div>
-            <input space type="text" aria-label="{{ $social.split('_')[1] }}" name="{{$social}}" value="{{ $Base.get('user.'+$social) }}" style="min-width: 100px;" placeholder="{{ $social.split('_')[1] }}">
+            <input space type="text" aria-label="{{ $social.split('_')[1] }}" name="{{$social}}" value="{{ $Base.get($GROUP+'.'+$social) }}" style="min-width: 100px;" placeholder="{{ $social.split('_')[1] }}">
           </div>
         @end
         <div flex-x style="font-size:.9em">

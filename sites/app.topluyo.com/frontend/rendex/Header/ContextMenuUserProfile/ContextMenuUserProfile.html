@@ -16,9 +16,16 @@
       </div>
 
       <div flex-x center gap hover padding onclick="
-        document.documentElement.classList.toggle('theme-dark');
-        document.documentElement.classList.toggle('theme-light');
-        localStorage._theme=document.documentElement.classList.contains('theme-dark')?'theme-dark':'theme-light';
+        (function(){
+          var order = ['theme-dark','theme-light','theme-contrast'];
+          var i = order.indexOf(localStorage._theme);
+          var next = order[(i + 1) % order.length] || 'theme-dark';
+          localStorage._theme = next;
+          var root = document.documentElement;
+          root.classList.toggle('theme-dark', next != 'theme-light');
+          root.classList.toggle('theme-light', next == 'theme-light');
+          root.setAttribute('data-theme', next == 'theme-light' ? 'light' : (next == 'theme-contrast' ? 'contrast' : 'dark'));
+        })()
       ">
         <div flex-x>
           <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-sun"/></svg>

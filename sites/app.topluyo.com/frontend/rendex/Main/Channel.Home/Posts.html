@@ -18,7 +18,7 @@
       -->
   </div>
 </div>
-<div class="posts" channel-id="{{$_.channel.id}}" flex-y padding space $add="$post.{{$_.channel.id}}." $rendex="Posts.Single" style="overflow-y:auto;position:relative;"
+<div class="posts" channel-id="{{$_.channel.id}}" flex-y padding space $add="$post.{{$_.channel.id}}." $rendex="Posts.Single" role="log" aria-live="polite" aria-relevant="additions" style="overflow-y:auto;position:relative;"
   onscroll="
     if(localStorage.getItem('autoplay')=='true'){
       $Rendex['AutoPlayScroll']()
@@ -34,7 +34,7 @@
   <rendex Posts.Single>
     <div class="post" $del="{{$_1}}{{$_.id}}" user-nick="{{$_.nick}}" post-id="{{$_.id}}" style="order:{{$_.id}};">
       <div flex-x center gap posts-user-view style="margin-top:1em">
-        <img src="{{$_.image}}" icon style="font-size:1.5em;border-radius:100%;">
+        <img src="{{$_.image}}" icon style="font-size:1.5em;border-radius:25%;">
         <b style="opacity:.8;font-weight:bold;">{{$_.nick}}</b>
         <div tp-badge="{{$_.badges}}"></div>
         <b style="opacity:.5;font-size:.8em;" time-diff="{{$_.created_at}}"> {{  TimeDiff($_.created_at)  }} </b>
@@ -711,7 +711,7 @@
 <rendex Post_Info>
   <div padding-1>
     <div flex-x center gap>
-      <img src="{{ $_.image }}" icon style="font-size:4em;border-radius:100%;">
+      <img src="{{ $_.image }}" icon style="font-size:4em;border-radius:25%;">
       <div flex-y>
         <div flex-x center gap>
           <b style="font-weight:bold;">{{ $_.nick }}</b>
@@ -746,7 +746,7 @@
   .post:hover{ background: var(--surface-1, #1A1815); }
   .post [posts-user-view]{ margin-top: .4em !important; gap: var(--gutter-md, 12px); }
   .post [posts-user-view] img[icon]{
-    width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+    width: 40px; height: 40px; border-radius: 25%; object-fit: cover;
     background: var(--surface-3, #2A2621);
   }
   .post [posts-user-view] > b:first-of-type{ font-size: var(--text-title-md, 16px); opacity: 1; }
