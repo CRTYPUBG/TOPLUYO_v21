@@ -6431,9 +6431,9 @@ _ += `  <div flex-x gap center class="toggle-next">\n`;
 _ += `    <img menu-icon src="${ $_['image'] }">\n`;
 _ += `    <a menu-link flex-x space center style="font-weight:bold;" href="${ base($group_nick,"/",slugify($_['name']),"@",$_['id']) }/" space class="menu-link" hover>${ $_['name'] }</a>\n`;
 if ( $Base.get("user.id",0) == $_['owner_id'] || $_['member_ids'].split(",").includes( $Base.get("user.id",0).toString() ) ) {
-_ += `      <a flex-cx over menu-settings href="${ base($group_nick,"/",slugify($_['name']),"@",$_['id'],"/ses") }/" documenter-icon="call"></a>\n`;
+_ += `      <a flex-cx over menu-settings aria-label="Sesli odaya katıl" href="${ base($group_nick,"/",slugify($_['name']),"@",$_['id'],"/ses") }/"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-phone"/></svg></a>\n`;
 }
-_ += `    <div toggle-next-button flex-cx over menu-settings documenter-icon="double_arrow_down" documenter-icon="double_arrow_down"></div>\n`;
+_ += `    <div toggle-next-button flex-cx over menu-settings aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `  </div>\n`;
 _ += `  <div flex-y style="padding-left:2.3em">\n`;
 for (let [$i , $user ] of Object.entries([$_['owner_id'],...$_['member_ids'].split(",")] )) {
