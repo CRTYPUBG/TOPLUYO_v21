@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io/fs"
 	"log"
 	"mime"
@@ -116,7 +117,18 @@ func main() {
 
 	table("STARTING:" + PORT)
 	write("RELASE:", RELASE)
-	db, _ = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db_crty")
+	var err error
+	dsn := os.Getenv("MYSQL_DSN")
+	if dsn == "" {
+		dsn = "master:master@tcp(127.0.0.1:3306)/db_crty"
+	}
+	db, err = sql.Open("mysql", dsn)
+	if err != nil {
+		log.Fatal("open mysql: ", err)
+	}
+	db.SetMaxOpenConns(25)
+	db.SetMaxIdleConns(25)
+	db.SetConnMaxLifetime(5 * time.Minute)
 
 	viewsData, err := publicFiles.ReadFile("public/_views.js")
 	if err != nil {
@@ -175,7 +187,12 @@ func main() {
 	write("")
 
 	http.HandleFunc("/", MainPage)
-	http.ListenAndServe(":"+PORT, nil)
+	server := &http.Server{
+		Addr:              ":" + PORT,
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+	log.Fatal(server.ListenAndServe())
 }
 
 type Cache struct {
@@ -212,6 +229,9 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 
 	setCSRFCookie(w, r)
 
+	// Tarayicinin MIME koklamasini engelle.
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+
 	path := r.URL.Path
 	if path == "/" {
 		path = ""
@@ -226,6 +246,8 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		write(path)
 		// Headers
 		w.Header().Set("Content-Type", static.Mime)
+		// Gzip icerigi Accept-Encoding'e bagli: paylasilan onbellek gzip'i duz istemciye vermesin.
+		w.Header().Set("Vary", "Accept-Encoding")
 		if static.MaxAge {
 			w.Header().Set("Cache-Control", "public, max-age=12000, s-maxage=12000, stale-if-error=86400")
 		} else {
@@ -275,75 +297,85 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 
 	parts := strings.Split(path, "/")
 
-	// Dil onegi varsa (-tr, -en ...) kaldir; istemci de ayni sekilde yorumluyor
-	if len(parts) > 0 && strings.HasPrefix(parts[0], "-") && len(parts) > 1 {
+	// Dil onegi varsa (-tr, -en ...) kaldir; istemci de ayni sekilde yorumluyor.
+	// Tek parcali "/-tr" yolu da dil onekidir ve kok sayfaya dusmelidir.
+	if len(parts) > 0 && strings.HasPrefix(parts[0], "-") {
 		parts = parts[1:]
-		path = strings.TrimSuffix(strings.Join(parts, "/"), "/")
-		parts = strings.Split(path, "/")
+		path = strings.Join(parts, "/")
 	}
+
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	status := http.StatusOK
 
 	if path == "" || path == "~auth" || path == "@~member" || path == "~pass" {
 
 		pageCache.mu.Lock()
-		//defer pageCache.mu.Unlock()
 		if time.Since(pageCache.CreatedTime) > 2*time.Minute {
 			populars := GetJson("http://localhost:30301/!api/group/popular", "{}")
 			if populars == nil {
 				populars = map[string]interface{}{}
 			}
 			data["Content"] = Render("#GoExplore", populars)
-			pageCache.CreatedTime = time.Now()
-			pageCache.HTML = []byte(rendex.Rendex["index"](data))
+			rendered := []byte(rendex.Rendex["index"](data))
+			// Bos cikti (render hatasi) onbellege yazilmaz; sonraki istek yeniden dener.
+			if len(rendered) > 0 {
+				pageCache.HTML = rendered
+				pageCache.CreatedTime = time.Now()
+			}
 		}
-		//html := pageCache.HTML
+		cached := pageCache.HTML
 		pageCache.mu.Unlock()
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+
+		if len(cached) == 0 {
+			http.Error(w, "render error", http.StatusInternalServerError)
+			return
+		}
 		if RELASE {
 			w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=120, stale-if-error=86400")
 		}
-		w.WriteHeader(http.StatusOK)
-		w.Write(pageCache.HTML)
+		w.Write(cached)
 		return
 
 	} else if len(parts) > 0 && (strings.HasPrefix(parts[0], "~") || strings.HasPrefix(parts[0], "@~")) {
 		// Istemci tarafindan cizilen statik sayfalar (market, kutuphane, uye ...)
 		data["Content"] = ""
-	} else if strings.HasPrefix(path, "@") {
-		user := GetJson("http://localhost:30301/!api/user/info", "{\"nick\":\""+strings.TrimPrefix(path, "@")+"\"}")
+	} else if len(parts) > 0 && strings.HasPrefix(parts[0], "@") {
+		nick := strings.TrimPrefix(parts[0], "@")
+		user := GetJson("http://localhost:30301/!api/user/info", ToJson(map[string]string{"nick": nick}))
 		u, ok := user.(map[string]interface{})
 		if ok {
 			name, _ := u["name"].(string)
-			nick, _ := u["nick"].(string)
+			userNick, _ := u["nick"].(string)
 			about, _ := u["about_me"].(string)
-			data["PageTitle"] = name + " @" + nick
-			data["PageDescription"] = about
+			data["PageTitle"] = html.EscapeString(name + " @" + userNick)
+			data["PageDescription"] = html.EscapeString(about)
 			data["Content"] = Render("#GoUser", user)
 		} else {
 			NotFoundContent(data)
-			w.WriteHeader(http.StatusNotFound)
+			status = http.StatusNotFound
 		}
 	} else if len(parts) == 1 {
 		group_nick := parts[0]
-		group := GetJson("http://localhost:30301/!api/group/get", "{\"nick\":\""+group_nick+"\"}")
+		group := GetJson("http://localhost:30301/!api/group/get", ToJson(map[string]string{"nick": group_nick}))
 
 		u, ok := group.(map[string]interface{})
 		if ok {
 			name, _ := u["name"].(string)
 			nick, _ := u["nick"].(string)
 			about, _ := u["description"].(string)
-			data["PageTitle"] = name + " /" + nick
-			data["PageDescription"] = about
+			data["PageTitle"] = html.EscapeString(name + " /" + nick)
+			data["PageDescription"] = html.EscapeString(about)
 			data["Content"] = Render("#GoGroup", group)
 		} else {
 			w.Header().Set("Asena-Drop", "60")
 			NotFoundContent(data)
-			w.WriteHeader(http.StatusNotFound)
+			status = http.StatusNotFound
 		}
 	} else if len(parts) == 2 {
 		group_nick := parts[0]
 		channel_nick := parts[1]
 
-		group := GetJson("http://localhost:30301/!api/group/get", "{\"nick\":\""+group_nick+"\"}")
+		group := GetJson("http://localhost:30301/!api/group/get", ToJson(map[string]string{"nick": group_nick}))
 		//channel :=
 		u, ok := group.(map[string]interface{})
 		if ok {
@@ -357,29 +389,34 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 			channel := Single("SELECT * FROM `channel` WHERE `nick`=? AND `group_id`=? LIMIT 1", channel_nick, group_id)
 			if channel != nil {
 
-				data["PageTitle"] = channel["title"] + " | " + name
-				data["PageDescription"] = channel["description"]
+				data["PageTitle"] = html.EscapeString(channel["title"] + " | " + name)
+				data["PageDescription"] = html.EscapeString(channel["description"])
 				data["Content"] = Render("#GoGroup", group)
 
 			} else {
 				NotFoundContent(data)
-				w.WriteHeader(http.StatusNotFound)
+				status = http.StatusNotFound
 			}
 		} else {
 			NotFoundContent(data)
-			w.WriteHeader(http.StatusNotFound)
+			status = http.StatusNotFound
 		}
 
 	} else {
 		write("NO ROUTER", path)
 		NotFoundContent(data)
-		w.WriteHeader(http.StatusNotFound)
+		status = http.StatusNotFound
 	}
 
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if RELASE {
-		w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=120, stale-if-error=86400")
+		if status == http.StatusOK {
+			w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=120, stale-if-error=86400")
+		} else {
+			// 404 yanitlari paylasilan onbellege yazilmaz.
+			w.Header().Set("Cache-Control", "no-store")
+		}
 	}
+	w.WriteHeader(status)
 	response := rendex.Rendex["index"](data)
 	w.Write([]byte(response))
 }
@@ -389,11 +426,20 @@ func NotFoundContent(data map[string]string) {
 	data["Content"] = Render("#GoNotFound", nil)
 }
 
+// serverRuntime: gorunumler tarayici tarafinda tanimli bazi yardimcilari cagirir.
+// Sunucuda yalnizca anlamli olan en kucuk alt kume tanimlanir (su an CdnUrl).
+const serverRuntime = `var Components = {
+  CdnUrl: function (src, options) {
+    if (!src) return "";
+    src = String(src);
+    return /^cdn::\//i.test(src) ? "/!cdn/" + src.replace(/^cdn::\//i, "") : src;
+  }
+};`
+
 func Render(source string, data interface{}) string {
 	vm := goja.New()
-
 	result, err := vm.RunString(
-		lang + ";" + views + `;_DATA=` + ToJson(data) + ";" +
+		serverRuntime + ";" + lang + ";" + views + `;_DATA=` + ToJson(data) + ";" +
 			`$Rendex['` + source + `'](_DATA)`)
 
 	if err != nil {
@@ -473,12 +519,14 @@ func Select(query string, params ...any) []map[string]string {
 	rows, err := db.Query(query, params...)
 	result := make([]map[string]string, 0)
 	if err != nil {
+		write("SQL ERROR:", err)
 		return result
 	}
 	defer rows.Close()
 
 	cols, err := rows.Columns()
 	if err != nil {
+		write("SQL ERROR:", err)
 		return result
 	}
 
@@ -523,12 +571,14 @@ func Single(query string, params ...any) map[string]string {
 	// Get column names
 	rows, err := db.Query(query, params...)
 	if err != nil {
+		write("SQL ERROR:", err)
 		return nil
 	}
 	defer rows.Close()
 
 	cols, err := rows.Columns()
 	if err != nil {
+		write("SQL ERROR:", err)
 		return nil
 	}
 
@@ -542,24 +592,26 @@ func Single(query string, params ...any) map[string]string {
 	}
 
 	// Scan first row only
-	if rows.Next() {
-		if err := rows.Scan(valuePtrs...); err != nil {
-			return nil
+	if !rows.Next() {
+		// Eslesen satir yok: nil doner, boylece cagiran taraf "bulunamadi" ayrimini yapabilir.
+		return nil
+	}
+	if err := rows.Scan(valuePtrs...); err != nil {
+		return nil
+	}
+
+	for i, col := range cols {
+		val := rawValues[i]
+		if val == nil {
+			rowMap[col] = ""
+			continue
 		}
 
-		for i, col := range cols {
-			val := rawValues[i]
-			if val == nil {
-				rowMap[col] = ""
-				continue
-			}
-
-			switch v := val.(type) {
-			case []byte:
-				rowMap[col] = string(v)
-			default:
-				rowMap[col] = fmt.Sprint(v)
-			}
+		switch v := val.(type) {
+		case []byte:
+			rowMap[col] = string(v)
+		default:
+			rowMap[col] = fmt.Sprint(v)
 		}
 	}
 
@@ -580,19 +632,23 @@ func Last[T any](list []T) *T {
 	return &list[len(list)-1]
 }
 
+var apiClient = &http.Client{Timeout: 5 * time.Second}
+
 func GetJson(url string, params string) interface{} {
-	resp, err := http.Post(
+	resp, err := apiClient.Post(
 		url,
 		"application/json",
 		bytes.NewBufferString(params),
 	)
 	if err != nil {
+		write("API ERROR:", url, err)
 		return nil
 	}
 	defer resp.Body.Close()
 
 	var result map[string]interface{}
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		write("API ERROR:", url, err)
 		return nil
 	}
 
