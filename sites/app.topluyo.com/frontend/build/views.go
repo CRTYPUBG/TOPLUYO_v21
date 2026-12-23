@@ -64,6 +64,9 @@ CODE.WriteString("<script> const MEET_END_POINT = "+ PROPS["MEET_END_POINT"] +" 
 CODE.WriteString("<script src=\"/_documenter-"+ PROPS["VERSION"] +".js?disable-html=true\"></script>\n")
 CODE.WriteString("<script src=\"/_views-"+ PROPS["VERSION"] +".js\"></script>\n")
 CODE.WriteString("<script src=\"/_scripts-"+ PROPS["VERSION"] +".js\"></script>\n")
+CODE.WriteString("<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n")
+CODE.WriteString("<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n")
+CODE.WriteString("<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Space+Grotesk:wght@400;500;600;700&display=swap\">\n")
 CODE.WriteString("<link rel=\"stylesheet\" href=\"/_styles-"+ PROPS["VERSION"] +".css\">\n")
 CODE.WriteString("<script async src=\"https://app.dynamic.crty-dev.com/js/dynamic.js\" data-site=\"site_879462405c3a4f08\" data-endpoint=\"https://app.dynamic.crty-dev.com/api/collect\"></script>\n")
 CODE.WriteString("<!--  <script src=\"https://app.kodluyo.com/1d791c42d8af96d5b5428453a186c2cf/onlines/\"></script> -->\n")
@@ -72,11 +75,9 @@ CODE.WriteString("<meta name=\"apple-mobile-web-app-status-bar\"content=\"white\
 CODE.WriteString("<!-- <link rel=\"manifest\" href=\"/manifest.json\"> -->\n")
 
 CODE.WriteString("<style>\n")
-CODE.WriteString("@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Space+Grotesk:wght@400;500;600;700&display=swap');\n")
 CODE.WriteString("body{\n")
-CODE.WriteString("font-family: \"Nunito\", sans-serif;\n")
+CODE.WriteString("font-family: var(--font-body, \"Nunito\", sans-serif);\n")
 CODE.WriteString("font-optical-sizing: auto;\n")
-CODE.WriteString("--primary:#F3B335;\n")
 CODE.WriteString("}\n")
 CODE.WriteString("</style>\n")
 

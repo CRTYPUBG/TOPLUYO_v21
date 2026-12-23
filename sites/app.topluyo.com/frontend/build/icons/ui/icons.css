@@ -1,10 +1,8 @@
 /* Engelsiz Meydan ikon stilleri. Kullanim:
-   <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-house"/></svg> */
+   <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-house"/></svg>
+   Renkler tek kaynaktan gelir: !/Standart.css tema tokenlari. */
 :root{
   --em-icon-stroke:1.75;
-  --em-amber:#F3B335;
-  --em-danger:#E5484D;
-  --em-success:#06C505;
 }
 .em-icon{
   width:20px;height:20px;flex:none;
@@ -17,7 +15,7 @@
 .em-icon--lg{width:24px;height:24px}
 .em-icon--xl{width:32px;height:32px}
 .em-icon--solid{fill:currentColor}
-.em-icon--amber{color:var(--em-amber)}
-.em-icon--danger{color:var(--em-danger)}
-.em-icon--success{color:var(--em-success)}
+.em-icon--amber{color:var(--accent-text, var(--em-amber, #F3B335))}
+.em-icon--danger{color:var(--danger-text, var(--em-danger, #E5484D))}
+.em-icon--success{color:var(--success-text, var(--em-success, #06C505))}
 @media (forced-colors:active){.em-icon{stroke:CanvasText}}

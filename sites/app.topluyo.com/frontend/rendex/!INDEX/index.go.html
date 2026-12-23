@@ -45,6 +45,9 @@ $> PROPS := DATA.(map[string]string)
   <script src="/_documenter-{{ PROPS["VERSION"] }}.js?disable-html=true"></script>
   <script src="/_views-{{ PROPS["VERSION"] }}.js"></script>
   <script src="/_scripts-{{ PROPS["VERSION"] }}.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Space+Grotesk:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="/_styles-{{ PROPS["VERSION"] }}.css">
   <script async src="https://app.dynamic.crty-dev.com/js/dynamic.js" data-site="site_879462405c3a4f08" data-endpoint="https://app.dynamic.crty-dev.com/api/collect"></script>
   <!--  <script src="https://app.kodluyo.com/1d791c42d8af96d5b5428453a186c2cf/onlines/"></script> --> 
@@ -53,11 +56,9 @@ $> PROPS := DATA.(map[string]string)
   <!-- <link rel="manifest" href="/manifest.json"> -->
 
   <style>
-  @import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&family=Space+Grotesk:wght@400;500;600;700&display=swap');
   body{
-    font-family: "Nunito", sans-serif;
+    font-family: var(--font-body, "Nunito", sans-serif);
     font-optical-sizing: auto;
-    --primary:#F3B335;
   }
   </style>
 
