@@ -12,7 +12,7 @@ $> $$PATH = $_1
     <div $html="=member.{{$_.id}}.name">{{ $_.name }}</div>
     <div tp-badge="{{$_.badges}}"></div>
   </div>
-  <div documenter-icon="more" over down menu-settings onclick="
+  <div over down menu-settings aria-label="Kullanıcı işlemleri" onclick="
     App.Menu.ShowUser(this, $Base.get('{{$$GROUP}}.$member.{{$_.id}}'));
-  "></div>
+  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>
 </div>
