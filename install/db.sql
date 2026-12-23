@@ -33,7 +33,9 @@ CREATE TABLE IF NOT EXISTS `app` (
   `blocked` int(11) NOT NULL DEFAULT 0,
   `blocked_reason` varchar(256) NOT NULL DEFAULT '',
   `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_app_user_id` (`user_id`),
+  KEY `idx_app_verify_hide` (`verify`,`hide`,`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `app_comment` (
@@ -181,7 +183,9 @@ CREATE TABLE IF NOT EXISTS `follow` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `accepted_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
-  UNIQUE KEY `source_id` (`source_id`,`target_id`)
+  UNIQUE KEY `source_id` (`source_id`,`target_id`),
+  KEY `idx_follow_target_source` (`target_id`,`source_id`),
+  KEY `idx_follow_source_accept` (`source_id`,`accept`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `group` (
@@ -226,7 +230,8 @@ CREATE TABLE IF NOT EXISTS `group` (
   `readonly_joinlist_count` int(11) NOT NULL DEFAULT 0,
   `readonly_group_level` float NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `nick` (`nick`)
+  UNIQUE KEY `nick` (`nick`),
+  KEY `idx_group_owner_id` (`owner_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `group_joinlist` (
@@ -253,7 +258,9 @@ CREATE TABLE IF NOT EXISTS `limit` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`),
-  KEY `namespace` (`namespace`)
+  KEY `namespace` (`namespace`),
+  KEY `idx_limit_user_ns_created` (`user_id`,`namespace`,`created_at`),
+  KEY `idx_limit_created_at` (`created_at`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `login_qr` (
@@ -313,7 +320,9 @@ CREATE TABLE IF NOT EXISTS `message` (
   KEY `source_group_id` (`source_group_id`),
   KEY `target_user_id` (`target_user_id`),
   KEY `target_team_id` (`target_team_id`),
-  KEY `target_group_id` (`target_group_id`)
+  KEY `target_group_id` (`target_group_id`),
+  KEY `idx_message_source_target_id` (`source_user_id`,`target_user_id`,`id`),
+  KEY `idx_message_target_source` (`target_user_id`,`source_user_id`,`seen`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `nick_name_log` (
@@ -340,7 +349,10 @@ CREATE TABLE IF NOT EXISTS `notification` (
   `source_group_id` int(11) NOT NULL DEFAULT 0,
   `source_channel_id` int(11) NOT NULL DEFAULT 0,
   `source_post_id` int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_notification_user_id_id` (`user_id`,`id`),
+  KEY `idx_notification_source_post_id` (`source_post_id`,`id`),
+  KEY `idx_notification_source_group_id` (`source_group_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `notifications` (
@@ -392,7 +404,9 @@ CREATE TABLE IF NOT EXISTS `post` (
   `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `channel_id` (`channel_id`),
-  KEY `user_id` (`user_id`)
+  KEY `user_id` (`user_id`),
+  KEY `idx_post_channel_hide_id` (`channel_id`,`hide`,`id`),
+  KEY `idx_post_channel_code` (`channel_id`,`code`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `post_log` (
@@ -401,7 +415,8 @@ CREATE TABLE IF NOT EXISTS `post_log` (
   `user_id` int(11) NOT NULL,
   `editor_user_id` int(11) NOT NULL,
   `text` text NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_post_log_post_id` (`post_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `post_seen` (
@@ -522,7 +537,9 @@ CREATE TABLE IF NOT EXISTS `turbo_transfer_history` (
   `quantity` decimal(7,2) NOT NULL DEFAULT 9000.00,
   `message` varchar(256) NOT NULL DEFAULT 'TURBO BASIMI',
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_tth_source_id` (`source_user_id`,`id`),
+  KEY `idx_tth_target_id` (`target_user_id`,`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `user` (
