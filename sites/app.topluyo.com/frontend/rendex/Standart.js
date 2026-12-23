@@ -126,3 +126,23 @@ documenter.when("[one]",function(){
     this.remove()
   }
 })
+
+/* Tema tercihi: tek kaynak. localStorage._theme + html data-theme.
+   Kullanim: Theme.apply('theme-dark'|'theme-light'|'theme-contrast') */
+var Theme = {
+  values: ['theme-dark', 'theme-light', 'theme-contrast'],
+  get: function(){ return localStorage._theme || 'theme-dark' },
+  apply: function(value){
+    var v = Theme.values.indexOf(value) >= 0 ? value : 'theme-dark';
+    localStorage._theme = v;
+    var root = document.documentElement;
+    root.classList.toggle('theme-dark', v != 'theme-light');
+    root.classList.toggle('theme-light', v == 'theme-light');
+    root.classList.toggle('theme-contrast', v == 'theme-contrast');
+    root.setAttribute('data-theme', v == 'theme-light' ? 'light' : (v == 'theme-contrast' ? 'contrast' : 'dark'));
+    var choices = document.querySelectorAll('[theme-choice]');
+    for (var i = 0; i < choices.length; i++) {
+      choices[i].setAttribute('aria-checked', choices[i].getAttribute('theme-choice') == v ? 'true' : 'false');
+    }
+  }
+};

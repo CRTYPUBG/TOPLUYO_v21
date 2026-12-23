@@ -15,22 +15,19 @@
         {{Lang('connect a device with qr')}}
       </div>
 
-      <div flex-x center gap hover padding onclick="
-        (function(){
-          var order = ['theme-dark','theme-light','theme-contrast'];
-          var i = order.indexOf(localStorage._theme);
-          var next = order[(i + 1) % order.length] || 'theme-dark';
-          localStorage._theme = next;
-          var root = document.documentElement;
-          root.classList.toggle('theme-dark', next != 'theme-light');
-          root.classList.toggle('theme-light', next == 'theme-light');
-          root.setAttribute('data-theme', next == 'theme-light' ? 'light' : (next == 'theme-contrast' ? 'contrast' : 'dark'));
-        })()
-      ">
-        <div flex-x>
-          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-sun"/></svg>
+      <div user-profile-box flex-y>
+        <div role="menuitemradio" theme-choice="theme-dark" aria-checked="{{ Theme.get() == 'theme-dark' ? 'true' : 'false' }}" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-dark')">
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-moon"/></svg>
+          Koyu tema
         </div>
-        {{Lang('change theme')}}
+        <div role="menuitemradio" theme-choice="theme-light" aria-checked="{{ Theme.get() == 'theme-light' ? 'true' : 'false' }}" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-light')">
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-sun"/></svg>
+          Açık tema
+        </div>
+        <div role="menuitemradio" theme-choice="theme-contrast" aria-checked="{{ Theme.get() == 'theme-contrast' ? 'true' : 'false' }}" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-contrast')">
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-contrast"/></svg>
+          Yüksek kontrast
+        </div>
       </div>
 
       <div flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">

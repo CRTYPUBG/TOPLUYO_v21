@@ -1,13 +1,15 @@
 <div class="topluyo-modal topluyo-window {{ $_.fullscreen ? "fullscreen-modal" : "w-80-modal" }}" id="{{ $_.id }}">
-  <div class="topluyo-modal-container">
+  <div class="topluyo-modal-container" role="dialog" aria-modal="true" aria-label="{{$_.title}}">
     <div class="topluyo-modal-header">
       <div class="topluyo-modal-title">{{$_.title}}</div>
-      <div down over topluyo-modal-close-button  onclick="Components.Modal.hide()" documenter-icon="close" style="padding:.53em 1.4em"></div>
+      <button type="button" class="em-icon-btn topluyo-modal-close-button" aria-label="Kapat" onclick="Components.Modal.hide()">
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>
+      </button>
     </div>
     <div class="topluyo-modal-content"></div>
     @if($_.button!=false)
       <div class="topluyo-modal-footer">
-        <div down over topluyo-modal-confirm-button style="padding:.33em .66em;background:var(--primary);color:var(--primary-text);--front:var(--primary-text);">{{$_.button}}</div>
+        <button type="button" class="em-btn em-btn--primary topluyo-modal-confirm-button">{{$_.button}}</button>
       </div>
     @end
   </div>

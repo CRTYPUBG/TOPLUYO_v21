@@ -389,40 +389,46 @@ _ += `</div>\n`;;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Modal.html
 $Rendex["Modal"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Modal"];
 let _ = "";
-_ += `<div class="topluyo-modal topluyo-window ${ $_.fullscreen ? "fullscreen-modal" : "w-80-modal" }" id="${ $_.id }">\n`;
-_ += `  <div class="topluyo-modal-container">\n`;
-_ += `    <div class="topluyo-modal-header">\n`;
-_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
-_ += `      <div down over topluyo-modal-close-button  onclick="Components.Modal.hide()" documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
-_ += `    </div>\n`;
-_ += `    <div class="topluyo-modal-content"></div>\n`;
+_ += `<div class="topluyo-modal topluyo-window ${ $_.fullscreen ? "fullscreen-modal" : "w-80-modal" }" id="${ $_.id }">\n`;
+_ += `  <div class="topluyo-modal-container" role="dialog" aria-modal="true" aria-label="${ $_.title }">\n`;
+_ += `    <div class="topluyo-modal-header">\n`;
+_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
+_ += `      <button type="button" class="em-icon-btn topluyo-modal-close-button" aria-label="Kapat" onclick="Components.Modal.hide()">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
+_ += `      </button>\n`;
+_ += `    </div>\n`;
+_ += `    <div class="topluyo-modal-content"></div>\n`;
 if ($_.button!=false) {
-_ += `      <div class="topluyo-modal-footer">\n`;
-_ += `        <div down over topluyo-modal-confirm-button style="padding:.33em .66em;background:var(--primary);color:var(--primary-text);--front:var(--primary-text);">${ $_.button }</div>\n`;
-_ += `      </div>\n`;
+_ += `      <div class="topluyo-modal-footer">\n`;
+_ += `        <button type="button" class="em-btn em-btn--primary topluyo-modal-confirm-button">${ $_.button }</button>\n`;
+_ += `      </div>\n`;
 }
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
+_ += `  </div>\n`;
+_ += `</div>\n`;
+;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Question.html
 $Rendex["Question"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Question"];
 let _ = "";
-_ += `<div class="topluyo-modal topluyo-question" id="${ $_.id ? $_.id : 'topluyo-modal' }">\n`;
-_ += `  <div class="topluyo-modal-container" bam>\n`;
-_ += `    <div class="topluyo-modal-header" padding-1>\n`;
-_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
-_ += `      <div down over topluyo-modal-close-button documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
-_ += `    </div>\n`;
-_ += `    <div class="topluyo-modal-content" style="padding:0 1em"></div>\n`;
+_ += `<div class="topluyo-modal topluyo-question" id="${ $_.id ? $_.id : 'topluyo-modal' }">\n`;
+_ += `  <div class="topluyo-modal-container" bam role="dialog" aria-modal="true" aria-label="${ $_.title }">\n`;
+_ += `    <div class="topluyo-modal-header" padding-1>\n`;
+_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
+_ += `      <button type="button" class="em-icon-btn topluyo-modal-close-button" aria-label="Kapat">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
+_ += `      </button>\n`;
+_ += `    </div>\n`;
+_ += `    <div class="topluyo-modal-content" style="padding:0 1em"></div>\n`;
 if ($_.footer===true) {
-_ += `    <div class="topluyo-modal-footer" padding-1>\n`;
-_ += `      <div down light over topluyo-modal-close-button style="min-width: 5em;text-align: center;padding:.33em .66em;">${ Lang("cancel") }</div>\n`;
-_ += `      <div down over topluyo-modal-confirm-button style="min-width: 5em;text-align: center;padding:.33em .66em;background:${ $_.back };color:${ $_.front };--front:var(--primary-text);">${ $_.button }</div>\n`;
-_ += `    </div>\n`;
+_ += `    <div class="topluyo-modal-footer" padding-1>\n`;
+_ += `      <button type="button" class="em-btn em-btn--secondary topluyo-modal-close-button">${ Lang("cancel") }</button>\n`;
+_ += `      <button type="button" class="em-btn ${ $_.tone == 'danger' ? 'em-btn--danger' : 'em-btn--primary' } topluyo-modal-confirm-button">${ $_.button }</button>\n`;
+_ += `    </div>\n`;
 } else {
-_ += `     ${ $_.footer }\n`;
+_ += `     ${ $_.footer }\n`;
 }
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
+_ += `  </div>\n`;
+_ += `</div>\n`;
+;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/ContextMenuGroup.html
 $Rendex["ContextMenuGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuGroup"];
 let _ = "";
@@ -2380,22 +2386,19 @@ _ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprit
 _ += `        ${ Lang('connect a device with qr') }\n`;
 _ += `      </div>\n`;
 
-_ += `      <div flex-x center gap hover padding onclick="\n`;
-_ += `        (function(){\n`;
-_ += `          var order = ['theme-dark','theme-light','theme-contrast'];\n`;
-_ += `          var i = order.indexOf(localStorage._theme);\n`;
-_ += `          var next = order[(i + 1) % order.length] || 'theme-dark';\n`;
-_ += `          localStorage._theme = next;\n`;
-_ += `          var root = document.documentElement;\n`;
-_ += `          root.classList.toggle('theme-dark', next != 'theme-light');\n`;
-_ += `          root.classList.toggle('theme-light', next == 'theme-light');\n`;
-_ += `          root.setAttribute('data-theme', next == 'theme-light' ? 'light' : (next == 'theme-contrast' ? 'contrast' : 'dark'));\n`;
-_ += `        })()\n`;
-_ += `      ">\n`;
-_ += `        <div flex-x>\n`;
-_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-sun"/></svg>\n`;
+_ += `      <div user-profile-box flex-y>\n`;
+_ += `        <div role="menuitemradio" theme-choice="theme-dark" aria-checked="${ Theme.get() == 'theme-dark' ? 'true' : 'false' }" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-dark')">\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-moon"/></svg>\n`;
+_ += `          Koyu tema\n`;
 _ += `        </div>\n`;
-_ += `        ${ Lang('change theme') }\n`;
+_ += `        <div role="menuitemradio" theme-choice="theme-light" aria-checked="${ Theme.get() == 'theme-light' ? 'true' : 'false' }" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-light')">\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-sun"/></svg>\n`;
+_ += `          Açık tema\n`;
+_ += `        </div>\n`;
+_ += `        <div role="menuitemradio" theme-choice="theme-contrast" aria-checked="${ Theme.get() == 'theme-contrast' ? 'true' : 'false' }" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-contrast')">\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-contrast"/></svg>\n`;
+_ += `          Yüksek kontrast\n`;
+_ += `        </div>\n`;
 _ += `      </div>\n`;
 
 _ += `      <div flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
@@ -2933,46 +2936,47 @@ _ += `  </div>\n`;
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Login/Login.html
 $Rendex["Login"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Login"];
 let _ = "";
-_ += `<div flex-y gap padding>\n`;
+_ += `<div flex-y gap padding>\n`;
 
-_ += `  <style>\n`;
-_ += `    .topluyo-modal-footer{\n`;
-_ += `      display:none;\n`;
-_ += `    }\n`;
-_ += `  </style>\n`;
+_ += `  <style>\n`;
+_ += `    .topluyo-modal-footer{\n`;
+_ += `      display:none;\n`;
+_ += `    }\n`;
+_ += `  </style>\n`;
 
-_ += `  <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/google/?go=${ location.host }" target='_top' padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>\n`;
-_ += `    <svg style="height:24px;width:24px;" width="800px" height="800px" viewBox="-3 0 262 262" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><path d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027" fill="#4285F4"/><path d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1" fill="#34A853"/><path d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782" fill="#FBBC05"/><path d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251" fill="#EB4335"/></svg>\n`;
-_ += `    ${ Lang('login with google') }\n`;
-_ += `  </a>\n`;
+_ += `  <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/google/?go=${ location.host }" target='_top' class="em-btn em-btn--secondary em-btn--block" flex-cx gap>\n`;
+_ += `    <svg style="height:24px;width:24px;" width="800px" height="800px" viewBox="-3 0 262 262" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid" aria-hidden="true"><path d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027" fill="#4285F4"/><path d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1" fill="#34A853"/><path d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782" fill="#FBBC05"/><path d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251" fill="#EB4335"/></svg>\n`;
+_ += `    ${ Lang('login with google') }\n`;
+_ += `  </a>\n`;
 
-_ += `  <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/kick/?go=${ location.host }" target='_top' padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>\n`;
-_ += `    <svg style="height:24px;" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M37 .036h164.448v113.621h54.71v-56.82h54.731V.036h164.448v170.777h-54.73v56.82h-54.711v56.8h54.71v56.82h54.73V512.03H310.89v-56.82h-54.73v-56.8h-54.711v113.62H37V.036z" fill="#53fc18"></path></svg>\n`;
-_ += `    ${ Lang('login with kick') }\n`;
-_ += `  </a>\n`;
+_ += `  <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/kick/?go=${ location.host }" target='_top' class="em-btn em-btn--secondary em-btn--block" flex-cx gap>\n`;
+_ += `    <svg style="height:24px;" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2" aria-hidden="true"><path d="M37 .036h164.448v113.621h54.71v-56.82h54.731V.036h164.448v170.777h-54.73v56.82h-54.711v56.8h54.71v56.82h54.73V512.03H310.89v-56.82h-54.73v-56.8h-54.711v113.62H37V.036z" fill="#53fc18"></path></svg>\n`;
+_ += `    ${ Lang('login with kick') }\n`;
+_ += `  </a>\n`;
 
-_ += `  <div down over padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap\n`;
-_ += `    onclick="Components.Question({title:Lang('login with email'),text:$Rendex['Login_WithEmail'](),button:false})"\n`;
-_ += `  >\n`;
-_ += `    <div documenter-icon="email"></div>\n`;
-_ += `    ${ Lang('login with email') }\n`;
-_ += `  </div>\n`;
+_ += `  <button type="button" class="em-btn em-btn--secondary em-btn--block" flex-cx gap\n`;
+_ += `    onclick="Components.Question({title:Lang('login with email'),text:$Rendex['Login_WithEmail'](),button:false})"\n`;
+_ += `  >\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
+_ += `    ${ Lang('login with email') }\n`;
+_ += `  </button>\n`;
 
-_ += `  <div down over padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap\n`;
-_ += `    onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})"\n`;
-_ += `  >\n`;
-_ += `    <div documenter-icon="qr"></div>\n`;
-_ += `    ${ Lang('login with qr') }\n`;
-_ += `  </div>\n`;
+_ += `  <button type="button" class="em-btn em-btn--secondary em-btn--block" flex-cx gap\n`;
+_ += `    onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})"\n`;
+_ += `  >\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-qr-code"/></svg>\n`;
+_ += `    ${ Lang('login with qr') }\n`;
+_ += `  </button>\n`;
 
 
-_ += `  <a onclick="Button.loader(this)" hide-not-electron down href="https://engelsizmeydan.engelsizforum.com" target="_blank" rel="noopener noreferrer" padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>\n`;
-_ += `    <img src="/_logo.svg" style="height:24px;">\n`;
-_ += `    ${ Lang('login with topluyo') }\n`;
-_ += `  </a>\n`;
+_ += `  <a onclick="Button.loader(this)" hide-not-electron down href="https://engelsizmeydan.engelsizforum.com" target="_blank" rel="noopener noreferrer" class="em-btn em-btn--secondary em-btn--block" flex-cx gap>\n`;
+_ += `    <img src="/_logo.svg" style="height:24px;" alt="">\n`;
+_ += `    ${ Lang('login with topluyo') }\n`;
+_ += `  </a>\n`;
 
-_ += `  <br>\n`;
-_ += `</div>\n`;;return _; };
+_ += `  <br>\n`;
+_ += `</div>\n`;
+;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithEmail.html
 $Rendex["Login_WithEmail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Login_WithEmail"];
 let _ = "";
@@ -3164,9 +3168,10 @@ _ += `  [login-with-qr],[login-camera-qr]{\n`;
 _ += `    padding: 10%;\n`;
 _ += `    position:relative;\n`;
 _ += `    aspect-ratio:1;\n`;
-_ += `    background: white;\n`;
+_ += `    /* QR her temada beyaz zemin uzerinde siyah kalir (DESIGN.md 3.4). */\n`;
+_ += `    background: #FFFFFF;\n`;
 _ += `    margin: 1em;\n`;
-_ += `    border-radius: 1em;\n`;
+_ += `    border-radius: var(--radius-md);\n`;
 
 _ += `  }\n`;
 _ += `  [login-with-qr] canvas{\n`;
@@ -3179,9 +3184,6 @@ _ += `    top:50%;\n`;
 _ += `    width:12%;\n`;
 _ += `    transform:translate(-50%,-50%);\n`;
 _ += `    z-index:2;\n`;
-_ += `  }\n`;
-_ += `  body.theme-dark [login-with-qr] canvas{\n`;
-_ += `    filter:invert(1);\n`;
 _ += `  }\n`;
 _ += `  .topluyo-modal-footer{\n`;
 _ += `    display:none;\n`;

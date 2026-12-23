@@ -20,9 +20,10 @@
     padding: 10%;
     position:relative;
     aspect-ratio:1;
-    background: white;
+    /* QR her temada beyaz zemin uzerinde siyah kalir (DESIGN.md 3.4). */
+    background: #FFFFFF;
     margin: 1em;
-    border-radius: 1em;
+    border-radius: var(--radius-md);
 
   }
   [login-with-qr] canvas{
@@ -35,9 +36,6 @@
     width:12%;
     transform:translate(-50%,-50%);
     z-index:2;
-  }
-  body.theme-dark [login-with-qr] canvas{
-    filter:invert(1);
   }
   .topluyo-modal-footer{
     display:none;
