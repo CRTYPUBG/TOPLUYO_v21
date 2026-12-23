@@ -5342,16 +5342,14 @@ _ += `    Components.Book.show(this,ContextMenu.Channel);\n`;
 _ += `  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
 
 
-_ += `  <div hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings documenter-icon="favorite" \n`;
+_ += `  <div hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings aria-label="Favorilere ekle veya çıkar"\n`;
 _ += `    onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))"\n`;
 _ += `    $on="$favorite.${ $_.id }"\n`;
 _ += `    $call="\n`;
-_ += `      if($Base.get('$favorite.${ $_.id }')){\n`;
-_ += `        this.attr('auto-color','#FF0000')\n`;
-_ += `      }else{\n`;
-_ += `        this.attr('auto-color','#000000')\n`;
-_ += `      }\n`;
+_ += `      let ic = this.querySelector('svg');\n`;
+_ += `      if(ic) ic.style.color = $Base.get('$favorite.${ $_.id }') ? 'var(--danger-text)' : 'var(--text-muted)';\n`;
 _ += `    ">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
 _ += `  </div>\n`;
 
 _ += `  <div hide-page-group over down menu-settings documenter-icon="favorite" \n`;
@@ -5359,9 +5357,9 @@ _ += `    onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', d
 _ += `    $on="$favorite.${ $_.id }"\n`;
 _ += `    $call="\n`;
 _ += `      if($Base.get('$favorite.${ $_.id }')){\n`;
-_ += `        this.attr('auto-color','#FF0000')\n`;
+_ += `        this.attr('auto-color','var(--danger-text)')\n`;
 _ += `      }else{\n`;
-_ += `        this.attr('auto-color','#000000')\n`;
+_ += `        this.attr('auto-color','var(--text-muted)')\n`;
 _ += `      }\n`;
 _ += `    ">\n`;
 _ += `  </div>\n`;
