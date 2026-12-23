@@ -110,6 +110,10 @@ body{
   --brand-soft: rgba(242, 178, 51, .14);
   --brand-contrast: #1A1508;
 
+  /* rol renk paleti: zemin tonuna gore okunur metin (WCAG AA >= 4.5) */
+  --on-color-dark: #131210;   /* parlak zemin -> koyu metin */
+  --on-color-light: #FFFFFF;  /* koyu zemin   -> acik metin */
+
   /* compatibility alias */
   --accent: var(--brand);
 
@@ -2781,43 +2785,43 @@ input[switch]:before{
 }
 [auto-color-background][value="#FF0000"]{
   background: #FF0000;
-  color: #FFF;
+  color: var(--on-color-dark);
 }
 [auto-color-background][value="#FF8800"]{
   background: #FF8800;
-  color: #FFF;
+  color: var(--on-color-dark);
 }
 .theme-dark [auto-color-background][value="#FFFF00"]{
   background: #FFFF00;
-  color: #FFF;
+  color: var(--on-color-dark);
 }
 .theme-light [auto-color-background][value="#FFFF00"]{
   background: #AACC00;
-  color: #FFF;
+  color: var(--on-color-dark);
 }
 .theme-dark [auto-color-background][value="#00FF00"]{
   background: #00FF00;
-  color: #FFF;
+  color: var(--on-color-dark);
 }
 .theme-light [auto-color-background][value="#00FF00"]{
   background: #00CC00;
-  color: #FFF;
+  color: var(--on-color-dark);
 }
 .theme-light [auto-color-background][value="#0000FF"]{
   background: #0000FF;
-  color: #FFF;
+  color: var(--on-color-light);
 }
 .theme-dark [auto-color-background][value="#0000FF"]{
   background: #0088FF;
-  color: #FFF;
+  color: var(--on-color-dark);
 }
 [auto-color-background][value="#FF00FF"]{
   background: #FF00FF;
-  color: #FFF;
+  color: var(--on-color-dark);
 }
 [auto-color-background][value="#FF0088"]{
   background: #FF0088;
-  color: #FFF;
+  color: var(--on-color-dark);
 }
 
 
@@ -2884,49 +2888,54 @@ input[switch]:before{
 
 
 
+[auto-color]{
+  /* bilinmeyen/ozel renk icin okunur varsayilan */
+  --color:var(--surface-3);
+  --color-text:var(--text);
+}
 [auto-color="#000000"]{
   --color:var(--front);
   --color-text:var(--back);
 }
 [auto-color="#FF0000"],[auto-color="#ff0000"]{
   --color:#FF0000;
-  --color-text:#FFF;
+  --color-text:var(--on-color-dark);
 }
 [auto-color="#FF8800"],[auto-color="#ff8800"]{
   --color:#FF8800;
-  --color-text:#FFF;
+  --color-text:var(--on-color-dark);
 }
 .theme-dark [auto-color="#FFFF00"],.theme-dark [auto-color="#ffff00"]{
   --color:#FFFF00;
-  --color-text:#000;
+  --color-text:var(--on-color-dark);
 }
 .theme-light [auto-color="#FFFF00"],.theme-light [auto-color="#ffff00"]{
   --color:#AACC00;
-  --color-text:#000;
+  --color-text:var(--on-color-dark);
 }
 .theme-dark [auto-color="#00FF00"],.theme-dark [auto-color="#00ff00"]{
   --color:#00FF00;
-  --color-text:#FFF;
+  --color-text:var(--on-color-dark);
 }
 .theme-light [auto-color="#00FF00"],.theme-light [auto-color="#00ff00"]{
   --color:#00CC00;
-  --color-text:#FFF;
+  --color-text:var(--on-color-dark);
 }
 .theme-light [auto-color="#0000FF"],.theme-light [auto-color="#0000ff"]{
   --color:#0000FF;
-  --color-text:#FFF;
+  --color-text:var(--on-color-light);
 }
 .theme-dark [auto-color="#0000FF"],.theme-dark [auto-color="#0000ff"]{
   --color:#0088FF;
-  --color-text:#FFF;
+  --color-text:var(--on-color-dark);
 }
 [auto-color="#FF00FF"],[auto-color="#ff00ff"]{
   --color:#FF00FF;
-  --color-text:#FFF;
+  --color-text:var(--on-color-dark);
 }
 [auto-color="#FF0088"],[auto-color="#ff0088"]{
   --color:#FF0088;
-  --color-text:#FFF;
+  --color-text:var(--on-color-dark);
 }
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/ContextMenuGroup.html <css>*/

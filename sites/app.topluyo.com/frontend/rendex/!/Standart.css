@@ -108,6 +108,10 @@ body{
   --brand-soft: rgba(242, 178, 51, .14);
   --brand-contrast: #1A1508;
 
+  /* rol renk paleti: zemin tonuna gore okunur metin (WCAG AA >= 4.5) */
+  --on-color-dark: #131210;   /* parlak zemin -> koyu metin */
+  --on-color-light: #FFFFFF;  /* koyu zemin   -> acik metin */
+
   /* compatibility alias */
   --accent: var(--brand);
 
