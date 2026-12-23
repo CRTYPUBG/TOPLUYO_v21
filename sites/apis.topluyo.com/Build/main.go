@@ -2420,6 +2420,10 @@ func Route_Badge_Give(r *http.Request, param map[string]interface{}) Response {
 	UpdateTX(tx, "UPDATE `user` SET `badges` = CONCAT_WS(',', NULLIF(`badges`, ''), ?) WHERE `id` = ?", badge.ID, target_id)
 	UpdateTX(tx, "UPDATE `badge` SET `user_ids` = CONCAT_WS(',', NULLIF(`user_ids`, ''), ?) WHERE `id` = ?", target_id, badge.ID)
 
+	if err := Sync_UserBadgeTX(tx, target_id, badge.ID); err != nil {
+		return Error(0, "error")
+	}
+
 	tx.Commit() // Success Commit
 
 	Insert("INSERT INTO `badge_log` (user_id,group_id,badge_id) VALUES(?,?,?)", target_id, badge.GroupID, badge_id)
@@ -2461,7 +2465,14 @@ type Struct_Get_Channel struct {
 }
 
 func Add_Channel(Nick string, Title string, Description string, Color string, Image string, Type int, GroupID int, Data string, ReadRoleIDS string, WriteRoleIDS string, ControlRoleIDS string, ReadPlusUserIDS string, ReadMinusUserIDS string, WritePlusUserIDS string, WriteMinusUserIDS string, ControlPlusUserIDS string, ControlMinusUserIDS string) int {
-	res, err := db.Exec("INSERT INTO `channel` (`nick`,`title`,`description`,`color`,`image`,`type`,`group_id`,`data`,`read_role_ids`,`write_role_ids`,`control_role_ids`,`read_plus_user_ids`,`read_minus_user_ids`,`write_plus_user_ids`,`write_minus_user_ids`,`control_plus_user_ids`,`control_minus_user_ids`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+	tx, err := db.Begin()
+	if err != nil {
+		log.Println("(Add_Channel) #TX:  ", err)
+		return 0
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	res, err := tx.Exec("INSERT INTO `channel` (`nick`,`title`,`description`,`color`,`image`,`type`,`group_id`,`data`,`read_role_ids`,`write_role_ids`,`control_role_ids`,`read_plus_user_ids`,`read_minus_user_ids`,`write_plus_user_ids`,`write_minus_user_ids`,`control_plus_user_ids`,`control_minus_user_ids`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
 		Nick, Title, Description, Color, Image, Type, GroupID, Data, ReadRoleIDS, WriteRoleIDS, ControlRoleIDS, ReadPlusUserIDS, ReadMinusUserIDS, WritePlusUserIDS, WriteMinusUserIDS, ControlPlusUserIDS, ControlMinusUserIDS)
 
 	if err != nil {
@@ -2472,11 +2483,29 @@ func Add_Channel(Nick string, Title string, Description string, Color string, Im
 	if err != nil {
 		_id = 0
 	}
+	if _id < 1 {
+		return 0 // id bilinmiyorsa join satirlari yazilamaz; tx geri alinir
+	}
+	if err := Sync_ChannelJoinTX(tx, int(_id), ReadRoleIDS, WriteRoleIDS, ControlRoleIDS, ReadPlusUserIDS, ReadMinusUserIDS, WritePlusUserIDS, WriteMinusUserIDS, ControlPlusUserIDS, ControlMinusUserIDS); err != nil {
+		log.Println("(Add_Channel) #JOIN:  ", err)
+		return 0
+	}
+	if err := tx.Commit(); err != nil {
+		log.Println("(Add_Channel) #COMMIT:  ", err)
+		return 0
+	}
 	return int(_id)
 }
 
 func Set_Channel(id int, Nick string, Title string, Description string, Color string, Image string, Type int, GroupID int, Data string, ReadRoleIDS string, WriteRoleIDS string, ControlRoleIDS string, ReadPlusUserIDS string, ReadMinusUserIDS string, WritePlusUserIDS string, WriteMinusUserIDS string, ControlPlusUserIDS string, ControlMinusUserIDS string) int {
-	res, err := db.Exec("UPDATE `channel` SET `nick` = ?,`title` = ?,`description` = ?,`color` = ?,`image` = ?,`type` = ?,`group_id` = ?,`data` = ?,`read_role_ids` = ?,`write_role_ids` = ?,`control_role_ids` = ?,`read_plus_user_ids` = ?,`read_minus_user_ids` = ?,`write_plus_user_ids` = ?,`write_minus_user_ids` = ?,`control_plus_user_ids` = ?,`control_minus_user_ids` = ? WHERE `id`=?",
+	tx, err := db.Begin()
+	if err != nil {
+		log.Println("(Set_Channel) #TX:  ", err)
+		return 0
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	res, err := tx.Exec("UPDATE `channel` SET `nick` = ?,`title` = ?,`description` = ?,`color` = ?,`image` = ?,`type` = ?,`group_id` = ?,`data` = ?,`read_role_ids` = ?,`write_role_ids` = ?,`control_role_ids` = ?,`read_plus_user_ids` = ?,`read_minus_user_ids` = ?,`write_plus_user_ids` = ?,`write_minus_user_ids` = ?,`control_plus_user_ids` = ?,`control_minus_user_ids` = ? WHERE `id`=?",
 		Nick, Title, Description, Color, Image, Type, GroupID, Data, ReadRoleIDS, WriteRoleIDS, ControlRoleIDS, ReadPlusUserIDS, ReadMinusUserIDS, WritePlusUserIDS, WriteMinusUserIDS, ControlPlusUserIDS, ControlMinusUserIDS, id)
 
 	if err != nil {
@@ -2487,11 +2516,30 @@ func Set_Channel(id int, Nick string, Title string, Description string, Color st
 	if err != nil {
 		_rows = 0
 	}
+	if err := Sync_ChannelJoinTX(tx, id, ReadRoleIDS, WriteRoleIDS, ControlRoleIDS, ReadPlusUserIDS, ReadMinusUserIDS, WritePlusUserIDS, WriteMinusUserIDS, ControlPlusUserIDS, ControlMinusUserIDS); err != nil {
+		log.Println("(Set_Channel) #JOIN:  ", err)
+		return 0
+	}
+	if err := tx.Commit(); err != nil {
+		log.Println("(Set_Channel) #COMMIT:  ", err)
+		return 0
+	}
 	return int(_rows)
 }
 
 func Delete_Channel(id int) int {
-	res, err := db.Exec("DELETE FROM `channel` WHERE `id`=?", id)
+	tx, err := db.Begin()
+	if err != nil {
+		log.Println("(Delete_Channel) #TX:  ", err)
+		return 0
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	if err := Delete_ChannelJoinTX(tx, id); err != nil {
+		log.Println("(Delete_Channel) #JOIN:  ", err)
+		return 0
+	}
+	res, err := tx.Exec("DELETE FROM `channel` WHERE `id`=?", id)
 	if err != nil {
 		log.Println("(Delete_Channel) #SQL:  ", err)
 		return 0
@@ -2499,6 +2547,10 @@ func Delete_Channel(id int) int {
 	_rows, err := res.RowsAffected()
 	if err != nil {
 		_rows = 0
+	}
+	if err := tx.Commit(); err != nil {
+		log.Println("(Delete_Channel) #COMMIT:  ", err)
+		return 0
 	}
 	return int(_rows)
 }
@@ -2956,6 +3008,12 @@ func Route_Channel_Options_Set(r *http.Request, param map[string]interface{}) Re
 
 	var updated int
 
+	tx, err := db.Begin()
+	if err != nil {
+		return Error(0, "error")
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
 	for _, t := range []string{"add", "del"} {
 		for _, o := range []string{"read", "write", "control"} {
 			for _, pm := range []string{"plus", "minus"} {
@@ -2963,14 +3021,45 @@ func Route_Channel_Options_Set(r *http.Request, param map[string]interface{}) Re
 				column := o + "_" + pm + "_user_ids"
 				if val != 0 {
 					x := ToString(val)
+					isAllow := 0
+					if pm == "plus" {
+						isAllow = 1
+					}
 					if t == "add" {
-						updated += Update("UPDATE channel SET "+column+" = CONCAT("+column+", ',"+x+"') WHERE "+column+" NOT LIKE '"+x+"' AND "+column+" NOT LIKE '"+x+",%' AND "+column+" NOT LIKE '%,"+x+"' AND "+column+" NOT LIKE '%,"+x+",%' AND id=?", channel_id)
+						res, err := tx.Exec("UPDATE channel SET "+column+" = CONCAT("+column+", ',"+x+"') WHERE "+column+" NOT LIKE '"+x+"' AND "+column+" NOT LIKE '"+x+",%' AND "+column+" NOT LIKE '%,"+x+"' AND "+column+" NOT LIKE '%,"+x+",%' AND id=?", channel_id)
+						if err != nil {
+							log.Println("(Route_Channel_Options_Set) #SQL:  ", err)
+							return Error(0, "error")
+						}
+						if rows, err := res.RowsAffected(); err == nil {
+							updated += int(rows)
+						}
+						if _, err := tx.Exec("INSERT INTO `channel_user_permission` (`channel_id`,`permission`,`user_id`,`is_allow`) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE `is_allow`=VALUES(`is_allow`)", channel_id, o, val, isAllow); err != nil {
+							log.Println("(Route_Channel_Options_Set) #JOIN:  ", err)
+							return Error(0, "error")
+						}
 					} else {
-						updated += Update("UPDATE channel SET "+column+" = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', "+column+", ','), ',"+x+",', ',')) WHERE id = ?", channel_id)
+						res, err := tx.Exec("UPDATE channel SET "+column+" = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', "+column+", ','), ',"+x+",', ',')) WHERE id = ?", channel_id)
+						if err != nil {
+							log.Println("(Route_Channel_Options_Set) #SQL:  ", err)
+							return Error(0, "error")
+						}
+						if rows, err := res.RowsAffected(); err == nil {
+							updated += int(rows)
+						}
+						if _, err := tx.Exec("DELETE FROM `channel_user_permission` WHERE `channel_id`=? AND `permission`=? AND `user_id`=? AND `is_allow`=?", channel_id, o, val, isAllow); err != nil {
+							log.Println("(Route_Channel_Options_Set) #JOIN:  ", err)
+							return Error(0, "error")
+						}
 					}
 				}
 			}
 		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Println("(Route_Channel_Options_Set) #COMMIT:  ", err)
+		return Error(0, "error")
 	}
 
 	//defer Signal(channel.GroupID,0,0,">groups."+IntegerToString(channel.GroupID)+".$channel."+IntegerToString(channel_id) + " " + ToJson(Get_Channel(channel_id))  )
@@ -3664,7 +3753,15 @@ func SQL_Fix_Member_inside_CrewIDS(group_id int) int {
 		") t  " +
 		"ON m.user_id = t.user_id AND m.group_id = t.group_id " +
 		"SET m.crew_ids = t.new_crew_ids "
-	res, err := db.Exec(query, group_id)
+
+	tx, err := db.Begin()
+	if err != nil {
+		log.Println("(SQL_Fix_Member_inside_CrewIDS) #TX:  ", err)
+		return 0
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	res, err := tx.Exec(query, group_id)
 	if err != nil {
 		log.Println("(SQL_Fix_Member_inside_CrewIDS) #SQL:  ", err)
 		return 0
@@ -3672,6 +3769,45 @@ func SQL_Fix_Member_inside_CrewIDS(group_id int) int {
 	_rows, err := res.RowsAffected()
 	if err != nil {
 		_rows = 0
+	}
+
+	// CSV guncellendi; ayni transaction icinde member_crew tablosunu CSV ile esitle.
+	// FOR UPDATE: es zamanli Set_Member ile yaris olmamasi icin satirlari kilitle.
+	type memberCrew struct {
+		id      int
+		crewIDS string
+	}
+	var members []memberCrew
+	rows, err := tx.Query("SELECT `id`,`crew_ids` FROM `member` WHERE `group_id`=? FOR UPDATE", group_id)
+	if err != nil {
+		log.Println("(SQL_Fix_Member_inside_CrewIDS) #JOIN:  ", err)
+		return 0
+	}
+	for rows.Next() {
+		var m memberCrew
+		if err := rows.Scan(&m.id, &m.crewIDS); err != nil {
+			rows.Close()
+			log.Println("(SQL_Fix_Member_inside_CrewIDS) #JOIN:  ", err)
+			return 0
+		}
+		members = append(members, m)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		log.Println("(SQL_Fix_Member_inside_CrewIDS) #JOIN:  ", err)
+		return 0
+	}
+	rows.Close()
+	for _, m := range members {
+		if err := Sync_MemberCrewTX(tx, m.id, m.crewIDS); err != nil {
+			log.Println("(SQL_Fix_Member_inside_CrewIDS) #JOIN:  ", err)
+			return 0
+		}
+	}
+
+	if err := tx.Commit(); err != nil {
+		log.Println("(SQL_Fix_Member_inside_CrewIDS) #COMMIT:  ", err)
+		return 0
 	}
 	return int(_rows)
 }
@@ -4718,8 +4854,27 @@ func Route_Group_Del(r *http.Request, param map[string]interface{}) Response {
 		return Error(nil, "group not found")
 	}
 
-	Delete("DELETE FROM `channel` WHERE `group_id`=?", group_id)
-	Delete("DELETE FROM `group` WHERE `id`=?", group_id)
+	tx, err := db.Begin()
+	if err != nil {
+		return Error(nil, "a problem occurred")
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	if _, err := tx.Exec("DELETE crp FROM `channel_role_permission` crp JOIN `channel` c ON crp.`channel_id`=c.`id` WHERE c.`group_id`=?", group_id); err != nil {
+		return Error(nil, "a problem occurred")
+	}
+	if _, err := tx.Exec("DELETE cup FROM `channel_user_permission` cup JOIN `channel` c ON cup.`channel_id`=c.`id` WHERE c.`group_id`=?", group_id); err != nil {
+		return Error(nil, "a problem occurred")
+	}
+	if _, err := tx.Exec("DELETE FROM `channel` WHERE `group_id`=?", group_id); err != nil {
+		return Error(nil, "a problem occurred")
+	}
+	if _, err := tx.Exec("DELETE FROM `group` WHERE `id`=?", group_id); err != nil {
+		return Error(nil, "a problem occurred")
+	}
+	if err := tx.Commit(); err != nil {
+		return Error(nil, "a problem occurred")
+	}
 
 	return Success(group_id)
 }
@@ -4850,13 +5005,28 @@ func Route_Group_Leave(r *http.Request, param map[string]interface{}) Response {
 
 	power := Func_Permission_Power(group_id, user_id)
 	if power.Block == 0 {
-		res, err := db.Exec("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", user_id, group_id)
+		tx, err := db.Begin()
+		if err != nil {
+			return Error(nil, "a problem occurred")
+		}
+		defer tx.Rollback() // commit olmazsa geri al
+
+		if _, err := tx.Exec("DELETE mr FROM `member_role` mr JOIN `member` m ON mr.`member_id`=m.`id` WHERE m.`user_id`=? AND m.`group_id`=?", user_id, group_id); err != nil {
+			return Error(nil, "a problem occurred")
+		}
+		if _, err := tx.Exec("DELETE mc FROM `member_crew` mc JOIN `member` m ON mc.`member_id`=m.`id` WHERE m.`user_id`=? AND m.`group_id`=?", user_id, group_id); err != nil {
+			return Error(nil, "a problem occurred")
+		}
+		res, err := tx.Exec("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", user_id, group_id)
 		if err != nil {
 			return Error(nil, "a problem occurred")
 		}
 		_rows, err := res.RowsAffected()
 		if err != nil {
 			_rows = 0
+		}
+		if err := tx.Commit(); err != nil {
+			return Error(nil, "a problem occurred")
 		}
 
 		defer Signal(group_id, 0, 0, "-groups."+IntegerToString(group_id)+".$member."+IntegerToString(user_id))
@@ -6228,7 +6398,14 @@ type Struct_Get_Member struct {
 }
 
 func Add_Member(GroupID int, UserID int, RoleIDS string, CrewIDS string) int {
-	res, err := db.Exec("INSERT INTO `member` (`group_id`,`user_id`,`role_ids`,`crew_ids`) VALUES (?,?,?,?)",
+	tx, err := db.Begin()
+	if err != nil {
+		log.Println("(Add_Member) #TX:  ", err)
+		return 0
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	res, err := tx.Exec("INSERT INTO `member` (`group_id`,`user_id`,`role_ids`,`crew_ids`) VALUES (?,?,?,?)",
 		GroupID, UserID, RoleIDS, CrewIDS)
 
 	if err != nil {
@@ -6239,33 +6416,74 @@ func Add_Member(GroupID int, UserID int, RoleIDS string, CrewIDS string) int {
 	if err != nil {
 		_id = 0
 	}
+	if _id < 1 {
+		return 0 // id bilinmiyorsa join satirlari yazilamaz; tx geri alinir
+	}
+	if err := Sync_MemberJoinTX(tx, int(_id), RoleIDS, CrewIDS); err != nil {
+		log.Println("(Add_Member) #JOIN:  ", err)
+		return 0
+	}
+	if err := tx.Commit(); err != nil {
+		log.Println("(Add_Member) #COMMIT:  ", err)
+		return 0
+	}
 	return int(_id)
 }
 
 func Set_Member(id int, GroupID int, UserID int, RoleIDS string, CrewIDS string) int {
-	res, err := db.Exec("UPDATE `member` SET `group_id` = ?,`user_id` = ?,`role_ids` = ?,`crew_ids` = ? WHERE `id`=?",
+	tx, err := db.Begin()
+	if err != nil {
+		log.Println("(Set_Member) #TX:  ", err)
+		return 0
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	res, err := tx.Exec("UPDATE `member` SET `group_id` = ?,`user_id` = ?,`role_ids` = ?,`crew_ids` = ? WHERE `id`=?",
 		GroupID, UserID, RoleIDS, CrewIDS, id)
 
 	if err != nil {
-		log.Println("(Add_Member) #SQL:  ", err)
+		log.Println("(Set_Member) #SQL:  ", err)
 		return 0
 	}
 	_rows, err := res.RowsAffected()
 	if err != nil {
 		_rows = 0
+	}
+	if err := Sync_MemberJoinTX(tx, id, RoleIDS, CrewIDS); err != nil {
+		log.Println("(Set_Member) #JOIN:  ", err)
+		return 0
+	}
+	if err := tx.Commit(); err != nil {
+		log.Println("(Set_Member) #COMMIT:  ", err)
+		return 0
 	}
 	return int(_rows)
 }
 
 func Delete_Member(id int) int {
-	res, err := db.Exec("DELETE FROM `member` WHERE `id`=?", id)
+	tx, err := db.Begin()
 	if err != nil {
-		log.Println("(Add_Member) #SQL:  ", err)
+		log.Println("(Delete_Member) #TX:  ", err)
+		return 0
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	if err := Delete_MemberJoinTX(tx, id); err != nil {
+		log.Println("(Delete_Member) #JOIN:  ", err)
+		return 0
+	}
+	res, err := tx.Exec("DELETE FROM `member` WHERE `id`=?", id)
+	if err != nil {
+		log.Println("(Delete_Member) #SQL:  ", err)
 		return 0
 	}
 	_rows, err := res.RowsAffected()
 	if err != nil {
 		_rows = 0
+	}
+	if err := tx.Commit(); err != nil {
+		log.Println("(Delete_Member) #COMMIT:  ", err)
+		return 0
 	}
 	return int(_rows)
 }
@@ -6503,7 +6721,30 @@ func Route_Member_Kick(r *http.Request, param map[string]interface{}) Response {
 		return Error(nil, "the group founder cannot leave the group")
 	}
 
-	response := Delete("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", member_id, group_id)
+	tx, err := db.Begin()
+	if err != nil {
+		return Error(0, "error")
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	if _, err := tx.Exec("DELETE mr FROM `member_role` mr JOIN `member` m ON mr.`member_id`=m.`id` WHERE m.`user_id`=? AND m.`group_id`=?", member_id, group_id); err != nil {
+		return Error(0, "error")
+	}
+	if _, err := tx.Exec("DELETE mc FROM `member_crew` mc JOIN `member` m ON mc.`member_id`=m.`id` WHERE m.`user_id`=? AND m.`group_id`=?", member_id, group_id); err != nil {
+		return Error(0, "error")
+	}
+	res, err := tx.Exec("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", member_id, group_id)
+	if err != nil {
+		return Error(0, "error")
+	}
+	_rows, err := res.RowsAffected()
+	if err != nil {
+		_rows = 0
+	}
+	if err := tx.Commit(); err != nil {
+		return Error(0, "error")
+	}
+	response := int(_rows)
 	go Signal(group_id, 0, 0, "-groups."+IntegerToString(group_id)+".$member."+IntegerToString(member_id))
 	go Signal(0, 0, member_id, "?mygroups /!api/group/list {} idfy")
 	go Signal(0, 0, member_id, "?groups."+IntegerToString(group_id)+".>permission /!api/permission/power {\"group_id\":"+IntegerToString(group_id)+"} setify")
@@ -9125,7 +9366,14 @@ type Struct_Get_Team struct {
 }
 
 func Add_Team(Name string, Nick string, Image string, Color string, Content string, GroupID int, OwnerID int, MemberIDS string, Order int) int {
-	res, err := db.Exec("INSERT INTO `team` (`name`,`nick`,`image`,`color`,`content`,`group_id`,`owner_id`,`member_ids`,`order`) VALUES (?,?,?,?,?,?,?,?,?)",
+	tx, err := db.Begin()
+	if err != nil {
+		log.Println("(Add_Team) #TX:  ", err)
+		return 0
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	res, err := tx.Exec("INSERT INTO `team` (`name`,`nick`,`image`,`color`,`content`,`group_id`,`owner_id`,`member_ids`,`order`) VALUES (?,?,?,?,?,?,?,?,?)",
 		Name, Nick, Image, Color, Content, GroupID, OwnerID, MemberIDS, Order)
 
 	if err != nil {
@@ -9136,11 +9384,29 @@ func Add_Team(Name string, Nick string, Image string, Color string, Content stri
 	if err != nil {
 		_id = 0
 	}
+	if _id < 1 {
+		return 0 // id bilinmiyorsa join satirlari yazilamaz; tx geri alinir
+	}
+	if err := Sync_TeamMemberTX(tx, int(_id), MemberIDS); err != nil {
+		log.Println("(Add_Team) #JOIN:  ", err)
+		return 0
+	}
+	if err := tx.Commit(); err != nil {
+		log.Println("(Add_Team) #COMMIT:  ", err)
+		return 0
+	}
 	return int(_id)
 }
 
 func Set_Team(id int, Name string, Nick string, Image string, Color string, Content string, GroupID int, OwnerID int, MemberIDS string, Order int) int {
-	res, err := db.Exec("UPDATE `team` SET `name` = ?,`nick` = ?,`image` = ?,`color` = ?,`content` = ?,`group_id` = ?,`owner_id` = ?,`member_ids` = ?,`order` = ? WHERE `id`=?",
+	tx, err := db.Begin()
+	if err != nil {
+		log.Println("(Set_Team) #TX:  ", err)
+		return 0
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	res, err := tx.Exec("UPDATE `team` SET `name` = ?,`nick` = ?,`image` = ?,`color` = ?,`content` = ?,`group_id` = ?,`owner_id` = ?,`member_ids` = ?,`order` = ? WHERE `id`=?",
 		Name, Nick, Image, Color, Content, GroupID, OwnerID, MemberIDS, Order, id)
 
 	if err != nil {
@@ -9151,11 +9417,30 @@ func Set_Team(id int, Name string, Nick string, Image string, Color string, Cont
 	if err != nil {
 		_rows = 0
 	}
+	if err := Sync_TeamMemberTX(tx, id, MemberIDS); err != nil {
+		log.Println("(Set_Team) #JOIN:  ", err)
+		return 0
+	}
+	if err := tx.Commit(); err != nil {
+		log.Println("(Set_Team) #COMMIT:  ", err)
+		return 0
+	}
 	return int(_rows)
 }
 
 func Delete_Team(id int) int {
-	res, err := db.Exec("DELETE FROM `team` WHERE `id`=?", id)
+	tx, err := db.Begin()
+	if err != nil {
+		log.Println("(Delete_Team) #TX:  ", err)
+		return 0
+	}
+	defer tx.Rollback() // commit olmazsa geri al
+
+	if _, err := tx.Exec("DELETE FROM `team_member` WHERE `team_id`=?", id); err != nil {
+		log.Println("(Delete_Team) #JOIN:  ", err)
+		return 0
+	}
+	res, err := tx.Exec("DELETE FROM `team` WHERE `id`=?", id)
 	if err != nil {
 		log.Println(err)
 		return 0
@@ -9163,6 +9448,10 @@ func Delete_Team(id int) int {
 	_rows, err := res.RowsAffected()
 	if err != nil {
 		_rows = 0
+	}
+	if err := tx.Commit(); err != nil {
+		log.Println("(Delete_Team) #COMMIT:  ", err)
+		return 0
 	}
 	return int(_rows)
 }
@@ -11969,6 +12258,126 @@ func DeleteTX(tx *sql.Tx, query string, args ...interface{}) int {
 	}
 
 	return int(rows)
+}
+
+// # _Utils/Join_Dual_Write
+// CSV kolonlari hala tek okuma kaynagidir. Asama 3 (dual-write): CSV'yi yazan
+// her yol, ayni transaction icinde join tablolarini da CSV ile esitler.
+// Tum yardimcilar idempotenttir (ON DUPLICATE KEY UPDATE / DELETE + INSERT).
+
+func Sync_MemberRoleTX(tx *sql.Tx, memberID int, roleIDS string) error {
+	if _, err := tx.Exec("DELETE FROM `member_role` WHERE `member_id`=?", memberID); err != nil {
+		return err
+	}
+	for _, roleID := range SplitInt(roleIDS) {
+		if _, err := tx.Exec("INSERT INTO `member_role` (`member_id`,`role_id`) VALUES (?,?) ON DUPLICATE KEY UPDATE `role_id`=VALUES(`role_id`)", memberID, roleID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func Sync_MemberCrewTX(tx *sql.Tx, memberID int, crewIDS string) error {
+	if _, err := tx.Exec("DELETE FROM `member_crew` WHERE `member_id`=?", memberID); err != nil {
+		return err
+	}
+	for _, crewID := range SplitInt(crewIDS) {
+		if _, err := tx.Exec("INSERT INTO `member_crew` (`member_id`,`crew_id`) VALUES (?,?) ON DUPLICATE KEY UPDATE `crew_id`=VALUES(`crew_id`)", memberID, crewID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func Sync_MemberJoinTX(tx *sql.Tx, memberID int, roleIDS string, crewIDS string) error {
+	if err := Sync_MemberRoleTX(tx, memberID, roleIDS); err != nil {
+		return err
+	}
+	return Sync_MemberCrewTX(tx, memberID, crewIDS)
+}
+
+func Delete_MemberJoinTX(tx *sql.Tx, memberID int) error {
+	if _, err := tx.Exec("DELETE FROM `member_role` WHERE `member_id`=?", memberID); err != nil {
+		return err
+	}
+	_, err := tx.Exec("DELETE FROM `member_crew` WHERE `member_id`=?", memberID)
+	return err
+}
+
+func Sync_ChannelJoinTX(tx *sql.Tx, channelID int,
+	readRoleIDS string, writeRoleIDS string, controlRoleIDS string,
+	readPlusUserIDS string, readMinusUserIDS string,
+	writePlusUserIDS string, writeMinusUserIDS string,
+	controlPlusUserIDS string, controlMinusUserIDS string) error {
+
+	if _, err := tx.Exec("DELETE FROM `channel_role_permission` WHERE `channel_id`=?", channelID); err != nil {
+		return err
+	}
+	if _, err := tx.Exec("DELETE FROM `channel_user_permission` WHERE `channel_id`=?", channelID); err != nil {
+		return err
+	}
+
+	rolePermissions := []struct {
+		permission string
+		ids        string
+	}{
+		{"read", readRoleIDS},
+		{"write", writeRoleIDS},
+		{"control", controlRoleIDS},
+	}
+	for _, item := range rolePermissions {
+		for _, roleID := range SplitInt(item.ids) {
+			if _, err := tx.Exec("INSERT INTO `channel_role_permission` (`channel_id`,`permission`,`role_id`) VALUES (?,?,?) ON DUPLICATE KEY UPDATE `role_id`=VALUES(`role_id`)", channelID, item.permission, roleID); err != nil {
+				return err
+			}
+		}
+	}
+
+	userPermissions := []struct {
+		permission string
+		isAllow    int
+		ids        string
+	}{
+		{"read", 1, readPlusUserIDS},
+		{"read", 0, readMinusUserIDS},
+		{"write", 1, writePlusUserIDS},
+		{"write", 0, writeMinusUserIDS},
+		{"control", 1, controlPlusUserIDS},
+		{"control", 0, controlMinusUserIDS},
+	}
+	for _, item := range userPermissions {
+		for _, userID := range SplitInt(item.ids) {
+			if _, err := tx.Exec("INSERT INTO `channel_user_permission` (`channel_id`,`permission`,`user_id`,`is_allow`) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE `is_allow`=VALUES(`is_allow`)", channelID, item.permission, userID, item.isAllow); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func Delete_ChannelJoinTX(tx *sql.Tx, channelID int) error {
+	if _, err := tx.Exec("DELETE FROM `channel_role_permission` WHERE `channel_id`=?", channelID); err != nil {
+		return err
+	}
+	_, err := tx.Exec("DELETE FROM `channel_user_permission` WHERE `channel_id`=?", channelID)
+	return err
+}
+
+func Sync_TeamMemberTX(tx *sql.Tx, teamID int, memberIDS string) error {
+	if _, err := tx.Exec("DELETE FROM `team_member` WHERE `team_id`=?", teamID); err != nil {
+		return err
+	}
+	for _, userID := range SplitInt(memberIDS) {
+		if _, err := tx.Exec("INSERT INTO `team_member` (`team_id`,`user_id`) VALUES (?,?) ON DUPLICATE KEY UPDATE `user_id`=VALUES(`user_id`)", teamID, userID); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func Sync_UserBadgeTX(tx *sql.Tx, userID int, badgeID int) error {
+	_, err := tx.Exec("INSERT INTO `user_badge` (`user_id`,`badge_id`) VALUES (?,?) ON DUPLICATE KEY UPDATE `badge_id`=VALUES(`badge_id`)", userID, badgeID)
+	return err
 }
 
 func SelectIntTX(tx *sql.Tx, query string, args ...interface{}) int {
