@@ -19,7 +19,6 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -514,15 +513,29 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte(response))
 }
 
-var appBootScript = regexp.MustCompile(`<script src="/_scripts-[^"]*"></script>`)
+// notFoundGuard: 404 sayfasinda istemci uygulamasi normal baslasin (tema,
+// kabuk, websocket, gezinme) ama ilk yonlendirme bilinmeyen yolu grup sanip
+// NotFound gorunumunun uzerine bos topluluk iskeleti cizmesin. Susturma
+// yalnizca acilis yoluna ozeldir; kullanici bir baglantiya tiklayinca
+// (Route.go) normal davranis geri gelir.
+const notFoundGuard = `<script>
+(function(){
+  if (typeof Route === "undefined") return;
+  document.body.setAttribute("data-not-found","");
+  var path = location.pathname;
+  var halted = function(){ return document.body.hasAttribute("data-not-found") && location.pathname === path };
+  var view = Route.view, route = Route.route;
+  Route.view = function(){ if(halted()) return; return view.apply(this, arguments) };
+  Route.route = function(){ if(halted()) return; return route.apply(this, arguments) };
+  var go = Route.go;
+  Route.go = function(){ document.body.removeAttribute("data-not-found"); return go.apply(this, arguments) };
+})();
+</script>`
 
-// notFoundPage: 404 yanitinda istemci uygulamasini baslatma. Aksi halde
-// Route.view ilk yol parcasini grup sanip bos topluluk iskeleti cizer ve
-// sunucunun NotFound gorunumunu siler. Birincil eyleme odak verilir.
+// notFoundPage: 404 yanitina koruma betigini ve birincil eylem odagini ekler.
 func notFoundPage(page string) string {
-	page = appBootScript.ReplaceAllString(page, "")
 	focus := `<script>document.querySelector('.em-404 .em-btn--primary')?.focus()</script>`
-	return strings.Replace(page, "</body>", focus+"</body>", 1)
+	return strings.Replace(page, "</body>", notFoundGuard+focus+"</body>", 1)
 }
 
 func NotFoundContent(data map[string]string) {
