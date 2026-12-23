@@ -160,6 +160,45 @@ func main() {
 		}
 		AnswerResponse(w, Route_Abuse_Post(r, request))
 	})
+	mux.HandleFunc("/!api/abuse/get", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		if !checkCSRF(r, "/!api/abuse/get") {
+			AnswerResponse(w, Error(nil, "csrf token invalid"))
+			return
+		}
+		AnswerModerationResponse(w, Route_Abuse_Get(r, request))
+	})
+	mux.HandleFunc("/!api/abuse/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		if !checkCSRF(r, "/!api/abuse/list") {
+			AnswerResponse(w, Error(nil, "csrf token invalid"))
+			return
+		}
+		AnswerModerationResponse(w, Route_Abuse_List(r, request))
+	})
+	mux.HandleFunc("/!api/abuse/set", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		if !checkCSRF(r, "/!api/abuse/set") {
+			AnswerResponse(w, Error(nil, "csrf token invalid"))
+			return
+		}
+		AnswerModerationResponse(w, Route_Abuse_Set(r, request))
+	})
 	mux.HandleFunc("/!api/badge/add", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
 		err := json.NewDecoder(r.Body).Decode(&request)
@@ -1395,6 +1434,12 @@ func main() {
 				response[index] = Route_Abuse_Market(r, req.Data)
 			} else if req.API == "/!api/abuse/post" {
 				response[index] = Route_Abuse_Post(r, req.Data)
+			} else if req.API == "/!api/abuse/get" {
+				response[index] = Route_Abuse_Get(r, req.Data)
+			} else if req.API == "/!api/abuse/list" {
+				response[index] = Route_Abuse_List(r, req.Data)
+			} else if req.API == "/!api/abuse/set" {
+				response[index] = Route_Abuse_Set(r, req.Data)
 			} else if req.API == "/!api/badge/add" {
 				response[index] = Route_Badge_Add(r, req.Data)
 			} else if req.API == "/!api/badge/all" {
@@ -1800,6 +1845,312 @@ func Route_Abuse_Post(r *http.Request, param map[string]interface{}) Response {
 	reason_text := String(param, "reason_text")
 	id := Add_Abuse(Type, post_id, user_id, reason_text)
 	return Success(id)
+}
+
+// # Abuse/Moderation
+// Yetkisiz moderasyon isteklerinde donen ortak mesaj.
+const Abuse_Permission_Denied = "permission denied"
+
+// Abuse_Statuses: `abuse.status` kolonu icin kabul edilen degerler.
+var Abuse_Statuses = map[string]bool{
+	"open":     true,
+	"reviewed": true,
+	"actioned": true,
+	"rejected": true,
+}
+
+// Abuse_Has_Status_Column: `abuse` tablosunda status kolonu var mi?
+// Sema degisikligi lider onayina kadar yapilmaz; kolon yoksa uclar calismaya
+// devam eder, yalnizca durum filtreleme/guncelleme acik hata ile reddedilir.
+func Abuse_Has_Status_Column() bool {
+	return SelectInt("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='abuse' AND COLUMN_NAME='status'") > 0
+}
+
+type Struct_Abuse_Admin struct {
+	ID               int    `json:"id"`
+	Type             string `json:"type"`
+	PostID           int    `json:"post_id"`
+	ReporterUserID   int    `json:"reporter_user_id"`
+	ReporterUserText string `json:"reporter_user_text"`
+	Status           string `json:"status,omitempty"`
+	GroupID          int    `json:"group_id"`
+}
+
+// abuseAdminFrom: sikayet kaydini hedef gonderi/uygulama ve grubuyla birlikte cozer.
+const abuseAdminFrom = " FROM `abuse` a " +
+	"LEFT JOIN `post` p ON a.`type`='post' AND p.`id`=a.`post_id` " +
+	"LEFT JOIN `channel` c ON c.`id`=p.`channel_id` " +
+	"LEFT JOIN `app` ap ON a.`type`='market_app' AND ap.`id`=a.`post_id` "
+
+// Abuse_Can_Moderate: mevcut yetki yardimlarini kullanir. Grup icin
+// Func_Permission_Power power_post (grup sahibi, yetkili rol veya user 11).
+// Gruba baglanamayan kayitlarda (silinmis gonderi, grubu olmayan uygulama)
+// yalnizca mevcut yardimcilardaki site yoneticisi kurali (user 11) gecerlidir.
+func Abuse_Can_Moderate(user_id int, group_id int) bool {
+	if group_id < 1 {
+		return user_id == 11
+	}
+	power := Func_Permission_Power(group_id, user_id)
+	return power != nil && power.Post > 0
+}
+
+// Select_Abuse_Admin: tek sikayet kaydini cozulmus grup bilgisiyle getirir.
+func Select_Abuse_Admin(id int) *Struct_Abuse_Admin {
+	status_supported := Abuse_Has_Status_Column()
+	columns := "a.`id`,a.`type`,a.`post_id`,a.`reporter_user_id`,a.`reporter_user_text`,COALESCE(c.`group_id`,ap.`group_id`,0)"
+	if status_supported {
+		columns += ",a.`status`"
+	}
+	query := "SELECT " + columns + abuseAdminFrom + " WHERE a.`id`=? LIMIT 1"
+	var s Struct_Abuse_Admin
+	var err error
+	if status_supported {
+		err = db.QueryRow(query, id).Scan(&s.ID, &s.Type, &s.PostID, &s.ReporterUserID, &s.ReporterUserText, &s.GroupID, &s.Status)
+	} else {
+		err = db.QueryRow(query, id).Scan(&s.ID, &s.Type, &s.PostID, &s.ReporterUserID, &s.ReporterUserText, &s.GroupID)
+	}
+	if err != nil {
+		return nil
+	}
+	return &s
+}
+
+// # Abuse/Route_Abuse_List
+// Abuse kuyrugunu sayfali listeler. group_id verilirse o grubun
+// moderatorleri, verilmezse yalnizca site yoneticisi (user 11) cagirabilir.
+func Route_Abuse_List(r *http.Request, param map[string]interface{}) Response {
+	user_id := Func_User_ID(r)
+	if user_id < 1 {
+		return Error(nil, "user not logined")
+	}
+
+	group_id := Func_Group_ID(param)
+	if group_id > 0 {
+		if !Abuse_Can_Moderate(user_id, group_id) {
+			return Error(nil, Abuse_Permission_Denied)
+		}
+	} else if user_id != 11 {
+		return Error(nil, Abuse_Permission_Denied)
+	}
+
+	limit := Int(param, "limit", 20)
+	if limit < 1 {
+		limit = 20
+	}
+	if limit > 100 {
+		limit = 100
+	}
+	offset := Int(param, "offset", 0)
+	if offset < 0 {
+		offset = 0
+	}
+
+	status_supported := Abuse_Has_Status_Column()
+
+	where := " WHERE 1=1 "
+	var args []interface{}
+	if group_id > 0 {
+		where += " AND (c.`group_id`=? OR ap.`group_id`=?) "
+		args = append(args, group_id, group_id)
+	}
+	if Type := String(param, "type"); Type != "" {
+		where += " AND a.`type`=? "
+		args = append(args, Type)
+	}
+	if status := String(param, "status"); status != "" {
+		if !status_supported {
+			return Error(nil, "abuse status column not installed")
+		}
+		if !Abuse_Statuses[status] {
+			return Error(nil, "invalid status")
+		}
+		where += " AND a.`status`=? "
+		args = append(args, status)
+	}
+
+	total := SelectInt("SELECT COUNT(*) "+abuseAdminFrom+where, args...)
+
+	columns := "a.`id`,a.`type`,a.`post_id`,a.`reporter_user_id`,a.`reporter_user_text`,COALESCE(c.`group_id`,ap.`group_id`,0)"
+	if status_supported {
+		columns += ",a.`status`"
+	}
+	query := "SELECT " + columns + abuseAdminFrom + where + " ORDER BY a.`id` DESC LIMIT ? OFFSET ?"
+	query_args := append(append([]interface{}{}, args...), limit, offset)
+
+	items := []Struct_Abuse_Admin{}
+	rows, err := db.Query(query, query_args...)
+	if err != nil {
+		log.Println("(Route_Abuse_List) #SQL:  ", err)
+		return Error(nil, "abuse list error")
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var s Struct_Abuse_Admin
+		if status_supported {
+			err = rows.Scan(&s.ID, &s.Type, &s.PostID, &s.ReporterUserID, &s.ReporterUserText, &s.GroupID, &s.Status)
+		} else {
+			err = rows.Scan(&s.ID, &s.Type, &s.PostID, &s.ReporterUserID, &s.ReporterUserText, &s.GroupID)
+		}
+		if err == nil {
+			items = append(items, s)
+		}
+	}
+
+	return Success(map[string]interface{}{
+		"total":            total,
+		"limit":            limit,
+		"offset":           offset,
+		"status_supported": status_supported,
+		"items":            items,
+	})
+}
+
+// # Abuse/Route_Abuse_Get
+// Tek sikayet kaydinin detayi: kayit, hedef gonderi/uygulama ozeti ve grup.
+func Route_Abuse_Get(r *http.Request, param map[string]interface{}) Response {
+	user_id := Func_User_ID(r)
+	if user_id < 1 {
+		return Error(nil, "user not logined")
+	}
+	id := Int(param, "id")
+	if id < 1 {
+		return Error(nil, "abuse not found")
+	}
+
+	s := Select_Abuse_Admin(id)
+	if s == nil {
+		return Error(nil, "abuse not found")
+	}
+	if !Abuse_Can_Moderate(user_id, s.GroupID) {
+		return Error(nil, Abuse_Permission_Denied)
+	}
+
+	result := map[string]interface{}{"abuse": s}
+	if s.Type == "post" {
+		post := Get_Post(s.PostID)
+		if post != nil {
+			result["post"] = map[string]interface{}{
+				"id":         post.ID,
+				"text":       post.Text,
+				"user_id":    post.UserID,
+				"channel_id": post.ChannelID,
+			}
+		}
+	} else if s.Type == "market_app" {
+		var app_name string
+		var app_user_id int
+		db.QueryRow("SELECT `name`,`user_id` FROM `app` WHERE `id`=? LIMIT 1", s.PostID).Scan(&app_name, &app_user_id)
+		result["app"] = map[string]interface{}{
+			"id":           s.PostID,
+			"name":         app_name,
+			"publisher_id": app_user_id,
+		}
+	}
+	return Success(result)
+}
+
+// # Abuse/Route_Abuse_Set
+// Sikayet durumunu gunceller. `abuse.status` kolonu yoksa sema degisikligi
+// onayina kadar acik bir hata doner.
+func Route_Abuse_Set(r *http.Request, param map[string]interface{}) Response {
+	user_id := Func_User_ID(r)
+	if user_id < 1 {
+		return Error(nil, "user not logined")
+	}
+	id := Int(param, "id")
+	if id < 1 {
+		return Error(nil, "abuse not found")
+	}
+	status := String(param, "status")
+	if !Abuse_Statuses[status] {
+		return Error(nil, "invalid status")
+	}
+	if !Abuse_Has_Status_Column() {
+		return Error(nil, "abuse status column not installed")
+	}
+
+	s := Select_Abuse_Admin(id)
+	if s == nil {
+		return Error(nil, "abuse not found")
+	}
+	if !Abuse_Can_Moderate(user_id, s.GroupID) {
+		return Error(nil, Abuse_Permission_Denied)
+	}
+
+	affected := Update("UPDATE `abuse` SET `status`=? WHERE `id`=?", status, id)
+	return Success(affected, "abuse status updated")
+}
+
+// # Abuse/Abuse_Filter
+// Grup ayari `abuse_filter` aktifken gonderi metnindeki kufurleri maskeler.
+// Liste baslangic seviyesindedir; kelime koku degil tam kelime eslesir.
+var abuse_filter_words = map[string]bool{
+	"amk":      true,
+	"aq":       true,
+	"orospu":   true,
+	"orosbu":   true,
+	"siktir":   true,
+	"sikeyim":  true,
+	"sikik":    true,
+	"sik":      true,
+	"yarrak":   true,
+	"yarak":    true,
+	"piç":      true,
+	"pezevenk": true,
+	"göt":      true,
+	"kahpe":    true,
+	"ibne":     true,
+	"puşt":     true,
+	"yavşak":   true,
+	"kaltak":   true,
+	"şerefsiz": true,
+	"ananı":    true,
+	"amına":    true,
+	"amını":    true,
+	"götveren": true,
+	"sürtük":   true,
+	"fahişe":   true,
+}
+
+// Abuse_Filter_Normalize: karsilastirma icin kucuk harfe indirir ve harf/rakam
+// disindaki birlesik isaretleri atar (ör. "İ" -> "i").
+func Abuse_Filter_Normalize(word string) string {
+	word = strings.ToLower(word)
+	var b strings.Builder
+	for _, c := range word {
+		if unicode.IsLetter(c) || unicode.IsDigit(c) {
+			b.WriteRune(c)
+		}
+	}
+	return b.String()
+}
+
+// Abuse_Filter_Text: eslesen kelimelerin ilk harfini birakip kalanini maskeler.
+func Abuse_Filter_Text(text string) string {
+	var b strings.Builder
+	runes := []rune(text)
+	for i := 0; i < len(runes); {
+		if unicode.IsLetter(runes[i]) || unicode.IsDigit(runes[i]) {
+			j := i
+			for j < len(runes) && (unicode.IsLetter(runes[j]) || unicode.IsDigit(runes[j])) {
+				j++
+			}
+			word := string(runes[i:j])
+			if abuse_filter_words[Abuse_Filter_Normalize(word)] {
+				b.WriteRune(runes[i])
+				for k := i + 1; k < j; k++ {
+					b.WriteRune('*')
+				}
+			} else {
+				b.WriteString(word)
+			}
+			i = j
+		} else {
+			b.WriteRune(runes[i])
+			i++
+		}
+	}
+	return b.String()
 }
 
 // # Badge/Add_Badge
@@ -7959,6 +8310,14 @@ func Route_Post_Add(r *http.Request, param map[string]interface{}) Response {
 		return Error(nil, "permission denied")
 	}
 
+	var group_id int
+	var group_nick string
+	var abuse_filter int
+	db.QueryRow("SELECT COALESCE(`group`.`id`,0),COALESCE(`group`.`nick`,''),COALESCE(`group`.`abuse_filter`,0) FROM `channel` LEFT JOIN `group` ON `group`.id=`channel`.group_id WHERE `channel`.`id`=?", channel_id).Scan(&group_id, &group_nick, &abuse_filter)
+	if abuse_filter > 0 {
+		text = Abuse_Filter_Text(text)
+	}
+
 	id := Add_Post(code, text, user_id, channel_id, 0)
 	if id != 0 {
 		if reply_to > 0 {
@@ -7967,9 +8326,6 @@ func Route_Post_Add(r *http.Request, param map[string]interface{}) Response {
 				Update("UPDATE `post` SET `reply_to`=? WHERE `id`=?", reply_to, id)
 			}
 		}
-		var group_id int
-		var group_nick string
-		db.QueryRow("SELECT `group`.`id`,`group`.`nick` FROM `channel` LEFT JOIN `group` ON `group`.id=`channel`.group_id WHERE `channel`.`id`=? ", channel_id).Scan(&group_id, &group_nick)
 		go Signal(0, channel_id, 0, ">$post."+ToString(channel_id)+"."+ToString(id)+" "+ToJson(Model_Post(id)))
 		go Mention(user_id, group_id, group_nick, channel_id, id, text)
 
@@ -11375,6 +11731,16 @@ func checkCSRF(r *http.Request, api string) bool {
 
 func AnswerResponse(w http.ResponseWriter, res Response) {
 	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(res)
+}
+
+// AnswerModerationResponse: yetki reddini HTTP 403 ile bildirir; diger
+// yanitlar AnswerResponse ile aynidir.
+func AnswerModerationResponse(w http.ResponseWriter, res Response) {
+	w.Header().Set("Content-Type", "application/json")
+	if res.Status == "error" && res.Message == Abuse_Permission_Denied {
+		w.WriteHeader(http.StatusForbidden)
+	}
 	json.NewEncoder(w).Encode(res)
 }
 
