@@ -1,4 +1,115 @@
 function substr(str,start,end=null){return str.substr(start,end);};function concat(...s){ return s.join("");};function length($_){return $_.length;}; $Rendex = {}; $String={}
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Base.html
+$Rendex["Base"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Base"];
+let _ = "";
+_ += `<div markdown padding-1>\n`;
+_ += `# $Base  \n`;
+_ += `\`\`\`md\n`;
+_ += `$Base.list  (pattern)   ->   [ [key,value], ... ]\n`;
+_ += `$Base.on    (pattern, function(source,parameters,oldValue,newValue))\n`;
+_ += `$Base.ondel (pattern, function(source,parameters,oldValue))\n`;
+_ += `\`\`\`\n`;
+
+_ += `# $Base.list(pattern)\n`;
+_ += `List key and values\n`;
+_ += `\`\`\`js\n`;
+_ += `$Base.list("path._").map(e=>{\n`;
+_ += `  console.log(e[0],"is",e[1])\n`;
+_ += `})\n`;
+_ += `\`\`\`\n`;
+
+_ += `# $Base.ondel(pattern, function(source,parameters,oldValue))\n`;
+_ += `\`\`\`\n`;
+_ += `$Base.ondel("path._", function(source,parameters,oldValue){\n`;
+_ += `  console.log(parameters[0])\n`;
+_ += `})\n`;
+_ += `\`\`\`\n`;
+_ += `# $Base.on(pattern, function(source,parameters,oldValue,newValue))\n`;
+
+_ += `Belirtilen \`pattern\` ile eşleşen event’leri dinler ve eşleşme olduğunda \`handler\` fonksiyonunu çalıştırır.\n`;
+
+_ += `## Handler Parametreleri\n`;
+
+_ += `+ **source** → Event’i tetikleyen kaynak (socket, client, service vb.)\n`;
+_ += `+ **parameters** → Pattern’den parse edilen parametreler\n`;
+_ += `+ **oldValue** → Önceki değer\n`;
+_ += `+ **newValue** → Yeni değer\n`;
+
+_ += `## Kullanım\n`;
+
+_ += `## \`.\` ve \`/\` Aynıdır\n`;
+_ += `Aşağıdaki iki kullanım eşdeğerdir:\n`;
+_ += `\`\`\`js\n`;
+_ += `$Base.on("system.user.1", handler)\n`;
+_ += `$Base.on("system/user/1", handler)\n`;
+_ += `\`\`\`\n`;
+
+_ += `## \`\`_\`\` Bölümü Yakala\n`;
+_ += `\`\`\`\n`;
+_ += `$Base.on("user._.profile", function(source, params, oldValue, newValue) {\n`;
+_ += `  console.log(params[0])\n`;
+_ += `})\n`;
+_ += `\`\`\`\n`;
+
+_ += `## \`:key\` Bölümü isimle ve yakala\n`;
+_ += `\`\`\`js\n`;
+_ += `$Base.on("group/:group_id/user/:user_id", function(source, params, oldValue, newValue) {\n`;
+_ += `  console.log(source, "değeri değişti", oldValue, newValue)\n`;
+_ += `  console.log(params.group_id)\n`;
+_ += `  console.log(params.user_id)\n`;
+_ += `})\n`;
+_ += `\`\`\`\n`;
+
+_ += `## \`\`*\`\` Geriye Kalanı Yakalara\n`;
+_ += `\`\`\`js\n`;
+_ += `$Base.on("files.*", function(source, params, oldValue, newValue) {\n`;
+_ += `  console.log(params[0])\n`;
+_ += `})\n`;
+_ += `\`\`\`\n`;
+
+
+
+_ += `# [on-call-xxx="SOURCE -> ACTION"]\n`;
+_ += `\`\`\`\n`;
+_ += `<div on-call="member.background -> this.style.setProperty('-image',value)"></div>\n`;
+_ += `\`\`\`\n`;
+
+
+_ += `# HTML Özellikleri\n`;
+
+_ += `## (on)="path -> event"\n`;
+_ += `Bu özellik başlangıçta ve değişiklik olduğunda tetiklenir.\n`;
+
+_ += `\`\`\`\n`;
+_ += `&lt;div (on)="member.background -> this.style.setProperty('-image',value)">&lt;/div>\n`;
+_ += `\`\`\`\n`;
+
+
+_ += `# Gereklilikler Düşünceler\n`;
+
+_ += `\`\`\`md\n`;
+_ += `Değişiklik olduktan sonra\n`;
+_ += `div (on)     = "groups.1.style -> this.innerText=d('groups.1.style') " \n`;
+_ += `Balangıçta ve değişiklik olduktan sonra\n`;
+_ += `div ((on))     = "groups.1.style -> this.innerText=d('groups.1.style') " \n`;
+_ += `İçerik değişirse html'yi değiştir\n`;
+_ += `div [html]   = "groups.1.id"\n`;
+_ += `Başlangıçta ve içerik değişirse html'yi değiştir\n`;
+_ += `div [[html]]   = "groups.1.id"\n`;
+
+
+_ += `Burası düşünülecek\n`;
+_ += `div [style]  = "groups.1.style"\n`;
+_ += `div (rendex) = "groups -> Groups -> id"\n`;
+_ += `\`\`\`\n`;
+
+
+
+_ += `</div>\n`;
+
+
+
+;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/App.html
 $Rendex["App"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["App"];
 let _ = "";
@@ -219,117 +330,6 @@ _ += `      </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Base.html
-$Rendex["Base"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Base"];
-let _ = "";
-_ += `<div markdown padding-1>\n`;
-_ += `# $Base  \n`;
-_ += `\`\`\`md\n`;
-_ += `$Base.list  (pattern)   ->   [ [key,value], ... ]\n`;
-_ += `$Base.on    (pattern, function(source,parameters,oldValue,newValue))\n`;
-_ += `$Base.ondel (pattern, function(source,parameters,oldValue))\n`;
-_ += `\`\`\`\n`;
-
-_ += `# $Base.list(pattern)\n`;
-_ += `List key and values\n`;
-_ += `\`\`\`js\n`;
-_ += `$Base.list("path._").map(e=>{\n`;
-_ += `  console.log(e[0],"is",e[1])\n`;
-_ += `})\n`;
-_ += `\`\`\`\n`;
-
-_ += `# $Base.ondel(pattern, function(source,parameters,oldValue))\n`;
-_ += `\`\`\`\n`;
-_ += `$Base.ondel("path._", function(source,parameters,oldValue){\n`;
-_ += `  console.log(parameters[0])\n`;
-_ += `})\n`;
-_ += `\`\`\`\n`;
-_ += `# $Base.on(pattern, function(source,parameters,oldValue,newValue))\n`;
-
-_ += `Belirtilen \`pattern\` ile eşleşen event’leri dinler ve eşleşme olduğunda \`handler\` fonksiyonunu çalıştırır.\n`;
-
-_ += `## Handler Parametreleri\n`;
-
-_ += `+ **source** → Event’i tetikleyen kaynak (socket, client, service vb.)\n`;
-_ += `+ **parameters** → Pattern’den parse edilen parametreler\n`;
-_ += `+ **oldValue** → Önceki değer\n`;
-_ += `+ **newValue** → Yeni değer\n`;
-
-_ += `## Kullanım\n`;
-
-_ += `## \`.\` ve \`/\` Aynıdır\n`;
-_ += `Aşağıdaki iki kullanım eşdeğerdir:\n`;
-_ += `\`\`\`js\n`;
-_ += `$Base.on("system.user.1", handler)\n`;
-_ += `$Base.on("system/user/1", handler)\n`;
-_ += `\`\`\`\n`;
-
-_ += `## \`\`_\`\` Bölümü Yakala\n`;
-_ += `\`\`\`\n`;
-_ += `$Base.on("user._.profile", function(source, params, oldValue, newValue) {\n`;
-_ += `  console.log(params[0])\n`;
-_ += `})\n`;
-_ += `\`\`\`\n`;
-
-_ += `## \`:key\` Bölümü isimle ve yakala\n`;
-_ += `\`\`\`js\n`;
-_ += `$Base.on("group/:group_id/user/:user_id", function(source, params, oldValue, newValue) {\n`;
-_ += `  console.log(source, "değeri değişti", oldValue, newValue)\n`;
-_ += `  console.log(params.group_id)\n`;
-_ += `  console.log(params.user_id)\n`;
-_ += `})\n`;
-_ += `\`\`\`\n`;
-
-_ += `## \`\`*\`\` Geriye Kalanı Yakalara\n`;
-_ += `\`\`\`js\n`;
-_ += `$Base.on("files.*", function(source, params, oldValue, newValue) {\n`;
-_ += `  console.log(params[0])\n`;
-_ += `})\n`;
-_ += `\`\`\`\n`;
-
-
-
-_ += `# [on-call-xxx="SOURCE -> ACTION"]\n`;
-_ += `\`\`\`\n`;
-_ += `<div on-call="member.background -> this.style.setProperty('-image',value)"></div>\n`;
-_ += `\`\`\`\n`;
-
-
-_ += `# HTML Özellikleri\n`;
-
-_ += `## (on)="path -> event"\n`;
-_ += `Bu özellik başlangıçta ve değişiklik olduğunda tetiklenir.\n`;
-
-_ += `\`\`\`\n`;
-_ += `&lt;div (on)="member.background -> this.style.setProperty('-image',value)">&lt;/div>\n`;
-_ += `\`\`\`\n`;
-
-
-_ += `# Gereklilikler Düşünceler\n`;
-
-_ += `\`\`\`md\n`;
-_ += `Değişiklik olduktan sonra\n`;
-_ += `div (on)     = "groups.1.style -> this.innerText=d('groups.1.style') " \n`;
-_ += `Balangıçta ve değişiklik olduktan sonra\n`;
-_ += `div ((on))     = "groups.1.style -> this.innerText=d('groups.1.style') " \n`;
-_ += `İçerik değişirse html'yi değiştir\n`;
-_ += `div [html]   = "groups.1.id"\n`;
-_ += `Başlangıçta ve içerik değişirse html'yi değiştir\n`;
-_ += `div [[html]]   = "groups.1.id"\n`;
-
-
-_ += `Burası düşünülecek\n`;
-_ += `div [style]  = "groups.1.style"\n`;
-_ += `div (rendex) = "groups -> Groups -> id"\n`;
-_ += `\`\`\`\n`;
-
-
-
-_ += `</div>\n`;
-
-
-
-;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Basic/ImageUserText.html
 $Rendex["ImageUserText"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ImageUserText"];
 let _ = "";
@@ -385,6 +385,1195 @@ _ += `  <div>\n`;
 _ += `    <b>Hakkımızda</b>\n`;
 _ += `    <div markdown>**Engelsiz Meydan**, herkes için erişilebilir bir topluluk ve sohbet platformudur. Engelsiz yaşam için geliştirilir; kanallar, gruplar, market ve mesajlaşma tek yerde. Topluluğun parçası olduğun için teşekkürler!</div>\n`;
 _ += `  </div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Modal.html
+$Rendex["Modal"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Modal"];
+let _ = "";
+_ += `<div class="topluyo-modal topluyo-window ${ $_.fullscreen ? "fullscreen-modal" : "w-80-modal" }" id="${ $_.id }">\n`;
+_ += `  <div class="topluyo-modal-container">\n`;
+_ += `    <div class="topluyo-modal-header">\n`;
+_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
+_ += `      <div down over topluyo-modal-close-button  onclick="Components.Modal.hide()" documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
+_ += `    </div>\n`;
+_ += `    <div class="topluyo-modal-content"></div>\n`;
+if ($_.button!=false) {
+_ += `      <div class="topluyo-modal-footer">\n`;
+_ += `        <div down over topluyo-modal-confirm-button style="padding:.33em .66em;background:var(--primary);color:var(--primary-text);--front:var(--primary-text);">${ $_.button }</div>\n`;
+_ += `      </div>\n`;
+}
+_ += `  </div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Question.html
+$Rendex["Question"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Question"];
+let _ = "";
+_ += `<div class="topluyo-modal topluyo-question" id="${ $_.id ? $_.id : 'topluyo-modal' }">\n`;
+_ += `  <div class="topluyo-modal-container" bam>\n`;
+_ += `    <div class="topluyo-modal-header" padding-1>\n`;
+_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
+_ += `      <div down over topluyo-modal-close-button documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
+_ += `    </div>\n`;
+_ += `    <div class="topluyo-modal-content" style="padding:0 1em"></div>\n`;
+if ($_.footer===true) {
+_ += `    <div class="topluyo-modal-footer" padding-1>\n`;
+_ += `      <div down light over topluyo-modal-close-button style="min-width: 5em;text-align: center;padding:.33em .66em;">${ Lang("cancel") }</div>\n`;
+_ += `      <div down over topluyo-modal-confirm-button style="min-width: 5em;text-align: center;padding:.33em .66em;background:${ $_.back };color:${ $_.front };--front:var(--primary-text);">${ $_.button }</div>\n`;
+_ += `    </div>\n`;
+} else {
+_ += `     ${ $_.footer }\n`;
+}
+_ += `  </div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/ContextMenuGroup.html
+$Rendex["ContextMenuGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuGroup"];
+let _ = "";
+_ += `<div id="context-menu-group" class="context-menu">\n`;
+_ += `  <div class="context-menu-item" event="group/leave" auto-color="#FF0000" style="color:var(--color)">\n`;
+_ += `    <div documenter-icon="logout"></div>\n`;
+_ += `    ${ Lang('leave from group') }\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/Form.NewGroup.html
+$Rendex["Form.NewGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.NewGroup"];
+let _ = "";
+_ += `<topluyo-form flex-y gap-1\n`;
+_ += `  style="padding:2em;padding-top:1em;"\n`;
+_ += `  topluyo-form method="post"\n`;
+_ += `  api="/!api/group/add" \n`;
+_ += `  ondone="\n`;
+_ += `    if(response.message=='group created'){\n`;
+_ += `      Components.Question.hide();\n`;
+_ += `      Route.go('/'+response.data)\n`;
+_ += `      Route.api({'api': '/!api/group/list','idfy':'mygroups'})\n`;
+_ += `    }\n`;
+_ += `    if(response.status=='error' && response.message=='user not found'){\n`;
+_ += `      Components.Question.hide();\n`;
+_ += `      Components.Question({title:Lang('register'),text:$Rendex['Login'](),button:false})\n`;
+_ += `    }\n`;
+_ += `  " \n`;
+_ += `>\n`;
+_ += `  <style>\n`;
+_ += `    .topluyo-modal-footer{\n`;
+_ += `      display:none;\n`;
+_ += `    }\n`;
+_ += `    .topluyo-modal-title{\n`;
+_ += `      padding-left:2em;\n`;
+_ += `    }\n`;
+
+_ += `  </style>\n`;
+_ += `  <div input-placeholder>\n`;
+_ += `    <label aria-label="${ Lang('group name') }">\n`;
+_ += `      <input name="name" placeholder="${ Lang('group name') }">\n`;
+_ += `    </label>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div input-placeholder>\n`;
+_ += `    <label aria-label="${ Lang('group description') }">\n`;
+_ += `      <input name="description" placeholder="${ Lang('group description') }">\n`;
+_ += `    </label>\n`;
+_ += `  </div>\n`;
+
+
+_ += `  <button button down topluyo-modal-confirm-button>${ Lang('create new group') }</button>\n`;
+
+
+_ += `</topluyo-form>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/MyGroupsList.html
+$Rendex["MyGroupsList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MyGroupsList"];
+let _ = "";
+ let $groups = $_ || {}
+for (let [__ , $gr] of Object.entries(order(Object.values($groups)) )) {
+_ += `  <a down href="${ base($gr['nick']) }"  class="group"\n`;
+_ += `    $del="mygroups.${ $gr['id'] }"\n`;
+_ += `    href-path="group"\n`;
+_ += `    title="${ $gr["name"] }" \n`;
+_ += `    style="--order:${ $gr['order'] }"\n`;
+_ += `    group-id="${ $gr['id'] }"\n`;
+_ += `    oncontextmenu="Components.Book.show(this,ContextMenuGroup,'right');event.preventDefault();"\n`;
+_ += `  >\n`;
+_ += `    <img src="${ $gr["image"] }" alt="${ $gr["name"] }">\n`;
+_ += `  </a>\n`;
+}
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html
+$Rendex["GlobalBadge"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GlobalBadge"];
+let _ = "";
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.Publish.html
+$Rendex["Form.Publish"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Publish"];
+let _ = "";
+_ += `<topluyo-form padding flex-y\n`;
+_ += `  api="/!api/market/add" \n`;
+_ += `  ondone="\n`;
+_ += `    Components.Modal.hide();\n`;
+_ += `    Route.go(base('/~market/app/',response.data));\n`;
+_ += `  "\n`;
+_ += `  onsubmit="console.log('WRITE HERE')" \n`;
+_ += `  success-message="${ Lang('role edited') }"\n`;
+_ += `>\n`;
+_ += `  <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
+_ += `  <div flex-x gap-1>\n`;
+
+
+_ += `    <div flex-y space>  \n`;
+_ += `      <div input-placeholder>\n`;
+_ += `        <label name="name" aria-label="${ Lang('app name...') }">\n`;
+_ += `          <input name="name" placeholder="${ Lang('app name...') }" value="${ $_?$_['name']:'' }">\n`;
+_ += `        </label>\n`;
+_ += `      </div>\n`;
+
+
+_ += `      <div flex-y style="align-items: flex-start;">\n`;
+_ += `        <div name="app_type_id" style="display: inline-flex;left: .6em;position: relative;top: 0.8em;z-index: 1;background: var(--back);padding: 0 .6em;font-size: .8em;">${ Lang('app type') }</div>\n`;
+_ += `        <select name="app_type_id" type="number" style="background: var(--back);width:100%" value="${ $_ ? $_.app_type_id : "" }">\n`;
+for (let [$i , $item] of Object.entries(App.Market.Types )) {
+if ($i!=0) {
+_ += `              <option value="${ $i }">${ Lang($item) }</option>\n`;
+}
+}
+_ += `        </select>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+
+_ += `  </div>\n`;
+
+
+_ += `  <div flex-y gap-1>\n`;
+_ += `    <div></div>\n`;
+_ += `    <!--\n`;
+_ += `    <div input-placeholder>\n`;
+_ += `      <label name="link" aria-label="${ Lang('app link...') }">\n`;
+_ += `        <input name="link" placeholder="${ Lang('app link...') }" value="${ $_?$_['link']:'' }">\n`;
+_ += `      </label>\n`;
+_ += `    </div>\n`;
+_ += `    -->\n`;
+
+_ += `    <div input-placeholder>\n`;
+_ += `      <label name="description" aria-label="${ Lang('app description...') }">\n`;
+_ += `        <textarea name="description" placeholder="${ Lang('app description...') }" style="padding-top:1em;height: 7em;">${ $_?$_.description:"" }</textarea>\n`;
+_ += `      </label>\n`;
+_ += `    </div>\n`;
+
+
+_ += `    <div flex-x gap>\n`;
+_ += `      <div flex-cy gap>\n`;
+_ += `        <div flex-cx>\n`;
+_ += `          <img image-selector="app_icon,128,10" favicon down src="${ $_ ? $_.icon : "" }">\n`;
+_ += `          <input style="display:none" type="text" name="icon" value="${ $_ ? $_.icon : "" }">\n`;
+_ += `        </div>\n`;
+_ += `        <label style="width:6em;text-align:center;" muted>${ Lang('app icon') }</label>\n`;
+_ += `      </div>\n`;
+
+_ += `      <div flex-cy gap>\n`;
+_ += `        <div flex-cx>\n`;
+_ += `          <img image-selector="app_image,512,100" favicon down src="${ $_ ? $_.image : "" }">\n`;
+_ += `          <input style="display:none" type="text" name="image" value="${ $_ ? $_.image : "" }">\n`;
+_ += `        </div>\n`;
+_ += `        <label style="width:6em;text-align:center;" muted>${ Lang('app preview image') }</label>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div flex-x>\n`;
+_ += `    <div space></div>\n`;
+_ += `    <div button topluyo-form-confirm-button>${ $_? Lang('update') :  Lang('create') }</div>\n`;
+_ += `  </div>\n`;
+_ += `</topluyo-form>\n`;
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html
+$Rendex["Form.PublishEdit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit"];
+let _ = "";
+_ += `<div tab-panel style="border-top: 1.5px solid var(--light);" type="${ $_ ? $_.app_type_id : "" }">\n`;
+_ += `  <div tab-title></div>\n`;
+_ += `  <div tab-menus>\n`;
+_ += `    <div tab-menu>\n`;
+_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ Lang('application') }</div>\n`;
+_ += `        <div muted>${ Lang('application name, description, image') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-menu>\n`;
+_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ Lang('settings') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-key"/></svg>${ Lang('api keys') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>${ Lang('publish') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>${ Lang('delete') }</div>\n`;
+_ += `  </div>\n`;
+_ += `  <div tab-areas>\n`;
+
+Route.api([{api:"/!api/market/revision/get",data:{app_id:$_.id }, "setify":"#revision" }, {api:"/!api/market/api/get",data:{app_id:$_.id }, "setify":"#revision.app_key" }])
+
+_ += `    <div tab-area $set="#revision" $rendex="Form.PublishEdit_Content">\n`;
+
+_ += `      <div style="height:100%;" loading-box>\n`;
+
+_ += `      </div> \n`;
+
+
+
+
+
+
+
+_ += `    </div>\n`;
+
+
+_ += `    <div tab-area $set="#revision" $rendex="Form.PublishEdit_Detail">\n`;
+
+_ += `      <div style="height:100%;" loading-box>\n`;
+
+_ += `      </div> \n`;
+
+
+
+
+
+
+
+
+_ += `    </div>\n`;
+
+
+
+_ += `    <div tab-area $set="#revision.app_key" $rendex="Form.PublishEdit_API_KEY">\n`;
+_ += `      <div style="height:100%;" loading-box>\n`;
+
+_ += `      </div> \n`;
+
+_ += `    </div>\n`;
+
+
+
+_ += `    <div tab-area>\n`;
+_ += `      <h2 flex-x center><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>Yayınlama Kuralları</h2>\n`;
+_ += `      <div markdown hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>\n`;
+_ += `        + Uygulamanızın görselleri olmalıdır.\n`;
+_ += `        + Uygulamalarınızda oturum aç, yada üye ol benzeri bir aksiyon yada buton olmamalıdır. TopluyoAPI'lerini kullanarak kullanıcı adı,fotoğraf bilgilerini çekebilirsiniz.\n`;
+_ += `        + Uygulamalar github.com/ üzerinde açık kaynak kodlu olmalıdır.\n`;
+_ += `        + Uygulama içerisinde herhangi bir şekilde IP Logger olmamalıdır. \n`;
+_ += `        + Uygulamada Türk Ceza Kanununda yer alan herhangi bir yasa dışı faaliyet (kumar, bahis ...) olmamalıdır.\n`;
+_ += `        + Uygulamada +18 içerikler olmamalıdır.\n`;
+_ += `        + Bu şartları sağladığınız taktirde 24-48 saat içinde uygulamanız onaylanacaktır. =)\n`;
+_ += `        + Uygulamalarınızı github.com/'dan @topluyo Branch'leyip github pages sayfası olarak ekleyecektir.\n`;
+_ += `      </div>\n`;
+_ += `      <div markdown show-type-3>\n`;
+_ += `        + Verdiğiniz hizmetin açıklama metnini tam olarak yaptığınızdan emin olunuz. \n`;
+_ += `        + Kişiler size dm üzeriden ulaşabilecektir.\n`;
+_ += `      </div>\n`;
+_ += `      <div markdown show-type-8>\n`;
+_ += `        + Topluyo'ya hoşgeldiniz hocam, özel derslerinizi topluyo altyapısı ile kullanmanız bizlerin daha iyi hizmet vermemizi sağlayacaktır.\n`;
+_ += `        + Güzel bir açıklama metni oluşturunuz.\n`;
+_ += `        + Özel ders hizmetiniz 24-48 saat içinde uygulamanız onaylanacaktır. =)\n`;
+_ += `      </div>\n`;
+_ += `      <div markdown show-type-1>\n`;
+_ += `        + Temalarınızı tasarım ilkelerine uyduğunu kontrol ediniz.\n`;
+_ += `        + Temalarınızda gereksiz kod satırından ve yük bindirmelerinden kaçınınız.\n`;
+_ += `        + Temanız 24-48 saat içinde şartlara uyduğu taktirde onaylanacaktır. =)\n`;
+_ += `      </div>\n`;
+_ += `      <div markdown show-type-11>\n`;
+_ += `        + Botunuzu Markete eklemek için, bot hesabınız üzerinden Markete uygulama yüklemeniz gerekmektedir.\n`;
+_ += `      </div>\n`;
+_ += `      <div markdown>\n`;
+_ += `        + Yayınlama İsteği gönderdikten sonra @mod hesabına DM aracılığıyla bilgi verin.\n`;
+_ += `      </div>\n`;
+
+_ += `      <div $set="#revision" $rendex="Form.PublishEdit_Request">\n`;
+_ += `        <div loading></div>\n`;
+_ += `      </div>\n`;
+
+_ += `    </div>\n`;
+
+
+_ += `    <div tab-area>\n`;
+_ += `      <h2 flex-x center><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>${ Lang('delete my app') }</h2>\n`;
+_ += `      <div markdown>\n`;
+_ += `        + Bu ayar ile uygulamanızı geçici olarak kaldırabilirsiniz.\n`;
+_ += `        + Kaldırılmış uygulamalar sadece kendi hesabınızda görünebilir.\n`;
+_ += `        + Diğer kullanıcılar market profilinizde uygulamanızı göremez.\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center>\n`;
+_ += `        <space></space>\n`;
+_ += `        <div button style="min-width:8em;" onclick="\n`;
+_ += `          Button.loader(this,Route.api({api:'/!api/market/hide',data:{app_id:  ${ $_.id }  }}).then(e=>{\n`;
+_ += `            documenter.alert.status(e);\n`;
+_ += `            Components.Modal.hide();\n`;
+_ += `          }));\n`;
+_ += `        ">\n`;
+_ += `          <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
+_ += `          ${ Lang('delete') }\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+
+
+
+
+_ += `<style>\n`;
+_ += `[type="1"] [hide-type-1],\n`;
+_ += `[type="2"] [hide-type-2],\n`;
+_ += `[type="3"] [hide-type-3],\n`;
+_ += `[type="4"] [hide-type-4],\n`;
+_ += `[type="5"] [hide-type-5],\n`;
+_ += `[type="6"] [hide-type-6],\n`;
+_ += `[type="7"] [hide-type-7],\n`;
+_ += `[type="8"] [hide-type-8],\n`;
+_ += `[type="9"] [hide-type-9],\n`;
+_ += `[type="10"] [hide-type-10],\n`;
+_ += `[type="11"] [hide-type-11],\n`;
+_ += `[type="12"] [hide-type-12]{\n`;
+_ += `  display:none;\n`;
+_ += `}\n`;
+
+
+_ += `/* Its working for only single show type */\n`;
+_ += `[type]:not([type="1"]) [show-type-1],\n`;
+_ += `[type]:not([type="2"]) [show-type-2],\n`;
+_ += `[type]:not([type="3"]) [show-type-3],\n`;
+_ += `[type]:not([type="4"]) [show-type-4],\n`;
+_ += `[type]:not([type="5"]) [show-type-5],\n`;
+_ += `[type]:not([type="6"]) [show-type-6],\n`;
+_ += `[type]:not([type="7"]) [show-type-7],\n`;
+_ += `[type]:not([type="8"]) [show-type-8],\n`;
+_ += `[type]:not([type="9"]) [show-type-9],\n`;
+_ += `[type]:not([type="10"]) [show-type-10],\n`;
+_ += `[type]:not([type="11"]) [show-type-11],\n`;
+_ += `[type]:not([type="12"]) [show-type-12]{\n`;
+_ += `  display:none;\n`;
+_ += `}\n`;
+
+
+
+_ += `</style>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Content 
+$Rendex["Form.PublishEdit_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Content"];
+let _ = "";
+_ += `        <topluyo-form flex-y api="/!api/market/revision/set/content">\n`;
+_ += `          <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
+_ += `          <div flex-y space>  \n`;
+_ += `            <div input-placeholder="input">\n`;
+_ += `              <label name="name" aria-label="${ Lang('app name...') }">\n`;
+_ += `                <input name="name" placeholder="${ Lang('app name...') }" value="${ $_?$_['name']:'' }">\n`;
+_ += `              </label>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `          <div input-placeholder="input">\n`;
+_ += `            <label name="description" aria-label="${ Lang('app description...') }">\n`;
+_ += `              <textarea name="description" placeholder="${ Lang('app description...') }" style="padding-top:1em;height: 7em;">${ $_?$_.description:"" }</textarea>\n`;
+_ += `            </label>\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x gap>\n`;
+_ += `            <div flex-cy gap>\n`;
+_ += `              <div flex-cx>\n`;
+_ += `                <img image-selector="app_icon,128,10" favicon down src="${ $_ ? $_.icon : "" }">\n`;
+_ += `                <input style="display:none" type="text" name="icon" value="${ $_ ? $_.icon : "" }">\n`;
+_ += `              </div>\n`;
+_ += `              <label style="width:6em;text-align:center;" muted>${ Lang('app icon') }</label>\n`;
+_ += `            </div>\n`;
+_ += `            <div flex-cy gap>\n`;
+_ += `              <div flex-cx>\n`;
+_ += `                <img image-selector="app_image,512,100" favicon down src="${ $_ ? $_.image : "" }">\n`;
+_ += `                <input style="display:none" type="text" name="image" value="${ $_ ? $_.image : "" }">\n`;
+_ += `              </div>\n`;
+_ += `              <label style="width:6em;text-align:center;" muted>${ Lang('app preview image') }</label>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x>\n`;
+_ += `            <div space></div>\n`;
+_ += `            <div button topluyo-form-confirm-button>${ $_? Lang('update') :  Lang('create') }</div>\n`;
+_ += `          </div>\n`;
+_ += `        </topluyo-form>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Detail 
+$Rendex["Form.PublishEdit_Detail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Detail"];
+let _ = "";
+_ += `        <topluyo-form flex-y api="/!api/market/revision/set/detail">\n`;
+_ += `          <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
+_ += `          <div input-placehoder="select">\n`;
+_ += `            <label name="app_type_id">${ Lang('app type') }</label>\n`;
+_ += `            <select name="app_type_id" type="number" style="background: var(--back);width:100%" value="${ $_ ? $_.app_type_id : "" }" oninput="this.closest('[tab-panel]').setAttribute('type',this.value)">\n`;
+for (let [$i , $item] of Object.entries(App.Market.Types )) {
+if ($i!=0) {
+_ += `                  <option value="${ $i }">${ Lang($item) }</option>\n`;
+}
+}
+_ += `            </select>\n`;
+_ += `          </div>\n`;
+_ += `          <div input-placeholder="input" hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>\n`;
+_ += `            <label name="link" aria-label="${ Lang('app link...') }">\n`;
+_ += `              <input name="link" placeholder="${ Lang('app link...') }" value="${ $_?$_['link']:'' }">\n`;
+_ += `            </label>\n`;
+_ += `          </div>\n`;
+_ += `          <div input-placeholder="input" show-type-1>\n`;
+_ += `            <label name="css" aria-label="${ Lang('css code...') }">\n`;
+_ += `              <textarea name="css" placeholder="${ Lang('css code...') }" style="padding-top:1em;height: 7em;">${ $_?$_.css:"" }</textarea>\n`;
+_ += `            </label>\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x style="padding-top:1em">\n`;
+_ += `            <div space></div>\n`;
+_ += `            <button topluyo-form-confirm-button>${ Lang('update') }</button>\n`;
+_ += `          </div>\n`;
+_ += `        </topluyo-form>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_API_KEY 
+$Rendex["Form.PublishEdit_API_KEY"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_API_KEY"];
+let _ = "";
+_ += `        <div flex-y gap>\n`;
+_ += `          <div flex-x center gap>\n`;
+_ += `            <b space>APP_ID</b>\n`;
+_ += `            <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>\n`;
+_ += `            <input readonly type="text" value="${ $Base.get('#revision.id') }">\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x center gap>\n`;
+_ += `            <b space>APP_KEY</b>\n`;
+_ += `            <div down over padding onclick="\n`;
+_ += `              Button.loader(this,Route.api({api:'/!api/market/api/reset',data:{app_id:$Base.get('#revision.id')},'setify':'#revision.app_key' }))\n`;
+_ += `            ">RESET</div>\n`;
+_ += `            <div icon-button aria-label="Göster/Gizle" onclick="Input.toggleVisibility(this.next.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg></div>\n`;
+_ += `            <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>\n`;
+_ += `            <input readonly type="password" value="${ $Base.get('#revision.app_key') }">\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Request 
+$Rendex["Form.PublishEdit_Request"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Request"];
+let _ = "";
+if ($_.reason=="" && $_.request) {
+_ += `          <div flex-x gap center style="margin-top:1em;">\n`;
+_ += `            <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>\n`;
+_ += `            <div space>${ $_.request_time ? Lang("request sended at $0",$_.request_time) : Lang('you can publish request') }</div>\n`;
+_ += `          </div>\n`;
+} else if ($_.reason!="") {
+_ += `        <div flex-x gap center style="margin-top:1em;">\n`;
+_ += `            <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
+_ += `            <div space>${ $_.reason }</div>\n`;
+_ += `          </div>\n`;
+}
+if ($_.request==0 || $_.request==null) {
+_ += `          <topluyo-form flex-x gap center style="padding-top:1em" \n`;
+_ += `            api="/!api/market/revision/publish"\n`;
+_ += `          >\n`;
+_ += `            <input type="number" name="app_id" value="${ $_.id }" style="display:none">\n`;
+_ += `            <div space></div>\n`;
+_ += `            <button down topluyo-form-confirm-button>${ Lang('publish request') }</button>\n`;
+_ += `          </topluyo-form>\n`;
+}
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html
+$Rendex["LeftMenu_Market"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenu_Market"];
+let _ = "";
+_ += `<div view="LeftMenu_Market" style="padding:0 .5em;height: 100%;overflow: auto;">\n`;
+
+
+_ += `  <div flex-x gap center menu-title save-class="market">\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('market') }</div>\n`;
+_ += `    <space></space>\n`;
+_ += `    <div toggle-next-button menu-settings over down></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div flex-y>\n`;
+for (let [$i , $type ] of Object.entries(App.Market.Types )) {
+_ += `      <div item flex-x gap center menu menu-channel user-count="0">\n`;
+_ += `        <div menu-icon documenter-icon="${ $type }"></div>\n`;
+_ += `        <a menu-link padding flex-x center space gap down over href="${ $i==0 ? base("~market/")  : base("~market/type/",($i)) }">\n`;
+_ += `          ${ Lang($type) }\n`;
+_ += `        </a>\n`;
+_ += `      </div>\n`;
+}
+_ += `  </div>\n`;
+
+
+
+
+_ += `  <div flex-x gap center menu-title save-class="myapps">\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('my apps') }</div>\n`;
+_ += `    <space></space>\n`;
+_ += `    <div menu-settings documenter-icon="plus" over down onclick="Components.Modal({\n`;
+_ += `      title:Lang('upload application'),\n`;
+_ += `      text:$Rendex['Form.Publish'](),\n`;
+_ += `      button:false\n`;
+_ += `    })"></div>\n`;
+_ += `    <div toggle-next-button menu-settings over down></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div flex-y $add="$myapps." $rendex>\n`;
+for (let [$i , $app ] of Object.entries($Base.get("$myapps",{}) )) {
+_ += `      ${ $Rendex['LeftMenuMarket_MyAppItem']($app) }\n`;
+}
+_ += `  </div>\n`;
+
+
+
+_ += `  <div flex-x gap center menu-title save-class="mylibrary">\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('my library') }</div>\n`;
+_ += `    <space></space>\n`;
+_ += `    <div toggle-next-button menu-settings over down></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div>\n`;
+_ += `    <div $add="$app_library." $rendex="LeftMenu_Market.Item">\n`;
+for (let [$i , $item] of Object.entries($Base.get('$app_library',{}))) {
+_ += `        ${ $Rendex['LeftMenu_Market.Item']($item) }\n`;
+}
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> LeftMenuMarket_MyAppItem 
+$Rendex["LeftMenuMarket_MyAppItem"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenuMarket_MyAppItem"];
+let _ = "";
+_ += `      <div item flex-x gap center menu menu-channel user-count="0" (on)="$myapps.${ $_.id }.hide -> this.attr('app-hide',value)">\n`;
+_ += `        <img $src="$myapps.${ $_.id }.icon" src="${ $_.icon }" menu-icon>\n`;
+_ += `        <a $html="$myapps.${ $_.id }.name" menu-link padding flex-x center space gap down over href="${ base("~market/app/",$_.id) }">\n`;
+_ += `          ${ $_.name }\n`;
+_ += `        </a>\n`;
+_ += `        <div menu-settings documenter-icon="edit" over down\n`;
+_ += `        onclick="Components.Modal({\n`;
+_ += `          title:Lang('update application'),\n`;
+_ += `          text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+${ $_.id })),\n`;
+_ += `          button:false\n`;
+_ += `        })"></div>\n`;
+_ += `      </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> LeftMenu_Market.Item 
+$Rendex["LeftMenu_Market.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenu_Market.Item"];
+let _ = "";
+_ += `        <div flex-x gap center menu menu-channel user-count="0" $del="$app_library.${ $_.id }">\n`;
+_ += `          <img src="${ $_.icon }" menu-icon>\n`;
+_ += `          <a menu-link padding flex-x center space gap down over $html="$app_library.${ $_.id }.name" href="${ base("~market/app/",$_.id) }">\n`;
+_ += `            ${ $_.name }\n`;
+_ += `          </a>\n`;
+_ += `          <!--\n`;
+_ += `          <div menu-settings over down documenter-icon="more" onclick="Components.Book.show(this,ContextMenu.LibraryItem);$Base.set('#app_library',${ $_.id })"></div>\n`;
+_ += `          -->\n`;
+_ += `        </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> ContextMenuLibraryItem 
+$Rendex["ContextMenuLibraryItem"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuLibraryItem"];
+let _ = "";
+_ += `  <div id="context-menu-market-member" class="context-menu">\n`;
+_ += `    <div hide-permission-channel-0 class="context-menu-item" \n`;
+_ += `      auto-color="#FF0000" style="color:var(--color)"\n`;
+_ += `      onclick="Components.Question.alert.action({\n`;
+_ += `        text : Lang('are you sure delete application from library'),\n`;
+_ += `        api  : '/!api/market/library/del',\n`;
+_ += `        data : {app_id: $Base.get('#app_library') }\n`;
+_ += `      })"\n`;
+_ += `    >\n`;
+_ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
+_ += `      ${ Lang('delete') }\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market.html
+$Rendex["Market"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market"];
+let _ = "";
+if (!$Base.get('$market')) {
+
+_ += `  <div class="loading" style="width:100%;height:100%">\n`;
+
+_ += `  </div>\n`;
+
+}
+
+_ += `<div view="Market.Index" page="market" padding>\n`;
+
+_ += `  <div class="em-tabs" role="tablist" aria-label="Uygulama türleri">\n`;
+
+for (let [$i , $type ] of Object.entries(App.Market.Types )) {
+_ += `      <a class="em-tab" flex-x center gap down over href="${ $i==0 ? base("~market/")  : base("~market/type/",($i)) }">\n`;
+if (documenter.icons[$type]) {
+_ += `          <div documenter-icon="${ $type }"></div>\n`;
+}
+_ += `        <b>${ Lang($type) }</b>\n`;
+_ += `      </a>\n`;
+}
+_ += `  </div>\n`;
+
+_ += `  <div class="em-app-grid">\n`;
+for (let [$i  , $app] of Object.entries($Base.get("$market",{}) )) {
+_ += `      ${ $Rendex["Market_Item"]($app) }\n`;
+}
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html
+$Rendex["Market_App"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App"];
+let _ = "";
+if ($_==null) {
+_ += `<div flex-y padding-1>\n`;
+
+_ += `  <div flex-x center gap>\n`;
+_ += `    <div favicon style="font-size:5.8em;">\n`;
+_ += `      <img src=""/>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-y gap space>\n`;
+_ += `      <div flex-x center gap>\n`;
+_ += `        <div loading-box>APPLICATION NAME</div>\n`;
+_ += `      </div>\n`;
+_ += `      <b mute loading-box>APPLICATION DESCRIPTION</b>\n`;
+_ += `      <div flex-x center gap style="font-size: .75em;line-height:0">\n`;
+_ += `        <img favicon style="font-size:1em;" src=""/>\n`;
+_ += `        <b loading-box>MARKET NICK</b>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+_ += `</div>\n`;
+ return _
+}
+
+ $Base.set("#current_app",$_)
+_ += `<div flex-y gap style="width:100%;" padding-1>\n`;
+
+_ += `  <div flex-x center gap>\n`;
+_ += `    <div padding flex-x center gap down over href="${ base("~market/type/",$_.app_type_id) }">\n`;
+_ += `      <div documenter-icon="${ App.Market.Types[$_.app_type_id] }"></div>\n`;
+_ += `      ${ Lang(App.Market.Types[+$_.app_type_id]) }\n`;
+_ += `    </div>\n`;
+_ += `    <div padding flex-x center gap down over href="${ base("~market/publisher/",$_.publisher_id) }">\n`;
+_ += `      <img favicon style="font-size:1em;" src="${ $_.publisher_image }" />\n`;
+_ += `      <b>${ $_.publisher_nick }</b>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div flex-x center gap>\n`;
+_ += `    <div favicon class="em-uygulama-ikon">\n`;
+_ += `      <img src="${ $_['app_type_id']==13 ? $_['icon'] : $_['image'] }" alt="" />\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-y gap space>\n`;
+_ += `      <div flex-x center gap>\n`;
+if ($_.verify) {
+_ += `        <div style="color:var(--primary)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg></div>\n`;
+}
+_ += `        <h1 class="em-uygulama-ad">${ $_['name'] }</h1>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center gap style="font-size: .75em;line-height:0">\n`;
+if ($_.rate!=-1) {
+_ += `        <div style="color:var(--primary)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>\n`;
+_ += `        <b style="color:var(--primary);font-weight:bold;"> ${ ($_.rate).toFixed(1) } </b>\n`;
+}
+_ += `        <img favicon style="font-size:1em;" src="${ $_.publisher_image }" />\n`;
+_ += `        <b underline href="${ base("/@"+$_.publisher_nick) }">${ $_.publisher_nick }</b>\n`;
+_ += `        <div flex-cx gap>\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-download"/></svg>\n`;
+_ += `          ${ $_.install_count }\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center gap style="font-size:.75em;">\n`;
+if ($_.app_type_id!=1 && $_.app_type_id!=13) {
+_ += `          <button down flex-x center gap onclick="App.Market.show($Base.get('$market.${ $_.id }'))">\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
+_ += `            ${ Lang('run app') }\n`;
+_ += `          </button>\n`;
+}
+if ($Base.get('user')) {
+if ($_.app_type_id!=1) {
+_ += `            <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/market/library/add',data:{app_id:${ $_.id } }}).then(documenter.alert.status))">\n`;
+_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
+_ += `              ${ Lang('add app into library') }\n`;
+_ += `            </button>\n`;
+}
+}
+
+if ($Base.get('user') && ($_.verify || $_.publisher_id == $Base.get('user.id'))) {
+ console.log($_)
+ debugger
+if ($_.app_type_id==1) {
+ // THEME
+_ += `            <button down flex-x center gap onclick="\n`;
+_ += `              $('[my_topluyo_theme]').innerHTML=Decoder.HTML($Data['#current_app'].css)\n`;
+_ += `              Components.Question({\n`;
+_ += `                title:Lang('are you sure?'),\n`;
+_ += `                text:$Rendex['Market_Theme_Install'](),\n`;
+_ += `                footer: ''\n`;
+_ += `              },()=>{\n`;
+_ += `                console.log('action')\n`;
+_ += `              },()=>{\n`;
+_ += `                $('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';\n`;
+_ += `              })\n`;
+_ += `            ">\n`;
+_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
+_ += `              ${ Lang('install theme') }\n`;
+_ += `            </button>\n`;
+
+
+} else if ($_.app_type_id==13) {
+if ($_.price==0) {
+_ += `              <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/user/set/slide',data:{app_id: ${ $_.id } }}))">\n`;
+_ += `                <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
+_ += `                ${ Lang('setup slide') }\n`;
+_ += `              </button>\n`;
+}
+} else if ($_.app_type_id==11) {
+ // Bot
+_ += `            <button down flex-x center gap onclick="\n`;
+_ += `              if($Base.get('mygroups')==null){\n`;
+_ += `                return Components.Modal.alert({text:Lang('you have not a group')})\n`;
+_ += `              }\n`;
+_ += `              Components.Question.action({\n`;
+_ += `                title:Lang('install bot'),\n`;
+_ += `                text:$Rendex['Market_Bot_Install'](),\n`;
+_ += `                api:'/!api/market/app/install',\n`;
+_ += `                data:()=>({app_id: ${ $_.id }, group_id: parseInt($('#install_app_group_id').value) }),\n`;
+_ += `                button: Lang('install bot')\n`;
+_ += `              })\n`;
+_ += `            ">\n`;
+_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
+_ += `              ${ Lang('add bot into group') }\n`;
+_ += `            </button>\n`;
+
+} else {
+_ += `            <button down flex-x center gap onclick="\n`;
+_ += `              if($Base.get('$mygroups')==null){\n`;
+_ += `                return Components.Modal.alert({text:Lang('you have not a group')})\n`;
+_ += `              }\n`;
+_ += `              Components.Question.action({\n`;
+_ += `                title:Lang('install app'),\n`;
+_ += `                text:$Rendex['Market_App_Install'](),\n`;
+_ += `                api:'/!api/market/app/install',\n`;
+_ += `                data:()=>({app_id: ${ $_.id }, group_id: parseInt($('#install_app_group_id').value) }),\n`;
+_ += `                button: Lang('install app')\n`;
+_ += `              })\n`;
+_ += `            ">\n`;
+_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
+_ += `              ${ Lang('add app into group') }\n`;
+_ += `            </button>\n`;
+
+
+}
+}
+
+
+if ($Base.get('user.id')==$_.publisher_id) {
+_ += `          <button down flex-x center gap onclick="Components.Modal({\n`;
+_ += `            title:Lang('update application'),\n`;
+_ += `            text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+${ $_.id })),\n`;
+_ += `            button:false\n`;
+_ += `          })">\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
+_ += `            ${ Lang('edit') }\n`;
+_ += `          </button>\n`;
+}
+
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  <div></div>\n`;
+
+if ($_.app_type_id!=13) {
+_ += `    <div header>${ Lang('app about') }</div>\n`;
+_ += `    <a href="${ $_.link }" underline style="color:#4AF">${ $_.link }</a>\n`;
+_ += `    <div style="line-break: auto;white-space: pre-line;" markdown>${ $_['description'] }</div>\n`;
+}
+
+if ($_.app_type_id==13) {
+_ += `    <div header>${ Lang('background show ground') }</div>\n`;
+_ += `    <div page="user" style="width: 36em;max-width: 100%;" flex-y gap>\n`;
+_ += `      <div flex-x center gap style="--slide-background:${ $_.css }" slide-position="right" book="user">\n`;
+_ += `        <div favicon style="font-size:4.5em;">\n`;
+_ += `          <img src="${ $Base.get('user.image', '/_logo.svg') }">\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-y space style="font-size:1.25em">\n`;
+_ += `          <div flex-x center gap-1>\n`;
+_ += `            <div style="font-weight:bold;">${ $Base.get("user.name","Polat Alemdar") }</div>\n`;
+_ += `            <div set-tp-badge="#user.badges"></div>\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x center gap-1 muted>\n`;
+_ += `            <div flex-x center>\n`;
+_ += `              @<div>${ $Base.get("user.nick","fiyakalı_karizma_40") }</div>\n`;
+_ += `            </div>\n`;
+_ += `            <div flex-x center>\n`;
+_ += `              #<div>${ $Base.get("user.id","1453") }</div>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+}
+
+_ += `<style>\n`;
+
+_ += `[star]{\n`;
+_ += `  color:var(--front);\n`;
+_ += `  opacity:.5;\n`;
+_ += `}\n`;
+_ += `[rate="1"] [star="1"],\n`;
+_ += `[rate="2"] [star="1"],[rate="2"] [star="2"],\n`;
+_ += `[rate="3"] [star="1"],[rate="3"] [star="2"],[rate="3"] [star="3"],\n`;
+_ += `[rate="4"] [star="1"],[rate="4"] [star="2"],[rate="4"] [star="3"],[rate="4"] [star="4"],\n`;
+_ += `[rate="5"] [star="1"],[rate="5"] [star="2"],[rate="5"] [star="3"],[rate="5"] [star="4"],[rate="5"] [star="5"]{\n`;
+_ += `  color:var(--primary);\n`;
+_ += `  opacity:1;\n`;
+_ += `}\n`;
+
+_ += `</style>\n`;
+
+_ += `  <div>\n`;
+
+if ( $Base.get('user') ) {
+_ += `      <topluyo-form padding\n`;
+_ += `        api="/!api/market/comment/add"\n`;
+_ += `        ondone="if(response.status=='success'){ topluyo_form.remove() }"\n`;
+_ += `      >\n`;
+_ += `        <div muted style="text-transform:uppercase;font-weight:bold;">${ Lang('comment') }</div>\n`;
+_ += `        <div flex-x gap>\n`;
+_ += `          <input type="number" name="app_id" value="${ $_.id }" style="display:none;">\n`;
+_ += `          <img favicon style="font-size:4em;" src="${ $Base.get('user.image') }">\n`;
+_ += `          <div flex-y style="gap:0.2em;">\n`;
+_ += `            <input type="number" name="rate" value="5" style="display:none;">\n`;
+_ += `            <div flex-x center style="font-size:1.2em;" rate="5">\n`;
+for (let [$i , $star ] of Object.entries([1,2,3,4,5] )) {
+_ += `                <div star="${ $star }" style="cursor:pointer;" \n`;
+_ += `                    onclick="this.parent.attr('rate',${ $star });this.parent.prev.value=${ $star }"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>\n`;
+}
+_ += `            </div>\n`;
+_ += `            <div flex-x gap center space>\n`;
+_ += `              <input  style="font-size:0.8em;" space name="text" type="text" value="">\n`;
+_ += `              <button style="font-size:0.8em;" topluyo-form-confirm-button>${ Lang('comment') }</button>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </topluyo-form>\n`;
+}
+
+_ += `    <div padding muted style="text-transform:uppercase;font-weight:bold;">${ Lang('comments') }</div>\n`;
+ $Base.define("$market_comment."+$_.id)
+ Route.api({api:'/!api/market/comment/list', data:{app_id:$_.id }, "idfy": "$market_comment."+$_.id })
+_ += `    <div $set="$market_comment.${ $_.id }" $rendex="Market_App_Comment" flex-y gap>\n`;
+if ( Object.values($Base.get("$market_comment."+$_.id,{}))!=0) {
+_ += `        ${ $Rendex["Market_App_Comment"]($Base.get("$market_comment."+$_.id)) }\n`;
+} else {
+_ += `        <div loading-box>Comment</div>\n`;
+}
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+
+
+
+
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_Theme_Install 
+$Rendex["Market_Theme_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Theme_Install"];
+let _ = "";
+_ += `              <div flex-x gap style="padding-bottom:1em;">\n`;
+_ += `                <space></space>\n`;
+_ += `                <div button down onclick="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();">\n`;
+_ += `                  ${ Lang('cancel') } \n`;
+_ += `                  (<div on-countdown-second="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();" countdown-second="10"></div>s)\n`;
+_ += `                </div>\n`;
+_ += `                <div button down onclick="localStorage.setItem('my_topluyo_theme',Decoder.HTML($Data['#current_app'].css));Components.Question.hide();">${ Lang('accept') }</div>\n`;
+_ += `              </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_Bot_Install 
+$Rendex["Market_Bot_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Bot_Install"];
+let _ = "";
+_ += `              <div input-placehoder="select">\n`;
+_ += `                <label name="install_app_group_id">${ Lang('group name') }</label>\n`;
+_ += `                <select id="install_app_group_id" name="install_app_group_id" type="number" style="background: var(--back);width:100%">\n`;
+for (let [$i , $item] of Object.entries($Base.get('mygroups',{}) )) {
+_ += `                    <option value="${ $item.id }">${ $item.name }</option>\n`;
+}
+_ += `                </select>\n`;
+_ += `              </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_App_Install 
+$Rendex["Market_App_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Install"];
+let _ = "";
+_ += `              <div input-placehoder="select">\n`;
+_ += `                <label name="install_app_group_id">${ Lang('group name') }</label>\n`;
+_ += `                <select id="install_app_group_id" name="install_app_group_id" type="number" style="background: var(--back);width:100%">\n`;
+for (let [$i , $item] of Object.entries($Base.get('$mygroups',{}) )) {
+_ += `                    <option value="${ $item.id }">${ $item.name }</option>\n`;
+}
+_ += `                </select>\n`;
+_ += `              </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment.html
+$Rendex["Market_App_Comment"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Comment"];
+let _ = "";
+_ += `<div $add="$market_comments.${ $_1 }." $rendex="Market_App_Comment_Item">\n`;
+for (let [$i , $comment] of Object.entries($_ || [] )) {
+_ += `    ${ $Rendex['Market_App_Comment_Item']($comment) }\n`;
+}
+_ += `</div>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment_Item.html
+$Rendex["Market_App_Comment_Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Comment_Item"];
+let _ = "";
+ $comment = $_
+_ += `<div padding>\n`;
+_ += `  <div flex-x center gap>\n`;
+_ += `    <img favicon style="font-size:2em;" src="${ $comment['image'] }">\n`;
+_ += `    <div flex-y>\n`;
+_ += `      <div flex-x center gap>\n`;
+_ += `        <b muted>${ $comment['name'] }</b>\n`;
+_ += `        <b muted>@${ $comment['nick'] }</b>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center style="color:var(--primary);font-size:.8em;gap:0.1em;">\n`;
+for (let [$i , $star ] of Object.entries(new Array($comment['rate']).fill(1) )) {
+_ += `          <div documenter-icon="star"></div>\n`;
+}
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  <div style="padding-left:2.5em;">\n`;
+_ += `    ${ $comment['text'] }\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html
+$Rendex["Market_Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Item"];
+let _ = "";
+_ += `<a class="em-app-card"\n`;
+_ += `  href="${ base( "~market/app/",$_['id']) }" \n`;
+_ += `  style="order:var(--order);--order:${ -$_.rate }"\n`;
+_ += `>\n`;
+_ += `  <header class="em-app-card__head">\n`;
+_ += `    <div class="em-app-card__icon">\n`;
+_ += `      <img src="${ $_['icon'] }" onerror="this.src='/icons/app/market.svg'" alt="" />\n`;
+_ += `    </div>\n`;
+_ += `    <div style="min-width:0">\n`;
+_ += `      <h2 class="em-app-card__name">${ $_['name'] }</h2>\n`;
+_ += `      <p class="em-app-card__meta">\n`;
+if ($_.rate!=-1) {
+_ += `          ★ ${ ($_.rate).toFixed(1) } ·\n`;
+}
+_ += `        ${ $_['publisher_nick'] }\n`;
+_ += `      </p>\n`;
+_ += `    </div>\n`;
+_ += `  </header>\n`;
+_ += `  <p class="em-app-card__desc">${ $_['description'] }</p>\n`;
+_ += `  <footer class="em-app-card__foot">\n`;
+if ($_.verify) {
+_ += `      <span class="em-app-card__verified">\n`;
+_ += `        <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg>\n`;
+_ += `        Doğrulanmış\n`;
+_ += `      </span>\n`;
+} else {
+_ += `      <span class="em-app-card__tag">Uygulama</span>\n`;
+}
+_ += `    <span class="em-btn em-btn--primary em-btn--sm">Aç</span>\n`;
+_ += `  </footer>\n`;
+_ += `</a>\n`;
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html
+$Rendex["Market_Publisher"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Publisher"];
+let _ = "";
+if ( $Base.get('#publisher')==null ) {
+_ += `  <div loading-box>LOADING</div>\n`;
+ return _
+}
+
+
+ $publisher = $Base.get('#publisher')
+ $apps = $Base.get("$market")
+_ += `<div padding-1 flex-y gap>\n`;
+
+_ += `  <div flex-x center gap>\n`;
+_ += `    <div padding flex-x center gap down over href="${ base("~market/") }">\n`;
+_ += `      <img icon src="/_market.svg">\n`;
+_ += `      Market\n`;
+_ += `    </div>\n`;
+_ += `    <div padding flex-x center gap down over href="${ base("~market/publisher/",$publisher.id) }">\n`;
+_ += `      <img favicon style="font-size:1em;" src="${ $publisher.image }" />\n`;
+_ += `      <b>${ $publisher.nick }</b>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div flex-x center gap>\n`;
+_ += `    <img src="${ $publisher.image }" favicon style="font-size:4em">\n`;
+_ += `    <div flex-y style="font-size:1.2em;">\n`;
+_ += `      <div>${ $publisher.name }</div>\n`;
+_ += `      <div flex-x gap muted>\n`;
+_ += `        <b underline href="${ base("/@"+$publisher.nick) }">@${ $publisher.nick }</b>\n`;
+_ += `        <b>#${ $publisher.id }</b>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x gap muted style="color:var(--primary)">\n`;
+_ += `        <b>${ $publisher.app_count }</b>\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  <empty></empty>\n`;
+_ += `  <div header>${ Lang('publisher about') }</div>\n`;
+_ += `  <div>${ $publisher.about_me }</div>\n`;
+
+_ += `  <empty></empty>\n`;
+_ += `  <div header>${ Lang('publisher apps') }</div>\n`;
+_ += `  <div class="em-app-grid">\n`;
+for (let [$i  , $app] of Object.entries($Base.get("$market",{}) )) {
+_ += `      ${ $Rendex["Market_Item"]($app) }\n`;
+}
+_ += `  </div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Post/Post.Posts.html
+$Rendex["Post.Posts"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Posts"];
+let _ = "";
+
+for (let [$key, $post] of Object.entries($_ )) {
+_ += `  <div class="post" user-nick="${ $post['nick'] }" post-id="${ $post['id'] }" post-time="${ $post['created_at'] }" can-edit="${ $post['can_control'] }">\n`;
+if ($_1) {
+_ += `      <a class='post-user' in-content flex-x center gap href="${ base(concat("/@",$post['nick'])) }">\n`;
+_ += `        <img src="${ $post['image'] }"/>\n`;
+_ += `        <span>${ $post['nick'] }</span>\n`;
+_ += `        <div tp-badge="${ $post['badges'] }"></div>\n`;
+_ += `      </a>\n`;
+_ += `      <time></time>\n`;
+}
+_ += `    <div markdown>${ $post['text'] }</div>\n`;
+_ += `  </div>\n`;
+};return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Profile/Profile.Share.html
+$Rendex["Profile.Share"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Profile.Share"];
+let _ = "";
+_ += `<div view="profile.share" flex-y gap>\n`;
+
+
+_ += `  <h2>Profil</h2>\n`;
+
+_ += `  <div flex-x gap>\n`;
+_ += `    <input style="font-size:18px" value="topluyo.com/@${ $_['user_nick'] }">\n`;
+_ += `    <div onclick="Copier( 'topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
+_ += `      <div light icon-button style="border-radius:.5em">\n`;
+_ += `        <div documenter-icon="copy"></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+
+
+_ += `  <h2>Video Animasyonları</h2>\n`;
+
+
+_ += `  <div flex-x>\n`;
+_ += `    <iframe style="max-height:40px;border: none;aspect-ratio: 8;border-radius: 1000px;" src="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }"></iframe>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div flex-x gap>\n`;
+_ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }">\n`;
+_ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
+_ += `      <div light icon-button style="border-radius:.5em">\n`;
+_ += `        <div documenter-icon="copy"></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+
+_ += `  <div flex-x>\n`;
+_ += `    <iframe style="max-height:40px;border: none;aspect-ratio: 8;border-radius: 1000px;" src="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }"></iframe>\n`;
+_ += `  </div>\n`;
+_ += `  <div flex-x gap>\n`;
+_ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }">\n`;
+_ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
+_ += `      <div light icon-button style="border-radius:.5em">\n`;
+_ += `        <div documenter-icon="copy"></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+
+_ += `</div>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html
+$Rendex["Alfa.Info"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Alfa.Info"];
+let _ = "";
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Debug.html
+$Rendex["Debug"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Debug"];
+let _ = "";
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Iframe.html
+$Rendex["Turbo.Iframe"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Turbo.Iframe"];
+let _ = "";
+_ += `<style> \n`;
+_ += `@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap'); \n`;
+_ += `*{\n`;
+_ += `  box-sizing:border-box;\n`;
+_ += `}\n`;
+_ += `html,body{padding:0;margin:0;}\n`;
+_ += `body{\n`;
+_ += `  font-family: "Nunito", sans-serif;\n`;
+_ += `  font-optical-sizing: auto;\n`;
+_ += `  font-size:60px;\n`;
+_ += `  font-weight:bold;\n`;
+_ += `  background:#F50;\n`;
+_ += `  color:white;\n`;
+_ += `  display:flex;\n`;
+_ += `  flex-direction:column;\n`;
+_ += `  align-items:center;\n`;
+_ += `  justify-content:center;\n`;
+_ += `  min-height:100%;\n`;
+_ += `  padding:8px;\n`;
+_ += `  text-align:center;\n`;
+_ += `}\n`;
+
+_ += `</style>\n`;
+
+
+if ($_) {
+_ += `  <div>+0.01 Turbo Kazandınız 🔥</div>\n`;
+if ($_2) {
+_ += `    <div style="opacity:0.9;font-size:.9em">Arkadaşın ${ $_2['nick'] } +0.01 Turbo kazandı. 🔥</div>\n`;
+}
+} else {
+_ += `  <div>${ $_1 } Turboya sahipsin</div>\n`;
+}
+_ += `<div style="opacity:0.8;font-size:.8em">Davet linki ile arkadaşlarınızı davet ederek daha fazla 🔥 Turbo kazanabilirsiniz =)</div>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Send.html
+$Rendex["Turbo.Send"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Turbo.Send"];
+let _ = "";
+_ += `<div style="max-width: 420px;margin: auto;">\n`;
+_ += `  <form action="/!api/turbo/transfer" flex-y gap ondone="var res = JSON.parse(response); documenter.info(Lang(res.message)); if(res.status=='success') Components.Question.hide();">\n`;
+_ += `    <input type="hidden" name="target_user_id" value="${ $_['id'] }">\n`;
+_ += `    <div flex-x center gap>\n`;
+_ += `      <img src="${ $_['image'] }" style="width: 4em;border-radius: 25%;object-fit: cover;height: 4em;">\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ $_['name'] }</div>\n`;
+_ += `        <div muted>@${ $_['nick'] }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <hr>\n`;
+_ += `    <div mute>Miktar:</div>\n`;
+_ += `    <div flex-x center gap>\n`;
+_ += `      <input type="number" name="quantity" step="0.01" min="0" value="0.01" max="${ $_['max'] }">\n`;
+_ += `      🔥 Turbo\n`;
+_ += `    </div>\n`;
+_ += `    <div mute>Doğrulama Kodu</div>\n`;
+_ += `    <input type="number" name="verify" min="0" value="">\n`;
+_ += `    <div flex-x center gap>\n`;
+_ += `      <button space>Gönder</button>\n`;
+_ += `    </div>\n`;
+_ += `  </form>\n`;
 _ += `</div>\n`;;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html
 $Rendex["Footer.Message.Panel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel"];
@@ -801,116 +1990,6 @@ _ += `</div>\n`;
 _ += `</div>\n`;
 ;return _; };
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Modal.html
-$Rendex["Modal"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Modal"];
-let _ = "";
-_ += `<div class="topluyo-modal topluyo-window ${ $_.fullscreen ? "fullscreen-modal" : "w-80-modal" }" id="${ $_.id }">\n`;
-_ += `  <div class="topluyo-modal-container">\n`;
-_ += `    <div class="topluyo-modal-header">\n`;
-_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
-_ += `      <div down over topluyo-modal-close-button  onclick="Components.Modal.hide()" documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
-_ += `    </div>\n`;
-_ += `    <div class="topluyo-modal-content"></div>\n`;
-if ($_.button!=false) {
-_ += `      <div class="topluyo-modal-footer">\n`;
-_ += `        <div down over topluyo-modal-confirm-button style="padding:.33em .66em;background:var(--primary);color:var(--primary-text);--front:var(--primary-text);">${ $_.button }</div>\n`;
-_ += `      </div>\n`;
-}
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Question.html
-$Rendex["Question"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Question"];
-let _ = "";
-_ += `<div class="topluyo-modal topluyo-question" id="${ $_.id ? $_.id : 'topluyo-modal' }">\n`;
-_ += `  <div class="topluyo-modal-container" bam>\n`;
-_ += `    <div class="topluyo-modal-header" padding-1>\n`;
-_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
-_ += `      <div down over topluyo-modal-close-button documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
-_ += `    </div>\n`;
-_ += `    <div class="topluyo-modal-content" style="padding:0 1em"></div>\n`;
-if ($_.footer===true) {
-_ += `    <div class="topluyo-modal-footer" padding-1>\n`;
-_ += `      <div down light over topluyo-modal-close-button style="min-width: 5em;text-align: center;padding:.33em .66em;">${ Lang("cancel") }</div>\n`;
-_ += `      <div down over topluyo-modal-confirm-button style="min-width: 5em;text-align: center;padding:.33em .66em;background:${ $_.back };color:${ $_.front };--front:var(--primary-text);">${ $_.button }</div>\n`;
-_ += `    </div>\n`;
-} else {
-_ += `     ${ $_.footer }\n`;
-}
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/ContextMenuGroup.html
-$Rendex["ContextMenuGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuGroup"];
-let _ = "";
-_ += `<div id="context-menu-group" class="context-menu">\n`;
-_ += `  <div class="context-menu-item" event="group/leave" auto-color="#FF0000" style="color:var(--color)">\n`;
-_ += `    <div documenter-icon="logout"></div>\n`;
-_ += `    ${ Lang('leave from group') }\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/Form.NewGroup.html
-$Rendex["Form.NewGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.NewGroup"];
-let _ = "";
-_ += `<topluyo-form flex-y gap-1\n`;
-_ += `  style="padding:2em;padding-top:1em;"\n`;
-_ += `  topluyo-form method="post"\n`;
-_ += `  api="/!api/group/add" \n`;
-_ += `  ondone="\n`;
-_ += `    if(response.message=='group created'){\n`;
-_ += `      Components.Question.hide();\n`;
-_ += `      Route.go('/'+response.data)\n`;
-_ += `      Route.api({'api': '/!api/group/list','idfy':'mygroups'})\n`;
-_ += `    }\n`;
-_ += `    if(response.status=='error' && response.message=='user not found'){\n`;
-_ += `      Components.Question.hide();\n`;
-_ += `      Components.Question({title:Lang('register'),text:$Rendex['Login'](),button:false})\n`;
-_ += `    }\n`;
-_ += `  " \n`;
-_ += `>\n`;
-_ += `  <style>\n`;
-_ += `    .topluyo-modal-footer{\n`;
-_ += `      display:none;\n`;
-_ += `    }\n`;
-_ += `    .topluyo-modal-title{\n`;
-_ += `      padding-left:2em;\n`;
-_ += `    }\n`;
-
-_ += `  </style>\n`;
-_ += `  <div input-placeholder>\n`;
-_ += `    <label aria-label="${ Lang('group name') }">\n`;
-_ += `      <input name="name" placeholder="${ Lang('group name') }">\n`;
-_ += `    </label>\n`;
-_ += `  </div>\n`;
-
-_ += `  <div input-placeholder>\n`;
-_ += `    <label aria-label="${ Lang('group description') }">\n`;
-_ += `      <input name="description" placeholder="${ Lang('group description') }">\n`;
-_ += `    </label>\n`;
-_ += `  </div>\n`;
-
-
-_ += `  <button button down topluyo-modal-confirm-button>${ Lang('create new group') }</button>\n`;
-
-
-_ += `</topluyo-form>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/MyGroupsList.html
-$Rendex["MyGroupsList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MyGroupsList"];
-let _ = "";
- let $groups = $_ || {}
-for (let [__ , $gr] of Object.entries(order(Object.values($groups)) )) {
-_ += `  <a down href="${ base($gr['nick']) }"  class="group"\n`;
-_ += `    $del="mygroups.${ $gr['id'] }"\n`;
-_ += `    href-path="group"\n`;
-_ += `    title="${ $gr["name"] }" \n`;
-_ += `    style="--order:${ $gr['order'] }"\n`;
-_ += `    group-id="${ $gr['id'] }"\n`;
-_ += `    oncontextmenu="Components.Book.show(this,ContextMenuGroup,'right');event.preventDefault();"\n`;
-_ += `  >\n`;
-_ += `    <img src="${ $gr["image"] }" alt="${ $gr["name"] }">\n`;
-_ += `  </a>\n`;
-}
-
-;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/ContextMenuGroupProfile.html
 $Rendex["ContextMenuGroupProfile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuGroupProfile"];
 let _ = "";
@@ -2169,6 +3248,2151 @@ _ += `</style>\n`;
 
 
 ;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/Friend.Item.html
+$Rendex["Friend.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Friend.Item"];
+let _ = "";
+_ += `<div flex-x center menu-item user="${ $_.id }"\n`;
+_ += `  is-friend="${ $_.accept }" $is-friend="friends.${ $_.id }.accept"\n`;
+_ += `  is-online="${ $_.online }" $is-online="friends.${ $_.id }.online"\n`;
+_ += `  $del="friends.${ $_.id }"\n`;
+_ += `>\n`;
+_ += `  <img menu-icon src="${ $_.image }"  style="border-radius:1em;" />\n`;
+_ += `  <div menu-link>${ $_.name }</div>\n`;
+_ += `  <!--<div documenter-icon="more" over down menu-settings onclick="Components.Book.show(this,ContextMenuFriend)"></div>-->\n`;
+if ($_.direction==-1) {
+_ += `    <div menu-settings documenter-icon="check" over down \n`;
+_ += `      auto-color="#00FF00" style="color:var(--color);"\n`;
+_ += `      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $_.id } }}))"></div>\n`;
+} else if ( $_.accept==0 ) {
+_ += `    <div menu-settings documenter-icon="waiting"></div>\n`;
+}
+_ += `</div>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/UserRightMenu.html
+$Rendex["UserRightMenu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["UserRightMenu"];
+let _ = "";
+_ += `<div view="friends" $reload="friends" $rendex="UserRightMenu" style="height:100%;width:100%;overflow-y:auto;padding:0 .5em;">\n`;
+_ += `  <div flex-x center menu-title>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("online")) } </div>\n`;
+_ += `    <space></space>\n`;
+_ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div $add="friends." $rendex="Friend.Item" view="online-friends">\n`;
+for (let [$key , $user] of Object.entries($Base.get("friends",{}))) {
+_ += `      ${ $Rendex["Friend.Item"]($user) }\n`;
+}
+_ += `  </div>\n`;
+
+_ += `  <div flex-x center menu-title>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("offline")) } </div>\n`;
+_ += `    <space></space>\n`;
+_ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div $add="friends." $rendex="Friend.Item" view="offline-friends">\n`;
+for (let [$key , $user] of Object.entries($Base.get("friends",{}))) {
+_ += `      ${ $Rendex["Friend.Item"]($user) }\n`;
+}
+_ += `  </div>\n`;
+
+_ += `  <div flex-x center menu-title>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("friend want list")) } </div>\n`;
+_ += `    <space></space>\n`;
+_ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div $add="friends." $rendex="Friend.Item" view="waiting-friends">\n`;
+for (let [$key , $user] of Object.entries($Base.get("friends",{}))) {
+_ += `      ${ $Rendex["Friend.Item"]($user) }\n`;
+}
+_ += `  </div>\n`;
+
+
+
+_ += `</div>\n`;
+
+
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html
+$Rendex["BotHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["BotHelper"];
+let _ = "";
+
+
+
+
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html -> Post.BotHelper 
+$Rendex["Post.BotHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.BotHelper"];
+let _ = "";
+for (let [$key , $command] of Object.entries($_ )) {
+_ += `    <div padding in-content flex-x center gap hover ${ $key==0 ? "focus" : "" }>\n`;
+_ += `      <img src="${ $command['image'] }">\n`;
+_ += `      <div>\n`;
+_ += `        <b post-helper-replace>${ $command['command'] }</b>\n`;
+_ += `        <div muted>${ $command['description'] || "&nbsp;" }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+}
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/ChannelHelper.html
+$Rendex["ChannelHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ChannelHelper"];
+let _ = "";
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/ChannelHelper.html -> Post.ChannelHelper 
+$Rendex["Post.ChannelHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.ChannelHelper"];
+let _ = "";
+for (let [$key , $channel] of Object.entries($_ )) {
+_ += `    <div padding in-content flex-x center gap hover ${ $key==0 ? "focus" : "" }>\n`;
+_ += `      <div>${ $Rendex["Channel.Icon"]($channel) }</div>\n`;
+_ += `      <!--<img src="${ $channel['image'] }">-->\n`;
+_ += `      <div>\n`;
+_ += `        <b post-helper-replace>#${ $channel['nick'] }</b>\n`;
+_ += `        <div muted>${ $channel['title'] } - ${ $channel['description'] || "&nbsp;" }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+}
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/MentionHelper.html
+$Rendex["MentionHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MentionHelper"];
+let _ = "";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/MentionHelper.html -> Post.MentionHelper 
+$Rendex["Post.MentionHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.MentionHelper"];
+let _ = "";
+for (let [$key , $user] of Object.entries($_ )) {
+_ += `    <div padding in-content flex-x center gap hover ${ $key==0 ? "focus" : "" }>\n`;
+_ += `      <img src="${ $user['image'] }">\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <b post-helper-replace>@${ $user['nick'] }</b>\n`;
+_ += `        <div muted>${ $user['name'] }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+}
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html
+$Rendex["Posts"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Posts"];
+let _ = "";
+_ += `<div page="posts" app="posts" view="posts" flex-y style="width:100%;height:100%;" channel-type="${ $_.channel.type }">\n`;
+_ += `<div flex-x padding gap class="title-bar" style="font-weight:bold;">\n`;
+_ += `  <div flex-y space>\n`;
+_ += `    <div flex-x center gap>${ $_.channel.title } <div muted>#${ $_.channel.id }</div></div>\n`;
+_ += `    <div single muted>${ $_.channel.description }</div>\n`;
+_ += `  </div>\n`;
+_ += `  <div flex-cx gap>\n`;
+_ += `    <div down role="button" tabindex="0" aria-label="Embed kodunu kopyala"\n`;
+_ += `      onclick="\n`;
+_ += `        Copier('https://embed.topluyo.com/mini/?group_id=${ $_.channel.group_id }&channel_id=${ $_.channel.id }');\n`;
+_ += `        this.setAttribute('tooltip-bottom',Lang('copied'))\n`;
+_ += `      ">\n`;
+_ += `      <div icon-button aria-label="Paylaş"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg></div>\n`;
+_ += `    </div>\n`;
+_ += `      <!--\n`;
+_ += `        <label style="cursor:pointer;" muted for="post-autoplay">${ Lang('autoplay') }</label>\n`;
+_ += `        <input flex-x id="post-autoplay" type="checkbox" style="font-size:1.2em;" oninput="localStorage.setItem('autoplay',this.checked)" ${ localStorage.getItem('autoplay')=='true'?'checked':'' }>\n`;
+_ += `      -->\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+_ += `<div class="posts" channel-id="${ $_.channel.id }" flex-y padding space $add="$post.${ $_.channel.id }." $rendex="Posts.Single" role="log" aria-live="polite" aria-relevant="additions" style="overflow-y:auto;position:relative;"\n`;
+_ += `  onscroll="\n`;
+_ += `    if(localStorage.getItem('autoplay')=='true'){\n`;
+_ += `      $Rendex['AutoPlayScroll']()\n`;
+_ += `    }\n`;
+_ += `    let bottom = this.scrollHeight - this.scrollTop -this.offsetHeight;\n`;
+_ += `    if(this._ScrollBottomLock!=true){ this._ScrollBottom = bottom }\n`;
+_ += `    if(bottom<2){ this._ScrollBottomLock = false }\n`;
+_ += `  "\n`;
+_ += `>\n`;
+for (let [$i , $post ] of Object.entries($_.posts || {} )) {
+_ += `    ${ $Rendex['Posts.Single']($post, '$post.' + $_.channel.id + '.') }\n`;
+}
+_ += `</div>\n`;
+if ($_.power & 2 ) {
+_ += `<div flex-x gap padding style="position:relative;">\n`;
+_ += `  <div post-mention-helper></div>\n`;
+_ += `  <div post-reply-preview flex-x center gap $visible="#post-reply.id" visible="false">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg>\n`;
+_ += `    <b $on="#post-reply.nick" $call="this.textContent = $Base.get('#post-reply.nick') || ''">•••</b>\n`;
+_ += `    <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;" $on="#post-reply.text" $call="this.textContent = $Base.get('#post-reply.text') || ''"></span>\n`;
+_ += `    <space></space>\n`;
+_ += `    <div icon-button down aria-label="Kapat" onclick="$Base.set('#post-reply',null)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>\n`;
+_ += `  </div>\n`;
+_ += `  <textarea id="post-send-text-area" space aria-label="Mesaj yaz"\n`;
+_ += `      oninput="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');"\n`;
+_ += `      onkeyup="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="${ Lang('write your post...') }" text-area-channel-id="${ $_.channel.id }"></textarea>\n`;
+_ += `  <textarea id="hidden-post-send-text-area" aria-hidden="true" aria-label="Mesaj önizleme" tabindex="-1" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="${ Lang('write your post...') }" text-area-channel-id="${ $_.channel.id }"></textarea>\n`;
+_ += `  <img ui="textarea-inside-image-selector" over hover id="post-image-selector" image-selector="posts,1080,100" favicon down src="" alt="">\n`;
+_ += `  <input id="post-send-image-input" aria-hidden="true" aria-label="Gönderi görseli" style="display:none" type="text" name="image" value="">\n`;
+_ += `  <button id="post-send-button" button-channel-id="${ $_.channel.id }" down aria-label="Gönder" onclick="$Rendex['Posts'].send(${ $_.channel.id }, this.parent.prev,this.prev.children[1],this)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send-horizontal"/></svg></button>\n`;
+_ += `</div>\n`;
+} else {
+_ += `<div muted style="text-align:center;border-top:1px solid #8884;padding: .5em;">\n`;
+_ += `  ${ Lang('you have not permission for write this channel') }\n`;
+_ += `</div>\n`;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_ += `<!-- EDIT AREA --->\n`;
+
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Posts.Single 
+$Rendex["Posts.Single"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Posts.Single"];
+let _ = "";
+_ += `    <div class="post" $del="${ $_1 }${ $_.id }" user-nick="${ $_.nick }" post-id="${ $_.id }" style="order:${ $_.id };">\n`;
+_ += `      <div flex-x center gap posts-user-view style="margin-top:1em">\n`;
+_ += `        <img src="${ $_.image }" icon style="font-size:1.5em;border-radius:25%;">\n`;
+_ += `        <b style="opacity:.8;font-weight:bold;">${ $_.nick }</b>\n`;
+_ += `        <div tp-badge="${ $_.badges }"></div>\n`;
+_ += `        <b style="opacity:.5;font-size:.8em;" time-diff="${ $_.created_at }"> ${ TimeDiff($_.created_at) } </b>\n`;
+_ += `        <!-- – -->\n`;
+_ += `        <b style="opacity:.5;font-size:.8em;">${ ($_.editor_user_id!=0 && $_.editor_user_id!=null && Route.userByID($_.editor_user_id)!=null ) ? Lang("post edited by $0 user",Route.userByID($_.editor_user_id).nick) : '' }</b>\n`;
+_ += `        <div space></div>\n`;
+_ += `      </div>\n`;
+if ($_['reply_to']) {
+ let repliedPost = $Base.get($_1 + $_['reply_to']) || {}
+_ += `        <div post-reply-line flex-x center gap onclick="App.PostReply.Scroll(${ $_['reply_to'] })">\n`;
+_ += `          <div post-reply-stick></div>\n`;
+_ += `          <div flex-y style="min-width:0;overflow:hidden;">\n`;
+_ += `            <b style="font-size:.85em;">${ repliedPost.nick || ('#' + $_['reply_to']) }</b>\n`;
+_ += `            <div single muted style="font-size:.8em;">${ $Rendex['Posts'].DecodeHTML(repliedPost.text || '') }</div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+}
+_ += `      <div post-text="${ $_.id }" \n`;
+_ += `        on-call="${ $_1 }${ $_.id }.text -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"\n`;
+_ += `        oncontextmenu="\n`;
+_ += `          event.preventDefault()\n`;
+_ += `          App.PostMenu.Open($Rendex['Posts'].EditButton, '${ $_1 }${ $_.id }');\n`;
+_ += `        ">${ mark($_.text) }</div>\n`;
+_ += `      <div post-reactions $set="${ $_1 }${ $_.id }.reactions" $parameter="${ $_.id }" $rendex="Post.Reactions">\n`;
+for (let [$emoji , $users] of Object.entries((($_['reactions']) || {}) )) {
+_ += `          ${ $Rendex['Post.Reactions.Item']($emoji, $users, $_['id']) }\n`;
+}
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Edit_Button 
+$Rendex["Post_Edit_Button"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post_Edit_Button"];
+let _ = "";
+_ += `  <div down over position-absolute aria-label="Daha fazla" onclick="\n`;
+_ += `    App.PostMenu.Open(this, this.getAttribute('target-post'));\n`;
+_ += `  " style="position:absolute;right:0;top:0;"></div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> ContextMenuPostEdit 
+$Rendex["ContextMenuPostEdit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuPostEdit"];
+let _ = "";
+_ += `  <div id="post-edit-book" padding>\n`;
+_ += `    <div book flex-y style="padding:.4em 0;font-size:0.9em;overflow:hidden;min-width:200px;max-width:calc(100vw - 1em);">\n`;
+_ += `      <div post-menu-reactions flex-x center gap>\n`;
+for (let [$i , $emoji] of Object.entries(['❤️','✅','👍','🇹🇷'] )) {
+_ += `          <div post-menu-reaction down onclick="App.PostReaction.ToggleFromContext('${ $emoji }');Components.Book.hide();">${ $emoji }</div>\n`;
+}
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" menu-rendex="Post.Menu.Reactions" onclick="App.Menu.Toggle(this)">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-smile-plus"/></svg>\n`;
+_ += `        ${ Lang('add reaction') }\n`;
+_ += `        <space></space>\n`;
+_ += `        <span menu-arrow>›</span>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-submenu" hidden></div>\n`;
+_ += `      <div class="context-menu-separator"></div>\n`;
+_ += `      <div $visible="#post_can_edit" class="context-menu-item" onclick="Components.Modal({\n`;
+_ += `        title:Lang('edit post'),\n`;
+_ += `        text:$Rendex['Post_Edit']( $Base.get($Base.get('#post')) ),\n`;
+_ += `      });Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
+_ += `        ${ Lang('edit post') }\n`;
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="App.PostReply.Set($Base.get($Base.get('#post')));Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg>\n`;
+_ += `        ${ Lang('reply') }\n`;
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="Copier($Rendex['Posts'].DecodeHTML($Base.get($Base.get('#post')).text));Components.Book.hide();documenter.alert.success(Lang('copied'))">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
+_ += `        ${ Lang('copy post') }\n`;
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="Components.Modal({\n`;
+_ += `        title:Lang('info post'),\n`;
+_ += `        text:$Rendex['Post_Info']( $Base.get($Base.get('#post')) ),\n`;
+_ += `        button:false\n`;
+_ += `      });Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-info"/></svg>\n`;
+_ += `        ${ Lang('info post') }\n`;
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-wrench"/></svg>\n`;
+_ += `        ${ Lang('apps') }\n`;
+_ += `        <space></space>\n`;
+_ += `        <span menu-arrow>›</span>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-submenu" hidden></div>\n`;
+_ += `      <div class="context-menu-item" onclick="App.PostMenu.CopyLink()">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg>\n`;
+_ += `        ${ Lang('copy message link') }\n`;
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="App.PostMenu.Share()">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg>\n`;
+_ += `        ${ Lang('share link') }\n`;
+_ += `      </div>\n`;
+_ += `      <div $visible="#post_is_other" class="context-menu-item" style="color:#D22" onclick="App.PostMenu.Report();Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-flag"/></svg>\n`;
+_ += `        ${ Lang('report message') }\n`;
+_ += `      </div>\n`;
+_ += `      <div $visible="#post_can_delete" class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({\n`;
+_ += `        title:Lang('delete post'),\n`;
+_ += `        text:Lang('are you sure remove this post?'),\n`;
+_ += `        button:Lang('delete'),\n`;
+_ += `        api:'/!api/post/del',\n`;
+_ += `        data:{post_id: $Base.get($Base.get('#post')).id }\n`;
+_ += `      });Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
+_ += `        ${ Lang('delete post') }\n`;
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="Copier(String(App.PostMenu.Current().id));documenter.alert(Lang('copied'))">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
+_ += `        ${ Lang('copy message id') }\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Menu.Reactions 
+$Rendex["Post.Menu.Reactions"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Menu.Reactions"];
+let _ = "";
+_ += `  <div post-menu-emoji-grid>\n`;
+for (let [$i , $emoji] of Object.entries(['❤️','✅','👍','🇹🇷','😂','😮','😢','🎉','🔥','👏','💯','🙏'] )) {
+_ += `      <div down onclick="App.PostReaction.ToggleFromContext('${ $emoji }');Components.Book.hide();">${ $emoji }</div>\n`;
+}
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Reactions 
+$Rendex["Post.Reactions"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Reactions"];
+let _ = "";
+for (let [$emoji , $users] of Object.entries($_ )) {
+_ += `    ${ $Rendex['Post.Reactions.Item']($emoji, $users, $_1) }\n`;
+}
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Reactions.Item 
+$Rendex["Post.Reactions.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Reactions.Item"];
+let _ = "";
+_ += `  <div post-reaction down\n`;
+_ += `    reaction-active="${ $_1.includes($Base.get('user.id')) ? '1' : '0' }"\n`;
+_ += `    onclick="event.stopPropagation();App.PostReaction.Toggle(${ $_2 }, '${ $_ }')"\n`;
+_ += `  ><span>${ $_ }</span><span>${ $_1.length }</span></div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Edit 
+$Rendex["Post_Edit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post_Edit"];
+let _ = "";
+_ += `  <topluyo-form api="/!api/post/set" padding-1 flex-y style="display: block;width: 100%;height: 100%;padding-top:0">\n`;
+_ += `    <input type="number" name="post_id" value="${ $_.id }" style="display:none">\n`;
+_ += `    <textarea name="text" style="width:100%;height:calc(100% - 3em);resize:none">${ $_.text }</textarea>\n`;
+_ += `    <div flex-x>\n`;
+_ += `      <space></space>\n`;
+_ += `      <button topluyo-form-confirm-button style="font-size: .9em;">${ Lang('edit') }</button>\n`;
+_ += `    </div>\n`;
+_ += `  </topluyo-form>\n`;
+_ += `  <style>\n`;
+_ += `    .topluyo-modal-footer{\n`;
+_ += `      padding: 1em;\n`;
+_ += `      padding-top: 0;\n`;
+_ += `      display:none;\n`;
+_ += `    }\n`;
+_ += `  </style>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Info 
+$Rendex["Post_Info"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post_Info"];
+let _ = "";
+_ += `  <div padding-1>\n`;
+_ += `    <div flex-x center gap>\n`;
+_ += `      <img src="${ $_.image }" icon style="font-size:4em;border-radius:25%;">\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div flex-x center gap>\n`;
+_ += `          <b style="font-weight:bold;">${ $_.nick }</b>\n`;
+_ += `          <div tp-badge="${ $_.badges }"></div>\n`;
+_ += `          <b style="opacity:.5;font-size:.8em;">– ${ (new Date($_.created_at*1000)).toLocaleString() } </b>\n`;
+_ += `          <b style="opacity:.5;font-size:.8em;">${ $_.editor_user_id!=0 && Route.userByID($_.editor_user_id)!=null ? Lang("post edited by $0 user",Route.userByID($_.editor_user_id).nick) : '' }</b>\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-x center gap>\n`;
+if ($Group.$member[$_.user_id]) {
+for (let [$i, $role ] of Object.entries($Group.$member[$_.user_id].role_ids.split(',').filter(e=>e.trim()).map(e=>$Group.$role[e]))) {
+if ($role) {
+_ += `                <div style="border-radius: 100px;padding: .25em .5em;background: var(--color);color: var(--color-text);font-size: .8em;line-height: 1;font-weight: bold;" auto-color="${ $role['color'] }">\n`;
+_ += `                  ${ $role['name'] }\n`;
+_ += `                </div>\n`;
+}
+}
+}
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div style="user-select: text;padding: 1em;background: #8881;border-radius: 1em;margin-top: 1em;cursor: text;">${ MARKTOP(MARKTOP.unescapeHtml($_.text)) }</div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html
+$Rendex["Explore.Index"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Explore.Index"];
+let _ = "";
+
+
+_ += `<div id="landing-page" style="display:none" $on="#logined" $call="Components.Landing.Update()">\n`;
+
+_ += `  <style>\n`;
+_ += `    #landing-page{\n`;
+_ += `      --lp-bg:#131210;\n`;
+_ += `      --lp-text:#f7f2e8;\n`;
+_ += `      --lp-muted:#b9b2a4;\n`;
+_ += `      --lp-amber:#F3B335;\n`;
+_ += `      --lp-rose:#f0708d;\n`;
+_ += `      --lp-card:#1d1a15;\n`;
+_ += `      color:var(--lp-text);\n`;
+_ += `      padding:1.5em 1em 3em;\n`;
+_ += `      line-height:1.5;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-shell{ max-width:1100px; margin:0 auto; }\n`;
+_ += `    #landing-page h1,#landing-page h2{\n`;
+_ += `      font-family:"Space Grotesk",sans-serif;\n`;
+_ += `      text-transform:uppercase;\n`;
+_ += `      line-height:1.05;\n`;
+_ += `      margin:0 0 .5em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page h1{ font-size:clamp(2em,5vw,4.2em); }\n`;
+_ += `    #landing-page h2{ font-size:clamp(1.4em,2.6vw,2.2em); }\n`;
+_ += `    #landing-page p{ color:var(--lp-muted); margin:0 0 1.2em; font-size:1em; }\n`;
+
+_ += `    /* hero */\n`;
+_ += `    #landing-page .lp-hero{\n`;
+_ += `      display:flex; align-items:center; gap:2em; flex-wrap:wrap;\n`;
+_ += `      padding:2em 0 3em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-hero-text{ flex:1 1 320px; min-width:0; }\n`;
+_ += `    #landing-page .lp-hero-art{ flex:1 1 380px; min-width:0; }\n`;
+_ += `    #landing-page .lp-hero h1 b{ color:var(--lp-amber); font-weight:700; }\n`;
+
+_ += `    #landing-page .lp-buttons{ display:flex; gap:.7em; flex-wrap:wrap; }\n`;
+_ += `    #landing-page .lp-btn{ border:0; border-radius:.6em; padding:.9em 1.4em; font-size:1em; font-weight:700; cursor:pointer; font-family:inherit; }\n`;
+_ += `    #landing-page .lp-btn-primary{ background:var(--lp-amber); color:#241a04; }\n`;
+_ += `    #landing-page .lp-btn-primary:hover{ filter:brightness(1.08); }\n`;
+_ += `    #landing-page .lp-btn-ghost{ background:#ffffff14; color:var(--lp-text); }\n`;
+_ += `    #landing-page .lp-btn-ghost:hover{ background:#ffffff22; }\n`;
+
+_ += `    /* pencere mockları */\n`;
+_ += `    #landing-page .lp-window{\n`;
+_ += `      border-radius:1em; overflow:hidden; box-shadow:0 18px 60px #0008;\n`;
+_ += `      background:var(--lp-card); border:1px solid #ffffff12;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-window-bar{\n`;
+_ += `      display:flex; align-items:center; gap:.45em; padding:.7em .9em;\n`;
+_ += `      background:#ffffff08; border-bottom:1px solid #ffffff10;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-dot{ width:.7em; height:.7em; border-radius:50%; background:#ffffff2a; }\n`;
+_ += `    #landing-page .lp-dot.amber{ background:var(--lp-amber); }\n`;
+_ += `    #landing-page .lp-dot.rose{ background:var(--lp-rose); }\n`;
+
+_ += `    #landing-page .lp-chat{ padding:1em; display:flex; flex-direction:column; gap:.9em; }\n`;
+_ += `    #landing-page .lp-msg{ display:flex; gap:.6em; align-items:flex-start; }\n`;
+_ += `    #landing-page .lp-avatar{\n`;
+_ += `      width:2em; height:2em; border-radius:50%; flex:none;\n`;
+_ += `      background:linear-gradient(135deg,var(--lp-amber),var(--lp-rose));\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-avatar.g2{ background:linear-gradient(135deg,#7dc4a5,#4d8fd1); }\n`;
+_ += `    #landing-page .lp-avatar.g3{ background:linear-gradient(135deg,#b48ce0,#e0708d); }\n`;
+_ += `    #landing-page .lp-msg-body{ min-width:0; }\n`;
+_ += `    #landing-page .lp-msg-name{ font-weight:700; font-size:.8em; }\n`;
+_ += `    #landing-page .lp-msg-name span{ color:var(--lp-muted); font-weight:400; font-size:.85em; margin-left:.4em; }\n`;
+_ += `    #landing-page .lp-bubble{ background:#ffffff0f; border-radius:.3em .8em .8em .8em; padding:.5em .8em; font-size:.85em; margin-top:.2em; }\n`;
+_ += `    #landing-page .lp-reactions{ display:flex; gap:.35em; margin-top:.35em; }\n`;
+_ += `    #landing-page .lp-reaction{ background:#ffffff10; border:1px solid #ffffff18; border-radius:1em; padding:.1em .55em; font-size:.75em; }\n`;
+_ += `    #landing-page .lp-reaction.mine{ border-color:var(--lp-amber); background:#F3B33522; }\n`;
+_ += `    #landing-page .lp-reply-line{ border-left:3px solid var(--lp-amber); padding-left:.5em; margin-bottom:.2em; font-size:.75em; color:var(--lp-muted); }\n`;
+_ += `    #landing-page .lp-composer{\n`;
+_ += `      margin:0 1em 1em; background:#ffffff0c; border:1px solid #ffffff14; border-radius:.7em;\n`;
+_ += `      padding:.6em .8em; font-size:.8em; color:var(--lp-muted); display:flex; justify-content:space-between; align-items:center;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-send{ background:var(--lp-amber); color:#241a04; border-radius:.5em; padding:.2em .7em; font-weight:700; }\n`;
+
+_ += `    /* özellik kartları */\n`;
+_ += `    #landing-page .lp-feature{\n`;
+_ += `      border-radius:1.4em; margin:1.5em 0; padding:clamp(1.2em,4vw,3em);\n`;
+_ += `      display:flex; gap:2em; align-items:center; flex-wrap:wrap;\n`;
+_ += `      background:linear-gradient(120deg,#221d15,#2a1f1a);\n`;
+_ += `      border:1px solid #ffffff0d;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-feature.alt{ background:linear-gradient(120deg,#1f1a22,#241a1d); }\n`;
+_ += `    #landing-page .lp-feature.amber{ background:linear-gradient(120deg,#2a2114,#33270f); }\n`;
+_ += `    #landing-page .lp-feature-text{ flex:1 1 300px; min-width:0; }\n`;
+_ += `    #landing-page .lp-feature-art{ flex:1 1 320px; min-width:0; }\n`;
+_ += `    #landing-page .lp-feature.rev{ flex-direction:row-reverse; }\n`;
+_ += `    @media (max-width:900px){\n`;
+_ += `      #landing-page .lp-feature.rev{ flex-direction:row; }\n`;
+_ += `      #landing-page .lp-hero{ padding-top:.5em; }\n`;
+_ += `    }\n`;
+
+_ += `    /* sesli oda mocku */\n`;
+_ += `    #landing-page .lp-voice{ padding:1em; }\n`;
+_ += `    #landing-page .lp-voice-channel{ font-weight:700; font-size:.9em; margin-bottom:.7em; display:flex; align-items:center; gap:.5em; }\n`;
+_ += `    #landing-page .lp-voice-user{ display:flex; align-items:center; gap:.6em; padding:.35em 0; font-size:.85em; }\n`;
+_ += `    #landing-page .lp-status{ width:.6em; height:.6em; border-radius:50%; background:#4fd18b; flex:none; }\n`;
+_ += `    #landing-page .lp-status.off{ background:#ffffff2a; }\n`;
+_ += `    #landing-page .lp-voice-user span{ color:var(--lp-muted); }\n`;
+
+_ += `    /* erişilebilirlik mocku */\n`;
+_ += `    #landing-page .lp-a11y{ padding:1em; display:flex; flex-direction:column; gap:.6em; }\n`;
+_ += `    #landing-page .lp-a11y-row{\n`;
+_ += `      display:flex; justify-content:space-between; align-items:center; gap:1em;\n`;
+_ += `      background:#ffffff0a; border-radius:.6em; padding:.6em .8em; font-size:.85em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-a11y-row.focus{ outline:2px solid var(--lp-amber); outline-offset:2px; }\n`;
+_ += `    #landing-page .lp-toggle{ width:2.4em; height:1.3em; border-radius:1em; background:var(--lp-amber); position:relative; flex:none; }\n`;
+_ += `    #landing-page .lp-toggle:after{ content:""; position:absolute; right:.15em; top:.15em; width:1em; height:1em; border-radius:50%; background:#241a04; }\n`;
+_ += `    #landing-page .lp-toggle.off{ background:#ffffff22; }\n`;
+_ += `    #landing-page .lp-toggle.off:after{ right:auto; left:.15em; background:#ffffff66; }\n`;
+_ += `    #landing-page .lp-key{ border:1px solid #ffffff2a; border-bottom-width:3px; border-radius:.35em; padding:.05em .45em; font-size:.8em; }\n`;
+
+_ += `    /* grup keşif mocku */\n`;
+_ += `    #landing-page .lp-groups{ padding:1em; display:flex; flex-direction:column; gap:.6em; }\n`;
+_ += `    #landing-page .lp-group-card{ display:flex; gap:.7em; align-items:center; background:#ffffff0a; border-radius:.7em; padding:.6em .8em; }\n`;
+_ += `    #landing-page .lp-group-icon{ width:2.4em; height:2.4em; border-radius:.6em; flex:none; background:linear-gradient(135deg,var(--lp-amber),#c98a1e); }\n`;
+_ += `    #landing-page .lp-group-icon.b{ background:linear-gradient(135deg,var(--lp-rose),#b84d68); }\n`;
+_ += `    #landing-page .lp-group-icon.c{ background:linear-gradient(135deg,#7dc4a5,#3f7d63); }\n`;
+_ += `    #landing-page .lp-group-info b{ font-size:.85em; display:block; }\n`;
+_ += `    #landing-page .lp-group-info span{ font-size:.75em; color:var(--lp-muted); }\n`;
+_ += `    #landing-page .lp-online-pill{ margin-left:auto; font-size:.7em; color:#4fd18b; }\n`;
+
+_ += `    /* platform satırı */\n`;
+_ += `    #landing-page .lp-platforms{ display:flex; gap:.6em; flex-wrap:wrap; margin-top:.5em; }\n`;
+_ += `    #landing-page .lp-platform{ background:#ffffff10; border:1px solid #ffffff14; border-radius:.6em; padding:.4em .8em; font-size:.8em; }\n`;
+
+_ += `    /* alt CTA */\n`;
+_ += `    #landing-page .lp-cta{\n`;
+_ += `      text-align:center; padding:4em 0 3em; display:flex; flex-direction:column; align-items:center; gap:.5em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-cta h2{ font-size:clamp(1.6em,3.4vw,2.6em); margin-bottom:.3em; }\n`;
+_ += `    #landing-page .lp-cta .lp-btn{ margin-top:.5em; }\n`;
+
+_ += `    /* alt bilgi */\n`;
+_ += `    #landing-page .lp-footer{\n`;
+_ += `      border-top:1px solid #ffffff12; margin-top:2em; padding-top:2em;\n`;
+_ += `      display:flex; flex-wrap:wrap; gap:2em; justify-content:space-between; font-size:.85em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .lp-footer-col b{ display:block; color:var(--lp-amber); margin-bottom:.5em; font-size:.8em; text-transform:uppercase; letter-spacing:.06em; }\n`;
+_ += `    #landing-page .lp-footer-col a{ display:block; color:var(--lp-muted); text-decoration:none; padding:.15em 0; }\n`;
+_ += `    #landing-page .lp-footer-col a:hover{ color:var(--lp-text); }\n`;
+_ += `    #landing-page .lp-footer-brand{ display:flex; align-items:center; gap:.6em; font-family:"Space Grotesk",sans-serif; font-weight:700; }\n`;
+_ += `    #landing-page .lp-footer-brand img{ width:2em; height:2em; }\n`;
+
+_ += `    /* Stitch tasarim sistemi: ozellik kartlari, CTA ve footer */\n`;
+_ += `    #landing-page .em-features{\n`;
+_ += `      display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));\n`;
+_ += `      gap:var(--gutter-lg, 12px); padding:0 0 3em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .em-card{\n`;
+_ += `      display:flex; flex-direction:column; gap:var(--gutter-md, 12px);\n`;
+_ += `      padding:var(--gutter-xl, 24px);\n`;
+_ += `      background:var(--surface-1, #1A1815);\n`;
+_ += `      border:1px solid var(--border, #2C2924);\n`;
+_ += `      border-radius:var(--radius-md, 12px);\n`;
+_ += `    }\n`;
+_ += `    #landing-page .em-card__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }\n`;
+_ += `    #landing-page .em-card__title{ font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); margin:0; text-transform:none; letter-spacing:0; line-height:1.3; }\n`;
+_ += `    #landing-page .em-card__sub{ font-size:var(--text-label-md, 12px); font-weight:600; color:var(--text-muted); margin:.2em 0 0; }\n`;
+_ += `    #landing-page .em-card__text{ font-size:var(--text-body-md, 14px); color:var(--text-muted); margin:0; line-height:1.5; }\n`;
+_ += `    #landing-page .em-cta{ text-align:center; padding:3em 0; display:flex; flex-direction:column; align-items:center; gap:1em; }\n`;
+_ += `    #landing-page .em-cta h2{ margin:0; text-transform:none; }\n`;
+_ += `    #landing-page .em-footer{\n`;
+_ += `      border-top:1px solid var(--border); margin-top:1em; padding:1.4em 0 1em;\n`;
+_ += `      display:flex; flex-wrap:wrap; gap:1em; align-items:center; justify-content:space-between;\n`;
+_ += `      font-size:.85em;\n`;
+_ += `    }\n`;
+_ += `    #landing-page .em-footer__brand{ display:flex; gap:.6em; align-items:center; }\n`;
+_ += `    #landing-page .em-footer__brand b{ font-family:"Space Grotesk",sans-serif; display:block; }\n`;
+_ += `    #landing-page .em-footer__brand span{ color:var(--text-muted); font-size:.85em; }\n`;
+_ += `    #landing-page .em-footer__links{ display:flex; gap:1.2em; flex-wrap:wrap; }\n`;
+_ += `    #landing-page .em-footer__links a{ color:var(--text-muted); text-decoration:none; }\n`;
+_ += `    #landing-page .em-footer__links a:hover{ color:var(--text); }\n`;
+_ += `    /* Kabuk kurallarindan etkilenen semantik header/footer'lari sifirla */\n`;
+_ += `    #landing-page header,\n`;
+_ += `    #landing-page footer{\n`;
+_ += `      position: static !important;\n`;
+_ += `      height: auto !important;\n`;
+_ += `      left: auto;\n`;
+_ += `      right: auto;\n`;
+_ += `      bottom: auto;\n`;
+_ += `      top: auto;\n`;
+_ += `      z-index: auto !important;\n`;
+_ += `    }\n`;
+
+_ += `    /* Stitch tasarim sistemi: kesfet paneli ve sunucu kartlari */\n`;
+_ += `    .em-panel{\n`;
+_ += `      padding:var(--gutter-lg, 16px);\n`;
+_ += `      border-radius:var(--radius-md, 12px);\n`;
+_ += `      background:var(--surface-1, #1A1815);\n`;
+_ += `      border:1px solid var(--border, #2C2924);\n`;
+_ += `      display:flex; flex-direction:column; gap:var(--gutter-md, 12px);\n`;
+_ += `      margin:0 0 1.5em;\n`;
+_ += `    }\n`;
+_ += `    .em-panel__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-headline-md, 24px); line-height:1.25; text-transform:none; letter-spacing:0; }\n`;
+_ += `    .em-panel__sub{ margin:.2em 0 0; font-size:var(--text-body-md, 14px); color:var(--text-muted); }\n`;
+_ += `    .em-field{ flex:1; min-width:220px; display:flex; flex-direction:column; gap:var(--gutter-xs, 4px); }\n`;
+_ += `    .em-field > span{ font-size:var(--text-label-md, 12px); font-weight:600; }\n`;
+_ += `    .em-field input{\n`;
+_ += `      width:100%; min-height:40px; padding:8px 12px; margin:0;\n`;
+_ += `      border-radius:var(--radius-sm, 8px);\n`;
+_ += `      background:var(--surface-2, #211E1A);\n`;
+_ += `      border:1px solid var(--border-strong, #413D36);\n`;
+_ += `      color:var(--text); font-family:inherit; font-size:var(--text-body-md, 14px);\n`;
+_ += `    }\n`;
+_ += `    .em-field input:focus{ border-color:var(--primary); outline:1px solid var(--primary); }\n`;
+_ += `    .em-popular__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:var(--gutter-md, 12px); }\n`;
+_ += `    .em-popular__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); text-transform:none; letter-spacing:0; }\n`;
+_ += `    .em-server-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--gutter-lg, 12px); }\n`;
+_ += `    .em-server-card{\n`;
+_ += `      display:flex; flex-direction:column; justify-content:space-between; gap:var(--gutter-md, 12px);\n`;
+_ += `      padding:var(--gutter-lg, 16px);\n`;
+_ += `      border-radius:var(--radius-md, 12px);\n`;
+_ += `      background:var(--surface-1, #1A1815);\n`;
+_ += `      border:1px solid var(--border, #2C2924);\n`;
+_ += `      color:inherit; text-decoration:none;\n`;
+_ += `    }\n`;
+_ += `    .em-server-card:hover{ border-color:var(--border-strong, #413D36); }\n`;
+_ += `    .em-server-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md, 12px); }\n`;
+_ += `    .em-server-card__icon{\n`;
+_ += `      width:48px; height:48px; flex:none; border-radius:var(--radius-sm, 8px);\n`;
+_ += `      background:var(--surface-3, #2A2621); overflow:hidden;\n`;
+_ += `      display:flex; align-items:center; justify-content:center;\n`;
+_ += `    }\n`;
+_ += `    .em-server-card__icon img{ width:100%; height:100%; object-fit:cover; }\n`;
+_ += `    .em-server-card__name{ margin:0; font-size:var(--text-title-md, 16px); font-weight:700; font-family:"Nunito",sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n`;
+_ += `    .em-server-card__meta{ margin:.15em 0 0; font-size:var(--text-label-md, 12px); color:var(--text-muted); font-variant-numeric:tabular-nums; }\n`;
+_ += `    .em-server-card__desc{ margin:0; font-size:var(--text-body-md, 14px); color:var(--text-muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }\n`;
+_ += `    .em-server-card__foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border); }\n`;
+_ += `    .em-server-card__tag{ font-size:var(--text-label-md, 12px); color:var(--text-muted); }\n`;
+_ += `    .em-server-card__tag.canli{ color:var(--success, #4CAF7D); }\n`;
+_ += `    .em-btn--sm{ min-height:36px; padding:0 12px; font-size:var(--text-label-lg, 14px); }\n`;
+_ += `</style>\n`;
+
+_ += `  <div class="lp-shell" id="landing-marketing">\n`;
+
+_ += `    <!-- HERO -->\n`;
+_ += `    ${ $Rendex['Hero']() }\n`;
+
+_ += `    <!-- ÖZELLİK KARTLARI -->\n`;
+_ += `    <section class="em-features" id="ozellikler" data-deal>\n`;
+_ += `      <article class="em-card">\n`;
+_ += `        <header class="em-card__head">\n`;
+_ += `          <div>\n`;
+_ += `            <h2 class="em-card__title">Akıcı Metin Kanalları</h2>\n`;
+_ += `            <p class="em-card__sub">Yanıtlar, tepkiler ve net okuma düzeni</p>\n`;
+_ += `          </div>\n`;
+_ += `          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-message-circle"/></svg>\n`;
+_ += `        </header>\n`;
+_ += `        <p class="em-card__text">Her gönderi klavye ile gezilebilir, ekran okuyucuya uyumlu menüler taşır ve yüksek kontrastlı mürekkep-kâğıt yüzeyinde sunulur.</p>\n`;
+_ += `      </article>\n`;
+
+_ += `      <article class="em-card">\n`;
+_ += `        <header class="em-card__head">\n`;
+_ += `          <div>\n`;
+_ += `            <h2 class="em-card__title">Sesli Odalar</h2>\n`;
+_ += `            <p class="em-card__sub">Tek tuşla mikrofon ve konuşmacı kontrolü</p>\n`;
+_ += `          </div>\n`;
+_ += `          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg>\n`;
+_ += `        </header>\n`;
+_ += `        <p class="em-card__text">Toplantı kodu ile anında başlayın, canlı katılımcı listesini sesli bildirimlerle takip edin ve gürültüsüz sohbet edin.</p>\n`;
+_ += `      </article>\n`;
+
+_ += `      <article class="em-card" id="erisilebilirlik">\n`;
+_ += `        <header class="em-card__head">\n`;
+_ += `          <div>\n`;
+_ += `            <h2 class="em-card__title">Önce Erişilebilirlik</h2>\n`;
+_ += `            <p class="em-card__sub">Hareket azaltma ve amber odak halkası</p>\n`;
+_ += `          </div>\n`;
+_ += `          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>\n`;
+_ += `        </header>\n`;
+_ += `        <p class="em-card__text">ESC ile kapanan menüler, eksiksiz ARIA etiketleri ve sistem düzeyinde hareket azaltma desteği her bileşende standarttır.</p>\n`;
+_ += `      </article>\n`;
+
+_ += `      <article class="em-card" id="topluluklar">\n`;
+_ += `        <header class="em-card__head">\n`;
+_ += `          <div>\n`;
+_ += `            <h2 class="em-card__title">Gruplar ve Market</h2>\n`;
+_ += `            <p class="em-card__sub">Topluluk eklentileri ve özel temalar</p>\n`;
+_ += `          </div>\n`;
+_ += `          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>\n`;
+_ += `        </header>\n`;
+_ += `        <p class="em-card__text">Kendi sunucunuzu kurun, kanalları düzenleyin ve Engelsiz Meydan Market üzerinden erişilebilir araçlar ile temalar ekleyin.</p>\n`;
+_ += `      </article>\n`;
+_ += `    </section>\n`;
+
+_ += `    <!-- ALT CTA -->\n`;
+_ += `    <section class="em-cta">\n`;
+_ += `      <h2>Daha fazla kaydıramazsın.<br>Sohbete geçsen iyi olur.</h2>\n`;
+_ += `      <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing.ShowAuth()">Hemen Katıl</button>\n`;
+_ += `    </section>\n`;
+
+_ += `    <!-- ALT BİLGİ -->\n`;
+_ += `    <footer class="em-footer">\n`;
+_ += `      <div class="em-footer__brand">\n`;
+_ += `        <img src="/_logo.svg" alt="" width="32" height="32">\n`;
+_ += `        <div>\n`;
+_ += `          <b>Engelsiz Meydan</b>\n`;
+_ += `          <span>Topluyo Kraft · Türkçe Topluluk</span>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="em-footer__links">\n`;
+_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Gizlilik</a>\n`;
+_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Kullanım Koşulları</a>\n`;
+_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Erişilebilirlik Beyanı</a>\n`;
+_ += `      </div>\n`;
+_ += `    </footer>\n`;
+
+_ += `  </div>\n`;
+
+_ += `  <!-- Tarayıcıda Aç -> giriş sayfası -->\n`;
+_ += `  <div id="landing-auth" style="display:none">\n`;
+
+_ += `    <style>\n`;
+_ += `      #landing-auth{ min-height:70vh; display:flex; align-items:center; justify-content:center; padding:2em 1em; }\n`;
+_ += `      #landing-auth .la-card{\n`;
+_ += `        width:100%; max-width:440px;\n`;
+_ += `        background:#1d1a15; border:1px solid #ffffff12; border-radius:16px;\n`;
+_ += `        padding:24px; box-shadow:0 18px 60px #0008;\n`;
+_ += `      }\n`;
+_ += `      #landing-auth .la-brand{ display:flex; align-items:center; justify-content:center; gap:.6em; margin-bottom:1.2em; font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:1.05em; }\n`;
+_ += `      #landing-auth .la-brand img{ width:2em; height:2em; }\n`;
+_ += `      #landing-auth h2{ font-family:"Space Grotesk",sans-serif; font-size:1.6em; margin:0 0 .2em; text-transform:none; text-align:center; }\n`;
+_ += `      #landing-auth .la-sub{ color:#b9b2a4; font-size:.9em; margin:0 0 1.2em; text-align:center; }\n`;
+_ += `      #landing-auth .la-providers{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }\n`;
+_ += `      #landing-auth .la-providers > a:last-child{ grid-column:1 / -1; }\n`;
+_ += `      #landing-auth .la-provider{\n`;
+_ += `        display:flex; align-items:center; justify-content:center; gap:.4em;\n`;
+_ += `        background:#EEE; color:#222; border-radius:.5em; padding:.6em .5em;\n`;
+_ += `        font-size:.8em; font-weight:700; cursor:pointer; text-decoration:none; width:100%;\n`;
+_ += `        min-height:44px;\n`;
+_ += `      }\n`;
+_ += `      #landing-auth .la-provider:hover{ background:#fff; }\n`;
+_ += `      #landing-auth .la-divider{\n`;
+_ += `        display:flex; align-items:center; gap:.7em; margin:1em 0 .9em;\n`;
+_ += `        color:#b9b2a4; font-size:.75em; text-transform:uppercase; letter-spacing:.06em;\n`;
+_ += `      }\n`;
+_ += `      #landing-auth .la-divider:before,\n`;
+_ += `      #landing-auth .la-divider:after{ content:""; flex:1; height:1px; background:#ffffff1a; }\n`;
+_ += `      #landing-auth .la-field{ display:flex; flex-direction:column; gap:.3em; margin-bottom:.8em; }\n`;
+_ += `      #landing-auth .la-field > label{ font-size:.72em; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#b9b2a4; }\n`;
+_ += `      #landing-auth .la-field > label b{ color:#f0708d; }\n`;
+_ += `      #landing-auth .la-hint{ font-size:.72em; color:#b9b2a4; }\n`;
+_ += `      #landing-auth .la-field input{\n`;
+_ += `        background:#131210; border:1px solid #ffffff1a; color:#f7f2e8; border-radius:.5em;\n`;
+_ += `        padding:.8em .9em; font-size:.95em; font-family:inherit; width:100%; margin:0; box-sizing:border-box;\n`;
+_ += `      }\n`;
+_ += `      #landing-auth .la-field input:focus{ outline:2px solid #F3B335; border-color:transparent; }\n`;
+_ += `      #landing-auth .la-pass-wrap{ position:relative; }\n`;
+_ += `      #landing-auth .la-pass-wrap input{ padding-right:2.8em; }\n`;
+_ += `      #landing-auth .la-eye{ position:absolute; right:.6em; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.7; }\n`;
+_ += `      #landing-auth .la-eye:hover{ opacity:1; }\n`;
+_ += `      #landing-auth .la-submit{\n`;
+_ += `        width:100%; background:#F3B335; color:#241a04; border:0; border-radius:.5em;\n`;
+_ += `        padding:.9em; font-size:1em; font-weight:800; cursor:pointer; font-family:inherit; margin-top:.4em;\n`;
+_ += `      }\n`;
+_ += `      #landing-auth .la-submit:hover{ filter:brightness(1.08); }\n`;
+_ += `      #landing-auth .la-switch{ margin-top:.9em; font-size:.9em; color:#b9b2a4; }\n`;
+_ += `      #landing-auth .la-switch a{ color:#F3B335; cursor:pointer; font-weight:700; }\n`;
+_ += `      #landing-auth .la-back{ margin-top:1.4em; font-size:.85em; text-align:center; }\n`;
+_ += `      #landing-auth .la-back a{ color:#b9b2a4; cursor:pointer; }\n`;
+_ += `      #landing-auth .la-back a:hover{ color:#f7f2e8; }\n`;
+_ += `      #landing-auth [login-verify-box]{\n`;
+_ += `        background:#131210; border:1px solid #ffffff12; border-radius:.6em;\n`;
+_ += `        padding:.8em; margin-top:.6em;\n`;
+_ += `      }\n`;
+_ += `    </style>\n`;
+
+_ += `    <div class="la-card">\n`;
+_ += `      <div class="la-brand"><img src="/_logo.svg" alt="Engelsiz Meydan logo"/> Engelsiz Meydan</div>\n`;
+_ += `      <h2 id="la-title">Tekrar hoş geldin!</h2>\n`;
+_ += `      <p class="la-sub" id="la-sub">Seni tekrar gördüğümüze sevindik!</p>\n`;
+
+_ += `      <div class="la-providers">\n`;
+_ += `        <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/google/?go=${ location.host }" target="_top" class="la-provider">\n`;
+_ += `          <svg style="height:20px;width:20px;" width="800px" height="800px" viewBox="-3 0 262 262" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><path d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027" fill="#4285F4"/><path d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1" fill="#34A853"/><path d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782" fill="#FBBC05"/><path d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251" fill="#EB4335"/></svg>\n`;
+_ += `          Google\n`;
+_ += `        </a>\n`;
+_ += `        <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/kick/?go=${ location.host }" target="_top" class="la-provider">\n`;
+_ += `          <svg style="height:20px;" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M37 .036h164.448v113.621h54.71v-56.82h54.731V.036h164.448v170.777h-54.73v56.82h-54.711v56.8h54.71v56.82h54.73V512.03H310.89v-56.82h-54.73v-56.8h-54.711v113.62H37V.036z" fill="#53fc18"/></svg>\n`;
+_ += `          Kick\n`;
+_ += `        </a>\n`;
+_ += `        <div down over class="la-provider" onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})">\n`;
+_ += `          <div documenter-icon="qr"></div>\n`;
+_ += `          QR\n`;
+_ += `        </div>\n`;
+_ += `        <a onclick="Button.loader(this)" hide-not-electron down href="https://${ location.host }" target="_blank" rel="noopener noreferrer" class="la-provider">\n`;
+_ += `          <img src="/_logo.svg" style="height:20px;" alt="">\n`;
+_ += `          Engelsiz Meydan Web ile Oturum Aç\n`;
+_ += `        </a>\n`;
+_ += `      </div>\n`;
+
+_ += `      <div class="la-divider"><span>veya e-posta ile</span></div>\n`;
+
+_ += `      <form login-form autocomplete="on" method="post" topluyo-form api="/!api/user/login"\n`;
+_ += `        ondone="\n`;
+_ += `          if(response.message=='login success'){\n`;
+_ += `            const formData = new URLSearchParams();\n`;
+_ += `            formData.append('access', response.data);\n`;
+_ += `            fetch(ACCESS_END_POINT, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formData,credentials:'include'})\n`;
+_ += `              .then(r=>{ if(!r.ok) throw new Error('Access endpoint HTTP '+r.status); return r.json() })\n`;
+_ += `              .then(()=>{\n`;
+_ += `                Route.api({api:'/!api/user/info',setify:'user'});\n`;
+_ += `                history.pushState({}, 'Engelsiz Meydan');\n`;
+_ += `                Route.connectDirect();\n`;
+_ += `              })\n`;
+_ += `              .catch(err=>{ console.error(err); documenter.alert.error(Lang('error')) });\n`;
+_ += `          } else if(response.message=='email sended'){\n`;
+_ += `            $('[login-verify-box]').style.display='flex';\n`;
+_ += `            documenter.alert.success('Doğrulama kodu e-posta adresine gönderildi');\n`;
+_ += `          } else if((response.message||'').includes('not verified')){\n`;
+_ += `            $('[login-verify-box]').style.display='flex';\n`;
+_ += `            documenter.alert.error('E-posta adresin doğrulanmamış - doğrulama kodunu gir');\n`;
+_ += `          } else {\n`;
+_ += `            documenter.alert.status(response);\n`;
+_ += `          }\n`;
+_ += `        "\n`;
+_ += `      >\n`;
+_ += `        <input type="number" name="ref" aria-label="Davet referansı" value="${ parseInt(localStorage.getItem('ref')) || '' }" style="display:none">\n`;
+
+_ += `        <div class="la-field" login-register-only style="display:none">\n`;
+_ += `          <label for="la-name">Görünen Ad <b>*</b></label>\n`;
+_ += `          <input id="la-name" name="name" aria-label="Görünen Ad" autocomplete="name" placeholder="Örn: Ahmet Yıldız">\n`;
+_ += `        </div>\n`;
+_ += `        <div class="la-field" login-register-only style="display:none">\n`;
+_ += `          <label for="la-nick">Kullanıcı Adı <b>*</b></label>\n`;
+_ += `          <input id="la-nick" name="nick" aria-label="Kullanıcı Adı" autocomplete="username" placeholder="ahmety">\n`;
+_ += `          <div class="la-hint">Kullanıcı adın profilinde @ ile görünür.</div>\n`;
+_ += `        </div>\n`;
+
+_ += `        <div class="la-field">\n`;
+_ += `          <label for="la-email">E-posta <b>*</b></label>\n`;
+_ += `          <input id="la-email" name="email" autocomplete="username" placeholder="ornek@eposta.com">\n`;
+_ += `        </div>\n`;
+
+_ += `        <div class="la-field">\n`;
+_ += `          <label for="la-pass">Şifre <b>*</b></label>\n`;
+_ += `          <div class="la-pass-wrap">\n`;
+_ += `            <input id="la-pass" name="pass" type="password" autocomplete="current-password" placeholder="En az 8 karakter, bir özel karakter">\n`;
+_ += `            <span class="la-eye" title="Şifreyi göster/gizle" onclick="let i=this.previousElementSibling; i.type = i.type=='password' ? 'text' : 'password'">👁</span>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+
+_ += `        <button class="la-submit" login-submit topluyo-form-confirm-button type="button">Giriş Yap</button>\n`;
+
+_ += `        <div class="la-switch" id="la-switch">Bir hesaba mı ihtiyacın var? <a onclick="Components.Landing.AuthMode('register')">Kaydol</a></div>\n`;
+
+_ += `        <div login-verify-box flex-y gap style="display:none">\n`;
+_ += `          <div muted>E-posta doğrulama kodu</div>\n`;
+_ += `          <div flex-x gap>\n`;
+_ += `            <input name="verify_code" aria-label="Doğrulama kodu" placeholder="Doğrulama kodu..." style="flex:1">\n`;
+_ += `            <button type="button" down onclick="Button.loader(this, Route.api({api:'/!api/user/register/verify',data:{code:$('[name=verify_code]').value}}).then(e=>{\n`;
+_ += `              if(e.status=='success'){\n`;
+_ += `                const formData = new URLSearchParams();\n`;
+_ += `                formData.append('access', e.data);\n`;
+_ += `                return fetch(ACCESS_END_POINT, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formData,credentials:'include'}).then(()=>{\n`;
+_ += `                  Route.api({api:'/!api/user/info',setify:'user'});\n`;
+_ += `                  Route.connectDirect();\n`;
+_ += `                });\n`;
+_ += `              }\n`;
+_ += `              documenter.alert.status(e);\n`;
+_ += `            }))">Doğrula</button>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </form>\n`;
+
+_ += `      <div class="la-back"><a onclick="Components.Landing.ShowMarketing()">← Tanıtıma dön</a></div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+
+_ += `<div page="explore" view="Explore.Index" id="explore-home">\n`;
+
+
+_ += `  <section class="em-panel" aria-labelledby="kesfet-baslik">\n`;
+_ += `    <div>\n`;
+_ += `      <h1 id="kesfet-baslik" class="em-panel__title">Keşfet</h1>\n`;
+_ += `      <p class="em-panel__sub">Toplantı kodu ile sesli odaya başlayın veya popüler topluluklara göz atın.</p>\n`;
+_ += `    </div>\n`;
+_ += `    <div class="em-kod-satiri" flex-x center gap wrap>\n`;
+_ += `      <label class="em-field">\n`;
+_ += `        <span>Toplantı Kodu</span>\n`;
+_ += `        <input connect-with-meet-code-input aria-label="Toplantı kodu" type="text" placeholder="Örn: MEYDAN-2026" random-input-value="">\n`;
+_ += `      </label>\n`;
+_ += `      <button connect-with-meet-code-button class="em-btn em-btn--primary" style="min-height:40px;">Odaya Başla</button>\n`;
+_ += `    </div>\n`;
+_ += `  </section>\n`;
+
+_ += `    <!--\n`;
+_ += `  <div padding="" flex-cy="" style="background: #8881;margin: 1em 0.5em;border-radius: 1em;">\n`;
+
+_ += `    <div>\n`;
+_ += `      <h2 flex-cx gap padding>\n`;
+_ += `        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 360 360" width="360" height="360" style="width:3em;height:3em;">\n`;
+_ += `          <path d="M0 0 C17.36599786 -0.50642035 29.49364548 3.4865015 42.125 14.9140625 C50.06355847 22.98584456 54.95699362 33.11601658 59.90234375 43.15625 C60.24629181 43.84802338 60.59023987 44.53979675 60.9446106 45.25253296 C77.93675386 79.46032922 86.2361806 108.46550266 73.61889648 146.1003418 C67.69535992 162.91337043 60.21705647 180.10809342 50.06640625 194.82421875 C48.75175017 198.17827722 49.86376836 199.84191072 51.15234375 203.15625 C52.15881421 205.16868643 53.21566945 207.15644469 54.3125 209.12109375 C54.93656738 210.24322266 55.56063477 211.36535156 56.20361328 212.52148438 C56.87356765 213.71249609 57.54398709 214.90324629 58.21484375 216.09375 C58.90354783 217.32222932 59.5921868 218.55074515 60.28076172 219.77929688 C62.22703562 223.24454218 64.18717244 226.7016857 66.15234375 230.15625 C66.83321045 231.35338623 66.83321045 231.35338623 67.52783203 232.57470703 C73.79419204 243.50587736 80.9139572 253.85096325 88.15234375 264.15625 C88.69439453 264.92936523 89.23644531 265.70248047 89.79492188 266.49902344 C96.21451553 275.6185545 102.85263498 284.48001517 110.015625 293.03198242 C110.52867187 293.6479126 111.04171875 294.26384277 111.5703125 294.8984375 C112.24743286 295.70063721 112.24743286 295.70063721 112.93823242 296.51904297 C114.15234375 298.15625 114.15234375 298.15625 115.1262207 300.29736328 C116.07132612 302.50575671 116.07132612 302.50575671 119.15234375 303.15625 C121.16705972 306.17832395 121.48953409 307.07351699 121.58984375 310.53125 C121.62980469 311.28148437 121.66976562 312.03171875 121.7109375 312.8046875 C120.86240784 316.37681936 118.92164765 317.81062134 116.15234375 320.15625 C112.91015625 321.18286133 112.91015625 321.18286133 109.27734375 321.73828125 C108.63039551 321.84218674 107.98344727 321.94609222 107.31689453 322.05314636 C105.26448672 322.37754873 103.20905838 322.67303692 101.15234375 322.96875 C99.77185379 323.18505917 98.39164055 323.40314228 97.01171875 323.62304688 C86.24861254 325.29747915 86.24861254 325.29747915 81.15234375 325.15625 C81.04664063 325.96578125 80.9409375 326.7753125 80.83203125 327.609375 C80.01595986 331.86795446 78.69248371 335.81530264 77.27734375 339.90625 C76.73453952 341.50221772 76.19286504 343.09857015 75.65234375 344.6953125 C75.39324219 345.46004883 75.13414062 346.22478516 74.8671875 347.01269531 C73.52720404 351.03081511 72.33030721 355.08845443 71.15234375 359.15625 C68.43730914 359.42835815 65.7494717 359.62454856 63.02734375 359.78125 C61.88652344 359.90693359 61.88652344 359.90693359 60.72265625 360.03515625 C58.2217561 360.14295367 56.50145996 360.04214198 54.15234375 359.15625 C51.48681987 356.17548313 49.91172825 352.72379285 48.15234375 349.15625 C47.02832592 347.18541025 45.89113505 345.22203624 44.7421875 343.265625 C43.52428446 341.14609478 42.30685494 339.02629243 41.08984375 336.90625 C30.89034482 319.18888713 20.45837633 301.61417604 9.91210938 284.10131836 C9.30560547 283.09335205 8.69910156 282.08538574 8.07421875 281.046875 C7.26355957 279.70157715 7.26355957 279.70157715 6.43652344 278.32910156 C5.62972505 276.96398642 4.86149296 275.57454842 4.15234375 274.15625 C3.49234375 274.15625 2.83234375 274.15625 2.15234375 274.15625 C1.74508057 274.86531494 1.33781738 275.57437988 0.91821289 276.30493164 C-12.83509219 300.23595409 -12.83509219 300.23595409 -19.75390625 311.68359375 C-26.60484409 323.0207281 -33.22337678 334.49248743 -39.73754883 346.02587891 C-40.67606607 347.67981154 -41.62558345 349.32756837 -42.58789062 350.96777344 C-43.84299478 353.08685759 -43.84299478 353.08685759 -44.77929688 355.08691406 C-45.65234375 356.74609375 -45.65234375 356.74609375 -47.84765625 359.15625 C-50.80218489 359.86586785 -53.58178438 359.72630639 -56.59765625 359.53125 C-57.39042969 359.50417969 -58.18320313 359.47710937 -59 359.44921875 C-60.95038991 359.37872273 -62.89937526 359.27110499 -64.84765625 359.15625 C-65.06679687 358.42664063 -65.2859375 357.69703125 -65.51171875 356.9453125 C-67.0936455 351.7365293 -68.7035721 346.54680549 -70.44921875 341.390625 C-70.85793213 340.182854 -70.85793213 340.182854 -71.27490234 338.95068359 C-71.8181121 337.35329228 -72.36523764 335.75722656 -72.91650391 334.16259766 C-73.97493406 331.04992814 -74.84765625 328.46823931 -74.84765625 325.15625 C-75.823396 325.07842285 -75.823396 325.07842285 -76.81884766 324.99902344 C-83.99878934 324.39083415 -91.10280553 323.51120806 -98.22265625 322.40625 C-99.27582031 322.261875 -100.32898438 322.1175 -101.4140625 321.96875 C-106.11939728 321.22925505 -109.15952809 320.66351318 -113.04296875 317.80078125 C-115.74415544 313.8425488 -115.65790567 310.77639563 -114.84765625 306.15625 C-113.47265625 303.59375 -113.47265625 303.59375 -111.84765625 302.15625 C-111.18765625 302.15625 -110.52765625 302.15625 -109.84765625 302.15625 C-109.61691406 301.61226563 -109.38617188 301.06828125 -109.1484375 300.5078125 C-107.48578104 297.50204916 -105.29805107 295.08885481 -103.03515625 292.53125 C-96.0778085 284.47500761 -89.95103362 275.86769425 -83.84765625 267.15625 C-83.29787109 266.37411133 -82.74808594 265.59197266 -82.18164062 264.78613281 C-69.54941603 246.75812251 -58.49948703 228.14309398 -48.22705078 208.67431641 C-47.01666349 206.46477047 -45.70810156 204.37700576 -44.34375 202.26171875 C-42.50096042 199.33684169 -42.50096042 199.33684169 -43.5703125 196.8112793 C-44.91162494 194.02328755 -46.31643844 191.29143085 -47.7890625 188.5703125 C-63.95997778 158.31925786 -82.70865884 119.24696029 -72.625 83.96484375 C-71.16269712 79.88556158 -69.3178117 76.02009981 -67.35986328 72.15771484 C-65.50929713 68.48466669 -63.75674267 64.76935895 -62 61.05078125 C-58.03759303 52.70818106 -54.01312801 44.39954144 -49.84765625 36.15625 C-49.54047668 35.54593933 -49.23329712 34.93562866 -48.91680908 34.30682373 C-45.51411116 27.59589038 -42.14931079 21.52878228 -36.84765625 16.15625 C-36.36554688 15.63675781 -35.8834375 15.11726562 -35.38671875 14.58203125 C-25.65401993 4.3601227 -13.86884065 0.76097891 0 0 Z M-19.84765625 66.15625 C-21.28428203 70.46612735 -19.67036463 73.65728071 -18.22265625 77.78125 C-17.92069336 78.64556641 -17.61873047 79.50988281 -17.30761719 80.40039062 C-12.58354665 93.26768575 -6.36282664 107.32792822 2.15234375 118.15625 C5.56362568 117.01915602 5.74402603 116.64085394 7.38671875 113.6484375 C7.79253174 112.91665283 8.19834473 112.18486816 8.61645508 111.4309082 C9.04079834 110.639021 9.4651416 109.84713379 9.90234375 109.03125 C10.34408936 108.21809326 10.78583496 107.40493652 11.2409668 106.56713867 C17.6519477 94.64706654 23.8990851 82.37261326 27.15234375 69.15625 C26.65734375 67.67125 26.65734375 67.67125 26.15234375 66.15625 C12.66740858 61.09158347 -6.36272108 61.09158347 -19.84765625 66.15625 Z " fill="#010101" transform="translate(176.84765625,0.84375)"/>\n`;
+_ += `          <path d="M0 0 C17.36599786 -0.50642035 29.49364548 3.4865015 42.125 14.9140625 C50.06355847 22.98584456 54.95699362 33.11601658 59.90234375 43.15625 C60.24629181 43.84802338 60.59023987 44.53979675 60.9446106 45.25253296 C77.93675386 79.46032922 86.2361806 108.46550266 73.61889648 146.1003418 C67.69535992 162.91337043 60.21705647 180.10809342 50.06640625 194.82421875 C48.75175017 198.17827722 49.86376836 199.84191072 51.15234375 203.15625 C52.15881421 205.16868643 53.21566945 207.15644469 54.3125 209.12109375 C54.93656738 210.24322266 55.56063477 211.36535156 56.20361328 212.52148438 C56.87356765 213.71249609 57.54398709 214.90324629 58.21484375 216.09375 C58.90354783 217.32222932 59.5921868 218.55074515 60.28076172 219.77929688 C62.22703562 223.24454218 64.18717244 226.7016857 66.15234375 230.15625 C66.83321045 231.35338623 66.83321045 231.35338623 67.52783203 232.57470703 C73.79419204 243.50587736 80.9139572 253.85096325 88.15234375 264.15625 C88.69439453 264.92936523 89.23644531 265.70248047 89.79492188 266.49902344 C96.21451553 275.6185545 102.85263498 284.48001517 110.015625 293.03198242 C110.52867187 293.6479126 111.04171875 294.26384277 111.5703125 294.8984375 C112.24743286 295.70063721 112.24743286 295.70063721 112.93823242 296.51904297 C114.15234375 298.15625 114.15234375 298.15625 115.1262207 300.29736328 C116.07132612 302.50575671 116.07132612 302.50575671 119.15234375 303.15625 C121.16705972 306.17832395 121.48953409 307.07351699 121.58984375 310.53125 C121.62980469 311.28148437 121.66976562 312.03171875 121.7109375 312.8046875 C120.86240784 316.37681936 118.92164765 317.81062134 116.15234375 320.15625 C112.91015625 321.18286133 112.91015625 321.18286133 109.27734375 321.73828125 C108.63039551 321.84218674 107.98344727 321.94609222 107.31689453 322.05314636 C105.26448672 322.37754873 103.20905838 322.67303692 101.15234375 322.96875 C99.77185379 323.18505917 98.39164055 323.40314228 97.01171875 323.62304688 C86.24861254 325.29747915 86.24861254 325.29747915 81.15234375 325.15625 C81.04664063 325.96578125 80.9409375 326.7753125 80.83203125 327.609375 C80.01595986 331.86795446 78.69248371 335.81530264 77.27734375 339.90625 C76.73453952 341.50221772 76.19286504 343.09857015 75.65234375 344.6953125 C75.39324219 345.46004883 75.13414062 346.22478516 74.8671875 347.01269531 C73.52720404 351.03081511 72.33030721 355.08845443 71.15234375 359.15625 C68.43730914 359.42835815 65.7494717 359.62454856 63.02734375 359.78125 C61.88652344 359.90693359 61.88652344 359.90693359 60.72265625 360.03515625 C58.2217561 360.14295367 56.50145996 360.04214198 54.15234375 359.15625 C51.48681987 356.17548313 49.91172825 352.72379285 48.15234375 349.15625 C47.02832592 347.18541025 45.89113505 345.22203624 44.7421875 343.265625 C43.52428446 341.14609478 42.30685494 339.02629243 41.08984375 336.90625 C30.89034482 319.18888713 20.45837633 301.61417604 9.91210938 284.10131836 C9.30560547 283.09335205 8.69910156 282.08538574 8.07421875 281.046875 C7.26355957 279.70157715 7.26355957 279.70157715 6.43652344 278.32910156 C5.62972505 276.96398642 4.86149296 275.57454842 4.15234375 274.15625 C3.49234375 274.15625 2.83234375 274.15625 2.15234375 274.15625 C1.74508057 274.86531494 1.33781738 275.57437988 0.91821289 276.30493164 C-12.83509219 300.23595409 -12.83509219 300.23595409 -19.75390625 311.68359375 C-26.60484409 323.0207281 -33.22337678 334.49248743 -39.73754883 346.02587891 C-40.67606607 347.67981154 -41.62558345 349.32756837 -42.58789062 350.96777344 C-43.84299478 353.08685759 -43.84299478 353.08685759 -44.77929688 355.08691406 C-45.65234375 356.74609375 -45.65234375 356.74609375 -47.84765625 359.15625 C-50.80218489 359.86586785 -53.58178438 359.72630639 -56.59765625 359.53125 C-57.39042969 359.50417969 -58.18320313 359.47710937 -59 359.44921875 C-60.95038991 359.37872273 -62.89937526 359.27110499 -64.84765625 359.15625 C-65.06679687 358.42664063 -65.2859375 357.69703125 -65.51171875 356.9453125 C-67.0936455 351.7365293 -68.7035721 346.54680549 -70.44921875 341.390625 C-70.85793213 340.182854 -70.85793213 340.182854 -71.27490234 338.95068359 C-71.8181121 337.35329228 -72.36523764 335.75722656 -72.91650391 334.16259766 C-73.97493406 331.04992814 -74.84765625 328.46823931 -74.84765625 325.15625 C-75.823396 325.07842285 -75.823396 325.07842285 -76.81884766 324.99902344 C-83.99878934 324.39083415 -91.10280553 323.51120806 -98.22265625 322.40625 C-99.27582031 322.261875 -100.32898438 322.1175 -101.4140625 321.96875 C-106.11939728 321.22925505 -109.15952809 320.66351318 -113.04296875 317.80078125 C-115.74415544 313.8425488 -115.65790567 310.77639563 -114.84765625 306.15625 C-113.47265625 303.59375 -113.47265625 303.59375 -111.84765625 302.15625 C-111.18765625 302.15625 -110.52765625 302.15625 -109.84765625 302.15625 C-109.61691406 301.61226563 -109.38617188 301.06828125 -109.1484375 300.5078125 C-107.48578104 297.50204916 -105.29805107 295.08885481 -103.03515625 292.53125 C-96.0778085 284.47500761 -89.95103362 275.86769425 -83.84765625 267.15625 C-83.29787109 266.37411133 -82.74808594 265.59197266 -82.18164062 264.78613281 C-69.54941603 246.75812251 -58.49948703 228.14309398 -48.22705078 208.67431641 C-47.01666349 206.46477047 -45.70810156 204.37700576 -44.34375 202.26171875 C-42.50096042 199.33684169 -42.50096042 199.33684169 -43.5703125 196.8112793 C-44.91162494 194.02328755 -46.31643844 191.29143085 -47.7890625 188.5703125 C-63.95997778 158.31925786 -82.70865884 119.24696029 -72.625 83.96484375 C-71.16269712 79.88556158 -69.3178117 76.02009981 -67.35986328 72.15771484 C-65.50929713 68.48466669 -63.75674267 64.76935895 -62 61.05078125 C-58.03759303 52.70818106 -54.01312801 44.39954144 -49.84765625 36.15625 C-49.54047668 35.54593933 -49.23329712 34.93562866 -48.91680908 34.30682373 C-45.51411116 27.59589038 -42.14931079 21.52878228 -36.84765625 16.15625 C-36.36554688 15.63675781 -35.8834375 15.11726562 -35.38671875 14.58203125 C-25.65401993 4.3601227 -13.86884065 0.76097891 0 0 Z M-32.84765625 25.15625 C-35.93559367 29.37335857 -38.31528307 33.84421294 -40.59765625 38.53125 C-41.30306202 39.96500291 -42.00880005 41.39859238 -42.71484375 42.83203125 C-43.07030273 43.55600098 -43.42576172 44.2799707 -43.79199219 45.02587891 C-44.77506851 47.00976512 -45.77831854 48.98133408 -46.79296875 50.94921875 C-50.89505688 58.93716735 -54.63648541 67.04809126 -58.22265625 75.28125 C-58.65175293 76.26552979 -59.08084961 77.24980957 -59.52294922 78.26391602 C-60.65321726 80.88609275 -61.75571337 83.5179362 -62.84765625 86.15625 C-63.26789063 87.14109375 -63.688125 88.1259375 -64.12109375 89.140625 C-65.25245856 93.83639723 -65.14264476 98.46941828 -65.09765625 103.28125 C-65.09088867 104.3137085 -65.08412109 105.34616699 -65.07714844 106.40991211 C-64.9808879 113.50241072 -64.56880482 120.25164238 -62.84765625 127.15625 C-62.6259375 128.12820312 -62.40421875 129.10015625 -62.17578125 130.1015625 C-56.35625722 152.88554809 -45.8886694 176.02926841 -32.7109375 195.49243164 C-31.84765625 197.15625 -31.84765625 197.15625 -32.16015625 200.03125 C-34.02904084 203.49214738 -36.01516474 206.85310234 -38.08203125 210.19921875 C-40.07854102 213.54293092 -41.90987653 216.96113031 -43.72265625 220.40625 C-52.93204534 237.80856345 -63.1184722 254.33663621 -74.84765625 270.15625 C-76.18909158 272.00456357 -77.52273617 273.85856221 -78.84765625 275.71875 C-79.71390625 276.92724609 -79.71390625 276.92724609 -80.59765625 278.16015625 C-82.02457097 280.04623008 -82.02457097 280.04623008 -81.84765625 282.15625 C-82.50765625 282.15625 -83.16765625 282.15625 -83.84765625 282.15625 C-84.17765625 283.47625 -84.50765625 284.79625 -84.84765625 286.15625 C-85.50765625 286.15625 -86.16765625 286.15625 -86.84765625 286.15625 C-87.17765625 287.47625 -87.50765625 288.79625 -87.84765625 290.15625 C-88.50765625 290.15625 -89.16765625 290.15625 -89.84765625 290.15625 C-91.11949747 291.75351539 -92.31466065 293.41211895 -93.47265625 295.09375 C-97.26589063 300.45707773 -101.3816409 305.34578134 -105.84765625 310.15625 C-102.4942894 312.07610095 -99.33356171 312.76812715 -95.54296875 313.4453125 C-94.31964844 313.66445313 -93.09632812 313.88359375 -91.8359375 314.109375 C-90.56105469 314.33109375 -89.28617188 314.5528125 -87.97265625 314.78125 C-86.70550781 315.01070313 -85.43835938 315.24015625 -84.1328125 315.4765625 C-78.62606887 316.44936264 -73.45488184 317.29476528 -67.84765625 317.15625 C-67.47640625 318.414375 -67.10515625 319.6725 -66.72265625 320.96875 C-65.64287132 324.58008812 -64.52736487 328.17830669 -63.3828125 331.76953125 C-63.12064941 332.59283936 -62.85848633 333.41614746 -62.58837891 334.2644043 C-62.06285862 335.91108776 -61.53527144 337.55711339 -61.00537109 339.20239258 C-59.42645721 344.15193549 -58.05602585 349.10306804 -56.84765625 354.15625 C-53.9634409 351.60520747 -52.31596617 348.71486843 -50.44140625 345.37109375 C-50.12009232 344.80220428 -49.79877838 344.23331482 -49.46772766 343.64718628 C-48.78009761 342.42929127 -48.09451346 341.21023926 -47.41079712 339.99014282 C-45.62359261 336.80219107 -43.82042671 333.62332683 -42.015625 330.4453125 C-41.47961922 329.50100121 -41.47961922 329.50100121 -40.93278503 328.53761292 C-37.54499979 322.58850094 -34.01028864 316.73590048 -30.38671875 310.92749023 C-27.85453739 306.85930323 -25.48126708 302.73184868 -23.17163086 298.53344727 C-20.76708855 294.21608999 -18.24061446 289.97062698 -15.72265625 285.71875 C-15.16296143 284.7709668 -14.6032666 283.82318359 -14.02661133 282.84667969 C-9.80386851 275.71599583 -5.50087803 268.63718633 -1.09912109 261.61547852 C1.30001937 258.14735074 1.30001937 258.14735074 2.15234375 254.15625 C2.81234375 254.15625 3.47234375 254.15625 4.15234375 254.15625 C4.41265381 254.86023926 4.67296387 255.56422852 4.94116211 256.28955078 C6.24750307 259.38147894 7.81096594 262.1413464 9.53125 265.0234375 C10.20091797 266.14919189 10.87058594 267.27494629 11.56054688 268.43481445 C12.27857989 269.6336658 12.99668011 270.8324769 13.71484375 272.03125 C14.44757933 273.26047386 15.18000001 274.48988549 15.91210938 275.71948242 C19.99258773 282.56752876 24.09867172 289.4001608 28.21240234 296.22827148 C31.15018512 301.11919556 33.9745844 306.07089354 36.79296875 311.03125 C45.05210245 325.51785884 53.51246348 339.89359051 62.15234375 354.15625 C64.64536625 351.6632275 64.6804703 350.22415298 65.33984375 346.78125 C66.89705821 339.55480164 69.29200216 332.7267673 71.81518555 325.78564453 C72.26631714 324.54016846 72.26631714 324.54016846 72.7265625 323.26953125 C73.13781372 322.15251831 73.13781372 322.15251831 73.55737305 321.01293945 C74.25406438 319.16376461 74.25406438 319.16376461 74.15234375 317.15625 C75.13589844 317.05828125 76.11945313 316.9603125 77.1328125 316.859375 C88.94274758 315.61106501 100.51672562 313.51044516 112.15234375 311.15625 C108.61429002 306.34043861 104.97247955 301.71282672 101.02734375 297.21875 C94.97058789 290.19287112 89.70060579 282.66552195 84.44482422 275.03173828 C82.80040562 272.64556079 81.13314266 270.27577385 79.46484375 267.90625 C78.93503906 267.14570313 78.40523437 266.38515625 77.859375 265.6015625 C76.57236631 263.75792992 75.27657419 261.92042437 73.9765625 260.0859375 C69.45303007 253.66867774 65.33621796 247.22039838 61.5625 240.32421875 C61.09714844 239.60878906 60.63179687 238.89335937 60.15234375 238.15625 C59.49234375 238.15625 58.83234375 238.15625 58.15234375 238.15625 C57.98412109 237.05216797 57.98412109 237.05216797 57.8125 235.92578125 C57.12683577 233.04923724 56.19563269 231.30712649 54.58984375 228.84375 C51.3806076 223.69817185 48.71331865 218.37271849 46.06665039 212.92529297 C44.26340257 209.25040282 42.37270716 205.83661517 40.02734375 202.46875 C39.40859375 201.375625 38.78984375 200.2825 38.15234375 199.15625 C39.31971515 195.15660219 41.46717489 191.57837604 43.453125 187.9296875 C44.1074606 186.72007303 44.76175615 185.5104369 45.41601562 184.30078125 C46.43495031 182.42465527 47.45507393 180.54918609 48.47631836 178.67431641 C62.64016557 152.63768033 78.58018641 118.22427171 70.12890625 87.76953125 C68.76892065 83.75725029 66.9923784 79.9665061 65.15234375 76.15625 C64.44310106 74.6103877 63.73617116 73.06346272 63.03125 71.515625 C60.80998691 66.69339573 58.49510972 61.92041177 56.15234375 57.15625 C55.79849609 56.4334082 55.44464844 55.71056641 55.08007812 54.96582031 C53.11397266 50.95770513 51.11637831 46.96734134 49.08447266 42.9921875 C48.17984154 41.21041014 47.29659331 39.41782664 46.4140625 37.625 C40.56683531 26.11873224 33.25269573 16.37751945 20.80859375 11.97265625 C-0.35912435 5.65295529 -17.54768061 9.14354257 -32.84765625 25.15625 Z " fill="#FAFAFA" transform="translate(176.84765625,0.84375)"/>\n`;
+_ += `          <path d="M0 0 C-1.80482054 13.39366822 -6.11773888 24.88315483 -12 37 C-12.61875 38.29744141 -12.61875 38.29744141 -13.25 39.62109375 C-16.49109126 46.2845215 -20.17612484 52.65617646 -24 59 C-24.41540039 59.69125977 -24.83080078 60.38251953 -25.25878906 61.09472656 C-26.60074244 63.31895328 -27.95468313 65.53542741 -29.3125 67.75 C-29.74522217 68.46623535 -30.17794434 69.1824707 -30.6237793 69.92041016 C-31.69421776 71.64888259 -32.84065169 73.3298602 -34 75 C-34.66 75 -35.32 75 -36 75 C-37.3245153 73.06990676 -38.5589053 71.07766603 -39.75 69.0625 C-40.46856023 67.85848341 -41.18862005 66.65536054 -41.91015625 65.453125 C-42.26480957 64.86080078 -42.61946289 64.26847656 -42.98486328 63.65820312 C-44.31191008 61.49050186 -45.74078856 59.40177678 -47.1875 57.3125 C-50.2646408 52.75500497 -52.61869921 47.94636755 -55 43 C-55.41121094 42.20851562 -55.82242188 41.41703125 -56.24609375 40.6015625 C-62.91621978 27.76001146 -67.42888258 14.21676692 -70 0 C-48.25175408 -9.94422414 -21.74688283 -10.4353174 0 0 Z M-58 5 C-59.43662578 9.30987735 -57.82270838 12.50103071 -56.375 16.625 C-56.07303711 17.48931641 -55.77107422 18.35363281 -55.45996094 19.24414062 C-50.7358904 32.11143575 -44.51517039 46.17167822 -36 57 C-32.58871807 55.86290602 -32.40831772 55.48460394 -30.765625 52.4921875 C-30.35981201 51.76040283 -29.95399902 51.02861816 -29.53588867 50.2746582 C-29.11154541 49.482771 -28.68720215 48.69088379 -28.25 47.875 C-27.80825439 47.06184326 -27.36650879 46.24868652 -26.91137695 45.41088867 C-20.50039605 33.49081654 -14.25325865 21.21636326 -11 8 C-11.495 6.515 -11.495 6.515 -12 5 C-25.48493517 -0.06466653 -44.51506483 -0.06466653 -58 5 Z " fill="#F9F9F9" transform="translate(215,62)"/>\n`;
+_ += `        </svg>  \n`;
+_ += `        Tüm Türkiye'nin Başı Sağ Olsun\n`;
+_ += `      </h2>\n`;
+_ += `      <div flex-cx padding>\n`;
+_ += `        Kahramanmaraş’ta ve Şanlıurfa’da gerçekleşen şiddet olaylarından derin üzüntü duymaktayız. \n`;
+_ += `        Devletimizin, çocuklarımızı koruma konusunda en sert şekilde gerekli işlemleri yapmasını istiyoruz. \n`;
+_ += `        Canını siper eden kahraman öğretmenimiz, şehidimiz Ayla Kara’ya Allah’tan rahmet; yakınlarına başsağlığı diliyoruz.\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+
+
+_ += `  </div>\n`;
+_ += `    -->  \n`;
+
+
+
+
+
+
+
+
+
+
+
+
+
+_ += `  <!-- <h1 style="font-size:2em;padding:1em 0;text-align: center;">${ Lang("popular groups") }</h1> -->\n`;
+_ += `  <section class="em-popular" aria-labelledby="populer-baslik">\n`;
+_ += `    <div class="em-popular__head">\n`;
+_ += `      <h2 id="populer-baslik" class="em-popular__title">Popüler Sunucular</h2>\n`;
+_ += `    </div>\n`;
+_ += `    <div class="em-server-grid">\n`;
+for (let [$i  , $group] of Object.entries($Base.get("populars",{}) )) {
+_ += `        ${ $Rendex["Explore.Item"]($group) }\n`;
+}
+_ += `    </div>\n`;
+_ += `  </section>\n`;
+_ += `</div>\n`;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html -> #GoExplore 
+$Rendex["#GoExplore"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoExplore"];
+let _ = "";
+_ += `  <div view="Explore.Index">\n`;
+_ += `    <div fix padding>\n`;
+for (let [$i  , $group] of Object.entries($_ )) {
+_ += `        <a class="em-server-card"\n`;
+_ += `          href="/${ $group['nick'] }" \n`;
+_ += `          in-content="group"  \n`;
+_ += `        >\n`;
+_ += `          <header class="em-server-card__head">\n`;
+_ += `            <div class="em-server-card__icon">\n`;
+_ += `              <img src="${ Components.CdnUrl($group['image'] || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" alt="">\n`;
+_ += `            </div>\n`;
+_ += `            <div style="min-width:0">\n`;
+_ += `              <h3 class="em-server-card__name">${ $group['name'] }</h3>\n`;
+_ += `              <p class="em-server-card__meta">${ $group['readonly_member_count'] } üye · ${ $group['actives'] } çevrimiçi</p>\n`;
+_ += `            </div>\n`;
+_ += `          </header>\n`;
+_ += `          <p class="em-server-card__desc">${ $group['description'] }</p>\n`;
+_ += `          <footer class="em-server-card__foot">\n`;
+_ += `            <span class="em-server-card__tag">${ $group['actives'] != 0 ? Lang('online') : Lang('member') }</span>\n`;
+_ += `            <span class="em-btn em-btn--primary em-btn--sm">Katıl</span>\n`;
+_ += `          </footer>\n`;
+_ += `        </a>\n`;
+}
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html -> Explore.Item 
+$Rendex["Explore.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Explore.Item"];
+let _ = "";
+ let uye = !!$Base.get('mygroups.' + $_['id'])
+ let kurucu = $Base.get('mygroups.' + $_['id'] + '.owner_id') == $Base.get('user.id')
+_ += `  <a class="em-server-card"\n`;
+_ += `    $on-del="populars.${ $_['id'] }"\n`;
+_ += `    href="${ base($_['nick']) }" \n`;
+_ += `    href-path="group"\n`;
+_ += `    href-data='${ attr(JSON.stringify($_)) }'\n`;
+_ += `    in-content="group"  \n`;
+_ += `    group-background-image="${ attr($_['background']) }"\n`;
+_ += `    group-color="${ attr($_['color']) }" \n`;
+_ += `    group-name="${ attr($_['name']) }"\n`;
+_ += `  >\n`;
+_ += `    <header class="em-server-card__head">\n`;
+_ += `      <div class="em-server-card__icon">\n`;
+_ += `        <img src="${ Components.CdnUrl($_['image'] || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" alt="">\n`;
+_ += `      </div>\n`;
+_ += `      <div style="min-width:0">\n`;
+_ += `        <h3 class="em-server-card__name">${ $_['name'] }</h3>\n`;
+_ += `        <p class="em-server-card__meta">${ $_['readonly_member_count'] } üye · ${ $_['actives'] } çevrimiçi</p>\n`;
+_ += `      </div>\n`;
+_ += `    </header>\n`;
+_ += `    <p class="em-server-card__desc">${ $_['description'] }</p>\n`;
+_ += `    <footer class="em-server-card__foot">\n`;
+_ += `      <span class="em-server-card__tag ${ $_['is_live'] ? 'canli' : '' }">\n`;
+if (kurucu) {
+_ += `          Kurucu\n`;
+} else if (uye) {
+_ += `          Üye\n`;
+} else if ($_['is_live']) {
+_ += `          ${ Lang('live') }\n`;
+} else {
+_ += `          Topluluk\n`;
+}
+_ += `      </span>\n`;
+if (uye) {
+_ += `        <span class="em-btn em-btn--ghost em-btn--sm">Aç</span>\n`;
+} else {
+_ += `        <span class="em-btn em-btn--primary em-btn--sm">Katıl</span>\n`;
+}
+_ += `    </footer>\n`;
+_ += `  </a>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html
+$Rendex["Group.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Group.Home"];
+let _ = "";
+_ += `<div page="group" style="width:100%;">\n`;
+
+if ( $Group.id ) {
+_ += `  <div\n`;
+_ += `    flex-y gap\n`;
+_ += `    app_image_get_palette="${ $_.image }"\n`;
+_ += `    class="em-grup-karti"\n`;
+_ += `    style="border-radius: var(--radius-md, 12px);overflow: hidden;background: var(--surface-1, #1A1815);border:1px solid var(--border, #2C2924);padding: var(--gutter-xl, 24px);margin:0 1em;margin-top:1em;"\n`;
+_ += `    mobile-style="margin-top:.5em!important;"\n`;
+_ += `    >\n`;
+_ += `    <div class="em-grup-ust" flex-x gap>\n`;
+_ += `      <div class="em-grup-ikon">\n`;
+_ += `        <img src='${ Components.CdnUrl($Group.image || "") || "/_logo.svg" }' onerror="this.src='/_logo.svg'" alt="">\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-y style="min-width:0;gap:.2em;">\n`;
+_ += `        <div flex-x center gap style="flex-wrap:wrap;">\n`;
+_ += `          <h1 single space class="em-grup-ad" $html="${ $$GROUP }.name">${ $Group.name }</h1>\n`;
+_ += `          <span class="em-grup-id">#${ $_["id"] }</span>\n`;
+_ += `        </div>\n`;
+_ += `        <p single space class="em-grup-aciklama" $html="${ $$GROUP }.description">${ $Group.description }</p>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="em-grup-butonlar">\n`;
+_ += `        <div button down hide-permission-is-member-1 style="color:inherit;" event="group/join">\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
+_ += `          ${ Lang('join') }\n`;
+_ += `        </div>\n`;
+_ += `        <div $$loading-box="group" button down hide-permission-group-0 style="font-size:.85em;color:inherit;" onclick="\n`;
+_ += `          Components.Modal({\n`;
+_ += `            title:Lang('edit home page'),\n`;
+_ += `            text:$Rendex['Group_EditHomePage'](),\n`;
+_ += `            button:Lang('save')\n`;
+_ += `          })\n`;
+
+_ += `        ">${ Lang('edit home page') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div class="em-grup-metrikler" flex-x gap>\n`;
+_ += `      <div flex-x center gap class="em-grup-metrik">\n`;
+_ += `        <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-users-round"/></svg>\n`;
+_ += `        ${ Lang('$0 user joined', $_["readonly_member_count"] ) }\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+} else {
+
+_ += `  <div\n`;
+_ += `    flex-y gap class="loading-box"\n`;
+_ += `    style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;padding: .5em;margin:0 1em;margin-top:0;"\n`;
+_ += `    mobile-style="margin-top:.5em!important;"\n`;
+_ += `    >\n`;
+_ += `    <div flex-x center gap>\n`;
+_ += `      <img favicon style="font-size: 3.6em;box-shadow: none;background:none;">\n`;
+_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1.2em;">......</h1>  \n`;
+_ += `    </div>\n`;
+_ += `    <p single space muted style="margin:0;font-size:1em;">.....</p>\n`;
+_ += `    <div flex-x gap>\n`;
+_ += `      <div muted># ...</div>\n`;
+_ += `      <div space></div>\n`;
+_ += `      <div mute>.....</div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+}
+
+_ += `  <!--\n`;
+_ += `  <div class="title-bar">\n`;
+_ += `    <div flex-x center space gap>\n`;
+_ += `      <div muted>#${ $Base.get("group.id") }</div>\n`;
+_ += `      <div $$loading-box="group" mute>${ Lang('$0 user joined', $Base.get("group.readonly_member_count") ) }</div>\n`;
+_ += `      <div space></div>\n`;
+_ += `      <div $$loading-box="group" button down hide-permission-is-member-1 hide-user-1 style="font-size:.8em;" event="group/join">${ Lang('join') }</div>\n`;
+_ += `      <div $$loading-box="group" button down hide-permission-group-0 style="font-size:.8em;" onclick="\n`;
+_ += `        Components.Modal({\n`;
+_ += `          title:Lang('edit home page'),\n`;
+_ += `          text:$Rendex['Group_EditHomePage'](),\n`;
+_ += `          button:Lang('save')\n`;
+_ += `        })\n`;
+
+_ += `      ">${ Lang('edit home page') }</div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  -->\n`;
+_ += `  <div $$loading-box="group" \n`;
+_ += `    on-call="${ $GROUP }.home -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"\n`;
+_ += `    style="padding-left:1em;padding-right:1em;padding-top:1em;"\n`;
+_ += `  >${ MARKTOP(MARKTOP.unescapeHtml( $Base.get("group.home") )) }</div>\n`;
+_ += `</div>\n`;
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html -> #GoGroup 
+$Rendex["#GoGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoGroup"];
+let _ = "";
+_ += `  <div style="width:100%;">\n`;
+_ += `    <div class="title-bar">\n`;
+_ += `      <div flex-x center space gap>\n`;
+_ += `        <div muted>#${ $_["id"] }</div>\n`;
+_ += `        <div mute>${ Lang('$0 user joined', $_["readonly_member_count"] ) }</div>\n`;
+_ += `        <div space></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div style="padding-left:1em;padding-right:1em;padding-top:1em;">${ $_["home"] }</div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group_EditHomePage.html
+$Rendex["Group_EditHomePage"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Group_EditHomePage"];
+let _ = "";
+_ += `<topluyo-form api="/!api/group/set/home" padding-1 style="display: block;width: 100%;height: 100%;padding-top:0">\n`;
+_ += `  <input type="number" name="group_id" value="${ Route.group_id }" style="display:none">\n`;
+_ += `  <textarea name="home" style="width:100%;height:100%;resize:none">${ $Base.get($GROUP+".home") }</textarea>\n`;
+_ += `</topluyo-form>\n`;
+_ += `<style>\n`;
+_ += `  .topluyo-modal-header{\n`;
+_ += `  }\n`;
+_ += `  .topluyo-modal-footer{\n`;
+_ += `    padding: 1em;\n`;
+_ += `    padding-top: 0;\n`;
+_ += `  }\n`;
+_ += `</style>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/GroupsRail/GroupsRail.html
+$Rendex["GroupsRail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupsRail"];
+let _ = "";
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/GroupsRail/GroupsRail.html -> MyGroupsList 
+$Rendex["MyGroupsList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MyGroupsList"];
+let _ = "";
+for (let [$i , $g] of Object.entries($_ || {} )) {
+_ += `    <a down over class="group" href="/${ $g.nick }" title="${ attr($g.name || '') }">\n`;
+_ += `      <img src="${ Components.CdnUrl($g.image || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'"/>\n`;
+_ += `    </a>\n`;
+}
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Hero/Hero.html
+$Rendex["Hero"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Hero"];
+let _ = "";
+_ += `<section class="em-hero" data-em-hero aria-labelledby="em-hero-title">\n`;
+_ += `  <div class="em-hero__badge">\n`;
+_ += `    <svg class="em-icon em-icon--amber" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-accessibility"/></svg>\n`;
+_ += `    <span>WCAG AA · Klavye ve Ekran Okuyucu Öncelikli</span>\n`;
+_ += `  </div>\n`;
+
+_ += `  <h1 class="em-hero__title" id="em-hero-title" aria-label="Herkes için engelsiz topluluk alanı">\n`;
+_ += `    Herkes için engelsiz\n`;
+_ += `    <span class="em-hero__rotator" data-em-words="topluluk,sohbet,dayanışma,paylaşım" aria-hidden="true"><span class="em-hero__word">topluluk</span></span>\n`;
+_ += `    alanı\n`;
+_ += `  </h1>\n`;
+
+_ += `  <p class="em-hero__text">\n`;
+_ += `    Engelsiz Meydan; engelli bireyler dahil herkesin sesli odalarda buluşabildiği,\n`;
+_ += `    metin kanallarında özgürce paylaşım yapabildiği sıcak ve erişilebilir bir\n`;
+_ += `    Türkçe sohbet platformudur.\n`;
+_ += `  </p>\n`;
+
+_ += `  <div class="em-hero__actions">\n`;
+_ += `    <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing.ShowAuth('register')">\n`;
+_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
+_ += `      Ücretsiz Hesap Oluştur\n`;
+_ += `    </button>\n`;
+_ += `    <button type="button" class="em-btn em-btn--ghost" onclick="Components.ServersPanel.Open(this)">\n`;
+_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-compass"/></svg>\n`;
+_ += `      Sunucuları Keşfet\n`;
+_ += `    </button>\n`;
+_ += `  </div>\n`;
+_ += `</section>\n`;
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html
+$Rendex["Message.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.Home"];
+let _ = "";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.Home 
+$Rendex["Message.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.Home"];
+let _ = "";
+ let messageList = $Base.get('$messages') || {}
+_ += `  <div message-home flex-x>\n`;
+_ += `    <!-- Sol: sohbet listesi -->\n`;
+_ += `    <div message-home-list flex-y>\n`;
+_ += `      <div message-home-list-head flex-x center gap>\n`;
+_ += `        <b>${ Lang('messages') }</b>\n`;
+_ += `        <space></space>\n`;
+_ += `        <div style="position:relative;min-width:0;flex:1;max-width:14em;">\n`;
+_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>\n`;
+_ += `          <input message-home-search aria-label="${ Lang('search') }" placeholder="${ Lang('search') }" oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;"/>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>\n`;
+_ += `      <div space style="overflow:auto;min-height:0;" message-home-list-items>\n`;
+_ += `        ${ $Rendex['Footer.Message.Panel.Preview'](messageList) }\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <!-- Sağ: konuşma -->\n`;
+_ += `    <div message-home-chat space flex-y>\n`;
+_ += `      <div message-home-empty flex-cy center gap>\n`;
+_ += `        <svg class="em-icon" aria-hidden="true" style="font-size:3em;opacity:.35;"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
+_ += `        <b muted>${ Lang('select a chat') }</b>\n`;
+_ += `      </div>\n`;
+_ += `      <div message-home-chat-body flex-y>\n`;
+_ += `        <div message-home-chat-head flex-x center gap>\n`;
+_ += `          <div message-home-back icon-button down aria-label="Geri" onclick="App.Message.Back()">\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-arrow-left"/></svg>\n`;
+_ += `          </div>\n`;
+_ += `          <div message-home-chat-user space flex-x center gap></div>\n`;
+_ += `        </div>\n`;
+_ += `        <div space message-home-conversation></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html
+$Rendex["NotFound"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["NotFound"];
+let _ = "";
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html -> #GoNotFound 
+$Rendex["#GoNotFound"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoNotFound"];
+let _ = "";
+_ += `  <div class="em-404" role="region" aria-labelledby="hata-baslik">\n`;
+_ += `    <div class="em-404__kod" aria-label="404 hata kodu">404</div>\n`;
+_ += `    <div class="em-404__metin-grubu">\n`;
+_ += `      <h1 id="hata-baslik" class="em-404__baslik">Aradığın sayfa bulunamadı</h1>\n`;
+_ += `      <p class="em-404__metin">\n`;
+_ += `        Bağlantı değişmiş, taşınmış ya da yanlış yazılmış olabilir. Topluluklara ve\n`;
+_ += `        kanallara geri dönmek için ana sayfaya gidebilirsin.\n`;
+_ += `      </p>\n`;
+_ += `    </div>\n`;
+_ += `    <a class="em-btn em-btn--primary" href="/">\n`;
+_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-house"/></svg>\n`;
+_ += `      Ana Sayfaya Dön\n`;
+_ += `    </a>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html
+$Rendex["User.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Home"];
+let _ = "";
+_ += `<style css>\n`;
+
+_ += `[user-social-accounts]{\n`;
+_ += `  x-border-top: 1px solid #8882;\n`;
+_ += `  x-border-bottom: 1px solid #8882;\n`;
+_ += `  padding-top: .5em;\n`;
+_ += `  padding-bottom: .5em;\n`;
+_ += `  display: flex;\n`;
+_ += `  gap: .32em;\n`;
+_ += `  flex-wrap: wrap;\n`;
+_ += `}\n`;
+_ += `[user-social-accounts]:empty{\n`;
+_ += `  display:none;\n`;
+_ += `}\n`;
+_ += `[user-social-account]{\n`;
+_ += `  border-radius: .5em;\n`;
+_ += `  border-radius: 5em;\n`;
+_ += `  display: inline-flex;\n`;
+_ += `  overflow: hidden;\n`;
+_ += `  font-size: 2em;\n`;
+_ += `  margin-right:.05em;\n`;
+_ += `  position:relative;\n`;
+_ += `  --color:white;\n`;
+_ += `  color: var(--color);\n`;
+_ += `}\n`;
+_ += `[user-social-account]:not(.loading-box):before{\n`;
+_ += `  content: "";\n`;
+_ += `  background: var(--color);\n`;
+_ += `  width: 96%;\n`;
+_ += `  height: 96%;\n`;
+_ += `  position: absolute;\n`;
+_ += `  z-index: -1;\n`;
+_ += `  border-radius: 100%;\n`;
+_ += `  left: 2%;\n`;
+_ += `  top: 2%;\n`;
+_ += `}\n`;
+
+_ += `[user-social-account="instagram"] {color: #E1306C;}\n`;
+_ += `[user-social-account="x"],\n`;
+_ += `[user-social-account="social_x"] {color: var(--front);}\n`;
+_ += `[user-social-account="youtube"] {color: #FF0000;}\n`;
+_ += `[user-social-account="tiktok"] {color: #FF0050;}\n`;
+_ += `[user-social-account="kick"] {color: #53FC18;  --color:black;}\n`;
+_ += `[user-social-account="twitch"] {color: #9146FF;}\n`;
+_ += `[user-social-account="steam"] {color: #1B2838;}\n`;
+_ += `[user-social-account="github"] {color: #333333;}\n`;
+_ += `[user-social-account="linkedin"] {color: #0077B5;}\n`;
+_ += `[user-social-account="website"] {color: #06BEB6;}\n`;
+
+
+_ += `</style>\n`;
+
+_ += `<style>\n`;
+_ += `  [user-page-header]{\n`;
+_ += `    overflow: hidden;\n`;
+_ += `    border-radius: .8em;\n`;
+_ += `    background: #ffffff08;\n`;
+_ += `    outline: 1px solid #8882;\n`;
+_ += `  }\n`;
+_ += `  [user-page-banner]{\n`;
+_ += `    width: 100%;\n`;
+_ += `    aspect-ratio: 17 / 6;\n`;
+_ += `    max-height: 260px;\n`;
+_ += `    background: linear-gradient(120deg, var(--primary, #F3B335), color-mix(in srgb, var(--primary, #F3B335) 55%, #000));\n`;
+_ += `    background-size: cover;\n`;
+_ += `    background-repeat: no-repeat;\n`;
+_ += `    background-position: center;\n`;
+_ += `  }\n`;
+_ += `  [user-page-user-row]{\n`;
+_ += `    padding: 0 1em 1em;\n`;
+_ += `    flex-wrap: wrap;\n`;
+_ += `    align-items: flex-end;\n`;
+_ += `  }\n`;
+_ += `  [user-page-user-row] > [favicon]{\n`;
+_ += `    margin-top: -2.2em;\n`;
+_ += `  }\n`;
+_ += `  [user-page-user-row] [favicon] img{\n`;
+_ += `    width: 100%;\n`;
+_ += `    height: 100%;\n`;
+_ += `    box-sizing: border-box;\n`;
+_ += `    border: 4px solid var(--back, #131210);\n`;
+_ += `    border-radius: 25%;\n`;
+_ += `    background: var(--back, #131210);\n`;
+_ += `    object-fit: cover;\n`;
+_ += `  }\n`;
+
+_ += `  /* Stitch tasarim sistemi: profil bolumleri */\n`;
+_ += `  .em-bolum-satir{ gap: 12px; }\n`;
+_ += `  .em-bolum-baslik{\n`;
+_ += `    font-family: "Space Grotesk", sans-serif;\n`;
+_ += `    font-size: var(--text-title-lg, 20px);\n`;
+_ += `    font-weight: 600;\n`;
+_ += `  }\n`;
+_ += `  .em-sunucu-satiri{\n`;
+_ += `    display: flex; align-items: center; gap: 12px;\n`;
+_ += `    padding: 12px;\n`;
+_ += `    border-radius: var(--radius-md, 12px);\n`;
+_ += `    background: var(--surface-1, #1A1815);\n`;
+_ += `    border: 1px solid var(--border, #2C2924);\n`;
+_ += `    color: inherit; text-decoration: none;\n`;
+_ += `  }\n`;
+_ += `  .em-sunucu-satiri:hover{ border-color: var(--border-strong, #413D36); }\n`;
+_ += `  .em-sunucu-satiri__ikon{\n`;
+_ += `    width: 44px; height: 44px; flex: none;\n`;
+_ += `    border-radius: var(--radius-sm, 8px);\n`;
+_ += `    background: var(--surface-3, #2A2621);\n`;
+_ += `    display: flex; align-items: center; justify-content: center;\n`;
+_ += `    overflow: hidden;\n`;
+_ += `  }\n`;
+_ += `  .em-sunucu-satiri__ikon img{ width: 100%; height: 100%; object-fit: cover; }\n`;
+_ += `  .em-sunucu-satiri__ad{ font-weight: 600; font-size: var(--text-body-md, 14px); }\n`;
+
+_ += `  [user-social-accounts]{\n`;
+_ += `    border-top: 1px solid var(--border, #2C2924);\n`;
+_ += `    padding-top: 12px;\n`;
+_ += `  }\n`;
+_ += `  [user-social-account]{\n`;
+_ += `    width: 40px; height: 40px;\n`;
+_ += `    font-size: 1.4em;\n`;
+_ += `    background: var(--surface-2, #211E1A);\n`;
+_ += `    border: 1px solid var(--border, #2C2924);\n`;
+_ += `    border-radius: var(--radius-sm, 8px);\n`;
+_ += `  }\n`;
+_ += `</style>\n`;
+
+
+_ += `<div page="user" style="padding-top:2em;padding-left: 1em;padding-right: 1em;padding-bottom:2em;width:100%;max-width:36em;margin:0 auto;align-self:center;" flex-y gap>\n`;
+_ += `  <div book="user" flex-y user-page-header>\n`;
+_ += `    <div user-page-banner\n`;
+_ += `      (on)="#user.background -> this.style.backgroundImage = value ? 'url(' + Components.CdnUrl(value, {w:960,h:339,q:80}) + ')' : '';"\n`;
+_ += `    ></div>\n`;
+_ += `    <div flex-x center gap user-page-user-row>\n`;
+_ += `      <div favicon style="font-size:4.5em;">\n`;
+_ += `        <img user-page-avatar\n`;
+_ += `          (on)="#user.image -> this.src = Components.DefaultAvatar($Base.get('#user.nick'), value);"\n`;
+_ += `          onerror="this.onerror=null;this.src=Components.DefaultAvatar($Base.get('#user.nick'),'')"\n`;
+_ += `        >\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-y space style="font-size:1.25em;min-width:0">\n`;
+_ += `        <div flex-x center gap-1>\n`;
+_ += `          <div set-html="#user.name" style="font-weight:bold;"></div>\n`;
+_ += `          <div set-tp-badge="#user.badges"></div>\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-x center gap-1 muted>\n`;
+_ += `          <div flex-x center>\n`;
+_ += `            @<div set-html="#user.nick"></div>\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x center>\n`;
+_ += `            #<div set-html="#user.id"></div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-cy>\n`;
+_ += `        <div icon-button down documenter-icon="more" aria-label="Kullanıcı işlemleri"\n`;
+_ += `          hide-user-0\n`;
+_ += `          onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"\n`;
+_ += `        ></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div user-social-accounts>\n`;
+ $_ = $_ || {}
+ let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
+for (let [$i , $social ] of Object.entries(socials )) {
+if ( $_[$social] ) {
+_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ App.Header.socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap>\n`;
+_ += `          <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
+_ += `        </a>\n`;
+}
+}
+if ( $_["social_instagram"]==null ) {
+_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
+_ += `        <div documenter-icon="instagram"></div>\n`;
+_ += `      </div>\n`;
+_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
+_ += `        <div documenter-icon="instagram"></div>\n`;
+_ += `      </div>\n`;
+_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
+_ += `        <div documenter-icon="instagram"></div>\n`;
+_ += `      </div>\n`;
+_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
+_ += `        <div documenter-icon="instagram"></div>\n`;
+_ += `      </div>\n`;
+}
+_ += `  </div>\n`;
+
+if ( $_.about_me ) {
+_ += `    <div muted>${ Lang('user about') }</div>\n`;
+_ += `    <div markdown>${ $_['about_me'] }</div>\n`;
+}
+
+ Route.api({api:"/!api/user/groups",data:{owner_id: $_.id },setify:'#user_groups' })
+_ += `  <div $set="#user_groups" $rendex="User.Home_Groups">\n`;
+_ += `    <div muted flex-x center gap>\n`;
+_ += `      ${ Lang('user groups') }\n`;
+_ += `    </div>\n`;
+_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
+_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
+_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
+_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
+_ += `  </div>\n`;
+
+_ += `</div>\n`;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> ContextMenuUserAction 
+$Rendex["ContextMenuUserAction"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuUserAction"];
+let _ = "";
+_ += `  <div id="context-menu-user-action" class="context-menu" role="menu" aria-label="Kullanıcı işlemleri" $set="#user" $rendex="ContextMenuUserAction_Content">\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> ContextMenuUserAction_Content 
+$Rendex["ContextMenuUserAction_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuUserAction_Content"];
+let _ = "";
+_ += `  ${ $Rendex['User.Menu']($Base.get('#user')) }\n`;
+_ += `  <div class="context-menu-separator"></div>\n`;
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Send_Turbo_To_User']()">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-em-turbo"/></svg>\n`;
+_ += `    ${ Lang('send turbo') }\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> User.Home_Groups 
+$Rendex["User.Home_Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Home_Groups"];
+let _ = "";
+_ += `  <div flex-y gap>\n`;
+_ += `    <div flex-x center class="em-bolum-satir">\n`;
+_ += `      <div class="em-bolum-baslik">${ Lang('user groups') }</div>\n`;
+_ += `      <div space></div>\n`;
+_ += `      <div muted style="font-size:12px;">${ Object.keys($Base.get('#user_groups',{})).length } sunucu</div>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-y gap-1>\n`;
+for (let [$i , $group ] of Object.entries($Base.get('#user_groups',{}))) {
+_ += `        <a class="em-sunucu-satiri" href="/${ $group.nick }">\n`;
+_ += `          <span class="em-sunucu-satiri__ikon">\n`;
+_ += `            <img src="${ Components.CdnUrl($group.image || '', {w:64,q:80}) || '/_logo.svg' }" onerror="this.src='/_logo.svg'" alt="">\n`;
+_ += `          </span>\n`;
+_ += `          <span class="em-sunucu-satiri__ad">${ $group.name }</span>\n`;
+_ += `          <div space></div>\n`;
+_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg>\n`;
+_ += `        </a>\n`;
+}
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> Send_Turbo_To_User 
+$Rendex["Send_Turbo_To_User"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Send_Turbo_To_User"];
+let _ = "";
+_ += `  <div flex-x center gap>\n`;
+_ += `    <div favicon style="font-size:4.5em;">\n`;
+_ += `      <img $src="user.image" src="${ $Base.get('#user.image') }">\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-y space style="font-size:1.25em">\n`;
+_ += `      <div flex-x center gap-1>\n`;
+_ += `        <div $html="user.name" style="font-weight:bold;">${ $Base.get('#user.name') }</div>\n`;
+_ += `        <div tp-badge="${ $Base.get('#user.badges') }"></div>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center gap-1 muted>\n`;
+_ += `        <div flex-x center>\n`;
+_ += `          @<div>${ $Base.get('#user.nick') }</div>\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-x center>\n`;
+_ += `          #<div>${ $Base.get('#user.id') }</div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  <br>\n`;
+_ += `  <topluyo-form api="/!api/turbo/transfer" flex-y gap>\n`;
+_ += `    <input type="number" name="user_id" value="${ $Base.get('#user.id') }" style="display:none;">\n`;
+_ += `    <div flex-x gap center>\n`;
+_ += `      <input name="quantity" type="number" min="0.01" step="0.01" value="0.01">\n`;
+_ += `      TURBO\n`;
+_ += `    </div>\n`;
+_ += `    <input type="text" name="message" placeholder="${ Lang('write your message') }">\n`;
+_ += `    <div button topluyo-modal-confirm-button>${ Lang('send turbo') }</div>    \n`;
+_ += `  </topluyo-form>\n`;
+_ += `  <br>\n`;
+ Components.Question.info({title:Lang('send turbo'),text:_,footer:""})
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> /@_/transfer 
+$Rendex["/@_/transfer"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["/@_/transfer"];
+let _ = "";
+_ += `  <div flex-x center gap>\n`;
+_ += `    <div favicon style="font-size:4.5em;">\n`;
+_ += `      <img $src="user.image" src="${ $Base.get('#user.image') }">\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-y space style="font-size:1.25em">\n`;
+_ += `      <div flex-x center gap-1>\n`;
+_ += `        <div $html="user.name" style="font-weight:bold;">${ $Base.get('#user.name') }</div>\n`;
+_ += `        <div tp-badge="${ $Base.get('#user.badges') }"></div>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center gap-1 muted>\n`;
+_ += `        <div flex-x center>\n`;
+_ += `          @<div>${ $Base.get('#user.nick') }</div>\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-x center>\n`;
+_ += `          #<div>${ $Base.get('#user.id') }</div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  <br>\n`;
+_ += `  <topluyo-form api="/!api/turbo/transfer" flex-y gap>\n`;
+_ += `    <input type="number" name="user_id" value="${ $Base.get('#user.id') }" style="display:none;">\n`;
+_ += `    <div flex-x gap center>\n`;
+_ += `      <input name="quantity" type="number" min="0.01" step="0.01" value="0.01">\n`;
+_ += `      TURBO\n`;
+_ += `    </div>\n`;
+_ += `    <input type="text" name="message" placeholder="${ Lang('write your message') }">\n`;
+_ += `    <div button topluyo-modal-confirm-button>${ Lang('send turbo') }</div>    \n`;
+_ += `  </topluyo-form>\n`;
+_ += `  <br>\n`;
+ Components.Question.info({title:Lang('send turbo'),text:_,footer:""})
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> #GoUser 
+$Rendex["#GoUser"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoUser"];
+let _ = "";
+_ += `<div style="padding-top:2em;padding-left: 1em;padding-right: 1em;max-width: 100%;width:36em;margin:auto;" flex-y gap>\n`;
+_ += `  <div flex-x center gap>\n`;
+_ += `    <div favicon style="font-size:4.5em;">\n`;
+_ += `      <img src="${ $_.image }">\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-y space style="font-size:1.25em">\n`;
+_ += `      <div flex-x center gap-1>\n`;
+_ += `        <div style="font-weight:bold;">${ $_.name }</div>\n`;
+_ += `        <div tp-badge="${ $_.badges }"></div>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center gap-1 muted>\n`;
+_ += `        <div flex-x center>\n`;
+_ += `          @<div>${ $_.nick }</div>\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-x center>\n`;
+_ += `          #<div>${ $_.id }</div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-cy>\n`;
+_ += `      <div icon-button down documenter-icon="more" aria-label="Kullanıcı işlemleri"\n`;
+_ += `        hide-user-0\n`;
+_ += `        onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"\n`;
+_ += `      ></div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  <div user-social-accounts>\n`;
+ let _socialLinkStarts = {"instagram" : "https://instagram.com/","x"         : "https://x.com/","youtube"   : "https://youtube.com/@","tiktok"    : "https://tiktok.com/@","kick"      : "https://kick.com/","twitch"    : "https://twitch.tv/","steam"     : "","github"    : "https://github.com/","linkedin"  : "","website"   : ""}
+ let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
+for (let [$i , $social ] of Object.entries(socials )) {
+if ( $_[$social] ) {
+_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ _socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap>\n`;
+_ += `          <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
+_ += `        </a>\n`;
+}
+}
+_ += `  </div>\n`;
+if ( $_.about_me ) {
+_ += `    <div muted>${ Lang('user about') }</div>\n`;
+_ += `    <div>${ $_['about_me'] }</div>\n`;
+}
+_ += `</div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction.html
+$Rendex["xContextMenuUserAction"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["xContextMenuUserAction"];
+let _ = "";
+_ += `<div id="context-menu-user-action" class="context-menu" $set="#user" $rendex="ContextMenuUserAction_Content">\n`;
+
+_ += `</div>\n`;
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction_Content.html
+$Rendex["xContextMenuUserAction_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["xContextMenuUserAction_Content"];
+let _ = "";
+_ += `<div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#user.id'))">\n`;
+_ += `  <div documenter-icon="email"></div>\n`;
+_ += `  ${ Lang('send message') }\n`;
+_ += `</div>\n`;
+
+
+ let accept    = $Base.get("friends."+$Base.get("#user.id")+".accept",-1)
+ let direction = $Base.get("friends."+$Base.get("#user.id")+".direction",-1)
+if (accept==-1) {
+_ += `  <div class="context-menu-item" \n`;
+_ += `    onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `    <div documenter-icon="user"></div>\n`;
+_ += `    ${ Lang('add friend') }\n`;
+_ += `  </div>\n`;
+} else if ( accept==0 && direction==1 ) {
+_ += `  <div class="context-menu-item" auto-color="#FF0000" style="color:var(--color);"\n`;
+_ += `    onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `    <div documenter-icon="times"></div>\n`;
+_ += `    ${ Lang('cancel add request') }\n`;
+_ += `  </div>\n`;
+} else if (accept==0 && direction==-1) {
+_ += `<div class="context-menu-item" \n`;
+_ += `  onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `  <div documenter-icon="user"></div>\n`;
+_ += `  ${ Lang('accept friend') }\n`;
+_ += `</div>\n`;
+} else if (accept==1) {
+_ += `  <div class="context-menu-item" \n`;
+_ += `    onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `    <div documenter-icon="user"></div>\n`;
+_ += `    ${ Lang('remove friend') }\n`;
+_ += `  </div>\n`;
+}
+
+
+
+if (!$Base.get('blocked.'+$Base.get('#user.id'))) {
+_ += `  <div class="context-menu-item" style="color:#D22" \n`;
+_ += `    onclick="Components.Question.alert.action({\n`;
+_ += `      title: Lang('are you sure?'),\n`;
+_ += `      text : Lang('are you sure block $0?', $Base.get('#user.name') ) ,\n`;
+_ += `      button: Lang('block'),\n`;
+_ += `      api: '/!api/user/block',\n`;
+_ += `      data: { 'user_id': parseInt($Base.get('#user.id')) }\n`;
+_ += `    });Components.Book.hide()"\n`;
+_ += `  >\n`;
+_ += `    <div documenter-icon="times"></div>\n`;
+_ += `    ${ Lang('block this user') }\n`;
+_ += `  </div>\n`;
+}
+
+if ( $Base.get('blocked.'+$Base.get('#user.id')) ) {
+_ += `  <div class="context-menu-item" style="color:#D22" \n`;
+_ += `    onclick="Components.Question.alert.action({\n`;
+_ += `      title: Lang('are you sure?'),\n`;
+_ += `      text : Lang('are you sure unblock $0?', $Base.get('#user.name') ) ,\n`;
+_ += `      button: Lang('unblock'),\n`;
+_ += `      api: '/!api/user/unblock',\n`;
+_ += `      data: { 'user_id': parseInt($Base.get('#user.id')) }\n`;
+_ += `    });Components.Book.hide()"\n`;
+_ += `  >\n`;
+_ += `    <div documenter-icon="times"></div>\n`;
+_ += `    ${ Lang('unblock this user') }\n`;
+_ += `  </div>\n`;
+}
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xUser.Home_Groups.html
+$Rendex["xUser.Home_Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["xUser.Home_Groups"];
+let _ = "";
+_ += `<div flex-y>\n`;
+_ += `  <div muted>${ Lang('user groups') }</div>\n`;
+for (let [$i , $group ] of Object.entries($Base.get('#user_groups',{}))) {
+_ += `    <div padding over flex-x center gap href="/${ $group.nick }">\n`;
+_ += `      <img src="${ $group.image }" favicon style="font-size:2em">\n`;
+_ += `      <div>${ $group.name }</div>\n`;
+_ += `      <div space></div>\n`;
+_ += `    </div>\n`;
+}
+_ += `</div>\n`;;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html
+$Rendex["User.Menu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu"];
+let _ = "";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;return _; };
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Header 
+$Rendex["User.Menu.Header"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Header"];
+let _ = "";
+_ += `  <div user-menu-header flex-x center gap>\n`;
+_ += `    <img src="${ $_['image'] }" />\n`;
+_ += `    <div flex-y style="min-width:0;line-height:1.2;">\n`;
+_ += `      <b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ $_['name'] }</b>\n`;
+_ += `      <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ '@' + $_['nick'] }</div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Profile.Card 
+$Rendex["User.Profile.Card"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Profile.Card"];
+let _ = "";
+ let u = $_ || {}
+ let badges = String(u.badges || '').split(',').filter(e => e.trim())
+ let bannerUrl = Components.CdnUrl(u.background || '', {w:600,h:212,q:80})
+_ += `  <div user-profile-card flex-y>\n`;
+_ += `    <div user-profile-banner style="${ bannerUrl ? 'background-image:url(' + bannerUrl + ')' : '' }">\n`;
+_ += `      <button type="button" class="em-popup-kapat" aria-label="Kullanıcı menüsünü kapat" onclick="Components.Book.hide()">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
+_ += `      </button>\n`;
+_ += `    </div>\n`;
+_ += `    <div user-profile-card-body flex-y gap>\n`;
+_ += `      <div class="user-profile-card-id" user-profile-card-id>\n`;
+_ += `        <img user-profile-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
+_ += `        <button type="button" class="em-btn em-btn--primary em-btn--sm user-profile-edit" user-profile-edit\n`;
+_ += `          onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
+_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
+_ += `          Profili Düzenle\n`;
+_ += `        </button>\n`;
+_ += `      </div>\n`;
+_ += `      <div class="user-profile-name-block" user-profile-name-block onclick="Route.go('/@${ u.nick }');Components.Book.hide()">\n`;
+_ += `        <b user-profile-name>${ u.name }</b>\n`;
+_ += `        <div class="user-profile-nick" user-profile-nick>${ '@' + u.nick } · #${ u.id }</div>\n`;
+_ += `      </div>\n`;
+if (badges.length) {
+_ += `        <div user-profile-badges flex-x gap>\n`;
+for (let [$i , $badge] of Object.entries(badges )) {
+_ += `            <span user-profile-badge>${ $badge.trim() }</span>\n`;
+}
+_ += `        </div>\n`;
+}
+if (u.about_me) {
+_ += `        <div user-profile-about>${ u.about_me }</div>\n`;
+}
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu 
+$Rendex["User.Menu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu"];
+let _ = "";
+ let target = $_ || {}
+ if(typeof App != 'undefined' && App.Menu) App.Menu.Target = target
+ let isMe = target.id != null && String(target.id) === String($Base.get('user.id'))
+ let accept = $Base.get("friends."+target.id+".accept",-1)
+ let direction = $Base.get("friends."+target.id+".direction",-1)
+ let blocked = !!$Base.get('blocked.'+target.id)
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();Route.go('/@'+App.Menu.Target.nick)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
+_ += `    ${ Lang('profile') }\n`;
+_ += `  </div>\n`;
+if (!isMe) {
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Mention(App.Menu.Target.nick)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-at-sign"/></svg>\n`;
+_ += `    ${ Lang('mention') }\n`;
+_ += `  </div>\n`;
+}
+if (!isMe) {
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show(App.Menu.Target.id)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
+_ += `    ${ Lang('send message') }\n`;
+_ += `  </div>\n`;
+}
+if (!isMe) {
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Menu.Note(App.Menu.Target.id)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
+_ += `    ${ Lang('note') }\n`;
+_ += `    <space></space>\n`;
+_ += `    <span menu-dot user-menu-note-dot="${ App.Menu.NoteGet(App.Menu.Target.id) ? '1' : '0' }"></span>\n`;
+_ += `  </div>\n`;
+}
+_ += `  <div class="context-menu-separator"></div>\n`;
+_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-wrench"/></svg>\n`;
+_ += `    ${ Lang('apps') }\n`;
+_ += `    <space></space>\n`;
+_ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>\n`;
+_ += `  </div>\n`;
+_ += `  <div class="context-menu-submenu" hidden></div>\n`;
+if (!isMe) {
+_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Groups" menu-param="${ target.id }" onclick="App.Menu.Toggle(this)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg>\n`;
+_ += `    ${ Lang('invite to server') }\n`;
+_ += `    <space></space>\n`;
+_ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>\n`;
+_ += `  </div>\n`;
+_ += `  <div class="context-menu-submenu" hidden></div>\n`;
+}
+if (!isMe) {
+if (accept==-1) {
+_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
+_ += `        ${ Lang('add friend') }\n`;
+_ += `      </div>\n`;
+} else if (accept==0 && direction==1) {
+_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
+_ += `        ${ Lang('cancel add request') }\n`;
+_ += `      </div>\n`;
+} else if (accept==0 && direction==-1) {
+_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
+_ += `        ${ Lang('accept friend') }\n`;
+_ += `      </div>\n`;
+} else if (accept==1) {
+_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
+_ += `        ${ Lang('remove friend') }\n`;
+_ += `      </div>\n`;
+}
+}
+if (!isMe) {
+_ += `  <div class="context-menu-item" onclick="App.Menu.Ignore(App.Menu.Target.id, this);Components.Book.hide();">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>\n`;
+_ += `    <span user-menu-ignore-text="${ App.Menu.Ignored(App.Menu.Target.id) ? '1' : '0' }">${ App.Menu.Ignored(App.Menu.Target.id) ? Lang('stop ignoring') : Lang('ignore') }</span>\n`;
+_ += `  </div>\n`;
+}
+if (!isMe) {
+if (!blocked) {
+_ += `    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
+_ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>\n`;
+_ += `      ${ Lang('block this user') }\n`;
+_ += `    </div>\n`;
+} else {
+_ += `    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
+_ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>\n`;
+_ += `      ${ Lang('unblock this user') }\n`;
+_ += `    </div>\n`;
+}
+}
+if (Route.group_id) {
+_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Roles" menu-param="${ target.id }" onclick="App.Menu.Toggle(this)">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>\n`;
+_ += `    ${ Lang('roles') }\n`;
+_ += `    <space></space>\n`;
+_ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>\n`;
+_ += `  </div>\n`;
+_ += `  <div class="context-menu-submenu" hidden></div>\n`;
+}
+_ += `  <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
+_ += `    ${ Lang('copy user id') }\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Apps 
+$Rendex["User.Menu.Apps"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Apps"];
+let _ = "";
+for (let [$i , $app] of Object.entries($Base.get('$app_library',{}) )) {
+_ += `    <div class="context-menu-item" onclick="App.Market.show($Base.get('$app_library.${ $app['id'] }'));Components.Book.hide();">\n`;
+_ += `      <img src="${ $app['image'] }" style="width:1.4em;height:1.4em;border-radius:.3em;object-fit:cover;"/>\n`;
+_ += `      ${ $app['name'] }\n`;
+_ += `    </div>\n`;
+}
+if (Object.keys($Base.get('$app_library',{})).length==0) {
+_ += `    <div class="context-menu-item" style="opacity:.5;pointer-events:none;">\n`;
+_ += `      ${ Lang('no app installed') }\n`;
+_ += `    </div>\n`;
+}
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Roles 
+$Rendex["User.Menu.Roles"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Roles"];
+let _ = "";
+ let group_id = Route.group_id
+ let role_ids = String($Base.get('groups.'+group_id+'.$member.'+$_1+'.role_ids','')).split(',')
+ let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r=>role_ids.includes(String(r.id)))
+for (let [$i , $role] of Object.entries(roles )) {
+_ += `    <div class="context-menu-item" style="pointer-events:none;">\n`;
+_ += `      <span style="width:.9em;height:.9em;border-radius:50%;background:${ $role['color'] };flex:0 0 auto;"></span>\n`;
+_ += `      ${ $role['name'] }\n`;
+_ += `    </div>\n`;
+}
+if (roles.length==0) {
+_ += `    <div class="context-menu-item" style="opacity:.5;pointer-events:none;">\n`;
+_ += `      ${ Lang('no role') }\n`;
+_ += `    </div>\n`;
+}
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Groups 
+$Rendex["User.Menu.Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Groups"];
+let _ = "";
+for (let [$i , $group] of Object.entries($Base.get('mygroups',{}) )) {
+_ += `    <div class="context-menu-item" onclick="App.Menu.Invite(${ $_1 }, ${ $group['id'] })">\n`;
+_ += `      <img src="${ Components.CdnUrl($group['image'] || '', {w:64,q:80}) || '/_logo.svg' }" onerror="this.src='/_logo.svg'" style="width:1.4em;height:1.4em;border-radius:.4em;object-fit:cover;"/>\n`;
+_ += `      ${ $group['name'] }\n`;
+_ += `    </div>\n`;
+}
+;return _; };
+
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html
 $Rendex["Channel.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Channel.Item"];
 let _ = "";
@@ -3369,25 +6593,6 @@ _ += `  <div menu-settings documenter-icon="check" over down \n`;
 _ += `    auto-color="#00FF00" style="color:var(--color);"\n`;
 _ += `    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/accept',data:{ group_id: Route.group_id ,user_id: ${ $_.id } }}).then(documenter.alert.status))"></div>\n`;
 _ += `</div>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/Friend.Item.html
-$Rendex["Friend.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Friend.Item"];
-let _ = "";
-_ += `<div flex-x center menu-item user="${ $_.id }"\n`;
-_ += `  is-friend="${ $_.accept }" $is-friend="friends.${ $_.id }.accept"\n`;
-_ += `  is-online="${ $_.online }" $is-online="friends.${ $_.id }.online"\n`;
-_ += `  $del="friends.${ $_.id }"\n`;
-_ += `>\n`;
-_ += `  <img menu-icon src="${ $_.image }"  style="border-radius:1em;" />\n`;
-_ += `  <div menu-link>${ $_.name }</div>\n`;
-_ += `  <!--<div documenter-icon="more" over down menu-settings onclick="Components.Book.show(this,ContextMenuFriend)"></div>-->\n`;
-if ($_.direction==-1) {
-_ += `    <div menu-settings documenter-icon="check" over down \n`;
-_ += `      auto-color="#00FF00" style="color:var(--color);"\n`;
-_ += `      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $_.id } }}))"></div>\n`;
-} else if ( $_.accept==0 ) {
-_ += `    <div menu-settings documenter-icon="waiting"></div>\n`;
-}
-_ += `</div>\n`;;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites.html
 $Rendex["Favorites"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Favorites"];
 let _ = "";
@@ -3512,3209 +6717,4 @@ _ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-c
 for (let [$key , $channel] of Object.entries($_)) {
 _ += `  ${ $Rendex["Favorites_Channel.Item"]($channel,$_) }\n`;
 }
-_ += `</div>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/UserRightMenu.html
-$Rendex["UserRightMenu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["UserRightMenu"];
-let _ = "";
-_ += `<div view="friends" $reload="friends" $rendex="UserRightMenu" style="height:100%;width:100%;overflow-y:auto;padding:0 .5em;">\n`;
-_ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("online")) } </div>\n`;
-_ += `    <space></space>\n`;
-_ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div $add="friends." $rendex="Friend.Item" view="online-friends">\n`;
-for (let [$key , $user] of Object.entries($Base.get("friends",{}))) {
-_ += `      ${ $Rendex["Friend.Item"]($user) }\n`;
-}
-_ += `  </div>\n`;
-
-_ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("offline")) } </div>\n`;
-_ += `    <space></space>\n`;
-_ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div $add="friends." $rendex="Friend.Item" view="offline-friends">\n`;
-for (let [$key , $user] of Object.entries($Base.get("friends",{}))) {
-_ += `      ${ $Rendex["Friend.Item"]($user) }\n`;
-}
-_ += `  </div>\n`;
-
-_ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("friend want list")) } </div>\n`;
-_ += `    <space></space>\n`;
-_ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div $add="friends." $rendex="Friend.Item" view="waiting-friends">\n`;
-for (let [$key , $user] of Object.entries($Base.get("friends",{}))) {
-_ += `      ${ $Rendex["Friend.Item"]($user) }\n`;
-}
-_ += `  </div>\n`;
-
-
-
-_ += `</div>\n`;
-
-
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html
-$Rendex["BotHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["BotHelper"];
-let _ = "";
-
-
-
-
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html -> Post.BotHelper 
-$Rendex["Post.BotHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.BotHelper"];
-let _ = "";
-for (let [$key , $command] of Object.entries($_ )) {
-_ += `    <div padding in-content flex-x center gap hover ${ $key==0 ? "focus" : "" }>\n`;
-_ += `      <img src="${ $command['image'] }">\n`;
-_ += `      <div>\n`;
-_ += `        <b post-helper-replace>${ $command['command'] }</b>\n`;
-_ += `        <div muted>${ $command['description'] || "&nbsp;" }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-}
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/ChannelHelper.html
-$Rendex["ChannelHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ChannelHelper"];
-let _ = "";
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/ChannelHelper.html -> Post.ChannelHelper 
-$Rendex["Post.ChannelHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.ChannelHelper"];
-let _ = "";
-for (let [$key , $channel] of Object.entries($_ )) {
-_ += `    <div padding in-content flex-x center gap hover ${ $key==0 ? "focus" : "" }>\n`;
-_ += `      <div>${ $Rendex["Channel.Icon"]($channel) }</div>\n`;
-_ += `      <!--<img src="${ $channel['image'] }">-->\n`;
-_ += `      <div>\n`;
-_ += `        <b post-helper-replace>#${ $channel['nick'] }</b>\n`;
-_ += `        <div muted>${ $channel['title'] } - ${ $channel['description'] || "&nbsp;" }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-}
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/MentionHelper.html
-$Rendex["MentionHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MentionHelper"];
-let _ = "";
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/MentionHelper.html -> Post.MentionHelper 
-$Rendex["Post.MentionHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.MentionHelper"];
-let _ = "";
-for (let [$key , $user] of Object.entries($_ )) {
-_ += `    <div padding in-content flex-x center gap hover ${ $key==0 ? "focus" : "" }>\n`;
-_ += `      <img src="${ $user['image'] }">\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <b post-helper-replace>@${ $user['nick'] }</b>\n`;
-_ += `        <div muted>${ $user['name'] }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-}
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html
-$Rendex["Posts"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Posts"];
-let _ = "";
-_ += `<div page="posts" app="posts" view="posts" flex-y style="width:100%;height:100%;" channel-type="${ $_.channel.type }">\n`;
-_ += `<div flex-x padding gap class="title-bar" style="font-weight:bold;">\n`;
-_ += `  <div flex-y space>\n`;
-_ += `    <div flex-x center gap>${ $_.channel.title } <div muted>#${ $_.channel.id }</div></div>\n`;
-_ += `    <div single muted>${ $_.channel.description }</div>\n`;
-_ += `  </div>\n`;
-_ += `  <div flex-cx gap>\n`;
-_ += `    <div down role="button" tabindex="0" aria-label="Embed kodunu kopyala"\n`;
-_ += `      onclick="\n`;
-_ += `        Copier('https://embed.topluyo.com/mini/?group_id=${ $_.channel.group_id }&channel_id=${ $_.channel.id }');\n`;
-_ += `        this.setAttribute('tooltip-bottom',Lang('copied'))\n`;
-_ += `      ">\n`;
-_ += `      <div icon-button aria-label="Paylaş"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg></div>\n`;
-_ += `    </div>\n`;
-_ += `      <!--\n`;
-_ += `        <label style="cursor:pointer;" muted for="post-autoplay">${ Lang('autoplay') }</label>\n`;
-_ += `        <input flex-x id="post-autoplay" type="checkbox" style="font-size:1.2em;" oninput="localStorage.setItem('autoplay',this.checked)" ${ localStorage.getItem('autoplay')=='true'?'checked':'' }>\n`;
-_ += `      -->\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-_ += `<div class="posts" channel-id="${ $_.channel.id }" flex-y padding space $add="$post.${ $_.channel.id }." $rendex="Posts.Single" role="log" aria-live="polite" aria-relevant="additions" style="overflow-y:auto;position:relative;"\n`;
-_ += `  onscroll="\n`;
-_ += `    if(localStorage.getItem('autoplay')=='true'){\n`;
-_ += `      $Rendex['AutoPlayScroll']()\n`;
-_ += `    }\n`;
-_ += `    let bottom = this.scrollHeight - this.scrollTop -this.offsetHeight;\n`;
-_ += `    if(this._ScrollBottomLock!=true){ this._ScrollBottom = bottom }\n`;
-_ += `    if(bottom<2){ this._ScrollBottomLock = false }\n`;
-_ += `  "\n`;
-_ += `>\n`;
-for (let [$i , $post ] of Object.entries($_.posts || {} )) {
-_ += `    ${ $Rendex['Posts.Single']($post, '$post.' + $_.channel.id + '.') }\n`;
-}
-_ += `</div>\n`;
-if ($_.power & 2 ) {
-_ += `<div flex-x gap padding style="position:relative;">\n`;
-_ += `  <div post-mention-helper></div>\n`;
-_ += `  <div post-reply-preview flex-x center gap $visible="#post-reply.id" visible="false">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg>\n`;
-_ += `    <b $on="#post-reply.nick" $call="this.textContent = $Base.get('#post-reply.nick') || ''">•••</b>\n`;
-_ += `    <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;" $on="#post-reply.text" $call="this.textContent = $Base.get('#post-reply.text') || ''"></span>\n`;
-_ += `    <space></space>\n`;
-_ += `    <div icon-button down aria-label="Kapat" onclick="$Base.set('#post-reply',null)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>\n`;
-_ += `  </div>\n`;
-_ += `  <textarea id="post-send-text-area" space aria-label="Mesaj yaz"\n`;
-_ += `      oninput="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');"\n`;
-_ += `      onkeyup="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="${ Lang('write your post...') }" text-area-channel-id="${ $_.channel.id }"></textarea>\n`;
-_ += `  <textarea id="hidden-post-send-text-area" aria-hidden="true" aria-label="Mesaj önizleme" tabindex="-1" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="${ Lang('write your post...') }" text-area-channel-id="${ $_.channel.id }"></textarea>\n`;
-_ += `  <img ui="textarea-inside-image-selector" over hover id="post-image-selector" image-selector="posts,1080,100" favicon down src="" alt="">\n`;
-_ += `  <input id="post-send-image-input" aria-hidden="true" aria-label="Gönderi görseli" style="display:none" type="text" name="image" value="">\n`;
-_ += `  <button id="post-send-button" button-channel-id="${ $_.channel.id }" down aria-label="Gönder" onclick="$Rendex['Posts'].send(${ $_.channel.id }, this.parent.prev,this.prev.children[1],this)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send-horizontal"/></svg></button>\n`;
-_ += `</div>\n`;
-} else {
-_ += `<div muted style="text-align:center;border-top:1px solid #8884;padding: .5em;">\n`;
-_ += `  ${ Lang('you have not permission for write this channel') }\n`;
-_ += `</div>\n`;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-_ += `<!-- EDIT AREA --->\n`;
-
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Posts.Single 
-$Rendex["Posts.Single"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Posts.Single"];
-let _ = "";
-_ += `    <div class="post" $del="${ $_1 }${ $_.id }" user-nick="${ $_.nick }" post-id="${ $_.id }" style="order:${ $_.id };">\n`;
-_ += `      <div flex-x center gap posts-user-view style="margin-top:1em">\n`;
-_ += `        <img src="${ $_.image }" icon style="font-size:1.5em;border-radius:25%;">\n`;
-_ += `        <b style="opacity:.8;font-weight:bold;">${ $_.nick }</b>\n`;
-_ += `        <div tp-badge="${ $_.badges }"></div>\n`;
-_ += `        <b style="opacity:.5;font-size:.8em;" time-diff="${ $_.created_at }"> ${ TimeDiff($_.created_at) } </b>\n`;
-_ += `        <!-- – -->\n`;
-_ += `        <b style="opacity:.5;font-size:.8em;">${ ($_.editor_user_id!=0 && $_.editor_user_id!=null && Route.userByID($_.editor_user_id)!=null ) ? Lang("post edited by $0 user",Route.userByID($_.editor_user_id).nick) : '' }</b>\n`;
-_ += `        <div space></div>\n`;
-_ += `      </div>\n`;
-if ($_['reply_to']) {
- let repliedPost = $Base.get($_1 + $_['reply_to']) || {}
-_ += `        <div post-reply-line flex-x center gap onclick="App.PostReply.Scroll(${ $_['reply_to'] })">\n`;
-_ += `          <div post-reply-stick></div>\n`;
-_ += `          <div flex-y style="min-width:0;overflow:hidden;">\n`;
-_ += `            <b style="font-size:.85em;">${ repliedPost.nick || ('#' + $_['reply_to']) }</b>\n`;
-_ += `            <div single muted style="font-size:.8em;">${ $Rendex['Posts'].DecodeHTML(repliedPost.text || '') }</div>\n`;
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-}
-_ += `      <div post-text="${ $_.id }" \n`;
-_ += `        on-call="${ $_1 }${ $_.id }.text -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"\n`;
-_ += `        oncontextmenu="\n`;
-_ += `          event.preventDefault()\n`;
-_ += `          App.PostMenu.Open($Rendex['Posts'].EditButton, '${ $_1 }${ $_.id }');\n`;
-_ += `        ">${ mark($_.text) }</div>\n`;
-_ += `      <div post-reactions $set="${ $_1 }${ $_.id }.reactions" $parameter="${ $_.id }" $rendex="Post.Reactions">\n`;
-for (let [$emoji , $users] of Object.entries((($_['reactions']) || {}) )) {
-_ += `          ${ $Rendex['Post.Reactions.Item']($emoji, $users, $_['id']) }\n`;
-}
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Edit_Button 
-$Rendex["Post_Edit_Button"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post_Edit_Button"];
-let _ = "";
-_ += `  <div down over position-absolute aria-label="Daha fazla" onclick="\n`;
-_ += `    App.PostMenu.Open(this, this.getAttribute('target-post'));\n`;
-_ += `  " style="position:absolute;right:0;top:0;"></div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> ContextMenuPostEdit 
-$Rendex["ContextMenuPostEdit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuPostEdit"];
-let _ = "";
-_ += `  <div id="post-edit-book" padding>\n`;
-_ += `    <div book flex-y style="padding:.4em 0;font-size:0.9em;overflow:hidden;min-width:200px;max-width:calc(100vw - 1em);">\n`;
-_ += `      <div post-menu-reactions flex-x center gap>\n`;
-for (let [$i , $emoji] of Object.entries(['❤️','✅','👍','🇹🇷'] )) {
-_ += `          <div post-menu-reaction down onclick="App.PostReaction.ToggleFromContext('${ $emoji }');Components.Book.hide();">${ $emoji }</div>\n`;
-}
-_ += `      </div>\n`;
-_ += `      <div class="context-menu-item" menu-rendex="Post.Menu.Reactions" onclick="App.Menu.Toggle(this)">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-smile-plus"/></svg>\n`;
-_ += `        ${ Lang('add reaction') }\n`;
-_ += `        <space></space>\n`;
-_ += `        <span menu-arrow>›</span>\n`;
-_ += `      </div>\n`;
-_ += `      <div class="context-menu-submenu" hidden></div>\n`;
-_ += `      <div class="context-menu-separator"></div>\n`;
-_ += `      <div $visible="#post_can_edit" class="context-menu-item" onclick="Components.Modal({\n`;
-_ += `        title:Lang('edit post'),\n`;
-_ += `        text:$Rendex['Post_Edit']( $Base.get($Base.get('#post')) ),\n`;
-_ += `      });Components.Book.hide();">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
-_ += `        ${ Lang('edit post') }\n`;
-_ += `      </div>\n`;
-_ += `      <div class="context-menu-item" onclick="App.PostReply.Set($Base.get($Base.get('#post')));Components.Book.hide();">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg>\n`;
-_ += `        ${ Lang('reply') }\n`;
-_ += `      </div>\n`;
-_ += `      <div class="context-menu-item" onclick="Copier($Rendex['Posts'].DecodeHTML($Base.get($Base.get('#post')).text));Components.Book.hide();documenter.alert.success(Lang('copied'))">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
-_ += `        ${ Lang('copy post') }\n`;
-_ += `      </div>\n`;
-_ += `      <div class="context-menu-item" onclick="Components.Modal({\n`;
-_ += `        title:Lang('info post'),\n`;
-_ += `        text:$Rendex['Post_Info']( $Base.get($Base.get('#post')) ),\n`;
-_ += `        button:false\n`;
-_ += `      });Components.Book.hide();">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-info"/></svg>\n`;
-_ += `        ${ Lang('info post') }\n`;
-_ += `      </div>\n`;
-_ += `      <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-wrench"/></svg>\n`;
-_ += `        ${ Lang('apps') }\n`;
-_ += `        <space></space>\n`;
-_ += `        <span menu-arrow>›</span>\n`;
-_ += `      </div>\n`;
-_ += `      <div class="context-menu-submenu" hidden></div>\n`;
-_ += `      <div class="context-menu-item" onclick="App.PostMenu.CopyLink()">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg>\n`;
-_ += `        ${ Lang('copy message link') }\n`;
-_ += `      </div>\n`;
-_ += `      <div class="context-menu-item" onclick="App.PostMenu.Share()">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-share-2"/></svg>\n`;
-_ += `        ${ Lang('share link') }\n`;
-_ += `      </div>\n`;
-_ += `      <div $visible="#post_is_other" class="context-menu-item" style="color:#D22" onclick="App.PostMenu.Report();Components.Book.hide();">\n`;
-_ += `        <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-flag"/></svg>\n`;
-_ += `        ${ Lang('report message') }\n`;
-_ += `      </div>\n`;
-_ += `      <div $visible="#post_can_delete" class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({\n`;
-_ += `        title:Lang('delete post'),\n`;
-_ += `        text:Lang('are you sure remove this post?'),\n`;
-_ += `        button:Lang('delete'),\n`;
-_ += `        api:'/!api/post/del',\n`;
-_ += `        data:{post_id: $Base.get($Base.get('#post')).id }\n`;
-_ += `      });Components.Book.hide();">\n`;
-_ += `        <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
-_ += `        ${ Lang('delete post') }\n`;
-_ += `      </div>\n`;
-_ += `      <div class="context-menu-item" onclick="Copier(String(App.PostMenu.Current().id));documenter.alert(Lang('copied'))">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
-_ += `        ${ Lang('copy message id') }\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Menu.Reactions 
-$Rendex["Post.Menu.Reactions"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Menu.Reactions"];
-let _ = "";
-_ += `  <div post-menu-emoji-grid>\n`;
-for (let [$i , $emoji] of Object.entries(['❤️','✅','👍','🇹🇷','😂','😮','😢','🎉','🔥','👏','💯','🙏'] )) {
-_ += `      <div down onclick="App.PostReaction.ToggleFromContext('${ $emoji }');Components.Book.hide();">${ $emoji }</div>\n`;
-}
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Reactions 
-$Rendex["Post.Reactions"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Reactions"];
-let _ = "";
-for (let [$emoji , $users] of Object.entries($_ )) {
-_ += `    ${ $Rendex['Post.Reactions.Item']($emoji, $users, $_1) }\n`;
-}
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Reactions.Item 
-$Rendex["Post.Reactions.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Reactions.Item"];
-let _ = "";
-_ += `  <div post-reaction down\n`;
-_ += `    reaction-active="${ $_1.includes($Base.get('user.id')) ? '1' : '0' }"\n`;
-_ += `    onclick="event.stopPropagation();App.PostReaction.Toggle(${ $_2 }, '${ $_ }')"\n`;
-_ += `  ><span>${ $_ }</span><span>${ $_1.length }</span></div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Edit 
-$Rendex["Post_Edit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post_Edit"];
-let _ = "";
-_ += `  <topluyo-form api="/!api/post/set" padding-1 flex-y style="display: block;width: 100%;height: 100%;padding-top:0">\n`;
-_ += `    <input type="number" name="post_id" value="${ $_.id }" style="display:none">\n`;
-_ += `    <textarea name="text" style="width:100%;height:calc(100% - 3em);resize:none">${ $_.text }</textarea>\n`;
-_ += `    <div flex-x>\n`;
-_ += `      <space></space>\n`;
-_ += `      <button topluyo-form-confirm-button style="font-size: .9em;">${ Lang('edit') }</button>\n`;
-_ += `    </div>\n`;
-_ += `  </topluyo-form>\n`;
-_ += `  <style>\n`;
-_ += `    .topluyo-modal-footer{\n`;
-_ += `      padding: 1em;\n`;
-_ += `      padding-top: 0;\n`;
-_ += `      display:none;\n`;
-_ += `    }\n`;
-_ += `  </style>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Info 
-$Rendex["Post_Info"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post_Info"];
-let _ = "";
-_ += `  <div padding-1>\n`;
-_ += `    <div flex-x center gap>\n`;
-_ += `      <img src="${ $_.image }" icon style="font-size:4em;border-radius:25%;">\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div flex-x center gap>\n`;
-_ += `          <b style="font-weight:bold;">${ $_.nick }</b>\n`;
-_ += `          <div tp-badge="${ $_.badges }"></div>\n`;
-_ += `          <b style="opacity:.5;font-size:.8em;">– ${ (new Date($_.created_at*1000)).toLocaleString() } </b>\n`;
-_ += `          <b style="opacity:.5;font-size:.8em;">${ $_.editor_user_id!=0 && Route.userByID($_.editor_user_id)!=null ? Lang("post edited by $0 user",Route.userByID($_.editor_user_id).nick) : '' }</b>\n`;
-_ += `        </div>\n`;
-_ += `        <div flex-x center gap>\n`;
-if ($Group.$member[$_.user_id]) {
-for (let [$i, $role ] of Object.entries($Group.$member[$_.user_id].role_ids.split(',').filter(e=>e.trim()).map(e=>$Group.$role[e]))) {
-if ($role) {
-_ += `                <div style="border-radius: 100px;padding: .25em .5em;background: var(--color);color: var(--color-text);font-size: .8em;line-height: 1;font-weight: bold;" auto-color="${ $role['color'] }">\n`;
-_ += `                  ${ $role['name'] }\n`;
-_ += `                </div>\n`;
-}
-}
-}
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div style="user-select: text;padding: 1em;background: #8881;border-radius: 1em;margin-top: 1em;cursor: text;">${ MARKTOP(MARKTOP.unescapeHtml($_.text)) }</div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html
-$Rendex["Explore.Index"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Explore.Index"];
-let _ = "";
-
-
-_ += `<div id="landing-page" style="display:none" $on="#logined" $call="Components.Landing.Update()">\n`;
-
-_ += `  <style>\n`;
-_ += `    #landing-page{\n`;
-_ += `      --lp-bg:#131210;\n`;
-_ += `      --lp-text:#f7f2e8;\n`;
-_ += `      --lp-muted:#b9b2a4;\n`;
-_ += `      --lp-amber:#F3B335;\n`;
-_ += `      --lp-rose:#f0708d;\n`;
-_ += `      --lp-card:#1d1a15;\n`;
-_ += `      color:var(--lp-text);\n`;
-_ += `      padding:1.5em 1em 3em;\n`;
-_ += `      line-height:1.5;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-shell{ max-width:1100px; margin:0 auto; }\n`;
-_ += `    #landing-page h1,#landing-page h2{\n`;
-_ += `      font-family:"Space Grotesk",sans-serif;\n`;
-_ += `      text-transform:uppercase;\n`;
-_ += `      line-height:1.05;\n`;
-_ += `      margin:0 0 .5em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page h1{ font-size:clamp(2em,5vw,4.2em); }\n`;
-_ += `    #landing-page h2{ font-size:clamp(1.4em,2.6vw,2.2em); }\n`;
-_ += `    #landing-page p{ color:var(--lp-muted); margin:0 0 1.2em; font-size:1em; }\n`;
-
-_ += `    /* hero */\n`;
-_ += `    #landing-page .lp-hero{\n`;
-_ += `      display:flex; align-items:center; gap:2em; flex-wrap:wrap;\n`;
-_ += `      padding:2em 0 3em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-hero-text{ flex:1 1 320px; min-width:0; }\n`;
-_ += `    #landing-page .lp-hero-art{ flex:1 1 380px; min-width:0; }\n`;
-_ += `    #landing-page .lp-hero h1 b{ color:var(--lp-amber); font-weight:700; }\n`;
-
-_ += `    #landing-page .lp-buttons{ display:flex; gap:.7em; flex-wrap:wrap; }\n`;
-_ += `    #landing-page .lp-btn{ border:0; border-radius:.6em; padding:.9em 1.4em; font-size:1em; font-weight:700; cursor:pointer; font-family:inherit; }\n`;
-_ += `    #landing-page .lp-btn-primary{ background:var(--lp-amber); color:#241a04; }\n`;
-_ += `    #landing-page .lp-btn-primary:hover{ filter:brightness(1.08); }\n`;
-_ += `    #landing-page .lp-btn-ghost{ background:#ffffff14; color:var(--lp-text); }\n`;
-_ += `    #landing-page .lp-btn-ghost:hover{ background:#ffffff22; }\n`;
-
-_ += `    /* pencere mockları */\n`;
-_ += `    #landing-page .lp-window{\n`;
-_ += `      border-radius:1em; overflow:hidden; box-shadow:0 18px 60px #0008;\n`;
-_ += `      background:var(--lp-card); border:1px solid #ffffff12;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-window-bar{\n`;
-_ += `      display:flex; align-items:center; gap:.45em; padding:.7em .9em;\n`;
-_ += `      background:#ffffff08; border-bottom:1px solid #ffffff10;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-dot{ width:.7em; height:.7em; border-radius:50%; background:#ffffff2a; }\n`;
-_ += `    #landing-page .lp-dot.amber{ background:var(--lp-amber); }\n`;
-_ += `    #landing-page .lp-dot.rose{ background:var(--lp-rose); }\n`;
-
-_ += `    #landing-page .lp-chat{ padding:1em; display:flex; flex-direction:column; gap:.9em; }\n`;
-_ += `    #landing-page .lp-msg{ display:flex; gap:.6em; align-items:flex-start; }\n`;
-_ += `    #landing-page .lp-avatar{\n`;
-_ += `      width:2em; height:2em; border-radius:50%; flex:none;\n`;
-_ += `      background:linear-gradient(135deg,var(--lp-amber),var(--lp-rose));\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-avatar.g2{ background:linear-gradient(135deg,#7dc4a5,#4d8fd1); }\n`;
-_ += `    #landing-page .lp-avatar.g3{ background:linear-gradient(135deg,#b48ce0,#e0708d); }\n`;
-_ += `    #landing-page .lp-msg-body{ min-width:0; }\n`;
-_ += `    #landing-page .lp-msg-name{ font-weight:700; font-size:.8em; }\n`;
-_ += `    #landing-page .lp-msg-name span{ color:var(--lp-muted); font-weight:400; font-size:.85em; margin-left:.4em; }\n`;
-_ += `    #landing-page .lp-bubble{ background:#ffffff0f; border-radius:.3em .8em .8em .8em; padding:.5em .8em; font-size:.85em; margin-top:.2em; }\n`;
-_ += `    #landing-page .lp-reactions{ display:flex; gap:.35em; margin-top:.35em; }\n`;
-_ += `    #landing-page .lp-reaction{ background:#ffffff10; border:1px solid #ffffff18; border-radius:1em; padding:.1em .55em; font-size:.75em; }\n`;
-_ += `    #landing-page .lp-reaction.mine{ border-color:var(--lp-amber); background:#F3B33522; }\n`;
-_ += `    #landing-page .lp-reply-line{ border-left:3px solid var(--lp-amber); padding-left:.5em; margin-bottom:.2em; font-size:.75em; color:var(--lp-muted); }\n`;
-_ += `    #landing-page .lp-composer{\n`;
-_ += `      margin:0 1em 1em; background:#ffffff0c; border:1px solid #ffffff14; border-radius:.7em;\n`;
-_ += `      padding:.6em .8em; font-size:.8em; color:var(--lp-muted); display:flex; justify-content:space-between; align-items:center;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-send{ background:var(--lp-amber); color:#241a04; border-radius:.5em; padding:.2em .7em; font-weight:700; }\n`;
-
-_ += `    /* özellik kartları */\n`;
-_ += `    #landing-page .lp-feature{\n`;
-_ += `      border-radius:1.4em; margin:1.5em 0; padding:clamp(1.2em,4vw,3em);\n`;
-_ += `      display:flex; gap:2em; align-items:center; flex-wrap:wrap;\n`;
-_ += `      background:linear-gradient(120deg,#221d15,#2a1f1a);\n`;
-_ += `      border:1px solid #ffffff0d;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-feature.alt{ background:linear-gradient(120deg,#1f1a22,#241a1d); }\n`;
-_ += `    #landing-page .lp-feature.amber{ background:linear-gradient(120deg,#2a2114,#33270f); }\n`;
-_ += `    #landing-page .lp-feature-text{ flex:1 1 300px; min-width:0; }\n`;
-_ += `    #landing-page .lp-feature-art{ flex:1 1 320px; min-width:0; }\n`;
-_ += `    #landing-page .lp-feature.rev{ flex-direction:row-reverse; }\n`;
-_ += `    @media (max-width:900px){\n`;
-_ += `      #landing-page .lp-feature.rev{ flex-direction:row; }\n`;
-_ += `      #landing-page .lp-hero{ padding-top:.5em; }\n`;
-_ += `    }\n`;
-
-_ += `    /* sesli oda mocku */\n`;
-_ += `    #landing-page .lp-voice{ padding:1em; }\n`;
-_ += `    #landing-page .lp-voice-channel{ font-weight:700; font-size:.9em; margin-bottom:.7em; display:flex; align-items:center; gap:.5em; }\n`;
-_ += `    #landing-page .lp-voice-user{ display:flex; align-items:center; gap:.6em; padding:.35em 0; font-size:.85em; }\n`;
-_ += `    #landing-page .lp-status{ width:.6em; height:.6em; border-radius:50%; background:#4fd18b; flex:none; }\n`;
-_ += `    #landing-page .lp-status.off{ background:#ffffff2a; }\n`;
-_ += `    #landing-page .lp-voice-user span{ color:var(--lp-muted); }\n`;
-
-_ += `    /* erişilebilirlik mocku */\n`;
-_ += `    #landing-page .lp-a11y{ padding:1em; display:flex; flex-direction:column; gap:.6em; }\n`;
-_ += `    #landing-page .lp-a11y-row{\n`;
-_ += `      display:flex; justify-content:space-between; align-items:center; gap:1em;\n`;
-_ += `      background:#ffffff0a; border-radius:.6em; padding:.6em .8em; font-size:.85em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-a11y-row.focus{ outline:2px solid var(--lp-amber); outline-offset:2px; }\n`;
-_ += `    #landing-page .lp-toggle{ width:2.4em; height:1.3em; border-radius:1em; background:var(--lp-amber); position:relative; flex:none; }\n`;
-_ += `    #landing-page .lp-toggle:after{ content:""; position:absolute; right:.15em; top:.15em; width:1em; height:1em; border-radius:50%; background:#241a04; }\n`;
-_ += `    #landing-page .lp-toggle.off{ background:#ffffff22; }\n`;
-_ += `    #landing-page .lp-toggle.off:after{ right:auto; left:.15em; background:#ffffff66; }\n`;
-_ += `    #landing-page .lp-key{ border:1px solid #ffffff2a; border-bottom-width:3px; border-radius:.35em; padding:.05em .45em; font-size:.8em; }\n`;
-
-_ += `    /* grup keşif mocku */\n`;
-_ += `    #landing-page .lp-groups{ padding:1em; display:flex; flex-direction:column; gap:.6em; }\n`;
-_ += `    #landing-page .lp-group-card{ display:flex; gap:.7em; align-items:center; background:#ffffff0a; border-radius:.7em; padding:.6em .8em; }\n`;
-_ += `    #landing-page .lp-group-icon{ width:2.4em; height:2.4em; border-radius:.6em; flex:none; background:linear-gradient(135deg,var(--lp-amber),#c98a1e); }\n`;
-_ += `    #landing-page .lp-group-icon.b{ background:linear-gradient(135deg,var(--lp-rose),#b84d68); }\n`;
-_ += `    #landing-page .lp-group-icon.c{ background:linear-gradient(135deg,#7dc4a5,#3f7d63); }\n`;
-_ += `    #landing-page .lp-group-info b{ font-size:.85em; display:block; }\n`;
-_ += `    #landing-page .lp-group-info span{ font-size:.75em; color:var(--lp-muted); }\n`;
-_ += `    #landing-page .lp-online-pill{ margin-left:auto; font-size:.7em; color:#4fd18b; }\n`;
-
-_ += `    /* platform satırı */\n`;
-_ += `    #landing-page .lp-platforms{ display:flex; gap:.6em; flex-wrap:wrap; margin-top:.5em; }\n`;
-_ += `    #landing-page .lp-platform{ background:#ffffff10; border:1px solid #ffffff14; border-radius:.6em; padding:.4em .8em; font-size:.8em; }\n`;
-
-_ += `    /* alt CTA */\n`;
-_ += `    #landing-page .lp-cta{\n`;
-_ += `      text-align:center; padding:4em 0 3em; display:flex; flex-direction:column; align-items:center; gap:.5em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-cta h2{ font-size:clamp(1.6em,3.4vw,2.6em); margin-bottom:.3em; }\n`;
-_ += `    #landing-page .lp-cta .lp-btn{ margin-top:.5em; }\n`;
-
-_ += `    /* alt bilgi */\n`;
-_ += `    #landing-page .lp-footer{\n`;
-_ += `      border-top:1px solid #ffffff12; margin-top:2em; padding-top:2em;\n`;
-_ += `      display:flex; flex-wrap:wrap; gap:2em; justify-content:space-between; font-size:.85em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-footer-col b{ display:block; color:var(--lp-amber); margin-bottom:.5em; font-size:.8em; text-transform:uppercase; letter-spacing:.06em; }\n`;
-_ += `    #landing-page .lp-footer-col a{ display:block; color:var(--lp-muted); text-decoration:none; padding:.15em 0; }\n`;
-_ += `    #landing-page .lp-footer-col a:hover{ color:var(--lp-text); }\n`;
-_ += `    #landing-page .lp-footer-brand{ display:flex; align-items:center; gap:.6em; font-family:"Space Grotesk",sans-serif; font-weight:700; }\n`;
-_ += `    #landing-page .lp-footer-brand img{ width:2em; height:2em; }\n`;
-
-_ += `    /* Stitch tasarim sistemi: ozellik kartlari, CTA ve footer */\n`;
-_ += `    #landing-page .em-features{\n`;
-_ += `      display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));\n`;
-_ += `      gap:var(--gutter-lg, 12px); padding:0 0 3em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .em-card{\n`;
-_ += `      display:flex; flex-direction:column; gap:var(--gutter-md, 12px);\n`;
-_ += `      padding:var(--gutter-xl, 24px);\n`;
-_ += `      background:var(--surface-1, #1A1815);\n`;
-_ += `      border:1px solid var(--border, #2C2924);\n`;
-_ += `      border-radius:var(--radius-md, 12px);\n`;
-_ += `    }\n`;
-_ += `    #landing-page .em-card__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }\n`;
-_ += `    #landing-page .em-card__title{ font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); margin:0; text-transform:none; letter-spacing:0; line-height:1.3; }\n`;
-_ += `    #landing-page .em-card__sub{ font-size:var(--text-label-md, 12px); font-weight:600; color:var(--text-muted); margin:.2em 0 0; }\n`;
-_ += `    #landing-page .em-card__text{ font-size:var(--text-body-md, 14px); color:var(--text-muted); margin:0; line-height:1.5; }\n`;
-_ += `    #landing-page .em-cta{ text-align:center; padding:3em 0; display:flex; flex-direction:column; align-items:center; gap:1em; }\n`;
-_ += `    #landing-page .em-cta h2{ margin:0; text-transform:none; }\n`;
-_ += `    #landing-page .em-footer{\n`;
-_ += `      border-top:1px solid var(--border); margin-top:1em; padding:1.4em 0 1em;\n`;
-_ += `      display:flex; flex-wrap:wrap; gap:1em; align-items:center; justify-content:space-between;\n`;
-_ += `      font-size:.85em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .em-footer__brand{ display:flex; gap:.6em; align-items:center; }\n`;
-_ += `    #landing-page .em-footer__brand b{ font-family:"Space Grotesk",sans-serif; display:block; }\n`;
-_ += `    #landing-page .em-footer__brand span{ color:var(--text-muted); font-size:.85em; }\n`;
-_ += `    #landing-page .em-footer__links{ display:flex; gap:1.2em; flex-wrap:wrap; }\n`;
-_ += `    #landing-page .em-footer__links a{ color:var(--text-muted); text-decoration:none; }\n`;
-_ += `    #landing-page .em-footer__links a:hover{ color:var(--text); }\n`;
-_ += `    /* Kabuk kurallarindan etkilenen semantik header/footer'lari sifirla */\n`;
-_ += `    #landing-page header,\n`;
-_ += `    #landing-page footer{\n`;
-_ += `      position: static !important;\n`;
-_ += `      height: auto !important;\n`;
-_ += `      left: auto;\n`;
-_ += `      right: auto;\n`;
-_ += `      bottom: auto;\n`;
-_ += `      top: auto;\n`;
-_ += `      z-index: auto !important;\n`;
-_ += `    }\n`;
-
-_ += `    /* Stitch tasarim sistemi: kesfet paneli ve sunucu kartlari */\n`;
-_ += `    .em-panel{\n`;
-_ += `      padding:var(--gutter-lg, 16px);\n`;
-_ += `      border-radius:var(--radius-md, 12px);\n`;
-_ += `      background:var(--surface-1, #1A1815);\n`;
-_ += `      border:1px solid var(--border, #2C2924);\n`;
-_ += `      display:flex; flex-direction:column; gap:var(--gutter-md, 12px);\n`;
-_ += `      margin:0 0 1.5em;\n`;
-_ += `    }\n`;
-_ += `    .em-panel__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-headline-md, 24px); line-height:1.25; text-transform:none; letter-spacing:0; }\n`;
-_ += `    .em-panel__sub{ margin:.2em 0 0; font-size:var(--text-body-md, 14px); color:var(--text-muted); }\n`;
-_ += `    .em-field{ flex:1; min-width:220px; display:flex; flex-direction:column; gap:var(--gutter-xs, 4px); }\n`;
-_ += `    .em-field > span{ font-size:var(--text-label-md, 12px); font-weight:600; }\n`;
-_ += `    .em-field input{\n`;
-_ += `      width:100%; min-height:40px; padding:8px 12px; margin:0;\n`;
-_ += `      border-radius:var(--radius-sm, 8px);\n`;
-_ += `      background:var(--surface-2, #211E1A);\n`;
-_ += `      border:1px solid var(--border-strong, #413D36);\n`;
-_ += `      color:var(--text); font-family:inherit; font-size:var(--text-body-md, 14px);\n`;
-_ += `    }\n`;
-_ += `    .em-field input:focus{ border-color:var(--primary); outline:1px solid var(--primary); }\n`;
-_ += `    .em-popular__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:var(--gutter-md, 12px); }\n`;
-_ += `    .em-popular__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); text-transform:none; letter-spacing:0; }\n`;
-_ += `    .em-server-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--gutter-lg, 12px); }\n`;
-_ += `    .em-server-card{\n`;
-_ += `      display:flex; flex-direction:column; justify-content:space-between; gap:var(--gutter-md, 12px);\n`;
-_ += `      padding:var(--gutter-lg, 16px);\n`;
-_ += `      border-radius:var(--radius-md, 12px);\n`;
-_ += `      background:var(--surface-1, #1A1815);\n`;
-_ += `      border:1px solid var(--border, #2C2924);\n`;
-_ += `      color:inherit; text-decoration:none;\n`;
-_ += `    }\n`;
-_ += `    .em-server-card:hover{ border-color:var(--border-strong, #413D36); }\n`;
-_ += `    .em-server-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md, 12px); }\n`;
-_ += `    .em-server-card__icon{\n`;
-_ += `      width:48px; height:48px; flex:none; border-radius:var(--radius-sm, 8px);\n`;
-_ += `      background:var(--surface-3, #2A2621); overflow:hidden;\n`;
-_ += `      display:flex; align-items:center; justify-content:center;\n`;
-_ += `    }\n`;
-_ += `    .em-server-card__icon img{ width:100%; height:100%; object-fit:cover; }\n`;
-_ += `    .em-server-card__name{ margin:0; font-size:var(--text-title-md, 16px); font-weight:700; font-family:"Nunito",sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }\n`;
-_ += `    .em-server-card__meta{ margin:.15em 0 0; font-size:var(--text-label-md, 12px); color:var(--text-muted); font-variant-numeric:tabular-nums; }\n`;
-_ += `    .em-server-card__desc{ margin:0; font-size:var(--text-body-md, 14px); color:var(--text-muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }\n`;
-_ += `    .em-server-card__foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border); }\n`;
-_ += `    .em-server-card__tag{ font-size:var(--text-label-md, 12px); color:var(--text-muted); }\n`;
-_ += `    .em-server-card__tag.canli{ color:var(--success, #4CAF7D); }\n`;
-_ += `    .em-btn--sm{ min-height:36px; padding:0 12px; font-size:var(--text-label-lg, 14px); }\n`;
-_ += `</style>\n`;
-
-_ += `  <div class="lp-shell" id="landing-marketing">\n`;
-
-_ += `    <!-- HERO -->\n`;
-_ += `    ${ $Rendex['Hero']() }\n`;
-
-_ += `    <!-- ÖZELLİK KARTLARI -->\n`;
-_ += `    <section class="em-features" id="ozellikler" data-deal>\n`;
-_ += `      <article class="em-card">\n`;
-_ += `        <header class="em-card__head">\n`;
-_ += `          <div>\n`;
-_ += `            <h2 class="em-card__title">Akıcı Metin Kanalları</h2>\n`;
-_ += `            <p class="em-card__sub">Yanıtlar, tepkiler ve net okuma düzeni</p>\n`;
-_ += `          </div>\n`;
-_ += `          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-message-circle"/></svg>\n`;
-_ += `        </header>\n`;
-_ += `        <p class="em-card__text">Her gönderi klavye ile gezilebilir, ekran okuyucuya uyumlu menüler taşır ve yüksek kontrastlı mürekkep-kâğıt yüzeyinde sunulur.</p>\n`;
-_ += `      </article>\n`;
-
-_ += `      <article class="em-card">\n`;
-_ += `        <header class="em-card__head">\n`;
-_ += `          <div>\n`;
-_ += `            <h2 class="em-card__title">Sesli Odalar</h2>\n`;
-_ += `            <p class="em-card__sub">Tek tuşla mikrofon ve konuşmacı kontrolü</p>\n`;
-_ += `          </div>\n`;
-_ += `          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg>\n`;
-_ += `        </header>\n`;
-_ += `        <p class="em-card__text">Toplantı kodu ile anında başlayın, canlı katılımcı listesini sesli bildirimlerle takip edin ve gürültüsüz sohbet edin.</p>\n`;
-_ += `      </article>\n`;
-
-_ += `      <article class="em-card" id="erisilebilirlik">\n`;
-_ += `        <header class="em-card__head">\n`;
-_ += `          <div>\n`;
-_ += `            <h2 class="em-card__title">Önce Erişilebilirlik</h2>\n`;
-_ += `            <p class="em-card__sub">Hareket azaltma ve amber odak halkası</p>\n`;
-_ += `          </div>\n`;
-_ += `          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>\n`;
-_ += `        </header>\n`;
-_ += `        <p class="em-card__text">ESC ile kapanan menüler, eksiksiz ARIA etiketleri ve sistem düzeyinde hareket azaltma desteği her bileşende standarttır.</p>\n`;
-_ += `      </article>\n`;
-
-_ += `      <article class="em-card" id="topluluklar">\n`;
-_ += `        <header class="em-card__head">\n`;
-_ += `          <div>\n`;
-_ += `            <h2 class="em-card__title">Gruplar ve Market</h2>\n`;
-_ += `            <p class="em-card__sub">Topluluk eklentileri ve özel temalar</p>\n`;
-_ += `          </div>\n`;
-_ += `          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>\n`;
-_ += `        </header>\n`;
-_ += `        <p class="em-card__text">Kendi sunucunuzu kurun, kanalları düzenleyin ve Engelsiz Meydan Market üzerinden erişilebilir araçlar ile temalar ekleyin.</p>\n`;
-_ += `      </article>\n`;
-_ += `    </section>\n`;
-
-_ += `    <!-- ALT CTA -->\n`;
-_ += `    <section class="em-cta">\n`;
-_ += `      <h2>Daha fazla kaydıramazsın.<br>Sohbete geçsen iyi olur.</h2>\n`;
-_ += `      <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing.ShowAuth()">Hemen Katıl</button>\n`;
-_ += `    </section>\n`;
-
-_ += `    <!-- ALT BİLGİ -->\n`;
-_ += `    <footer class="em-footer">\n`;
-_ += `      <div class="em-footer__brand">\n`;
-_ += `        <img src="/_logo.svg" alt="" width="32" height="32">\n`;
-_ += `        <div>\n`;
-_ += `          <b>Engelsiz Meydan</b>\n`;
-_ += `          <span>Topluyo Kraft · Türkçe Topluluk</span>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `      <div class="em-footer__links">\n`;
-_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Gizlilik</a>\n`;
-_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Kullanım Koşulları</a>\n`;
-_ += `        <a href="https://engelsizforum.com" target="_blank" rel="noopener">Erişilebilirlik Beyanı</a>\n`;
-_ += `      </div>\n`;
-_ += `    </footer>\n`;
-
-_ += `  </div>\n`;
-
-_ += `  <!-- Tarayıcıda Aç -> giriş sayfası -->\n`;
-_ += `  <div id="landing-auth" style="display:none">\n`;
-
-_ += `    <style>\n`;
-_ += `      #landing-auth{ min-height:70vh; display:flex; align-items:center; justify-content:center; padding:2em 1em; }\n`;
-_ += `      #landing-auth .la-card{\n`;
-_ += `        width:100%; max-width:440px;\n`;
-_ += `        background:#1d1a15; border:1px solid #ffffff12; border-radius:16px;\n`;
-_ += `        padding:24px; box-shadow:0 18px 60px #0008;\n`;
-_ += `      }\n`;
-_ += `      #landing-auth .la-brand{ display:flex; align-items:center; justify-content:center; gap:.6em; margin-bottom:1.2em; font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:1.05em; }\n`;
-_ += `      #landing-auth .la-brand img{ width:2em; height:2em; }\n`;
-_ += `      #landing-auth h2{ font-family:"Space Grotesk",sans-serif; font-size:1.6em; margin:0 0 .2em; text-transform:none; text-align:center; }\n`;
-_ += `      #landing-auth .la-sub{ color:#b9b2a4; font-size:.9em; margin:0 0 1.2em; text-align:center; }\n`;
-_ += `      #landing-auth .la-providers{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }\n`;
-_ += `      #landing-auth .la-providers > a:last-child{ grid-column:1 / -1; }\n`;
-_ += `      #landing-auth .la-provider{\n`;
-_ += `        display:flex; align-items:center; justify-content:center; gap:.4em;\n`;
-_ += `        background:#EEE; color:#222; border-radius:.5em; padding:.6em .5em;\n`;
-_ += `        font-size:.8em; font-weight:700; cursor:pointer; text-decoration:none; width:100%;\n`;
-_ += `        min-height:44px;\n`;
-_ += `      }\n`;
-_ += `      #landing-auth .la-provider:hover{ background:#fff; }\n`;
-_ += `      #landing-auth .la-divider{\n`;
-_ += `        display:flex; align-items:center; gap:.7em; margin:1em 0 .9em;\n`;
-_ += `        color:#b9b2a4; font-size:.75em; text-transform:uppercase; letter-spacing:.06em;\n`;
-_ += `      }\n`;
-_ += `      #landing-auth .la-divider:before,\n`;
-_ += `      #landing-auth .la-divider:after{ content:""; flex:1; height:1px; background:#ffffff1a; }\n`;
-_ += `      #landing-auth .la-field{ display:flex; flex-direction:column; gap:.3em; margin-bottom:.8em; }\n`;
-_ += `      #landing-auth .la-field > label{ font-size:.72em; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#b9b2a4; }\n`;
-_ += `      #landing-auth .la-field > label b{ color:#f0708d; }\n`;
-_ += `      #landing-auth .la-hint{ font-size:.72em; color:#b9b2a4; }\n`;
-_ += `      #landing-auth .la-field input{\n`;
-_ += `        background:#131210; border:1px solid #ffffff1a; color:#f7f2e8; border-radius:.5em;\n`;
-_ += `        padding:.8em .9em; font-size:.95em; font-family:inherit; width:100%; margin:0; box-sizing:border-box;\n`;
-_ += `      }\n`;
-_ += `      #landing-auth .la-field input:focus{ outline:2px solid #F3B335; border-color:transparent; }\n`;
-_ += `      #landing-auth .la-pass-wrap{ position:relative; }\n`;
-_ += `      #landing-auth .la-pass-wrap input{ padding-right:2.8em; }\n`;
-_ += `      #landing-auth .la-eye{ position:absolute; right:.6em; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.7; }\n`;
-_ += `      #landing-auth .la-eye:hover{ opacity:1; }\n`;
-_ += `      #landing-auth .la-submit{\n`;
-_ += `        width:100%; background:#F3B335; color:#241a04; border:0; border-radius:.5em;\n`;
-_ += `        padding:.9em; font-size:1em; font-weight:800; cursor:pointer; font-family:inherit; margin-top:.4em;\n`;
-_ += `      }\n`;
-_ += `      #landing-auth .la-submit:hover{ filter:brightness(1.08); }\n`;
-_ += `      #landing-auth .la-switch{ margin-top:.9em; font-size:.9em; color:#b9b2a4; }\n`;
-_ += `      #landing-auth .la-switch a{ color:#F3B335; cursor:pointer; font-weight:700; }\n`;
-_ += `      #landing-auth .la-back{ margin-top:1.4em; font-size:.85em; text-align:center; }\n`;
-_ += `      #landing-auth .la-back a{ color:#b9b2a4; cursor:pointer; }\n`;
-_ += `      #landing-auth .la-back a:hover{ color:#f7f2e8; }\n`;
-_ += `      #landing-auth [login-verify-box]{\n`;
-_ += `        background:#131210; border:1px solid #ffffff12; border-radius:.6em;\n`;
-_ += `        padding:.8em; margin-top:.6em;\n`;
-_ += `      }\n`;
-_ += `    </style>\n`;
-
-_ += `    <div class="la-card">\n`;
-_ += `      <div class="la-brand"><img src="/_logo.svg" alt="Engelsiz Meydan logo"/> Engelsiz Meydan</div>\n`;
-_ += `      <h2 id="la-title">Tekrar hoş geldin!</h2>\n`;
-_ += `      <p class="la-sub" id="la-sub">Seni tekrar gördüğümüze sevindik!</p>\n`;
-
-_ += `      <div class="la-providers">\n`;
-_ += `        <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/google/?go=${ location.host }" target="_top" class="la-provider">\n`;
-_ += `          <svg style="height:20px;width:20px;" width="800px" height="800px" viewBox="-3 0 262 262" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><path d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027" fill="#4285F4"/><path d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1" fill="#34A853"/><path d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782" fill="#FBBC05"/><path d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251" fill="#EB4335"/></svg>\n`;
-_ += `          Google\n`;
-_ += `        </a>\n`;
-_ += `        <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/kick/?go=${ location.host }" target="_top" class="la-provider">\n`;
-_ += `          <svg style="height:20px;" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M37 .036h164.448v113.621h54.71v-56.82h54.731V.036h164.448v170.777h-54.73v56.82h-54.711v56.8h54.71v56.82h54.73V512.03H310.89v-56.82h-54.73v-56.8h-54.711v113.62H37V.036z" fill="#53fc18"/></svg>\n`;
-_ += `          Kick\n`;
-_ += `        </a>\n`;
-_ += `        <div down over class="la-provider" onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})">\n`;
-_ += `          <div documenter-icon="qr"></div>\n`;
-_ += `          QR\n`;
-_ += `        </div>\n`;
-_ += `        <a onclick="Button.loader(this)" hide-not-electron down href="https://${ location.host }" target="_blank" rel="noopener noreferrer" class="la-provider">\n`;
-_ += `          <img src="/_logo.svg" style="height:20px;" alt="">\n`;
-_ += `          Engelsiz Meydan Web ile Oturum Aç\n`;
-_ += `        </a>\n`;
-_ += `      </div>\n`;
-
-_ += `      <div class="la-divider"><span>veya e-posta ile</span></div>\n`;
-
-_ += `      <form login-form autocomplete="on" method="post" topluyo-form api="/!api/user/login"\n`;
-_ += `        ondone="\n`;
-_ += `          if(response.message=='login success'){\n`;
-_ += `            const formData = new URLSearchParams();\n`;
-_ += `            formData.append('access', response.data);\n`;
-_ += `            fetch(ACCESS_END_POINT, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formData,credentials:'include'})\n`;
-_ += `              .then(r=>{ if(!r.ok) throw new Error('Access endpoint HTTP '+r.status); return r.json() })\n`;
-_ += `              .then(()=>{\n`;
-_ += `                Route.api({api:'/!api/user/info',setify:'user'});\n`;
-_ += `                history.pushState({}, 'Engelsiz Meydan');\n`;
-_ += `                Route.connectDirect();\n`;
-_ += `              })\n`;
-_ += `              .catch(err=>{ console.error(err); documenter.alert.error(Lang('error')) });\n`;
-_ += `          } else if(response.message=='email sended'){\n`;
-_ += `            $('[login-verify-box]').style.display='flex';\n`;
-_ += `            documenter.alert.success('Doğrulama kodu e-posta adresine gönderildi');\n`;
-_ += `          } else if((response.message||'').includes('not verified')){\n`;
-_ += `            $('[login-verify-box]').style.display='flex';\n`;
-_ += `            documenter.alert.error('E-posta adresin doğrulanmamış - doğrulama kodunu gir');\n`;
-_ += `          } else {\n`;
-_ += `            documenter.alert.status(response);\n`;
-_ += `          }\n`;
-_ += `        "\n`;
-_ += `      >\n`;
-_ += `        <input type="number" name="ref" aria-label="Davet referansı" value="${ parseInt(localStorage.getItem('ref')) || '' }" style="display:none">\n`;
-
-_ += `        <div class="la-field" login-register-only style="display:none">\n`;
-_ += `          <label for="la-name">Görünen Ad <b>*</b></label>\n`;
-_ += `          <input id="la-name" name="name" aria-label="Görünen Ad" autocomplete="name" placeholder="Örn: Ahmet Yıldız">\n`;
-_ += `        </div>\n`;
-_ += `        <div class="la-field" login-register-only style="display:none">\n`;
-_ += `          <label for="la-nick">Kullanıcı Adı <b>*</b></label>\n`;
-_ += `          <input id="la-nick" name="nick" aria-label="Kullanıcı Adı" autocomplete="username" placeholder="ahmety">\n`;
-_ += `          <div class="la-hint">Kullanıcı adın profilinde @ ile görünür.</div>\n`;
-_ += `        </div>\n`;
-
-_ += `        <div class="la-field">\n`;
-_ += `          <label for="la-email">E-posta <b>*</b></label>\n`;
-_ += `          <input id="la-email" name="email" autocomplete="username" placeholder="ornek@eposta.com">\n`;
-_ += `        </div>\n`;
-
-_ += `        <div class="la-field">\n`;
-_ += `          <label for="la-pass">Şifre <b>*</b></label>\n`;
-_ += `          <div class="la-pass-wrap">\n`;
-_ += `            <input id="la-pass" name="pass" type="password" autocomplete="current-password" placeholder="En az 8 karakter, bir özel karakter">\n`;
-_ += `            <span class="la-eye" title="Şifreyi göster/gizle" onclick="let i=this.previousElementSibling; i.type = i.type=='password' ? 'text' : 'password'">👁</span>\n`;
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-
-_ += `        <button class="la-submit" login-submit topluyo-form-confirm-button type="button">Giriş Yap</button>\n`;
-
-_ += `        <div class="la-switch" id="la-switch">Bir hesaba mı ihtiyacın var? <a onclick="Components.Landing.AuthMode('register')">Kaydol</a></div>\n`;
-
-_ += `        <div login-verify-box flex-y gap style="display:none">\n`;
-_ += `          <div muted>E-posta doğrulama kodu</div>\n`;
-_ += `          <div flex-x gap>\n`;
-_ += `            <input name="verify_code" aria-label="Doğrulama kodu" placeholder="Doğrulama kodu..." style="flex:1">\n`;
-_ += `            <button type="button" down onclick="Button.loader(this, Route.api({api:'/!api/user/register/verify',data:{code:$('[name=verify_code]').value}}).then(e=>{\n`;
-_ += `              if(e.status=='success'){\n`;
-_ += `                const formData = new URLSearchParams();\n`;
-_ += `                formData.append('access', e.data);\n`;
-_ += `                return fetch(ACCESS_END_POINT, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:formData,credentials:'include'}).then(()=>{\n`;
-_ += `                  Route.api({api:'/!api/user/info',setify:'user'});\n`;
-_ += `                  Route.connectDirect();\n`;
-_ += `                });\n`;
-_ += `              }\n`;
-_ += `              documenter.alert.status(e);\n`;
-_ += `            }))">Doğrula</button>\n`;
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-_ += `      </form>\n`;
-
-_ += `      <div class="la-back"><a onclick="Components.Landing.ShowMarketing()">← Tanıtıma dön</a></div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-
-
-_ += `<div page="explore" view="Explore.Index" id="explore-home">\n`;
-
-
-_ += `  <section class="em-panel" aria-labelledby="kesfet-baslik">\n`;
-_ += `    <div>\n`;
-_ += `      <h1 id="kesfet-baslik" class="em-panel__title">Keşfet</h1>\n`;
-_ += `      <p class="em-panel__sub">Toplantı kodu ile sesli odaya başlayın veya popüler topluluklara göz atın.</p>\n`;
-_ += `    </div>\n`;
-_ += `    <div class="em-kod-satiri" flex-x center gap wrap>\n`;
-_ += `      <label class="em-field">\n`;
-_ += `        <span>Toplantı Kodu</span>\n`;
-_ += `        <input connect-with-meet-code-input aria-label="Toplantı kodu" type="text" placeholder="Örn: MEYDAN-2026" random-input-value="">\n`;
-_ += `      </label>\n`;
-_ += `      <button connect-with-meet-code-button class="em-btn em-btn--primary" style="min-height:40px;">Odaya Başla</button>\n`;
-_ += `    </div>\n`;
-_ += `  </section>\n`;
-
-_ += `    <!--\n`;
-_ += `  <div padding="" flex-cy="" style="background: #8881;margin: 1em 0.5em;border-radius: 1em;">\n`;
-
-_ += `    <div>\n`;
-_ += `      <h2 flex-cx gap padding>\n`;
-_ += `        <svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 360 360" width="360" height="360" style="width:3em;height:3em;">\n`;
-_ += `          <path d="M0 0 C17.36599786 -0.50642035 29.49364548 3.4865015 42.125 14.9140625 C50.06355847 22.98584456 54.95699362 33.11601658 59.90234375 43.15625 C60.24629181 43.84802338 60.59023987 44.53979675 60.9446106 45.25253296 C77.93675386 79.46032922 86.2361806 108.46550266 73.61889648 146.1003418 C67.69535992 162.91337043 60.21705647 180.10809342 50.06640625 194.82421875 C48.75175017 198.17827722 49.86376836 199.84191072 51.15234375 203.15625 C52.15881421 205.16868643 53.21566945 207.15644469 54.3125 209.12109375 C54.93656738 210.24322266 55.56063477 211.36535156 56.20361328 212.52148438 C56.87356765 213.71249609 57.54398709 214.90324629 58.21484375 216.09375 C58.90354783 217.32222932 59.5921868 218.55074515 60.28076172 219.77929688 C62.22703562 223.24454218 64.18717244 226.7016857 66.15234375 230.15625 C66.83321045 231.35338623 66.83321045 231.35338623 67.52783203 232.57470703 C73.79419204 243.50587736 80.9139572 253.85096325 88.15234375 264.15625 C88.69439453 264.92936523 89.23644531 265.70248047 89.79492188 266.49902344 C96.21451553 275.6185545 102.85263498 284.48001517 110.015625 293.03198242 C110.52867187 293.6479126 111.04171875 294.26384277 111.5703125 294.8984375 C112.24743286 295.70063721 112.24743286 295.70063721 112.93823242 296.51904297 C114.15234375 298.15625 114.15234375 298.15625 115.1262207 300.29736328 C116.07132612 302.50575671 116.07132612 302.50575671 119.15234375 303.15625 C121.16705972 306.17832395 121.48953409 307.07351699 121.58984375 310.53125 C121.62980469 311.28148437 121.66976562 312.03171875 121.7109375 312.8046875 C120.86240784 316.37681936 118.92164765 317.81062134 116.15234375 320.15625 C112.91015625 321.18286133 112.91015625 321.18286133 109.27734375 321.73828125 C108.63039551 321.84218674 107.98344727 321.94609222 107.31689453 322.05314636 C105.26448672 322.37754873 103.20905838 322.67303692 101.15234375 322.96875 C99.77185379 323.18505917 98.39164055 323.40314228 97.01171875 323.62304688 C86.24861254 325.29747915 86.24861254 325.29747915 81.15234375 325.15625 C81.04664063 325.96578125 80.9409375 326.7753125 80.83203125 327.609375 C80.01595986 331.86795446 78.69248371 335.81530264 77.27734375 339.90625 C76.73453952 341.50221772 76.19286504 343.09857015 75.65234375 344.6953125 C75.39324219 345.46004883 75.13414062 346.22478516 74.8671875 347.01269531 C73.52720404 351.03081511 72.33030721 355.08845443 71.15234375 359.15625 C68.43730914 359.42835815 65.7494717 359.62454856 63.02734375 359.78125 C61.88652344 359.90693359 61.88652344 359.90693359 60.72265625 360.03515625 C58.2217561 360.14295367 56.50145996 360.04214198 54.15234375 359.15625 C51.48681987 356.17548313 49.91172825 352.72379285 48.15234375 349.15625 C47.02832592 347.18541025 45.89113505 345.22203624 44.7421875 343.265625 C43.52428446 341.14609478 42.30685494 339.02629243 41.08984375 336.90625 C30.89034482 319.18888713 20.45837633 301.61417604 9.91210938 284.10131836 C9.30560547 283.09335205 8.69910156 282.08538574 8.07421875 281.046875 C7.26355957 279.70157715 7.26355957 279.70157715 6.43652344 278.32910156 C5.62972505 276.96398642 4.86149296 275.57454842 4.15234375 274.15625 C3.49234375 274.15625 2.83234375 274.15625 2.15234375 274.15625 C1.74508057 274.86531494 1.33781738 275.57437988 0.91821289 276.30493164 C-12.83509219 300.23595409 -12.83509219 300.23595409 -19.75390625 311.68359375 C-26.60484409 323.0207281 -33.22337678 334.49248743 -39.73754883 346.02587891 C-40.67606607 347.67981154 -41.62558345 349.32756837 -42.58789062 350.96777344 C-43.84299478 353.08685759 -43.84299478 353.08685759 -44.77929688 355.08691406 C-45.65234375 356.74609375 -45.65234375 356.74609375 -47.84765625 359.15625 C-50.80218489 359.86586785 -53.58178438 359.72630639 -56.59765625 359.53125 C-57.39042969 359.50417969 -58.18320313 359.47710937 -59 359.44921875 C-60.95038991 359.37872273 -62.89937526 359.27110499 -64.84765625 359.15625 C-65.06679687 358.42664063 -65.2859375 357.69703125 -65.51171875 356.9453125 C-67.0936455 351.7365293 -68.7035721 346.54680549 -70.44921875 341.390625 C-70.85793213 340.182854 -70.85793213 340.182854 -71.27490234 338.95068359 C-71.8181121 337.35329228 -72.36523764 335.75722656 -72.91650391 334.16259766 C-73.97493406 331.04992814 -74.84765625 328.46823931 -74.84765625 325.15625 C-75.823396 325.07842285 -75.823396 325.07842285 -76.81884766 324.99902344 C-83.99878934 324.39083415 -91.10280553 323.51120806 -98.22265625 322.40625 C-99.27582031 322.261875 -100.32898438 322.1175 -101.4140625 321.96875 C-106.11939728 321.22925505 -109.15952809 320.66351318 -113.04296875 317.80078125 C-115.74415544 313.8425488 -115.65790567 310.77639563 -114.84765625 306.15625 C-113.47265625 303.59375 -113.47265625 303.59375 -111.84765625 302.15625 C-111.18765625 302.15625 -110.52765625 302.15625 -109.84765625 302.15625 C-109.61691406 301.61226563 -109.38617188 301.06828125 -109.1484375 300.5078125 C-107.48578104 297.50204916 -105.29805107 295.08885481 -103.03515625 292.53125 C-96.0778085 284.47500761 -89.95103362 275.86769425 -83.84765625 267.15625 C-83.29787109 266.37411133 -82.74808594 265.59197266 -82.18164062 264.78613281 C-69.54941603 246.75812251 -58.49948703 228.14309398 -48.22705078 208.67431641 C-47.01666349 206.46477047 -45.70810156 204.37700576 -44.34375 202.26171875 C-42.50096042 199.33684169 -42.50096042 199.33684169 -43.5703125 196.8112793 C-44.91162494 194.02328755 -46.31643844 191.29143085 -47.7890625 188.5703125 C-63.95997778 158.31925786 -82.70865884 119.24696029 -72.625 83.96484375 C-71.16269712 79.88556158 -69.3178117 76.02009981 -67.35986328 72.15771484 C-65.50929713 68.48466669 -63.75674267 64.76935895 -62 61.05078125 C-58.03759303 52.70818106 -54.01312801 44.39954144 -49.84765625 36.15625 C-49.54047668 35.54593933 -49.23329712 34.93562866 -48.91680908 34.30682373 C-45.51411116 27.59589038 -42.14931079 21.52878228 -36.84765625 16.15625 C-36.36554688 15.63675781 -35.8834375 15.11726562 -35.38671875 14.58203125 C-25.65401993 4.3601227 -13.86884065 0.76097891 0 0 Z M-19.84765625 66.15625 C-21.28428203 70.46612735 -19.67036463 73.65728071 -18.22265625 77.78125 C-17.92069336 78.64556641 -17.61873047 79.50988281 -17.30761719 80.40039062 C-12.58354665 93.26768575 -6.36282664 107.32792822 2.15234375 118.15625 C5.56362568 117.01915602 5.74402603 116.64085394 7.38671875 113.6484375 C7.79253174 112.91665283 8.19834473 112.18486816 8.61645508 111.4309082 C9.04079834 110.639021 9.4651416 109.84713379 9.90234375 109.03125 C10.34408936 108.21809326 10.78583496 107.40493652 11.2409668 106.56713867 C17.6519477 94.64706654 23.8990851 82.37261326 27.15234375 69.15625 C26.65734375 67.67125 26.65734375 67.67125 26.15234375 66.15625 C12.66740858 61.09158347 -6.36272108 61.09158347 -19.84765625 66.15625 Z " fill="#010101" transform="translate(176.84765625,0.84375)"/>\n`;
-_ += `          <path d="M0 0 C17.36599786 -0.50642035 29.49364548 3.4865015 42.125 14.9140625 C50.06355847 22.98584456 54.95699362 33.11601658 59.90234375 43.15625 C60.24629181 43.84802338 60.59023987 44.53979675 60.9446106 45.25253296 C77.93675386 79.46032922 86.2361806 108.46550266 73.61889648 146.1003418 C67.69535992 162.91337043 60.21705647 180.10809342 50.06640625 194.82421875 C48.75175017 198.17827722 49.86376836 199.84191072 51.15234375 203.15625 C52.15881421 205.16868643 53.21566945 207.15644469 54.3125 209.12109375 C54.93656738 210.24322266 55.56063477 211.36535156 56.20361328 212.52148438 C56.87356765 213.71249609 57.54398709 214.90324629 58.21484375 216.09375 C58.90354783 217.32222932 59.5921868 218.55074515 60.28076172 219.77929688 C62.22703562 223.24454218 64.18717244 226.7016857 66.15234375 230.15625 C66.83321045 231.35338623 66.83321045 231.35338623 67.52783203 232.57470703 C73.79419204 243.50587736 80.9139572 253.85096325 88.15234375 264.15625 C88.69439453 264.92936523 89.23644531 265.70248047 89.79492188 266.49902344 C96.21451553 275.6185545 102.85263498 284.48001517 110.015625 293.03198242 C110.52867187 293.6479126 111.04171875 294.26384277 111.5703125 294.8984375 C112.24743286 295.70063721 112.24743286 295.70063721 112.93823242 296.51904297 C114.15234375 298.15625 114.15234375 298.15625 115.1262207 300.29736328 C116.07132612 302.50575671 116.07132612 302.50575671 119.15234375 303.15625 C121.16705972 306.17832395 121.48953409 307.07351699 121.58984375 310.53125 C121.62980469 311.28148437 121.66976562 312.03171875 121.7109375 312.8046875 C120.86240784 316.37681936 118.92164765 317.81062134 116.15234375 320.15625 C112.91015625 321.18286133 112.91015625 321.18286133 109.27734375 321.73828125 C108.63039551 321.84218674 107.98344727 321.94609222 107.31689453 322.05314636 C105.26448672 322.37754873 103.20905838 322.67303692 101.15234375 322.96875 C99.77185379 323.18505917 98.39164055 323.40314228 97.01171875 323.62304688 C86.24861254 325.29747915 86.24861254 325.29747915 81.15234375 325.15625 C81.04664063 325.96578125 80.9409375 326.7753125 80.83203125 327.609375 C80.01595986 331.86795446 78.69248371 335.81530264 77.27734375 339.90625 C76.73453952 341.50221772 76.19286504 343.09857015 75.65234375 344.6953125 C75.39324219 345.46004883 75.13414062 346.22478516 74.8671875 347.01269531 C73.52720404 351.03081511 72.33030721 355.08845443 71.15234375 359.15625 C68.43730914 359.42835815 65.7494717 359.62454856 63.02734375 359.78125 C61.88652344 359.90693359 61.88652344 359.90693359 60.72265625 360.03515625 C58.2217561 360.14295367 56.50145996 360.04214198 54.15234375 359.15625 C51.48681987 356.17548313 49.91172825 352.72379285 48.15234375 349.15625 C47.02832592 347.18541025 45.89113505 345.22203624 44.7421875 343.265625 C43.52428446 341.14609478 42.30685494 339.02629243 41.08984375 336.90625 C30.89034482 319.18888713 20.45837633 301.61417604 9.91210938 284.10131836 C9.30560547 283.09335205 8.69910156 282.08538574 8.07421875 281.046875 C7.26355957 279.70157715 7.26355957 279.70157715 6.43652344 278.32910156 C5.62972505 276.96398642 4.86149296 275.57454842 4.15234375 274.15625 C3.49234375 274.15625 2.83234375 274.15625 2.15234375 274.15625 C1.74508057 274.86531494 1.33781738 275.57437988 0.91821289 276.30493164 C-12.83509219 300.23595409 -12.83509219 300.23595409 -19.75390625 311.68359375 C-26.60484409 323.0207281 -33.22337678 334.49248743 -39.73754883 346.02587891 C-40.67606607 347.67981154 -41.62558345 349.32756837 -42.58789062 350.96777344 C-43.84299478 353.08685759 -43.84299478 353.08685759 -44.77929688 355.08691406 C-45.65234375 356.74609375 -45.65234375 356.74609375 -47.84765625 359.15625 C-50.80218489 359.86586785 -53.58178438 359.72630639 -56.59765625 359.53125 C-57.39042969 359.50417969 -58.18320313 359.47710937 -59 359.44921875 C-60.95038991 359.37872273 -62.89937526 359.27110499 -64.84765625 359.15625 C-65.06679687 358.42664063 -65.2859375 357.69703125 -65.51171875 356.9453125 C-67.0936455 351.7365293 -68.7035721 346.54680549 -70.44921875 341.390625 C-70.85793213 340.182854 -70.85793213 340.182854 -71.27490234 338.95068359 C-71.8181121 337.35329228 -72.36523764 335.75722656 -72.91650391 334.16259766 C-73.97493406 331.04992814 -74.84765625 328.46823931 -74.84765625 325.15625 C-75.823396 325.07842285 -75.823396 325.07842285 -76.81884766 324.99902344 C-83.99878934 324.39083415 -91.10280553 323.51120806 -98.22265625 322.40625 C-99.27582031 322.261875 -100.32898438 322.1175 -101.4140625 321.96875 C-106.11939728 321.22925505 -109.15952809 320.66351318 -113.04296875 317.80078125 C-115.74415544 313.8425488 -115.65790567 310.77639563 -114.84765625 306.15625 C-113.47265625 303.59375 -113.47265625 303.59375 -111.84765625 302.15625 C-111.18765625 302.15625 -110.52765625 302.15625 -109.84765625 302.15625 C-109.61691406 301.61226563 -109.38617188 301.06828125 -109.1484375 300.5078125 C-107.48578104 297.50204916 -105.29805107 295.08885481 -103.03515625 292.53125 C-96.0778085 284.47500761 -89.95103362 275.86769425 -83.84765625 267.15625 C-83.29787109 266.37411133 -82.74808594 265.59197266 -82.18164062 264.78613281 C-69.54941603 246.75812251 -58.49948703 228.14309398 -48.22705078 208.67431641 C-47.01666349 206.46477047 -45.70810156 204.37700576 -44.34375 202.26171875 C-42.50096042 199.33684169 -42.50096042 199.33684169 -43.5703125 196.8112793 C-44.91162494 194.02328755 -46.31643844 191.29143085 -47.7890625 188.5703125 C-63.95997778 158.31925786 -82.70865884 119.24696029 -72.625 83.96484375 C-71.16269712 79.88556158 -69.3178117 76.02009981 -67.35986328 72.15771484 C-65.50929713 68.48466669 -63.75674267 64.76935895 -62 61.05078125 C-58.03759303 52.70818106 -54.01312801 44.39954144 -49.84765625 36.15625 C-49.54047668 35.54593933 -49.23329712 34.93562866 -48.91680908 34.30682373 C-45.51411116 27.59589038 -42.14931079 21.52878228 -36.84765625 16.15625 C-36.36554688 15.63675781 -35.8834375 15.11726562 -35.38671875 14.58203125 C-25.65401993 4.3601227 -13.86884065 0.76097891 0 0 Z M-32.84765625 25.15625 C-35.93559367 29.37335857 -38.31528307 33.84421294 -40.59765625 38.53125 C-41.30306202 39.96500291 -42.00880005 41.39859238 -42.71484375 42.83203125 C-43.07030273 43.55600098 -43.42576172 44.2799707 -43.79199219 45.02587891 C-44.77506851 47.00976512 -45.77831854 48.98133408 -46.79296875 50.94921875 C-50.89505688 58.93716735 -54.63648541 67.04809126 -58.22265625 75.28125 C-58.65175293 76.26552979 -59.08084961 77.24980957 -59.52294922 78.26391602 C-60.65321726 80.88609275 -61.75571337 83.5179362 -62.84765625 86.15625 C-63.26789063 87.14109375 -63.688125 88.1259375 -64.12109375 89.140625 C-65.25245856 93.83639723 -65.14264476 98.46941828 -65.09765625 103.28125 C-65.09088867 104.3137085 -65.08412109 105.34616699 -65.07714844 106.40991211 C-64.9808879 113.50241072 -64.56880482 120.25164238 -62.84765625 127.15625 C-62.6259375 128.12820312 -62.40421875 129.10015625 -62.17578125 130.1015625 C-56.35625722 152.88554809 -45.8886694 176.02926841 -32.7109375 195.49243164 C-31.84765625 197.15625 -31.84765625 197.15625 -32.16015625 200.03125 C-34.02904084 203.49214738 -36.01516474 206.85310234 -38.08203125 210.19921875 C-40.07854102 213.54293092 -41.90987653 216.96113031 -43.72265625 220.40625 C-52.93204534 237.80856345 -63.1184722 254.33663621 -74.84765625 270.15625 C-76.18909158 272.00456357 -77.52273617 273.85856221 -78.84765625 275.71875 C-79.71390625 276.92724609 -79.71390625 276.92724609 -80.59765625 278.16015625 C-82.02457097 280.04623008 -82.02457097 280.04623008 -81.84765625 282.15625 C-82.50765625 282.15625 -83.16765625 282.15625 -83.84765625 282.15625 C-84.17765625 283.47625 -84.50765625 284.79625 -84.84765625 286.15625 C-85.50765625 286.15625 -86.16765625 286.15625 -86.84765625 286.15625 C-87.17765625 287.47625 -87.50765625 288.79625 -87.84765625 290.15625 C-88.50765625 290.15625 -89.16765625 290.15625 -89.84765625 290.15625 C-91.11949747 291.75351539 -92.31466065 293.41211895 -93.47265625 295.09375 C-97.26589063 300.45707773 -101.3816409 305.34578134 -105.84765625 310.15625 C-102.4942894 312.07610095 -99.33356171 312.76812715 -95.54296875 313.4453125 C-94.31964844 313.66445313 -93.09632812 313.88359375 -91.8359375 314.109375 C-90.56105469 314.33109375 -89.28617188 314.5528125 -87.97265625 314.78125 C-86.70550781 315.01070313 -85.43835938 315.24015625 -84.1328125 315.4765625 C-78.62606887 316.44936264 -73.45488184 317.29476528 -67.84765625 317.15625 C-67.47640625 318.414375 -67.10515625 319.6725 -66.72265625 320.96875 C-65.64287132 324.58008812 -64.52736487 328.17830669 -63.3828125 331.76953125 C-63.12064941 332.59283936 -62.85848633 333.41614746 -62.58837891 334.2644043 C-62.06285862 335.91108776 -61.53527144 337.55711339 -61.00537109 339.20239258 C-59.42645721 344.15193549 -58.05602585 349.10306804 -56.84765625 354.15625 C-53.9634409 351.60520747 -52.31596617 348.71486843 -50.44140625 345.37109375 C-50.12009232 344.80220428 -49.79877838 344.23331482 -49.46772766 343.64718628 C-48.78009761 342.42929127 -48.09451346 341.21023926 -47.41079712 339.99014282 C-45.62359261 336.80219107 -43.82042671 333.62332683 -42.015625 330.4453125 C-41.47961922 329.50100121 -41.47961922 329.50100121 -40.93278503 328.53761292 C-37.54499979 322.58850094 -34.01028864 316.73590048 -30.38671875 310.92749023 C-27.85453739 306.85930323 -25.48126708 302.73184868 -23.17163086 298.53344727 C-20.76708855 294.21608999 -18.24061446 289.97062698 -15.72265625 285.71875 C-15.16296143 284.7709668 -14.6032666 283.82318359 -14.02661133 282.84667969 C-9.80386851 275.71599583 -5.50087803 268.63718633 -1.09912109 261.61547852 C1.30001937 258.14735074 1.30001937 258.14735074 2.15234375 254.15625 C2.81234375 254.15625 3.47234375 254.15625 4.15234375 254.15625 C4.41265381 254.86023926 4.67296387 255.56422852 4.94116211 256.28955078 C6.24750307 259.38147894 7.81096594 262.1413464 9.53125 265.0234375 C10.20091797 266.14919189 10.87058594 267.27494629 11.56054688 268.43481445 C12.27857989 269.6336658 12.99668011 270.8324769 13.71484375 272.03125 C14.44757933 273.26047386 15.18000001 274.48988549 15.91210938 275.71948242 C19.99258773 282.56752876 24.09867172 289.4001608 28.21240234 296.22827148 C31.15018512 301.11919556 33.9745844 306.07089354 36.79296875 311.03125 C45.05210245 325.51785884 53.51246348 339.89359051 62.15234375 354.15625 C64.64536625 351.6632275 64.6804703 350.22415298 65.33984375 346.78125 C66.89705821 339.55480164 69.29200216 332.7267673 71.81518555 325.78564453 C72.26631714 324.54016846 72.26631714 324.54016846 72.7265625 323.26953125 C73.13781372 322.15251831 73.13781372 322.15251831 73.55737305 321.01293945 C74.25406438 319.16376461 74.25406438 319.16376461 74.15234375 317.15625 C75.13589844 317.05828125 76.11945313 316.9603125 77.1328125 316.859375 C88.94274758 315.61106501 100.51672562 313.51044516 112.15234375 311.15625 C108.61429002 306.34043861 104.97247955 301.71282672 101.02734375 297.21875 C94.97058789 290.19287112 89.70060579 282.66552195 84.44482422 275.03173828 C82.80040562 272.64556079 81.13314266 270.27577385 79.46484375 267.90625 C78.93503906 267.14570313 78.40523437 266.38515625 77.859375 265.6015625 C76.57236631 263.75792992 75.27657419 261.92042437 73.9765625 260.0859375 C69.45303007 253.66867774 65.33621796 247.22039838 61.5625 240.32421875 C61.09714844 239.60878906 60.63179687 238.89335937 60.15234375 238.15625 C59.49234375 238.15625 58.83234375 238.15625 58.15234375 238.15625 C57.98412109 237.05216797 57.98412109 237.05216797 57.8125 235.92578125 C57.12683577 233.04923724 56.19563269 231.30712649 54.58984375 228.84375 C51.3806076 223.69817185 48.71331865 218.37271849 46.06665039 212.92529297 C44.26340257 209.25040282 42.37270716 205.83661517 40.02734375 202.46875 C39.40859375 201.375625 38.78984375 200.2825 38.15234375 199.15625 C39.31971515 195.15660219 41.46717489 191.57837604 43.453125 187.9296875 C44.1074606 186.72007303 44.76175615 185.5104369 45.41601562 184.30078125 C46.43495031 182.42465527 47.45507393 180.54918609 48.47631836 178.67431641 C62.64016557 152.63768033 78.58018641 118.22427171 70.12890625 87.76953125 C68.76892065 83.75725029 66.9923784 79.9665061 65.15234375 76.15625 C64.44310106 74.6103877 63.73617116 73.06346272 63.03125 71.515625 C60.80998691 66.69339573 58.49510972 61.92041177 56.15234375 57.15625 C55.79849609 56.4334082 55.44464844 55.71056641 55.08007812 54.96582031 C53.11397266 50.95770513 51.11637831 46.96734134 49.08447266 42.9921875 C48.17984154 41.21041014 47.29659331 39.41782664 46.4140625 37.625 C40.56683531 26.11873224 33.25269573 16.37751945 20.80859375 11.97265625 C-0.35912435 5.65295529 -17.54768061 9.14354257 -32.84765625 25.15625 Z " fill="#FAFAFA" transform="translate(176.84765625,0.84375)"/>\n`;
-_ += `          <path d="M0 0 C-1.80482054 13.39366822 -6.11773888 24.88315483 -12 37 C-12.61875 38.29744141 -12.61875 38.29744141 -13.25 39.62109375 C-16.49109126 46.2845215 -20.17612484 52.65617646 -24 59 C-24.41540039 59.69125977 -24.83080078 60.38251953 -25.25878906 61.09472656 C-26.60074244 63.31895328 -27.95468313 65.53542741 -29.3125 67.75 C-29.74522217 68.46623535 -30.17794434 69.1824707 -30.6237793 69.92041016 C-31.69421776 71.64888259 -32.84065169 73.3298602 -34 75 C-34.66 75 -35.32 75 -36 75 C-37.3245153 73.06990676 -38.5589053 71.07766603 -39.75 69.0625 C-40.46856023 67.85848341 -41.18862005 66.65536054 -41.91015625 65.453125 C-42.26480957 64.86080078 -42.61946289 64.26847656 -42.98486328 63.65820312 C-44.31191008 61.49050186 -45.74078856 59.40177678 -47.1875 57.3125 C-50.2646408 52.75500497 -52.61869921 47.94636755 -55 43 C-55.41121094 42.20851562 -55.82242188 41.41703125 -56.24609375 40.6015625 C-62.91621978 27.76001146 -67.42888258 14.21676692 -70 0 C-48.25175408 -9.94422414 -21.74688283 -10.4353174 0 0 Z M-58 5 C-59.43662578 9.30987735 -57.82270838 12.50103071 -56.375 16.625 C-56.07303711 17.48931641 -55.77107422 18.35363281 -55.45996094 19.24414062 C-50.7358904 32.11143575 -44.51517039 46.17167822 -36 57 C-32.58871807 55.86290602 -32.40831772 55.48460394 -30.765625 52.4921875 C-30.35981201 51.76040283 -29.95399902 51.02861816 -29.53588867 50.2746582 C-29.11154541 49.482771 -28.68720215 48.69088379 -28.25 47.875 C-27.80825439 47.06184326 -27.36650879 46.24868652 -26.91137695 45.41088867 C-20.50039605 33.49081654 -14.25325865 21.21636326 -11 8 C-11.495 6.515 -11.495 6.515 -12 5 C-25.48493517 -0.06466653 -44.51506483 -0.06466653 -58 5 Z " fill="#F9F9F9" transform="translate(215,62)"/>\n`;
-_ += `        </svg>  \n`;
-_ += `        Tüm Türkiye'nin Başı Sağ Olsun\n`;
-_ += `      </h2>\n`;
-_ += `      <div flex-cx padding>\n`;
-_ += `        Kahramanmaraş’ta ve Şanlıurfa’da gerçekleşen şiddet olaylarından derin üzüntü duymaktayız. \n`;
-_ += `        Devletimizin, çocuklarımızı koruma konusunda en sert şekilde gerekli işlemleri yapmasını istiyoruz. \n`;
-_ += `        Canını siper eden kahraman öğretmenimiz, şehidimiz Ayla Kara’ya Allah’tan rahmet; yakınlarına başsağlığı diliyoruz.\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-
-
-_ += `  </div>\n`;
-_ += `    -->  \n`;
-
-
-
-
-
-
-
-
-
-
-
-
-
-_ += `  <!-- <h1 style="font-size:2em;padding:1em 0;text-align: center;">${ Lang("popular groups") }</h1> -->\n`;
-_ += `  <section class="em-popular" aria-labelledby="populer-baslik">\n`;
-_ += `    <div class="em-popular__head">\n`;
-_ += `      <h2 id="populer-baslik" class="em-popular__title">Popüler Sunucular</h2>\n`;
-_ += `    </div>\n`;
-_ += `    <div class="em-server-grid">\n`;
-for (let [$i  , $group] of Object.entries($Base.get("populars",{}) )) {
-_ += `        ${ $Rendex["Explore.Item"]($group) }\n`;
-}
-_ += `    </div>\n`;
-_ += `  </section>\n`;
-_ += `</div>\n`;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html -> #GoExplore 
-$Rendex["#GoExplore"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoExplore"];
-let _ = "";
-_ += `  <div view="Explore.Index">\n`;
-_ += `    <div fix padding>\n`;
-for (let [$i  , $group] of Object.entries($_ )) {
-_ += `        <a class="em-server-card"\n`;
-_ += `          href="/${ $group['nick'] }" \n`;
-_ += `          in-content="group"  \n`;
-_ += `        >\n`;
-_ += `          <header class="em-server-card__head">\n`;
-_ += `            <div class="em-server-card__icon">\n`;
-_ += `              <img src="${ Components.CdnUrl($group['image'] || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" alt="">\n`;
-_ += `            </div>\n`;
-_ += `            <div style="min-width:0">\n`;
-_ += `              <h3 class="em-server-card__name">${ $group['name'] }</h3>\n`;
-_ += `              <p class="em-server-card__meta">${ $group['readonly_member_count'] } üye · ${ $group['actives'] } çevrimiçi</p>\n`;
-_ += `            </div>\n`;
-_ += `          </header>\n`;
-_ += `          <p class="em-server-card__desc">${ $group['description'] }</p>\n`;
-_ += `          <footer class="em-server-card__foot">\n`;
-_ += `            <span class="em-server-card__tag">${ $group['actives'] != 0 ? Lang('online') : Lang('member') }</span>\n`;
-_ += `            <span class="em-btn em-btn--primary em-btn--sm">Katıl</span>\n`;
-_ += `          </footer>\n`;
-_ += `        </a>\n`;
-}
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html -> Explore.Item 
-$Rendex["Explore.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Explore.Item"];
-let _ = "";
- let uye = !!$Base.get('mygroups.' + $_['id'])
- let kurucu = $Base.get('mygroups.' + $_['id'] + '.owner_id') == $Base.get('user.id')
-_ += `  <a class="em-server-card"\n`;
-_ += `    $on-del="populars.${ $_['id'] }"\n`;
-_ += `    href="${ base($_['nick']) }" \n`;
-_ += `    href-path="group"\n`;
-_ += `    href-data='${ attr(JSON.stringify($_)) }'\n`;
-_ += `    in-content="group"  \n`;
-_ += `    group-background-image="${ attr($_['background']) }"\n`;
-_ += `    group-color="${ attr($_['color']) }" \n`;
-_ += `    group-name="${ attr($_['name']) }"\n`;
-_ += `  >\n`;
-_ += `    <header class="em-server-card__head">\n`;
-_ += `      <div class="em-server-card__icon">\n`;
-_ += `        <img src="${ Components.CdnUrl($_['image'] || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" alt="">\n`;
-_ += `      </div>\n`;
-_ += `      <div style="min-width:0">\n`;
-_ += `        <h3 class="em-server-card__name">${ $_['name'] }</h3>\n`;
-_ += `        <p class="em-server-card__meta">${ $_['readonly_member_count'] } üye · ${ $_['actives'] } çevrimiçi</p>\n`;
-_ += `      </div>\n`;
-_ += `    </header>\n`;
-_ += `    <p class="em-server-card__desc">${ $_['description'] }</p>\n`;
-_ += `    <footer class="em-server-card__foot">\n`;
-_ += `      <span class="em-server-card__tag ${ $_['is_live'] ? 'canli' : '' }">\n`;
-if (kurucu) {
-_ += `          Kurucu\n`;
-} else if (uye) {
-_ += `          Üye\n`;
-} else if ($_['is_live']) {
-_ += `          ${ Lang('live') }\n`;
-} else {
-_ += `          Topluluk\n`;
-}
-_ += `      </span>\n`;
-if (uye) {
-_ += `        <span class="em-btn em-btn--ghost em-btn--sm">Aç</span>\n`;
-} else {
-_ += `        <span class="em-btn em-btn--primary em-btn--sm">Katıl</span>\n`;
-}
-_ += `    </footer>\n`;
-_ += `  </a>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html
-$Rendex["GlobalBadge"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GlobalBadge"];
-let _ = "";
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html
-$Rendex["Group.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Group.Home"];
-let _ = "";
-_ += `<div page="group" style="width:100%;">\n`;
-
-if ( $Group.id ) {
-_ += `  <div\n`;
-_ += `    flex-y gap\n`;
-_ += `    app_image_get_palette="${ $_.image }"\n`;
-_ += `    class="em-grup-karti"\n`;
-_ += `    style="border-radius: var(--radius-md, 12px);overflow: hidden;background: var(--surface-1, #1A1815);border:1px solid var(--border, #2C2924);padding: var(--gutter-xl, 24px);margin:0 1em;margin-top:1em;"\n`;
-_ += `    mobile-style="margin-top:.5em!important;"\n`;
-_ += `    >\n`;
-_ += `    <div class="em-grup-ust" flex-x gap>\n`;
-_ += `      <div class="em-grup-ikon">\n`;
-_ += `        <img src='${ Components.CdnUrl($Group.image || "") || "/_logo.svg" }' onerror="this.src='/_logo.svg'" alt="">\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-y style="min-width:0;gap:.2em;">\n`;
-_ += `        <div flex-x center gap style="flex-wrap:wrap;">\n`;
-_ += `          <h1 single space class="em-grup-ad" $html="${ $$GROUP }.name">${ $Group.name }</h1>\n`;
-_ += `          <span class="em-grup-id">#${ $_["id"] }</span>\n`;
-_ += `        </div>\n`;
-_ += `        <p single space class="em-grup-aciklama" $html="${ $$GROUP }.description">${ $Group.description }</p>\n`;
-_ += `      </div>\n`;
-_ += `      <div class="em-grup-butonlar">\n`;
-_ += `        <div button down hide-permission-is-member-1 style="color:inherit;" event="group/join">\n`;
-_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
-_ += `          ${ Lang('join') }\n`;
-_ += `        </div>\n`;
-_ += `        <div $$loading-box="group" button down hide-permission-group-0 style="font-size:.85em;color:inherit;" onclick="\n`;
-_ += `          Components.Modal({\n`;
-_ += `            title:Lang('edit home page'),\n`;
-_ += `            text:$Rendex['Group_EditHomePage'](),\n`;
-_ += `            button:Lang('save')\n`;
-_ += `          })\n`;
-
-_ += `        ">${ Lang('edit home page') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div class="em-grup-metrikler" flex-x gap>\n`;
-_ += `      <div flex-x center gap class="em-grup-metrik">\n`;
-_ += `        <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-users-round"/></svg>\n`;
-_ += `        ${ Lang('$0 user joined', $_["readonly_member_count"] ) }\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-} else {
-
-_ += `  <div\n`;
-_ += `    flex-y gap class="loading-box"\n`;
-_ += `    style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;padding: .5em;margin:0 1em;margin-top:0;"\n`;
-_ += `    mobile-style="margin-top:.5em!important;"\n`;
-_ += `    >\n`;
-_ += `    <div flex-x center gap>\n`;
-_ += `      <img favicon style="font-size: 3.6em;box-shadow: none;background:none;">\n`;
-_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1.2em;">......</h1>  \n`;
-_ += `    </div>\n`;
-_ += `    <p single space muted style="margin:0;font-size:1em;">.....</p>\n`;
-_ += `    <div flex-x gap>\n`;
-_ += `      <div muted># ...</div>\n`;
-_ += `      <div space></div>\n`;
-_ += `      <div mute>.....</div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-}
-
-_ += `  <!--\n`;
-_ += `  <div class="title-bar">\n`;
-_ += `    <div flex-x center space gap>\n`;
-_ += `      <div muted>#${ $Base.get("group.id") }</div>\n`;
-_ += `      <div $$loading-box="group" mute>${ Lang('$0 user joined', $Base.get("group.readonly_member_count") ) }</div>\n`;
-_ += `      <div space></div>\n`;
-_ += `      <div $$loading-box="group" button down hide-permission-is-member-1 hide-user-1 style="font-size:.8em;" event="group/join">${ Lang('join') }</div>\n`;
-_ += `      <div $$loading-box="group" button down hide-permission-group-0 style="font-size:.8em;" onclick="\n`;
-_ += `        Components.Modal({\n`;
-_ += `          title:Lang('edit home page'),\n`;
-_ += `          text:$Rendex['Group_EditHomePage'](),\n`;
-_ += `          button:Lang('save')\n`;
-_ += `        })\n`;
-
-_ += `      ">${ Lang('edit home page') }</div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  -->\n`;
-_ += `  <div $$loading-box="group" \n`;
-_ += `    on-call="${ $GROUP }.home -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"\n`;
-_ += `    style="padding-left:1em;padding-right:1em;padding-top:1em;"\n`;
-_ += `  >${ MARKTOP(MARKTOP.unescapeHtml( $Base.get("group.home") )) }</div>\n`;
-_ += `</div>\n`;
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html -> #GoGroup 
-$Rendex["#GoGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoGroup"];
-let _ = "";
-_ += `  <div style="width:100%;">\n`;
-_ += `    <div class="title-bar">\n`;
-_ += `      <div flex-x center space gap>\n`;
-_ += `        <div muted>#${ $_["id"] }</div>\n`;
-_ += `        <div mute>${ Lang('$0 user joined', $_["readonly_member_count"] ) }</div>\n`;
-_ += `        <div space></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div style="padding-left:1em;padding-right:1em;padding-top:1em;">${ $_["home"] }</div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group_EditHomePage.html
-$Rendex["Group_EditHomePage"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Group_EditHomePage"];
-let _ = "";
-_ += `<topluyo-form api="/!api/group/set/home" padding-1 style="display: block;width: 100%;height: 100%;padding-top:0">\n`;
-_ += `  <input type="number" name="group_id" value="${ Route.group_id }" style="display:none">\n`;
-_ += `  <textarea name="home" style="width:100%;height:100%;resize:none">${ $Base.get($GROUP+".home") }</textarea>\n`;
-_ += `</topluyo-form>\n`;
-_ += `<style>\n`;
-_ += `  .topluyo-modal-header{\n`;
-_ += `  }\n`;
-_ += `  .topluyo-modal-footer{\n`;
-_ += `    padding: 1em;\n`;
-_ += `    padding-top: 0;\n`;
-_ += `  }\n`;
-_ += `</style>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/GroupsRail/GroupsRail.html
-$Rendex["GroupsRail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupsRail"];
-let _ = "";
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/GroupsRail/GroupsRail.html -> MyGroupsList 
-$Rendex["MyGroupsList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MyGroupsList"];
-let _ = "";
-for (let [$i , $g] of Object.entries($_ || {} )) {
-_ += `    <a down over class="group" href="/${ $g.nick }" title="${ attr($g.name || '') }">\n`;
-_ += `      <img src="${ Components.CdnUrl($g.image || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'"/>\n`;
-_ += `    </a>\n`;
-}
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Hero/Hero.html
-$Rendex["Hero"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Hero"];
-let _ = "";
-_ += `<section class="em-hero" data-em-hero aria-labelledby="em-hero-title">\n`;
-_ += `  <div class="em-hero__badge">\n`;
-_ += `    <svg class="em-icon em-icon--amber" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-accessibility"/></svg>\n`;
-_ += `    <span>WCAG AA · Klavye ve Ekran Okuyucu Öncelikli</span>\n`;
-_ += `  </div>\n`;
-
-_ += `  <h1 class="em-hero__title" id="em-hero-title" aria-label="Herkes için engelsiz topluluk alanı">\n`;
-_ += `    Herkes için engelsiz\n`;
-_ += `    <span class="em-hero__rotator" data-em-words="topluluk,sohbet,dayanışma,paylaşım" aria-hidden="true"><span class="em-hero__word">topluluk</span></span>\n`;
-_ += `    alanı\n`;
-_ += `  </h1>\n`;
-
-_ += `  <p class="em-hero__text">\n`;
-_ += `    Engelsiz Meydan; engelli bireyler dahil herkesin sesli odalarda buluşabildiği,\n`;
-_ += `    metin kanallarında özgürce paylaşım yapabildiği sıcak ve erişilebilir bir\n`;
-_ += `    Türkçe sohbet platformudur.\n`;
-_ += `  </p>\n`;
-
-_ += `  <div class="em-hero__actions">\n`;
-_ += `    <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing.ShowAuth('register')">\n`;
-_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
-_ += `      Ücretsiz Hesap Oluştur\n`;
-_ += `    </button>\n`;
-_ += `    <button type="button" class="em-btn em-btn--ghost" onclick="Components.ServersPanel.Open(this)">\n`;
-_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-compass"/></svg>\n`;
-_ += `      Sunucuları Keşfet\n`;
-_ += `    </button>\n`;
-_ += `  </div>\n`;
-_ += `</section>\n`;
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html
-$Rendex["Message.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.Home"];
-let _ = "";
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.Home 
-$Rendex["Message.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.Home"];
-let _ = "";
- let messageList = $Base.get('$messages') || {}
-_ += `  <div message-home flex-x>\n`;
-_ += `    <!-- Sol: sohbet listesi -->\n`;
-_ += `    <div message-home-list flex-y>\n`;
-_ += `      <div message-home-list-head flex-x center gap>\n`;
-_ += `        <b>${ Lang('messages') }</b>\n`;
-_ += `        <space></space>\n`;
-_ += `        <div style="position:relative;min-width:0;flex:1;max-width:14em;">\n`;
-_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>\n`;
-_ += `          <input message-home-search aria-label="${ Lang('search') }" placeholder="${ Lang('search') }" oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;"/>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `      <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>\n`;
-_ += `      <div space style="overflow:auto;min-height:0;" message-home-list-items>\n`;
-_ += `        ${ $Rendex['Footer.Message.Panel.Preview'](messageList) }\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <!-- Sağ: konuşma -->\n`;
-_ += `    <div message-home-chat space flex-y>\n`;
-_ += `      <div message-home-empty flex-cy center gap>\n`;
-_ += `        <svg class="em-icon" aria-hidden="true" style="font-size:3em;opacity:.35;"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
-_ += `        <b muted>${ Lang('select a chat') }</b>\n`;
-_ += `      </div>\n`;
-_ += `      <div message-home-chat-body flex-y>\n`;
-_ += `        <div message-home-chat-head flex-x center gap>\n`;
-_ += `          <div message-home-back icon-button down aria-label="Geri" onclick="App.Message.Back()">\n`;
-_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-arrow-left"/></svg>\n`;
-_ += `          </div>\n`;
-_ += `          <div message-home-chat-user space flex-x center gap></div>\n`;
-_ += `        </div>\n`;
-_ += `        <div space message-home-conversation></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html
-$Rendex["NotFound"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["NotFound"];
-let _ = "";
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html -> #GoNotFound 
-$Rendex["#GoNotFound"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoNotFound"];
-let _ = "";
-_ += `  <div class="em-404" role="region" aria-labelledby="hata-baslik">\n`;
-_ += `    <div class="em-404__kod" aria-label="404 hata kodu">404</div>\n`;
-_ += `    <div class="em-404__metin-grubu">\n`;
-_ += `      <h1 id="hata-baslik" class="em-404__baslik">Aradığın sayfa bulunamadı</h1>\n`;
-_ += `      <p class="em-404__metin">\n`;
-_ += `        Bağlantı değişmiş, taşınmış ya da yanlış yazılmış olabilir. Topluluklara ve\n`;
-_ += `        kanallara geri dönmek için ana sayfaya gidebilirsin.\n`;
-_ += `      </p>\n`;
-_ += `    </div>\n`;
-_ += `    <a class="em-btn em-btn--primary" href="/">\n`;
-_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-house"/></svg>\n`;
-_ += `      Ana Sayfaya Dön\n`;
-_ += `    </a>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html
-$Rendex["User.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Home"];
-let _ = "";
-_ += `<style css>\n`;
-
-_ += `[user-social-accounts]{\n`;
-_ += `  x-border-top: 1px solid #8882;\n`;
-_ += `  x-border-bottom: 1px solid #8882;\n`;
-_ += `  padding-top: .5em;\n`;
-_ += `  padding-bottom: .5em;\n`;
-_ += `  display: flex;\n`;
-_ += `  gap: .32em;\n`;
-_ += `  flex-wrap: wrap;\n`;
-_ += `}\n`;
-_ += `[user-social-accounts]:empty{\n`;
-_ += `  display:none;\n`;
-_ += `}\n`;
-_ += `[user-social-account]{\n`;
-_ += `  border-radius: .5em;\n`;
-_ += `  border-radius: 5em;\n`;
-_ += `  display: inline-flex;\n`;
-_ += `  overflow: hidden;\n`;
-_ += `  font-size: 2em;\n`;
-_ += `  margin-right:.05em;\n`;
-_ += `  position:relative;\n`;
-_ += `  --color:white;\n`;
-_ += `  color: var(--color);\n`;
-_ += `}\n`;
-_ += `[user-social-account]:not(.loading-box):before{\n`;
-_ += `  content: "";\n`;
-_ += `  background: var(--color);\n`;
-_ += `  width: 96%;\n`;
-_ += `  height: 96%;\n`;
-_ += `  position: absolute;\n`;
-_ += `  z-index: -1;\n`;
-_ += `  border-radius: 100%;\n`;
-_ += `  left: 2%;\n`;
-_ += `  top: 2%;\n`;
-_ += `}\n`;
-
-_ += `[user-social-account="instagram"] {color: #E1306C;}\n`;
-_ += `[user-social-account="x"],\n`;
-_ += `[user-social-account="social_x"] {color: var(--front);}\n`;
-_ += `[user-social-account="youtube"] {color: #FF0000;}\n`;
-_ += `[user-social-account="tiktok"] {color: #FF0050;}\n`;
-_ += `[user-social-account="kick"] {color: #53FC18;  --color:black;}\n`;
-_ += `[user-social-account="twitch"] {color: #9146FF;}\n`;
-_ += `[user-social-account="steam"] {color: #1B2838;}\n`;
-_ += `[user-social-account="github"] {color: #333333;}\n`;
-_ += `[user-social-account="linkedin"] {color: #0077B5;}\n`;
-_ += `[user-social-account="website"] {color: #06BEB6;}\n`;
-
-
-_ += `</style>\n`;
-
-_ += `<style>\n`;
-_ += `  [user-page-header]{\n`;
-_ += `    overflow: hidden;\n`;
-_ += `    border-radius: .8em;\n`;
-_ += `    background: #ffffff08;\n`;
-_ += `    outline: 1px solid #8882;\n`;
-_ += `  }\n`;
-_ += `  [user-page-banner]{\n`;
-_ += `    width: 100%;\n`;
-_ += `    aspect-ratio: 17 / 6;\n`;
-_ += `    max-height: 260px;\n`;
-_ += `    background: linear-gradient(120deg, var(--primary, #F3B335), color-mix(in srgb, var(--primary, #F3B335) 55%, #000));\n`;
-_ += `    background-size: cover;\n`;
-_ += `    background-repeat: no-repeat;\n`;
-_ += `    background-position: center;\n`;
-_ += `  }\n`;
-_ += `  [user-page-user-row]{\n`;
-_ += `    padding: 0 1em 1em;\n`;
-_ += `    flex-wrap: wrap;\n`;
-_ += `    align-items: flex-end;\n`;
-_ += `  }\n`;
-_ += `  [user-page-user-row] > [favicon]{\n`;
-_ += `    margin-top: -2.2em;\n`;
-_ += `  }\n`;
-_ += `  [user-page-user-row] [favicon] img{\n`;
-_ += `    width: 100%;\n`;
-_ += `    height: 100%;\n`;
-_ += `    box-sizing: border-box;\n`;
-_ += `    border: 4px solid var(--back, #131210);\n`;
-_ += `    border-radius: 25%;\n`;
-_ += `    background: var(--back, #131210);\n`;
-_ += `    object-fit: cover;\n`;
-_ += `  }\n`;
-
-_ += `  /* Stitch tasarim sistemi: profil bolumleri */\n`;
-_ += `  .em-bolum-satir{ gap: 12px; }\n`;
-_ += `  .em-bolum-baslik{\n`;
-_ += `    font-family: "Space Grotesk", sans-serif;\n`;
-_ += `    font-size: var(--text-title-lg, 20px);\n`;
-_ += `    font-weight: 600;\n`;
-_ += `  }\n`;
-_ += `  .em-sunucu-satiri{\n`;
-_ += `    display: flex; align-items: center; gap: 12px;\n`;
-_ += `    padding: 12px;\n`;
-_ += `    border-radius: var(--radius-md, 12px);\n`;
-_ += `    background: var(--surface-1, #1A1815);\n`;
-_ += `    border: 1px solid var(--border, #2C2924);\n`;
-_ += `    color: inherit; text-decoration: none;\n`;
-_ += `  }\n`;
-_ += `  .em-sunucu-satiri:hover{ border-color: var(--border-strong, #413D36); }\n`;
-_ += `  .em-sunucu-satiri__ikon{\n`;
-_ += `    width: 44px; height: 44px; flex: none;\n`;
-_ += `    border-radius: var(--radius-sm, 8px);\n`;
-_ += `    background: var(--surface-3, #2A2621);\n`;
-_ += `    display: flex; align-items: center; justify-content: center;\n`;
-_ += `    overflow: hidden;\n`;
-_ += `  }\n`;
-_ += `  .em-sunucu-satiri__ikon img{ width: 100%; height: 100%; object-fit: cover; }\n`;
-_ += `  .em-sunucu-satiri__ad{ font-weight: 600; font-size: var(--text-body-md, 14px); }\n`;
-
-_ += `  [user-social-accounts]{\n`;
-_ += `    border-top: 1px solid var(--border, #2C2924);\n`;
-_ += `    padding-top: 12px;\n`;
-_ += `  }\n`;
-_ += `  [user-social-account]{\n`;
-_ += `    width: 40px; height: 40px;\n`;
-_ += `    font-size: 1.4em;\n`;
-_ += `    background: var(--surface-2, #211E1A);\n`;
-_ += `    border: 1px solid var(--border, #2C2924);\n`;
-_ += `    border-radius: var(--radius-sm, 8px);\n`;
-_ += `  }\n`;
-_ += `</style>\n`;
-
-
-_ += `<div page="user" style="padding-top:2em;padding-left: 1em;padding-right: 1em;padding-bottom:2em;width:100%;max-width:36em;margin:0 auto;align-self:center;" flex-y gap>\n`;
-_ += `  <div book="user" flex-y user-page-header>\n`;
-_ += `    <div user-page-banner\n`;
-_ += `      (on)="#user.background -> this.style.backgroundImage = value ? 'url(' + Components.CdnUrl(value, {w:960,h:339,q:80}) + ')' : '';"\n`;
-_ += `    ></div>\n`;
-_ += `    <div flex-x center gap user-page-user-row>\n`;
-_ += `      <div favicon style="font-size:4.5em;">\n`;
-_ += `        <img user-page-avatar\n`;
-_ += `          (on)="#user.image -> this.src = Components.DefaultAvatar($Base.get('#user.nick'), value);"\n`;
-_ += `          onerror="this.onerror=null;this.src=Components.DefaultAvatar($Base.get('#user.nick'),'')"\n`;
-_ += `        >\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-y space style="font-size:1.25em;min-width:0">\n`;
-_ += `        <div flex-x center gap-1>\n`;
-_ += `          <div set-html="#user.name" style="font-weight:bold;"></div>\n`;
-_ += `          <div set-tp-badge="#user.badges"></div>\n`;
-_ += `        </div>\n`;
-_ += `        <div flex-x center gap-1 muted>\n`;
-_ += `          <div flex-x center>\n`;
-_ += `            @<div set-html="#user.nick"></div>\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x center>\n`;
-_ += `            #<div set-html="#user.id"></div>\n`;
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-cy>\n`;
-_ += `        <div icon-button down documenter-icon="more" aria-label="Kullanıcı işlemleri"\n`;
-_ += `          hide-user-0\n`;
-_ += `          onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"\n`;
-_ += `        ></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-_ += `  <div user-social-accounts>\n`;
- $_ = $_ || {}
- let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
-for (let [$i , $social ] of Object.entries(socials )) {
-if ( $_[$social] ) {
-_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ App.Header.socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap>\n`;
-_ += `          <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
-_ += `        </a>\n`;
-}
-}
-if ( $_["social_instagram"]==null ) {
-_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
-_ += `        <div documenter-icon="instagram"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
-_ += `        <div documenter-icon="instagram"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
-_ += `        <div documenter-icon="instagram"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
-_ += `        <div documenter-icon="instagram"></div>\n`;
-_ += `      </div>\n`;
-}
-_ += `  </div>\n`;
-
-if ( $_.about_me ) {
-_ += `    <div muted>${ Lang('user about') }</div>\n`;
-_ += `    <div markdown>${ $_['about_me'] }</div>\n`;
-}
-
- Route.api({api:"/!api/user/groups",data:{owner_id: $_.id },setify:'#user_groups' })
-_ += `  <div $set="#user_groups" $rendex="User.Home_Groups">\n`;
-_ += `    <div muted flex-x center gap>\n`;
-_ += `      ${ Lang('user groups') }\n`;
-_ += `    </div>\n`;
-_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
-_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
-_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
-_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
-_ += `  </div>\n`;
-
-_ += `</div>\n`;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> ContextMenuUserAction 
-$Rendex["ContextMenuUserAction"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuUserAction"];
-let _ = "";
-_ += `  <div id="context-menu-user-action" class="context-menu" role="menu" aria-label="Kullanıcı işlemleri" $set="#user" $rendex="ContextMenuUserAction_Content">\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> ContextMenuUserAction_Content 
-$Rendex["ContextMenuUserAction_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuUserAction_Content"];
-let _ = "";
-_ += `  ${ $Rendex['User.Menu']($Base.get('#user')) }\n`;
-_ += `  <div class="context-menu-separator"></div>\n`;
-_ += `  <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Send_Turbo_To_User']()">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-em-turbo"/></svg>\n`;
-_ += `    ${ Lang('send turbo') }\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> User.Home_Groups 
-$Rendex["User.Home_Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Home_Groups"];
-let _ = "";
-_ += `  <div flex-y gap>\n`;
-_ += `    <div flex-x center class="em-bolum-satir">\n`;
-_ += `      <div class="em-bolum-baslik">${ Lang('user groups') }</div>\n`;
-_ += `      <div space></div>\n`;
-_ += `      <div muted style="font-size:12px;">${ Object.keys($Base.get('#user_groups',{})).length } sunucu</div>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y gap-1>\n`;
-for (let [$i , $group ] of Object.entries($Base.get('#user_groups',{}))) {
-_ += `        <a class="em-sunucu-satiri" href="/${ $group.nick }">\n`;
-_ += `          <span class="em-sunucu-satiri__ikon">\n`;
-_ += `            <img src="${ Components.CdnUrl($group.image || '', {w:64,q:80}) || '/_logo.svg' }" onerror="this.src='/_logo.svg'" alt="">\n`;
-_ += `          </span>\n`;
-_ += `          <span class="em-sunucu-satiri__ad">${ $group.name }</span>\n`;
-_ += `          <div space></div>\n`;
-_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg>\n`;
-_ += `        </a>\n`;
-}
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> Send_Turbo_To_User 
-$Rendex["Send_Turbo_To_User"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Send_Turbo_To_User"];
-let _ = "";
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div favicon style="font-size:4.5em;">\n`;
-_ += `      <img $src="user.image" src="${ $Base.get('#user.image') }">\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y space style="font-size:1.25em">\n`;
-_ += `      <div flex-x center gap-1>\n`;
-_ += `        <div $html="user.name" style="font-weight:bold;">${ $Base.get('#user.name') }</div>\n`;
-_ += `        <div tp-badge="${ $Base.get('#user.badges') }"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center gap-1 muted>\n`;
-_ += `        <div flex-x center>\n`;
-_ += `          @<div>${ $Base.get('#user.nick') }</div>\n`;
-_ += `        </div>\n`;
-_ += `        <div flex-x center>\n`;
-_ += `          #<div>${ $Base.get('#user.id') }</div>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  <br>\n`;
-_ += `  <topluyo-form api="/!api/turbo/transfer" flex-y gap>\n`;
-_ += `    <input type="number" name="user_id" value="${ $Base.get('#user.id') }" style="display:none;">\n`;
-_ += `    <div flex-x gap center>\n`;
-_ += `      <input name="quantity" type="number" min="0.01" step="0.01" value="0.01">\n`;
-_ += `      TURBO\n`;
-_ += `    </div>\n`;
-_ += `    <input type="text" name="message" placeholder="${ Lang('write your message') }">\n`;
-_ += `    <div button topluyo-modal-confirm-button>${ Lang('send turbo') }</div>    \n`;
-_ += `  </topluyo-form>\n`;
-_ += `  <br>\n`;
- Components.Question.info({title:Lang('send turbo'),text:_,footer:""})
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> /@_/transfer 
-$Rendex["/@_/transfer"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["/@_/transfer"];
-let _ = "";
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div favicon style="font-size:4.5em;">\n`;
-_ += `      <img $src="user.image" src="${ $Base.get('#user.image') }">\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y space style="font-size:1.25em">\n`;
-_ += `      <div flex-x center gap-1>\n`;
-_ += `        <div $html="user.name" style="font-weight:bold;">${ $Base.get('#user.name') }</div>\n`;
-_ += `        <div tp-badge="${ $Base.get('#user.badges') }"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center gap-1 muted>\n`;
-_ += `        <div flex-x center>\n`;
-_ += `          @<div>${ $Base.get('#user.nick') }</div>\n`;
-_ += `        </div>\n`;
-_ += `        <div flex-x center>\n`;
-_ += `          #<div>${ $Base.get('#user.id') }</div>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  <br>\n`;
-_ += `  <topluyo-form api="/!api/turbo/transfer" flex-y gap>\n`;
-_ += `    <input type="number" name="user_id" value="${ $Base.get('#user.id') }" style="display:none;">\n`;
-_ += `    <div flex-x gap center>\n`;
-_ += `      <input name="quantity" type="number" min="0.01" step="0.01" value="0.01">\n`;
-_ += `      TURBO\n`;
-_ += `    </div>\n`;
-_ += `    <input type="text" name="message" placeholder="${ Lang('write your message') }">\n`;
-_ += `    <div button topluyo-modal-confirm-button>${ Lang('send turbo') }</div>    \n`;
-_ += `  </topluyo-form>\n`;
-_ += `  <br>\n`;
- Components.Question.info({title:Lang('send turbo'),text:_,footer:""})
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> #GoUser 
-$Rendex["#GoUser"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoUser"];
-let _ = "";
-_ += `<div style="padding-top:2em;padding-left: 1em;padding-right: 1em;max-width: 100%;width:36em;margin:auto;" flex-y gap>\n`;
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div favicon style="font-size:4.5em;">\n`;
-_ += `      <img src="${ $_.image }">\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y space style="font-size:1.25em">\n`;
-_ += `      <div flex-x center gap-1>\n`;
-_ += `        <div style="font-weight:bold;">${ $_.name }</div>\n`;
-_ += `        <div tp-badge="${ $_.badges }"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center gap-1 muted>\n`;
-_ += `        <div flex-x center>\n`;
-_ += `          @<div>${ $_.nick }</div>\n`;
-_ += `        </div>\n`;
-_ += `        <div flex-x center>\n`;
-_ += `          #<div>${ $_.id }</div>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-cy>\n`;
-_ += `      <div icon-button down documenter-icon="more" aria-label="Kullanıcı işlemleri"\n`;
-_ += `        hide-user-0\n`;
-_ += `        onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"\n`;
-_ += `      ></div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  <div user-social-accounts>\n`;
- let _socialLinkStarts = {"instagram" : "https://instagram.com/","x"         : "https://x.com/","youtube"   : "https://youtube.com/@","tiktok"    : "https://tiktok.com/@","kick"      : "https://kick.com/","twitch"    : "https://twitch.tv/","steam"     : "","github"    : "https://github.com/","linkedin"  : "","website"   : ""}
- let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
-for (let [$i , $social ] of Object.entries(socials )) {
-if ( $_[$social] ) {
-_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ _socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap>\n`;
-_ += `          <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
-_ += `        </a>\n`;
-}
-}
-_ += `  </div>\n`;
-if ( $_.about_me ) {
-_ += `    <div muted>${ Lang('user about') }</div>\n`;
-_ += `    <div>${ $_['about_me'] }</div>\n`;
-}
-_ += `</div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction.html
-$Rendex["xContextMenuUserAction"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["xContextMenuUserAction"];
-let _ = "";
-_ += `<div id="context-menu-user-action" class="context-menu" $set="#user" $rendex="ContextMenuUserAction_Content">\n`;
-
-_ += `</div>\n`;
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction_Content.html
-$Rendex["xContextMenuUserAction_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["xContextMenuUserAction_Content"];
-let _ = "";
-_ += `<div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#user.id'))">\n`;
-_ += `  <div documenter-icon="email"></div>\n`;
-_ += `  ${ Lang('send message') }\n`;
-_ += `</div>\n`;
-
-
- let accept    = $Base.get("friends."+$Base.get("#user.id")+".accept",-1)
- let direction = $Base.get("friends."+$Base.get("#user.id")+".direction",-1)
-if (accept==-1) {
-_ += `  <div class="context-menu-item" \n`;
-_ += `    onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `    <div documenter-icon="user"></div>\n`;
-_ += `    ${ Lang('add friend') }\n`;
-_ += `  </div>\n`;
-} else if ( accept==0 && direction==1 ) {
-_ += `  <div class="context-menu-item" auto-color="#FF0000" style="color:var(--color);"\n`;
-_ += `    onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `    <div documenter-icon="times"></div>\n`;
-_ += `    ${ Lang('cancel add request') }\n`;
-_ += `  </div>\n`;
-} else if (accept==0 && direction==-1) {
-_ += `<div class="context-menu-item" \n`;
-_ += `  onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `  <div documenter-icon="user"></div>\n`;
-_ += `  ${ Lang('accept friend') }\n`;
-_ += `</div>\n`;
-} else if (accept==1) {
-_ += `  <div class="context-menu-item" \n`;
-_ += `    onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `    <div documenter-icon="user"></div>\n`;
-_ += `    ${ Lang('remove friend') }\n`;
-_ += `  </div>\n`;
-}
-
-
-
-if (!$Base.get('blocked.'+$Base.get('#user.id'))) {
-_ += `  <div class="context-menu-item" style="color:#D22" \n`;
-_ += `    onclick="Components.Question.alert.action({\n`;
-_ += `      title: Lang('are you sure?'),\n`;
-_ += `      text : Lang('are you sure block $0?', $Base.get('#user.name') ) ,\n`;
-_ += `      button: Lang('block'),\n`;
-_ += `      api: '/!api/user/block',\n`;
-_ += `      data: { 'user_id': parseInt($Base.get('#user.id')) }\n`;
-_ += `    });Components.Book.hide()"\n`;
-_ += `  >\n`;
-_ += `    <div documenter-icon="times"></div>\n`;
-_ += `    ${ Lang('block this user') }\n`;
-_ += `  </div>\n`;
-}
-
-if ( $Base.get('blocked.'+$Base.get('#user.id')) ) {
-_ += `  <div class="context-menu-item" style="color:#D22" \n`;
-_ += `    onclick="Components.Question.alert.action({\n`;
-_ += `      title: Lang('are you sure?'),\n`;
-_ += `      text : Lang('are you sure unblock $0?', $Base.get('#user.name') ) ,\n`;
-_ += `      button: Lang('unblock'),\n`;
-_ += `      api: '/!api/user/unblock',\n`;
-_ += `      data: { 'user_id': parseInt($Base.get('#user.id')) }\n`;
-_ += `    });Components.Book.hide()"\n`;
-_ += `  >\n`;
-_ += `    <div documenter-icon="times"></div>\n`;
-_ += `    ${ Lang('unblock this user') }\n`;
-_ += `  </div>\n`;
-}
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xUser.Home_Groups.html
-$Rendex["xUser.Home_Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["xUser.Home_Groups"];
-let _ = "";
-_ += `<div flex-y>\n`;
-_ += `  <div muted>${ Lang('user groups') }</div>\n`;
-for (let [$i , $group ] of Object.entries($Base.get('#user_groups',{}))) {
-_ += `    <div padding over flex-x center gap href="/${ $group.nick }">\n`;
-_ += `      <img src="${ $group.image }" favicon style="font-size:2em">\n`;
-_ += `      <div>${ $group.name }</div>\n`;
-_ += `      <div space></div>\n`;
-_ += `    </div>\n`;
-}
-_ += `</div>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html
-$Rendex["User.Menu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu"];
-let _ = "";
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Header 
-$Rendex["User.Menu.Header"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Header"];
-let _ = "";
-_ += `  <div user-menu-header flex-x center gap>\n`;
-_ += `    <img src="${ $_['image'] }" />\n`;
-_ += `    <div flex-y style="min-width:0;line-height:1.2;">\n`;
-_ += `      <b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ $_['name'] }</b>\n`;
-_ += `      <div muted style="font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ '@' + $_['nick'] }</div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Profile.Card 
-$Rendex["User.Profile.Card"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Profile.Card"];
-let _ = "";
- let u = $_ || {}
- let badges = String(u.badges || '').split(',').filter(e => e.trim())
- let bannerUrl = Components.CdnUrl(u.background || '', {w:600,h:212,q:80})
-_ += `  <div user-profile-card flex-y>\n`;
-_ += `    <div user-profile-banner style="${ bannerUrl ? 'background-image:url(' + bannerUrl + ')' : '' }">\n`;
-_ += `      <button type="button" class="em-popup-kapat" aria-label="Kullanıcı menüsünü kapat" onclick="Components.Book.hide()">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
-_ += `      </button>\n`;
-_ += `    </div>\n`;
-_ += `    <div user-profile-card-body flex-y gap>\n`;
-_ += `      <div class="user-profile-card-id" user-profile-card-id>\n`;
-_ += `        <img user-profile-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
-_ += `        <button type="button" class="em-btn em-btn--primary em-btn--sm user-profile-edit" user-profile-edit\n`;
-_ += `          onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
-_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
-_ += `          Profili Düzenle\n`;
-_ += `        </button>\n`;
-_ += `      </div>\n`;
-_ += `      <div class="user-profile-name-block" user-profile-name-block onclick="Route.go('/@${ u.nick }');Components.Book.hide()">\n`;
-_ += `        <b user-profile-name>${ u.name }</b>\n`;
-_ += `        <div class="user-profile-nick" user-profile-nick>${ '@' + u.nick } · #${ u.id }</div>\n`;
-_ += `      </div>\n`;
-if (badges.length) {
-_ += `        <div user-profile-badges flex-x gap>\n`;
-for (let [$i , $badge] of Object.entries(badges )) {
-_ += `            <span user-profile-badge>${ $badge.trim() }</span>\n`;
-}
-_ += `        </div>\n`;
-}
-if (u.about_me) {
-_ += `        <div user-profile-about>${ u.about_me }</div>\n`;
-}
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu 
-$Rendex["User.Menu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu"];
-let _ = "";
- let target = $_ || {}
- if(typeof App != 'undefined' && App.Menu) App.Menu.Target = target
- let isMe = target.id != null && String(target.id) === String($Base.get('user.id'))
- let accept = $Base.get("friends."+target.id+".accept",-1)
- let direction = $Base.get("friends."+target.id+".direction",-1)
- let blocked = !!$Base.get('blocked.'+target.id)
-_ += `  <div class="context-menu-item" onclick="Components.Book.hide();Route.go('/@'+App.Menu.Target.nick)">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
-_ += `    ${ Lang('profile') }\n`;
-_ += `  </div>\n`;
-if (!isMe) {
-_ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Mention(App.Menu.Target.nick)">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-at-sign"/></svg>\n`;
-_ += `    ${ Lang('mention') }\n`;
-_ += `  </div>\n`;
-}
-if (!isMe) {
-_ += `  <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show(App.Menu.Target.id)">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
-_ += `    ${ Lang('send message') }\n`;
-_ += `  </div>\n`;
-}
-if (!isMe) {
-_ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Menu.Note(App.Menu.Target.id)">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
-_ += `    ${ Lang('note') }\n`;
-_ += `    <space></space>\n`;
-_ += `    <span menu-dot user-menu-note-dot="${ App.Menu.NoteGet(App.Menu.Target.id) ? '1' : '0' }"></span>\n`;
-_ += `  </div>\n`;
-}
-_ += `  <div class="context-menu-separator"></div>\n`;
-_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Apps" onclick="App.Menu.Toggle(this)">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-wrench"/></svg>\n`;
-_ += `    ${ Lang('apps') }\n`;
-_ += `    <space></space>\n`;
-_ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>\n`;
-_ += `  </div>\n`;
-_ += `  <div class="context-menu-submenu" hidden></div>\n`;
-if (!isMe) {
-_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Groups" menu-param="${ target.id }" onclick="App.Menu.Toggle(this)">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg>\n`;
-_ += `    ${ Lang('invite to server') }\n`;
-_ += `    <space></space>\n`;
-_ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>\n`;
-_ += `  </div>\n`;
-_ += `  <div class="context-menu-submenu" hidden></div>\n`;
-}
-if (!isMe) {
-if (accept==-1) {
-_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
-_ += `        ${ Lang('add friend') }\n`;
-_ += `      </div>\n`;
-} else if (accept==0 && direction==1) {
-_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
-_ += `        ${ Lang('cancel add request') }\n`;
-_ += `      </div>\n`;
-} else if (accept==0 && direction==-1) {
-_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/add',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
-_ += `        ${ Lang('accept friend') }\n`;
-_ += `      </div>\n`;
-} else if (accept==1) {
-_ += `      <div class="context-menu-item" onclick="Route.api({api:'/!api/friend/del',data:{user_id:App.Menu.Target.id}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
-_ += `        ${ Lang('remove friend') }\n`;
-_ += `      </div>\n`;
-}
-}
-if (!isMe) {
-_ += `  <div class="context-menu-item" onclick="App.Menu.Ignore(App.Menu.Target.id, this);Components.Book.hide();">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>\n`;
-_ += `    <span user-menu-ignore-text="${ App.Menu.Ignored(App.Menu.Target.id) ? '1' : '0' }">${ App.Menu.Ignored(App.Menu.Target.id) ? Lang('stop ignoring') : Lang('ignore') }</span>\n`;
-_ += `  </div>\n`;
-}
-if (!isMe) {
-if (!blocked) {
-_ += `    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
-_ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>\n`;
-_ += `      ${ Lang('block this user') }\n`;
-_ += `    </div>\n`;
-} else {
-_ += `    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
-_ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>\n`;
-_ += `      ${ Lang('unblock this user') }\n`;
-_ += `    </div>\n`;
-}
-}
-if (Route.group_id) {
-_ += `  <div class="context-menu-item" menu-rendex="User.Menu.Roles" menu-param="${ target.id }" onclick="App.Menu.Toggle(this)">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>\n`;
-_ += `    ${ Lang('roles') }\n`;
-_ += `    <space></space>\n`;
-_ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-right"/></svg></span>\n`;
-_ += `  </div>\n`;
-_ += `  <div class="context-menu-submenu" hidden></div>\n`;
-}
-_ += `  <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">\n`;
-_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
-_ += `    ${ Lang('copy user id') }\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Apps 
-$Rendex["User.Menu.Apps"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Apps"];
-let _ = "";
-for (let [$i , $app] of Object.entries($Base.get('$app_library',{}) )) {
-_ += `    <div class="context-menu-item" onclick="App.Market.show($Base.get('$app_library.${ $app['id'] }'));Components.Book.hide();">\n`;
-_ += `      <img src="${ $app['image'] }" style="width:1.4em;height:1.4em;border-radius:.3em;object-fit:cover;"/>\n`;
-_ += `      ${ $app['name'] }\n`;
-_ += `    </div>\n`;
-}
-if (Object.keys($Base.get('$app_library',{})).length==0) {
-_ += `    <div class="context-menu-item" style="opacity:.5;pointer-events:none;">\n`;
-_ += `      ${ Lang('no app installed') }\n`;
-_ += `    </div>\n`;
-}
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Roles 
-$Rendex["User.Menu.Roles"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Roles"];
-let _ = "";
- let group_id = Route.group_id
- let role_ids = String($Base.get('groups.'+group_id+'.$member.'+$_1+'.role_ids','')).split(',')
- let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r=>role_ids.includes(String(r.id)))
-for (let [$i , $role] of Object.entries(roles )) {
-_ += `    <div class="context-menu-item" style="pointer-events:none;">\n`;
-_ += `      <span style="width:.9em;height:.9em;border-radius:50%;background:${ $role['color'] };flex:0 0 auto;"></span>\n`;
-_ += `      ${ $role['name'] }\n`;
-_ += `    </div>\n`;
-}
-if (roles.length==0) {
-_ += `    <div class="context-menu-item" style="opacity:.5;pointer-events:none;">\n`;
-_ += `      ${ Lang('no role') }\n`;
-_ += `    </div>\n`;
-}
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Groups 
-$Rendex["User.Menu.Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Groups"];
-let _ = "";
-for (let [$i , $group] of Object.entries($Base.get('mygroups',{}) )) {
-_ += `    <div class="context-menu-item" onclick="App.Menu.Invite(${ $_1 }, ${ $group['id'] })">\n`;
-_ += `      <img src="${ Components.CdnUrl($group['image'] || '', {w:64,q:80}) || '/_logo.svg' }" onerror="this.src='/_logo.svg'" style="width:1.4em;height:1.4em;border-radius:.4em;object-fit:cover;"/>\n`;
-_ += `      ${ $group['name'] }\n`;
-_ += `    </div>\n`;
-}
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.Publish.html
-$Rendex["Form.Publish"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Publish"];
-let _ = "";
-_ += `<topluyo-form padding flex-y\n`;
-_ += `  api="/!api/market/add" \n`;
-_ += `  ondone="\n`;
-_ += `    Components.Modal.hide();\n`;
-_ += `    Route.go(base('/~market/app/',response.data));\n`;
-_ += `  "\n`;
-_ += `  onsubmit="console.log('WRITE HERE')" \n`;
-_ += `  success-message="${ Lang('role edited') }"\n`;
-_ += `>\n`;
-_ += `  <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
-_ += `  <div flex-x gap-1>\n`;
-
-
-_ += `    <div flex-y space>  \n`;
-_ += `      <div input-placeholder>\n`;
-_ += `        <label name="name" aria-label="${ Lang('app name...') }">\n`;
-_ += `          <input name="name" placeholder="${ Lang('app name...') }" value="${ $_?$_['name']:'' }">\n`;
-_ += `        </label>\n`;
-_ += `      </div>\n`;
-
-
-_ += `      <div flex-y style="align-items: flex-start;">\n`;
-_ += `        <div name="app_type_id" style="display: inline-flex;left: .6em;position: relative;top: 0.8em;z-index: 1;background: var(--back);padding: 0 .6em;font-size: .8em;">${ Lang('app type') }</div>\n`;
-_ += `        <select name="app_type_id" type="number" style="background: var(--back);width:100%" value="${ $_ ? $_.app_type_id : "" }">\n`;
-for (let [$i , $item] of Object.entries(App.Market.Types )) {
-if ($i!=0) {
-_ += `              <option value="${ $i }">${ Lang($item) }</option>\n`;
-}
-}
-_ += `        </select>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-
-_ += `  </div>\n`;
-
-
-_ += `  <div flex-y gap-1>\n`;
-_ += `    <div></div>\n`;
-_ += `    <!--\n`;
-_ += `    <div input-placeholder>\n`;
-_ += `      <label name="link" aria-label="${ Lang('app link...') }">\n`;
-_ += `        <input name="link" placeholder="${ Lang('app link...') }" value="${ $_?$_['link']:'' }">\n`;
-_ += `      </label>\n`;
-_ += `    </div>\n`;
-_ += `    -->\n`;
-
-_ += `    <div input-placeholder>\n`;
-_ += `      <label name="description" aria-label="${ Lang('app description...') }">\n`;
-_ += `        <textarea name="description" placeholder="${ Lang('app description...') }" style="padding-top:1em;height: 7em;">${ $_?$_.description:"" }</textarea>\n`;
-_ += `      </label>\n`;
-_ += `    </div>\n`;
-
-
-_ += `    <div flex-x gap>\n`;
-_ += `      <div flex-cy gap>\n`;
-_ += `        <div flex-cx>\n`;
-_ += `          <img image-selector="app_icon,128,10" favicon down src="${ $_ ? $_.icon : "" }">\n`;
-_ += `          <input style="display:none" type="text" name="icon" value="${ $_ ? $_.icon : "" }">\n`;
-_ += `        </div>\n`;
-_ += `        <label style="width:6em;text-align:center;" muted>${ Lang('app icon') }</label>\n`;
-_ += `      </div>\n`;
-
-_ += `      <div flex-cy gap>\n`;
-_ += `        <div flex-cx>\n`;
-_ += `          <img image-selector="app_image,512,100" favicon down src="${ $_ ? $_.image : "" }">\n`;
-_ += `          <input style="display:none" type="text" name="image" value="${ $_ ? $_.image : "" }">\n`;
-_ += `        </div>\n`;
-_ += `        <label style="width:6em;text-align:center;" muted>${ Lang('app preview image') }</label>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-_ += `  <div flex-x>\n`;
-_ += `    <div space></div>\n`;
-_ += `    <div button topluyo-form-confirm-button>${ $_? Lang('update') :  Lang('create') }</div>\n`;
-_ += `  </div>\n`;
-_ += `</topluyo-form>\n`;
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html
-$Rendex["Form.PublishEdit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit"];
-let _ = "";
-_ += `<div tab-panel style="border-top: 1.5px solid var(--light);" type="${ $_ ? $_.app_type_id : "" }">\n`;
-_ += `  <div tab-title></div>\n`;
-_ += `  <div tab-menus>\n`;
-_ += `    <div tab-menu>\n`;
-_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ Lang('application') }</div>\n`;
-_ += `        <div muted>${ Lang('application name, description, image') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div tab-menu>\n`;
-_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ Lang('settings') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-key"/></svg>${ Lang('api keys') }</div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>${ Lang('publish') }</div>\n`;
-_ += `    <div tab-menu><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>${ Lang('delete') }</div>\n`;
-_ += `  </div>\n`;
-_ += `  <div tab-areas>\n`;
-
-Route.api([{api:"/!api/market/revision/get",data:{app_id:$_.id }, "setify":"#revision" }, {api:"/!api/market/api/get",data:{app_id:$_.id }, "setify":"#revision.app_key" }])
-
-_ += `    <div tab-area $set="#revision" $rendex="Form.PublishEdit_Content">\n`;
-
-_ += `      <div style="height:100%;" loading-box>\n`;
-
-_ += `      </div> \n`;
-
-
-
-
-
-
-
-_ += `    </div>\n`;
-
-
-_ += `    <div tab-area $set="#revision" $rendex="Form.PublishEdit_Detail">\n`;
-
-_ += `      <div style="height:100%;" loading-box>\n`;
-
-_ += `      </div> \n`;
-
-
-
-
-
-
-
-
-_ += `    </div>\n`;
-
-
-
-_ += `    <div tab-area $set="#revision.app_key" $rendex="Form.PublishEdit_API_KEY">\n`;
-_ += `      <div style="height:100%;" loading-box>\n`;
-
-_ += `      </div> \n`;
-
-_ += `    </div>\n`;
-
-
-
-_ += `    <div tab-area>\n`;
-_ += `      <h2 flex-x center><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>Yayınlama Kuralları</h2>\n`;
-_ += `      <div markdown hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>\n`;
-_ += `        + Uygulamanızın görselleri olmalıdır.\n`;
-_ += `        + Uygulamalarınızda oturum aç, yada üye ol benzeri bir aksiyon yada buton olmamalıdır. TopluyoAPI'lerini kullanarak kullanıcı adı,fotoğraf bilgilerini çekebilirsiniz.\n`;
-_ += `        + Uygulamalar github.com/ üzerinde açık kaynak kodlu olmalıdır.\n`;
-_ += `        + Uygulama içerisinde herhangi bir şekilde IP Logger olmamalıdır. \n`;
-_ += `        + Uygulamada Türk Ceza Kanununda yer alan herhangi bir yasa dışı faaliyet (kumar, bahis ...) olmamalıdır.\n`;
-_ += `        + Uygulamada +18 içerikler olmamalıdır.\n`;
-_ += `        + Bu şartları sağladığınız taktirde 24-48 saat içinde uygulamanız onaylanacaktır. =)\n`;
-_ += `        + Uygulamalarınızı github.com/'dan @topluyo Branch'leyip github pages sayfası olarak ekleyecektir.\n`;
-_ += `      </div>\n`;
-_ += `      <div markdown show-type-3>\n`;
-_ += `        + Verdiğiniz hizmetin açıklama metnini tam olarak yaptığınızdan emin olunuz. \n`;
-_ += `        + Kişiler size dm üzeriden ulaşabilecektir.\n`;
-_ += `      </div>\n`;
-_ += `      <div markdown show-type-8>\n`;
-_ += `        + Topluyo'ya hoşgeldiniz hocam, özel derslerinizi topluyo altyapısı ile kullanmanız bizlerin daha iyi hizmet vermemizi sağlayacaktır.\n`;
-_ += `        + Güzel bir açıklama metni oluşturunuz.\n`;
-_ += `        + Özel ders hizmetiniz 24-48 saat içinde uygulamanız onaylanacaktır. =)\n`;
-_ += `      </div>\n`;
-_ += `      <div markdown show-type-1>\n`;
-_ += `        + Temalarınızı tasarım ilkelerine uyduğunu kontrol ediniz.\n`;
-_ += `        + Temalarınızda gereksiz kod satırından ve yük bindirmelerinden kaçınınız.\n`;
-_ += `        + Temanız 24-48 saat içinde şartlara uyduğu taktirde onaylanacaktır. =)\n`;
-_ += `      </div>\n`;
-_ += `      <div markdown show-type-11>\n`;
-_ += `        + Botunuzu Markete eklemek için, bot hesabınız üzerinden Markete uygulama yüklemeniz gerekmektedir.\n`;
-_ += `      </div>\n`;
-_ += `      <div markdown>\n`;
-_ += `        + Yayınlama İsteği gönderdikten sonra @mod hesabına DM aracılığıyla bilgi verin.\n`;
-_ += `      </div>\n`;
-
-_ += `      <div $set="#revision" $rendex="Form.PublishEdit_Request">\n`;
-_ += `        <div loading></div>\n`;
-_ += `      </div>\n`;
-
-_ += `    </div>\n`;
-
-
-_ += `    <div tab-area>\n`;
-_ += `      <h2 flex-x center><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>${ Lang('delete my app') }</h2>\n`;
-_ += `      <div markdown>\n`;
-_ += `        + Bu ayar ile uygulamanızı geçici olarak kaldırabilirsiniz.\n`;
-_ += `        + Kaldırılmış uygulamalar sadece kendi hesabınızda görünebilir.\n`;
-_ += `        + Diğer kullanıcılar market profilinizde uygulamanızı göremez.\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center>\n`;
-_ += `        <space></space>\n`;
-_ += `        <div button style="min-width:8em;" onclick="\n`;
-_ += `          Button.loader(this,Route.api({api:'/!api/market/hide',data:{app_id:  ${ $_.id }  }}).then(e=>{\n`;
-_ += `            documenter.alert.status(e);\n`;
-_ += `            Components.Modal.hide();\n`;
-_ += `          }));\n`;
-_ += `        ">\n`;
-_ += `          <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
-_ += `          ${ Lang('delete') }\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-
-_ += `  </div>\n`;
-_ += `</div>\n`;
-
-
-
-
-
-_ += `<style>\n`;
-_ += `[type="1"] [hide-type-1],\n`;
-_ += `[type="2"] [hide-type-2],\n`;
-_ += `[type="3"] [hide-type-3],\n`;
-_ += `[type="4"] [hide-type-4],\n`;
-_ += `[type="5"] [hide-type-5],\n`;
-_ += `[type="6"] [hide-type-6],\n`;
-_ += `[type="7"] [hide-type-7],\n`;
-_ += `[type="8"] [hide-type-8],\n`;
-_ += `[type="9"] [hide-type-9],\n`;
-_ += `[type="10"] [hide-type-10],\n`;
-_ += `[type="11"] [hide-type-11],\n`;
-_ += `[type="12"] [hide-type-12]{\n`;
-_ += `  display:none;\n`;
-_ += `}\n`;
-
-
-_ += `/* Its working for only single show type */\n`;
-_ += `[type]:not([type="1"]) [show-type-1],\n`;
-_ += `[type]:not([type="2"]) [show-type-2],\n`;
-_ += `[type]:not([type="3"]) [show-type-3],\n`;
-_ += `[type]:not([type="4"]) [show-type-4],\n`;
-_ += `[type]:not([type="5"]) [show-type-5],\n`;
-_ += `[type]:not([type="6"]) [show-type-6],\n`;
-_ += `[type]:not([type="7"]) [show-type-7],\n`;
-_ += `[type]:not([type="8"]) [show-type-8],\n`;
-_ += `[type]:not([type="9"]) [show-type-9],\n`;
-_ += `[type]:not([type="10"]) [show-type-10],\n`;
-_ += `[type]:not([type="11"]) [show-type-11],\n`;
-_ += `[type]:not([type="12"]) [show-type-12]{\n`;
-_ += `  display:none;\n`;
-_ += `}\n`;
-
-
-
-_ += `</style>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Content 
-$Rendex["Form.PublishEdit_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Content"];
-let _ = "";
-_ += `        <topluyo-form flex-y api="/!api/market/revision/set/content">\n`;
-_ += `          <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
-_ += `          <div flex-y space>  \n`;
-_ += `            <div input-placeholder="input">\n`;
-_ += `              <label name="name" aria-label="${ Lang('app name...') }">\n`;
-_ += `                <input name="name" placeholder="${ Lang('app name...') }" value="${ $_?$_['name']:'' }">\n`;
-_ += `              </label>\n`;
-_ += `            </div>\n`;
-_ += `          </div>\n`;
-_ += `          <div input-placeholder="input">\n`;
-_ += `            <label name="description" aria-label="${ Lang('app description...') }">\n`;
-_ += `              <textarea name="description" placeholder="${ Lang('app description...') }" style="padding-top:1em;height: 7em;">${ $_?$_.description:"" }</textarea>\n`;
-_ += `            </label>\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x gap>\n`;
-_ += `            <div flex-cy gap>\n`;
-_ += `              <div flex-cx>\n`;
-_ += `                <img image-selector="app_icon,128,10" favicon down src="${ $_ ? $_.icon : "" }">\n`;
-_ += `                <input style="display:none" type="text" name="icon" value="${ $_ ? $_.icon : "" }">\n`;
-_ += `              </div>\n`;
-_ += `              <label style="width:6em;text-align:center;" muted>${ Lang('app icon') }</label>\n`;
-_ += `            </div>\n`;
-_ += `            <div flex-cy gap>\n`;
-_ += `              <div flex-cx>\n`;
-_ += `                <img image-selector="app_image,512,100" favicon down src="${ $_ ? $_.image : "" }">\n`;
-_ += `                <input style="display:none" type="text" name="image" value="${ $_ ? $_.image : "" }">\n`;
-_ += `              </div>\n`;
-_ += `              <label style="width:6em;text-align:center;" muted>${ Lang('app preview image') }</label>\n`;
-_ += `            </div>\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x>\n`;
-_ += `            <div space></div>\n`;
-_ += `            <div button topluyo-form-confirm-button>${ $_? Lang('update') :  Lang('create') }</div>\n`;
-_ += `          </div>\n`;
-_ += `        </topluyo-form>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Detail 
-$Rendex["Form.PublishEdit_Detail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Detail"];
-let _ = "";
-_ += `        <topluyo-form flex-y api="/!api/market/revision/set/detail">\n`;
-_ += `          <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
-_ += `          <div input-placehoder="select">\n`;
-_ += `            <label name="app_type_id">${ Lang('app type') }</label>\n`;
-_ += `            <select name="app_type_id" type="number" style="background: var(--back);width:100%" value="${ $_ ? $_.app_type_id : "" }" oninput="this.closest('[tab-panel]').setAttribute('type',this.value)">\n`;
-for (let [$i , $item] of Object.entries(App.Market.Types )) {
-if ($i!=0) {
-_ += `                  <option value="${ $i }">${ Lang($item) }</option>\n`;
-}
-}
-_ += `            </select>\n`;
-_ += `          </div>\n`;
-_ += `          <div input-placeholder="input" hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>\n`;
-_ += `            <label name="link" aria-label="${ Lang('app link...') }">\n`;
-_ += `              <input name="link" placeholder="${ Lang('app link...') }" value="${ $_?$_['link']:'' }">\n`;
-_ += `            </label>\n`;
-_ += `          </div>\n`;
-_ += `          <div input-placeholder="input" show-type-1>\n`;
-_ += `            <label name="css" aria-label="${ Lang('css code...') }">\n`;
-_ += `              <textarea name="css" placeholder="${ Lang('css code...') }" style="padding-top:1em;height: 7em;">${ $_?$_.css:"" }</textarea>\n`;
-_ += `            </label>\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x style="padding-top:1em">\n`;
-_ += `            <div space></div>\n`;
-_ += `            <button topluyo-form-confirm-button>${ Lang('update') }</button>\n`;
-_ += `          </div>\n`;
-_ += `        </topluyo-form>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_API_KEY 
-$Rendex["Form.PublishEdit_API_KEY"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_API_KEY"];
-let _ = "";
-_ += `        <div flex-y gap>\n`;
-_ += `          <div flex-x center gap>\n`;
-_ += `            <b space>APP_ID</b>\n`;
-_ += `            <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>\n`;
-_ += `            <input readonly type="text" value="${ $Base.get('#revision.id') }">\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x center gap>\n`;
-_ += `            <b space>APP_KEY</b>\n`;
-_ += `            <div down over padding onclick="\n`;
-_ += `              Button.loader(this,Route.api({api:'/!api/market/api/reset',data:{app_id:$Base.get('#revision.id')},'setify':'#revision.app_key' }))\n`;
-_ += `            ">RESET</div>\n`;
-_ += `            <div icon-button aria-label="Göster/Gizle" onclick="Input.toggleVisibility(this.next.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg></div>\n`;
-_ += `            <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>\n`;
-_ += `            <input readonly type="password" value="${ $Base.get('#revision.app_key') }">\n`;
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Request 
-$Rendex["Form.PublishEdit_Request"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Request"];
-let _ = "";
-if ($_.reason=="" && $_.request) {
-_ += `          <div flex-x gap center style="margin-top:1em;">\n`;
-_ += `            <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>\n`;
-_ += `            <div space>${ $_.request_time ? Lang("request sended at $0",$_.request_time) : Lang('you can publish request') }</div>\n`;
-_ += `          </div>\n`;
-} else if ($_.reason!="") {
-_ += `        <div flex-x gap center style="margin-top:1em;">\n`;
-_ += `            <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
-_ += `            <div space>${ $_.reason }</div>\n`;
-_ += `          </div>\n`;
-}
-if ($_.request==0 || $_.request==null) {
-_ += `          <topluyo-form flex-x gap center style="padding-top:1em" \n`;
-_ += `            api="/!api/market/revision/publish"\n`;
-_ += `          >\n`;
-_ += `            <input type="number" name="app_id" value="${ $_.id }" style="display:none">\n`;
-_ += `            <div space></div>\n`;
-_ += `            <button down topluyo-form-confirm-button>${ Lang('publish request') }</button>\n`;
-_ += `          </topluyo-form>\n`;
-}
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html
-$Rendex["LeftMenu_Market"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenu_Market"];
-let _ = "";
-_ += `<div view="LeftMenu_Market" style="padding:0 .5em;height: 100%;overflow: auto;">\n`;
-
-
-_ += `  <div flex-x gap center menu-title save-class="market">\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('market') }</div>\n`;
-_ += `    <space></space>\n`;
-_ += `    <div toggle-next-button menu-settings over down></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div flex-y>\n`;
-for (let [$i , $type ] of Object.entries(App.Market.Types )) {
-_ += `      <div item flex-x gap center menu menu-channel user-count="0">\n`;
-_ += `        <div menu-icon documenter-icon="${ $type }"></div>\n`;
-_ += `        <a menu-link padding flex-x center space gap down over href="${ $i==0 ? base("~market/")  : base("~market/type/",($i)) }">\n`;
-_ += `          ${ Lang($type) }\n`;
-_ += `        </a>\n`;
-_ += `      </div>\n`;
-}
-_ += `  </div>\n`;
-
-
-
-
-_ += `  <div flex-x gap center menu-title save-class="myapps">\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('my apps') }</div>\n`;
-_ += `    <space></space>\n`;
-_ += `    <div menu-settings documenter-icon="plus" over down onclick="Components.Modal({\n`;
-_ += `      title:Lang('upload application'),\n`;
-_ += `      text:$Rendex['Form.Publish'](),\n`;
-_ += `      button:false\n`;
-_ += `    })"></div>\n`;
-_ += `    <div toggle-next-button menu-settings over down></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div flex-y $add="$myapps." $rendex>\n`;
-for (let [$i , $app ] of Object.entries($Base.get("$myapps",{}) )) {
-_ += `      ${ $Rendex['LeftMenuMarket_MyAppItem']($app) }\n`;
-}
-_ += `  </div>\n`;
-
-
-
-_ += `  <div flex-x gap center menu-title save-class="mylibrary">\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('my library') }</div>\n`;
-_ += `    <space></space>\n`;
-_ += `    <div toggle-next-button menu-settings over down></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div>\n`;
-_ += `    <div $add="$app_library." $rendex="LeftMenu_Market.Item">\n`;
-for (let [$i , $item] of Object.entries($Base.get('$app_library',{}))) {
-_ += `        ${ $Rendex['LeftMenu_Market.Item']($item) }\n`;
-}
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> LeftMenuMarket_MyAppItem 
-$Rendex["LeftMenuMarket_MyAppItem"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenuMarket_MyAppItem"];
-let _ = "";
-_ += `      <div item flex-x gap center menu menu-channel user-count="0" (on)="$myapps.${ $_.id }.hide -> this.attr('app-hide',value)">\n`;
-_ += `        <img $src="$myapps.${ $_.id }.icon" src="${ $_.icon }" menu-icon>\n`;
-_ += `        <a $html="$myapps.${ $_.id }.name" menu-link padding flex-x center space gap down over href="${ base("~market/app/",$_.id) }">\n`;
-_ += `          ${ $_.name }\n`;
-_ += `        </a>\n`;
-_ += `        <div menu-settings documenter-icon="edit" over down\n`;
-_ += `        onclick="Components.Modal({\n`;
-_ += `          title:Lang('update application'),\n`;
-_ += `          text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+${ $_.id })),\n`;
-_ += `          button:false\n`;
-_ += `        })"></div>\n`;
-_ += `      </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> LeftMenu_Market.Item 
-$Rendex["LeftMenu_Market.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenu_Market.Item"];
-let _ = "";
-_ += `        <div flex-x gap center menu menu-channel user-count="0" $del="$app_library.${ $_.id }">\n`;
-_ += `          <img src="${ $_.icon }" menu-icon>\n`;
-_ += `          <a menu-link padding flex-x center space gap down over $html="$app_library.${ $_.id }.name" href="${ base("~market/app/",$_.id) }">\n`;
-_ += `            ${ $_.name }\n`;
-_ += `          </a>\n`;
-_ += `          <!--\n`;
-_ += `          <div menu-settings over down documenter-icon="more" onclick="Components.Book.show(this,ContextMenu.LibraryItem);$Base.set('#app_library',${ $_.id })"></div>\n`;
-_ += `          -->\n`;
-_ += `        </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> ContextMenuLibraryItem 
-$Rendex["ContextMenuLibraryItem"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuLibraryItem"];
-let _ = "";
-_ += `  <div id="context-menu-market-member" class="context-menu">\n`;
-_ += `    <div hide-permission-channel-0 class="context-menu-item" \n`;
-_ += `      auto-color="#FF0000" style="color:var(--color)"\n`;
-_ += `      onclick="Components.Question.alert.action({\n`;
-_ += `        text : Lang('are you sure delete application from library'),\n`;
-_ += `        api  : '/!api/market/library/del',\n`;
-_ += `        data : {app_id: $Base.get('#app_library') }\n`;
-_ += `      })"\n`;
-_ += `    >\n`;
-_ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
-_ += `      ${ Lang('delete') }\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market.html
-$Rendex["Market"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market"];
-let _ = "";
-if (!$Base.get('$market')) {
-
-_ += `  <div class="loading" style="width:100%;height:100%">\n`;
-
-_ += `  </div>\n`;
-
-}
-
-_ += `<div view="Market.Index" page="market" padding>\n`;
-
-_ += `  <div class="em-tabs" role="tablist" aria-label="Uygulama türleri">\n`;
-
-for (let [$i , $type ] of Object.entries(App.Market.Types )) {
-_ += `      <a class="em-tab" flex-x center gap down over href="${ $i==0 ? base("~market/")  : base("~market/type/",($i)) }">\n`;
-if (documenter.icons[$type]) {
-_ += `          <div documenter-icon="${ $type }"></div>\n`;
-}
-_ += `        <b>${ Lang($type) }</b>\n`;
-_ += `      </a>\n`;
-}
-_ += `  </div>\n`;
-
-_ += `  <div class="em-app-grid">\n`;
-for (let [$i  , $app] of Object.entries($Base.get("$market",{}) )) {
-_ += `      ${ $Rendex["Market_Item"]($app) }\n`;
-}
-_ += `  </div>\n`;
-_ += `</div>\n`;
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html
-$Rendex["Market_App"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App"];
-let _ = "";
-if ($_==null) {
-_ += `<div flex-y padding-1>\n`;
-
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div favicon style="font-size:5.8em;">\n`;
-_ += `      <img src=""/>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y gap space>\n`;
-_ += `      <div flex-x center gap>\n`;
-_ += `        <div loading-box>APPLICATION NAME</div>\n`;
-_ += `      </div>\n`;
-_ += `      <b mute loading-box>APPLICATION DESCRIPTION</b>\n`;
-_ += `      <div flex-x center gap style="font-size: .75em;line-height:0">\n`;
-_ += `        <img favicon style="font-size:1em;" src=""/>\n`;
-_ += `        <b loading-box>MARKET NICK</b>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-_ += `</div>\n`;
- return _
-}
-
- $Base.set("#current_app",$_)
-_ += `<div flex-y gap style="width:100%;" padding-1>\n`;
-
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div padding flex-x center gap down over href="${ base("~market/type/",$_.app_type_id) }">\n`;
-_ += `      <div documenter-icon="${ App.Market.Types[$_.app_type_id] }"></div>\n`;
-_ += `      ${ Lang(App.Market.Types[+$_.app_type_id]) }\n`;
-_ += `    </div>\n`;
-_ += `    <div padding flex-x center gap down over href="${ base("~market/publisher/",$_.publisher_id) }">\n`;
-_ += `      <img favicon style="font-size:1em;" src="${ $_.publisher_image }" />\n`;
-_ += `      <b>${ $_.publisher_nick }</b>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div favicon class="em-uygulama-ikon">\n`;
-_ += `      <img src="${ $_['app_type_id']==13 ? $_['icon'] : $_['image'] }" alt="" />\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y gap space>\n`;
-_ += `      <div flex-x center gap>\n`;
-if ($_.verify) {
-_ += `        <div style="color:var(--primary)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg></div>\n`;
-}
-_ += `        <h1 class="em-uygulama-ad">${ $_['name'] }</h1>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center gap style="font-size: .75em;line-height:0">\n`;
-if ($_.rate!=-1) {
-_ += `        <div style="color:var(--primary)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>\n`;
-_ += `        <b style="color:var(--primary);font-weight:bold;"> ${ ($_.rate).toFixed(1) } </b>\n`;
-}
-_ += `        <img favicon style="font-size:1em;" src="${ $_.publisher_image }" />\n`;
-_ += `        <b underline href="${ base("/@"+$_.publisher_nick) }">${ $_.publisher_nick }</b>\n`;
-_ += `        <div flex-cx gap>\n`;
-_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-download"/></svg>\n`;
-_ += `          ${ $_.install_count }\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center gap style="font-size:.75em;">\n`;
-if ($_.app_type_id!=1 && $_.app_type_id!=13) {
-_ += `          <button down flex-x center gap onclick="App.Market.show($Base.get('$market.${ $_.id }'))">\n`;
-_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
-_ += `            ${ Lang('run app') }\n`;
-_ += `          </button>\n`;
-}
-if ($Base.get('user')) {
-if ($_.app_type_id!=1) {
-_ += `            <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/market/library/add',data:{app_id:${ $_.id } }}).then(documenter.alert.status))">\n`;
-_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
-_ += `              ${ Lang('add app into library') }\n`;
-_ += `            </button>\n`;
-}
-}
-
-if ($Base.get('user') && ($_.verify || $_.publisher_id == $Base.get('user.id'))) {
- console.log($_)
- debugger
-if ($_.app_type_id==1) {
- // THEME
-_ += `            <button down flex-x center gap onclick="\n`;
-_ += `              $('[my_topluyo_theme]').innerHTML=Decoder.HTML($Data['#current_app'].css)\n`;
-_ += `              Components.Question({\n`;
-_ += `                title:Lang('are you sure?'),\n`;
-_ += `                text:$Rendex['Market_Theme_Install'](),\n`;
-_ += `                footer: ''\n`;
-_ += `              },()=>{\n`;
-_ += `                console.log('action')\n`;
-_ += `              },()=>{\n`;
-_ += `                $('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';\n`;
-_ += `              })\n`;
-_ += `            ">\n`;
-_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
-_ += `              ${ Lang('install theme') }\n`;
-_ += `            </button>\n`;
-
-
-} else if ($_.app_type_id==13) {
-if ($_.price==0) {
-_ += `              <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/user/set/slide',data:{app_id: ${ $_.id } }}))">\n`;
-_ += `                <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
-_ += `                ${ Lang('setup slide') }\n`;
-_ += `              </button>\n`;
-}
-} else if ($_.app_type_id==11) {
- // Bot
-_ += `            <button down flex-x center gap onclick="\n`;
-_ += `              if($Base.get('mygroups')==null){\n`;
-_ += `                return Components.Modal.alert({text:Lang('you have not a group')})\n`;
-_ += `              }\n`;
-_ += `              Components.Question.action({\n`;
-_ += `                title:Lang('install bot'),\n`;
-_ += `                text:$Rendex['Market_Bot_Install'](),\n`;
-_ += `                api:'/!api/market/app/install',\n`;
-_ += `                data:()=>({app_id: ${ $_.id }, group_id: parseInt($('#install_app_group_id').value) }),\n`;
-_ += `                button: Lang('install bot')\n`;
-_ += `              })\n`;
-_ += `            ">\n`;
-_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
-_ += `              ${ Lang('add bot into group') }\n`;
-_ += `            </button>\n`;
-
-} else {
-_ += `            <button down flex-x center gap onclick="\n`;
-_ += `              if($Base.get('$mygroups')==null){\n`;
-_ += `                return Components.Modal.alert({text:Lang('you have not a group')})\n`;
-_ += `              }\n`;
-_ += `              Components.Question.action({\n`;
-_ += `                title:Lang('install app'),\n`;
-_ += `                text:$Rendex['Market_App_Install'](),\n`;
-_ += `                api:'/!api/market/app/install',\n`;
-_ += `                data:()=>({app_id: ${ $_.id }, group_id: parseInt($('#install_app_group_id').value) }),\n`;
-_ += `                button: Lang('install app')\n`;
-_ += `              })\n`;
-_ += `            ">\n`;
-_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
-_ += `              ${ Lang('add app into group') }\n`;
-_ += `            </button>\n`;
-
-
-}
-}
-
-
-if ($Base.get('user.id')==$_.publisher_id) {
-_ += `          <button down flex-x center gap onclick="Components.Modal({\n`;
-_ += `            title:Lang('update application'),\n`;
-_ += `            text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+${ $_.id })),\n`;
-_ += `            button:false\n`;
-_ += `          })">\n`;
-_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
-_ += `            ${ Lang('edit') }\n`;
-_ += `          </button>\n`;
-}
-
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  <div></div>\n`;
-
-if ($_.app_type_id!=13) {
-_ += `    <div header>${ Lang('app about') }</div>\n`;
-_ += `    <a href="${ $_.link }" underline style="color:#4AF">${ $_.link }</a>\n`;
-_ += `    <div style="line-break: auto;white-space: pre-line;" markdown>${ $_['description'] }</div>\n`;
-}
-
-if ($_.app_type_id==13) {
-_ += `    <div header>${ Lang('background show ground') }</div>\n`;
-_ += `    <div page="user" style="width: 36em;max-width: 100%;" flex-y gap>\n`;
-_ += `      <div flex-x center gap style="--slide-background:${ $_.css }" slide-position="right" book="user">\n`;
-_ += `        <div favicon style="font-size:4.5em;">\n`;
-_ += `          <img src="${ $Base.get('user.image', '/_logo.svg') }">\n`;
-_ += `        </div>\n`;
-_ += `        <div flex-y space style="font-size:1.25em">\n`;
-_ += `          <div flex-x center gap-1>\n`;
-_ += `            <div style="font-weight:bold;">${ $Base.get("user.name","Polat Alemdar") }</div>\n`;
-_ += `            <div set-tp-badge="#user.badges"></div>\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x center gap-1 muted>\n`;
-_ += `            <div flex-x center>\n`;
-_ += `              @<div>${ $Base.get("user.nick","fiyakalı_karizma_40") }</div>\n`;
-_ += `            </div>\n`;
-_ += `            <div flex-x center>\n`;
-_ += `              #<div>${ $Base.get("user.id","1453") }</div>\n`;
-_ += `            </div>\n`;
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-}
-
-_ += `<style>\n`;
-
-_ += `[star]{\n`;
-_ += `  color:var(--front);\n`;
-_ += `  opacity:.5;\n`;
-_ += `}\n`;
-_ += `[rate="1"] [star="1"],\n`;
-_ += `[rate="2"] [star="1"],[rate="2"] [star="2"],\n`;
-_ += `[rate="3"] [star="1"],[rate="3"] [star="2"],[rate="3"] [star="3"],\n`;
-_ += `[rate="4"] [star="1"],[rate="4"] [star="2"],[rate="4"] [star="3"],[rate="4"] [star="4"],\n`;
-_ += `[rate="5"] [star="1"],[rate="5"] [star="2"],[rate="5"] [star="3"],[rate="5"] [star="4"],[rate="5"] [star="5"]{\n`;
-_ += `  color:var(--primary);\n`;
-_ += `  opacity:1;\n`;
-_ += `}\n`;
-
-_ += `</style>\n`;
-
-_ += `  <div>\n`;
-
-if ( $Base.get('user') ) {
-_ += `      <topluyo-form padding\n`;
-_ += `        api="/!api/market/comment/add"\n`;
-_ += `        ondone="if(response.status=='success'){ topluyo_form.remove() }"\n`;
-_ += `      >\n`;
-_ += `        <div muted style="text-transform:uppercase;font-weight:bold;">${ Lang('comment') }</div>\n`;
-_ += `        <div flex-x gap>\n`;
-_ += `          <input type="number" name="app_id" value="${ $_.id }" style="display:none;">\n`;
-_ += `          <img favicon style="font-size:4em;" src="${ $Base.get('user.image') }">\n`;
-_ += `          <div flex-y style="gap:0.2em;">\n`;
-_ += `            <input type="number" name="rate" value="5" style="display:none;">\n`;
-_ += `            <div flex-x center style="font-size:1.2em;" rate="5">\n`;
-for (let [$i , $star ] of Object.entries([1,2,3,4,5] )) {
-_ += `                <div star="${ $star }" style="cursor:pointer;" \n`;
-_ += `                    onclick="this.parent.attr('rate',${ $star });this.parent.prev.value=${ $star }"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>\n`;
-}
-_ += `            </div>\n`;
-_ += `            <div flex-x gap center space>\n`;
-_ += `              <input  style="font-size:0.8em;" space name="text" type="text" value="">\n`;
-_ += `              <button style="font-size:0.8em;" topluyo-form-confirm-button>${ Lang('comment') }</button>\n`;
-_ += `            </div>\n`;
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-_ += `      </topluyo-form>\n`;
-}
-
-_ += `    <div padding muted style="text-transform:uppercase;font-weight:bold;">${ Lang('comments') }</div>\n`;
- $Base.define("$market_comment."+$_.id)
- Route.api({api:'/!api/market/comment/list', data:{app_id:$_.id }, "idfy": "$market_comment."+$_.id })
-_ += `    <div $set="$market_comment.${ $_.id }" $rendex="Market_App_Comment" flex-y gap>\n`;
-if ( Object.values($Base.get("$market_comment."+$_.id,{}))!=0) {
-_ += `        ${ $Rendex["Market_App_Comment"]($Base.get("$market_comment."+$_.id)) }\n`;
-} else {
-_ += `        <div loading-box>Comment</div>\n`;
-}
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-
-
-
-
-
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_Theme_Install 
-$Rendex["Market_Theme_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Theme_Install"];
-let _ = "";
-_ += `              <div flex-x gap style="padding-bottom:1em;">\n`;
-_ += `                <space></space>\n`;
-_ += `                <div button down onclick="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();">\n`;
-_ += `                  ${ Lang('cancel') } \n`;
-_ += `                  (<div on-countdown-second="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();" countdown-second="10"></div>s)\n`;
-_ += `                </div>\n`;
-_ += `                <div button down onclick="localStorage.setItem('my_topluyo_theme',Decoder.HTML($Data['#current_app'].css));Components.Question.hide();">${ Lang('accept') }</div>\n`;
-_ += `              </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_Bot_Install 
-$Rendex["Market_Bot_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Bot_Install"];
-let _ = "";
-_ += `              <div input-placehoder="select">\n`;
-_ += `                <label name="install_app_group_id">${ Lang('group name') }</label>\n`;
-_ += `                <select id="install_app_group_id" name="install_app_group_id" type="number" style="background: var(--back);width:100%">\n`;
-for (let [$i , $item] of Object.entries($Base.get('mygroups',{}) )) {
-_ += `                    <option value="${ $item.id }">${ $item.name }</option>\n`;
-}
-_ += `                </select>\n`;
-_ += `              </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_App_Install 
-$Rendex["Market_App_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Install"];
-let _ = "";
-_ += `              <div input-placehoder="select">\n`;
-_ += `                <label name="install_app_group_id">${ Lang('group name') }</label>\n`;
-_ += `                <select id="install_app_group_id" name="install_app_group_id" type="number" style="background: var(--back);width:100%">\n`;
-for (let [$i , $item] of Object.entries($Base.get('$mygroups',{}) )) {
-_ += `                    <option value="${ $item.id }">${ $item.name }</option>\n`;
-}
-_ += `                </select>\n`;
-_ += `              </div>\n`;
-;return _; };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment.html
-$Rendex["Market_App_Comment"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Comment"];
-let _ = "";
-_ += `<div $add="$market_comments.${ $_1 }." $rendex="Market_App_Comment_Item">\n`;
-for (let [$i , $comment] of Object.entries($_ || [] )) {
-_ += `    ${ $Rendex['Market_App_Comment_Item']($comment) }\n`;
-}
-_ += `</div>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment_Item.html
-$Rendex["Market_App_Comment_Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Comment_Item"];
-let _ = "";
- $comment = $_
-_ += `<div padding>\n`;
-_ += `  <div flex-x center gap>\n`;
-_ += `    <img favicon style="font-size:2em;" src="${ $comment['image'] }">\n`;
-_ += `    <div flex-y>\n`;
-_ += `      <div flex-x center gap>\n`;
-_ += `        <b muted>${ $comment['name'] }</b>\n`;
-_ += `        <b muted>@${ $comment['nick'] }</b>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center style="color:var(--primary);font-size:.8em;gap:0.1em;">\n`;
-for (let [$i , $star ] of Object.entries(new Array($comment['rate']).fill(1) )) {
-_ += `          <div documenter-icon="star"></div>\n`;
-}
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  <div style="padding-left:2.5em;">\n`;
-_ += `    ${ $comment['text'] }\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html
-$Rendex["Market_Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Item"];
-let _ = "";
-_ += `<a class="em-app-card"\n`;
-_ += `  href="${ base( "~market/app/",$_['id']) }" \n`;
-_ += `  style="order:var(--order);--order:${ -$_.rate }"\n`;
-_ += `>\n`;
-_ += `  <header class="em-app-card__head">\n`;
-_ += `    <div class="em-app-card__icon">\n`;
-_ += `      <img src="${ $_['icon'] }" onerror="this.src='/icons/app/market.svg'" alt="" />\n`;
-_ += `    </div>\n`;
-_ += `    <div style="min-width:0">\n`;
-_ += `      <h2 class="em-app-card__name">${ $_['name'] }</h2>\n`;
-_ += `      <p class="em-app-card__meta">\n`;
-if ($_.rate!=-1) {
-_ += `          ★ ${ ($_.rate).toFixed(1) } ·\n`;
-}
-_ += `        ${ $_['publisher_nick'] }\n`;
-_ += `      </p>\n`;
-_ += `    </div>\n`;
-_ += `  </header>\n`;
-_ += `  <p class="em-app-card__desc">${ $_['description'] }</p>\n`;
-_ += `  <footer class="em-app-card__foot">\n`;
-if ($_.verify) {
-_ += `      <span class="em-app-card__verified">\n`;
-_ += `        <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg>\n`;
-_ += `        Doğrulanmış\n`;
-_ += `      </span>\n`;
-} else {
-_ += `      <span class="em-app-card__tag">Uygulama</span>\n`;
-}
-_ += `    <span class="em-btn em-btn--primary em-btn--sm">Aç</span>\n`;
-_ += `  </footer>\n`;
-_ += `</a>\n`;
-
-
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html
-$Rendex["Market_Publisher"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Publisher"];
-let _ = "";
-if ( $Base.get('#publisher')==null ) {
-_ += `  <div loading-box>LOADING</div>\n`;
- return _
-}
-
-
- $publisher = $Base.get('#publisher')
- $apps = $Base.get("$market")
-_ += `<div padding-1 flex-y gap>\n`;
-
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div padding flex-x center gap down over href="${ base("~market/") }">\n`;
-_ += `      <img icon src="/_market.svg">\n`;
-_ += `      Market\n`;
-_ += `    </div>\n`;
-_ += `    <div padding flex-x center gap down over href="${ base("~market/publisher/",$publisher.id) }">\n`;
-_ += `      <img favicon style="font-size:1em;" src="${ $publisher.image }" />\n`;
-_ += `      <b>${ $publisher.nick }</b>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-_ += `  <div flex-x center gap>\n`;
-_ += `    <img src="${ $publisher.image }" favicon style="font-size:4em">\n`;
-_ += `    <div flex-y style="font-size:1.2em;">\n`;
-_ += `      <div>${ $publisher.name }</div>\n`;
-_ += `      <div flex-x gap muted>\n`;
-_ += `        <b underline href="${ base("/@"+$publisher.nick) }">@${ $publisher.nick }</b>\n`;
-_ += `        <b>#${ $publisher.id }</b>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x gap muted style="color:var(--primary)">\n`;
-_ += `        <b>${ $publisher.app_count }</b>\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  <empty></empty>\n`;
-_ += `  <div header>${ Lang('publisher about') }</div>\n`;
-_ += `  <div>${ $publisher.about_me }</div>\n`;
-
-_ += `  <empty></empty>\n`;
-_ += `  <div header>${ Lang('publisher apps') }</div>\n`;
-_ += `  <div class="em-app-grid">\n`;
-for (let [$i  , $app] of Object.entries($Base.get("$market",{}) )) {
-_ += `      ${ $Rendex["Market_Item"]($app) }\n`;
-}
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Post/Post.Posts.html
-$Rendex["Post.Posts"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Posts"];
-let _ = "";
-
-for (let [$key, $post] of Object.entries($_ )) {
-_ += `  <div class="post" user-nick="${ $post['nick'] }" post-id="${ $post['id'] }" post-time="${ $post['created_at'] }" can-edit="${ $post['can_control'] }">\n`;
-if ($_1) {
-_ += `      <a class='post-user' in-content flex-x center gap href="${ base(concat("/@",$post['nick'])) }">\n`;
-_ += `        <img src="${ $post['image'] }"/>\n`;
-_ += `        <span>${ $post['nick'] }</span>\n`;
-_ += `        <div tp-badge="${ $post['badges'] }"></div>\n`;
-_ += `      </a>\n`;
-_ += `      <time></time>\n`;
-}
-_ += `    <div markdown>${ $post['text'] }</div>\n`;
-_ += `  </div>\n`;
-};return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Profile/Profile.Share.html
-$Rendex["Profile.Share"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Profile.Share"];
-let _ = "";
-_ += `<div view="profile.share" flex-y gap>\n`;
-
-
-_ += `  <h2>Profil</h2>\n`;
-
-_ += `  <div flex-x gap>\n`;
-_ += `    <input style="font-size:18px" value="topluyo.com/@${ $_['user_nick'] }">\n`;
-_ += `    <div onclick="Copier( 'topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button style="border-radius:.5em">\n`;
-_ += `        <div documenter-icon="copy"></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-
-
-_ += `  <h2>Video Animasyonları</h2>\n`;
-
-
-_ += `  <div flex-x>\n`;
-_ += `    <iframe style="max-height:40px;border: none;aspect-ratio: 8;border-radius: 1000px;" src="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }"></iframe>\n`;
-_ += `  </div>\n`;
-
-_ += `  <div flex-x gap>\n`;
-_ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }">\n`;
-_ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button style="border-radius:.5em">\n`;
-_ += `        <div documenter-icon="copy"></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-
-_ += `  <div flex-x>\n`;
-_ += `    <iframe style="max-height:40px;border: none;aspect-ratio: 8;border-radius: 1000px;" src="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }"></iframe>\n`;
-_ += `  </div>\n`;
-_ += `  <div flex-x gap>\n`;
-_ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }">\n`;
-_ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button style="border-radius:.5em">\n`;
-_ += `        <div documenter-icon="copy"></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-
-_ += `</div>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html
-$Rendex["Alfa.Info"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Alfa.Info"];
-let _ = "";
-
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Debug.html
-$Rendex["Debug"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Debug"];
-let _ = "";
-;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Iframe.html
-$Rendex["Turbo.Iframe"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Turbo.Iframe"];
-let _ = "";
-_ += `<style> \n`;
-_ += `@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap'); \n`;
-_ += `*{\n`;
-_ += `  box-sizing:border-box;\n`;
-_ += `}\n`;
-_ += `html,body{padding:0;margin:0;}\n`;
-_ += `body{\n`;
-_ += `  font-family: "Nunito", sans-serif;\n`;
-_ += `  font-optical-sizing: auto;\n`;
-_ += `  font-size:60px;\n`;
-_ += `  font-weight:bold;\n`;
-_ += `  background:#F50;\n`;
-_ += `  color:white;\n`;
-_ += `  display:flex;\n`;
-_ += `  flex-direction:column;\n`;
-_ += `  align-items:center;\n`;
-_ += `  justify-content:center;\n`;
-_ += `  min-height:100%;\n`;
-_ += `  padding:8px;\n`;
-_ += `  text-align:center;\n`;
-_ += `}\n`;
-
-_ += `</style>\n`;
-
-
-if ($_) {
-_ += `  <div>+0.01 Turbo Kazandınız 🔥</div>\n`;
-if ($_2) {
-_ += `    <div style="opacity:0.9;font-size:.9em">Arkadaşın ${ $_2['nick'] } +0.01 Turbo kazandı. 🔥</div>\n`;
-}
-} else {
-_ += `  <div>${ $_1 } Turboya sahipsin</div>\n`;
-}
-_ += `<div style="opacity:0.8;font-size:.8em">Davet linki ile arkadaşlarınızı davet ederek daha fazla 🔥 Turbo kazanabilirsiniz =)</div>\n`;;return _; };
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Send.html
-$Rendex["Turbo.Send"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Turbo.Send"];
-let _ = "";
-_ += `<div style="max-width: 420px;margin: auto;">\n`;
-_ += `  <form action="/!api/turbo/transfer" flex-y gap ondone="var res = JSON.parse(response); documenter.info(Lang(res.message)); if(res.status=='success') Components.Question.hide();">\n`;
-_ += `    <input type="hidden" name="target_user_id" value="${ $_['id'] }">\n`;
-_ += `    <div flex-x center gap>\n`;
-_ += `      <img src="${ $_['image'] }" style="width: 4em;border-radius: 25%;object-fit: cover;height: 4em;">\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ $_['name'] }</div>\n`;
-_ += `        <div muted>@${ $_['nick'] }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <hr>\n`;
-_ += `    <div mute>Miktar:</div>\n`;
-_ += `    <div flex-x center gap>\n`;
-_ += `      <input type="number" name="quantity" step="0.01" min="0" value="0.01" max="${ $_['max'] }">\n`;
-_ += `      🔥 Turbo\n`;
-_ += `    </div>\n`;
-_ += `    <div mute>Doğrulama Kodu</div>\n`;
-_ += `    <input type="number" name="verify" min="0" value="">\n`;
-_ += `    <div flex-x center gap>\n`;
-_ += `      <button space>Gönder</button>\n`;
-_ += `    </div>\n`;
-_ += `  </form>\n`;
 _ += `</div>\n`;;return _; };

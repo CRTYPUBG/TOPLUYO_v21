@@ -534,7 +534,7 @@ MARKTOP.fixurl = function(input) {
   // Control characters engelle (CRLF vs)
   if (/[\u0000-\u001F\u007F]/.test(input)) return null;
 
-  input = input.replace(/^CDN::\//, `${CDN_END_POINT}/`);
+  input = input.replace(/^cdn::\//i, `${CDN_END_POINT}/`);
 
   try {
     const url = new URL(input, window.location.origin);

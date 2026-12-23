@@ -1,4 +1,2783 @@
 
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/$Data.js
+
+const $Data = {
+  "$favorite": {}
+}
+
+
+const $Base = {
+  "$$"  : [],
+  "$"  : [],
+  "set-": [],
+  "use-": [],
+  //"--"  : [],
+  //"-"  : [],
+}
+
+documenter.emitter($Base)
+
+$Base.find = function(key,attr,val=null){
+  if(attr==null && val!=null){
+    return $Base[key].filter(e=>e.val == val)
+  }
+  if(val){
+    return $Base[key].filter(e=>e.attr==attr && e.val == val)
+  }
+  return $Base[key].filter(e=>e.attr==attr)
+}
+
+$Base.starts = function(key,val){
+  return $Base[key].filter(e=>e.val.startsWith(val))
+}
+
+$Base.like = function(key,val){
+  return [...$Base[key].filter(e=>e.val.startsWith(val)), ...$Base[key].filter(e=>val.startsWith(e.val))]
+}
+
+
+$Base.is = function(key,val){
+  return $Base[key].filter(e=>e.val==val)
+}
+
+
+$Base.get = function(data,def=null){
+  let keys = data.split(".").filter(e=>e.trim()!="");
+  data = keys.join(".")
+  let _v = $Data
+  for(let i =0 ; i<keys.length-1; i++){
+    if(_v==null) return def
+    _v = _v[keys[i]]
+  }
+  if(_v==null) return def
+  if(_v[keys[keys.length-1]]!=null) return _v[keys[keys.length-1]]
+  return def
+}
+
+
+$Base.list = function(path) {
+  const keys = path.split(".").filter(e => e.trim() !== "");
+  
+  function recurse(obj, idx, prefix) {
+    if (obj == null) return [];
+
+    const key = keys[idx];
+    let results = [];
+
+    if (idx === keys.length - 1) {
+      // Last key
+      if (key === "_") {
+        for (const k in obj) {
+          results.push([prefix + k, obj[k]]);
+        }
+      } else {
+        if (obj[key] !== undefined) {
+          results.push([prefix + key, obj[key]]);
+        }
+      }
+    } else {
+      // Not last, go deeper
+      if (key === "_") {
+        for (const k in obj) {
+          results = results.concat(
+            recurse(obj[k], idx + 1, prefix + k + ".")
+          );
+        }
+      } else {
+        if (obj[key] !== undefined) {
+          results = results.concat(
+            recurse(obj[key], idx + 1, prefix + key + ".")
+          );
+        }
+      }
+    }
+    return results;
+  }
+
+  return recurse($Data, 0, "");
+}
+
+
+$Base.define = function(data){
+  if($Base.get(data)==null){
+    
+    let keys = data.split(".").filter(e=>e.trim()!="");
+    // Prototype kirletmeyi engelle
+    for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
+    data = keys.join(".")
+    let _v = $Data
+    for(let i =0 ; i<keys.length-1; i++){
+      if(_v[keys[i]] == null) _v[keys[i]] = {}
+      _v = _v[keys[i]]
+    }
+    _v[keys[keys.length-1]] = {}
+  }
+}
+
+$Base._on = []
+$Base.on = function(patterns,func){
+  patterns.split(",").map(e=>e.trim()).map(pattern=> $Base._on.push({pattern,func}) )
+}
+
+$Base.once = function(patterns,func){
+  patterns.split(",").map(e=>e.trim()).map(pattern=> $Base._on.push({pattern,func,once:true}) )
+}
+
+$Base._ondel = []
+$Base.ondel = function(patterns,func){
+  patterns.split(",").map(e=>e.trim()).map(pattern=> $Base._ondel.push({pattern,func}) )
+}
+
+
+$Base.tidySet = function(e){
+  var el = e.el, key = e.attr, val = e.val
+  if(key=="on-call"){
+    (new Function("value", e.call )).call(e.el,$Base.get(val))
+  }else if(key=="html"){
+    el.innerHTML = $Base.get( el.attr("set-"+key) )
+  }else{
+    el.setAttribute(key,$Base.get( el.attr("set-"+key) ))
+  }
+}
+
+$Base.tidyUse = function(e){
+  var el = e.el, key = e.attr, val = e.val
+  if(key=="use-rendex"){
+    e.el.innerHTML = $Rendex[e.call]($Base.get(e.val))
+    if(e.order){
+      Orderify(e.el,e.order)
+    }
+  }
+}
+
+
+$Base.match = function (code, pattern = "groups._.$crew._") {
+  if (!code || !pattern) return null;
+
+  // "/" -> "." normalize
+  code = code.replace(/\//g, ".");
+  pattern = pattern.replace(/\//g, ".");
+
+  const paramNames = [];
+
+  let regexStr = pattern
+    .replace(/\./g, "\\.")                // dot escape
+    .replace(/\$/g, "\\$")                // $ escape
+    .replace(/\*/g, "(.*)")               // * -> greedy capture
+    .replace(/:([a-zA-Z0-9_]+)/g, (_, name) => {
+      paramNames.push(name);
+      return "([^\\.]+?)";                // named param
+    })
+    .replace(/_/g, () => {
+      paramNames.push(paramNames.length); // numeric index
+      return "([^\\.]+?)";                // single segment
+    });
+
+  const regex = new RegExp("^" + regexStr + "$");
+  const match = code.match(regex);
+
+  if (!match) return null;
+
+  const result = {};
+
+  match.slice(1).forEach((val, i) => {
+    const key = paramNames[i] ?? i;
+    result[key] = isNaN(val) ? val : Number(val);
+  });
+
+  return result;
+};
+
+
+$Base.set = function(data,value,skip=false){
+
+  let is_temp = data[0]=="#" || data[0]=="="
+  let keys = data.split(".").filter(e=>e.trim()!="");
+  // Prototype kirletmeyi engelle
+  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
+  data = keys.join(".")
+
+  let oldValue = $Base.get(data)
+
+  let is_new = true
+
+  if(!skip){
+    let _v = $Data
+    for(let i =0 ; i<keys.length-1; i++){
+      if(!is_temp){
+        _v = _v[keys[i]]
+      }else{
+        _v = _v[keys[i]] = _v[keys[i]] || {}
+      }
+    }
+    if(_v[keys[keys.length-1]]!=null) is_new=false
+    _v[keys[keys.length-1]] = value
+  }
+
+  for(let i = $Base._on.length-1; i>=0; i-- ){
+    let pattern=$Base._on[i].pattern,func=$Base._on[i].func,once=$Base._on[i].once
+    let params = $Base.match(data,pattern)
+    if(params){
+      func(data,params,oldValue,value)
+      if(once){
+        $Base._on.splice(i, 1);
+      }
+    }
+  }
+  /*
+  for(let {pattern,func} of $Base._on){
+    let params = $Base.match(data,pattern)
+    if(params){
+      func(data,params,oldValue,value)
+    }
+  }
+  */
+
+  $Base.starts("$$",data).map(e=>{
+    e.el.setAttribute(e.attr,e.attr)
+  })
+
+
+  $Base.starts("$",data).map(e=>{
+    if(value==null){
+      if(e.attr=="del"){
+        e.el.remove()
+      }
+    }
+    if(e.attr=="on"){
+      (new Function("", e.el.getAttribute("$call") )).call(e.el)
+    }else if(e.attr=="on0"){
+      (new Function("", e.el.getAttribute("$call0") )).call(e.el)
+    }else if(e.attr=="on1"){
+      (new Function("", e.el.getAttribute("$call1") )).call(e.el)
+    }else if(e.attr=="on2"){
+      (new Function("", e.el.getAttribute("$call2") )).call(e.el)
+    }else if(e.attr=="on3"){
+      (new Function("", e.el.getAttribute("$call3") )).call(e.el)
+    }else if(e.attr=="add"){
+      let rendex = e.el.getAttribute("$rendex")
+      let parameter = e.el.getAttribute("$parameter") || e.val
+      if(!e.val.endsWith(".")){
+        e.el.innerHTML = $Rendex[rendex].bind(e.el)($Base.get(e.val),parameter)
+      }
+    }else if(e.attr=="set"){
+      let rendex = e.el.getAttribute("$rendex")
+      let parameter = e.el.getAttribute("$parameter") || e.val
+      e.el.innerHTML = $Rendex[rendex].bind(e.el)($Base.get(e.val),parameter)
+    }else if(e.attr=="html"){
+      e.el.innerHTML = $Base.get(e.val)
+    }else if(e.attr=="visible"){
+      e.el.attr("visible", $Base.get(e.val) ? 'true' : 'false')
+    }else if(e.attr=="unvisible"){
+      e.el.attr("unvisible", $Base.get(e.val) ? 'false' : 'true')
+    }else if(e.attr=="rendex" || e.attr=="id" || e.attr=="parameter" || e.attr=="add" || e.attr=="del" || e.attr=="set"){
+
+    }else{
+      // Deger yoksa ozniteligi yazma: img[src] gibi yerlerde yedek deger korunsun
+      let deger = $Base.get(e.val)
+      if(deger == null) return
+      e.el.setAttribute(e.attr,deger)
+    }    
+  })
+
+  if(is_new){
+    let dotadd = data.split(".")
+    dotadd.pop()
+    dotadd = dotadd.join(".") + "."
+    $Base.find("$","add",dotadd).map(e=>{
+      let rendex = e.el.getAttribute("$rendex")
+      let parameter1 = e.el.getAttribute("$add")
+      e.el.append( documenter.render( $Rendex[rendex].bind(e.el)( value, parameter1 )) )
+    })
+    $Base.find("$","prepend",dotadd).map(e=>{
+      let rendex = e.el.getAttribute("$rendex")
+      let parameter1 = e.el.getAttribute("$prepend")
+      e.el.prepend( documenter.render( $Rendex[rendex].bind(e.el)( value, parameter1 )) )
+    })
+  }
+
+  
+  $Base.starts("set-",data).map(e=>{
+    $Base.tidySet(e)
+  })
+
+  $Base.like("use-",data).map(e=>{
+    $Base.tidyUse(e)
+  })
+
+
+}
+
+
+$Base.remove = function(data,skip=false){
+  let keys = data.split(".").filter(e=>e.trim()!="");
+  // Prototype kirletmeyi engelle
+  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
+  data = keys.join(".")
+
+  let oldValue = $Base.get(data)
+
+  if(!skip){
+    let _v = $Data
+    for(let i =0 ; i<keys.length-1; i++){
+      if(_v==null) break
+      _v = _v[keys[i]]
+    }
+    if(_v!=null)
+      delete _v[keys[keys.length-1]] 
+  }
+
+  
+  for(let {pattern,func} of $Base._ondel){
+    let params = $Base.match(data,pattern)
+    if(params){
+      func(data,params,oldValue)
+    }
+  }
+
+  $Base.starts("$$",data).map(e=>{
+    e.el.removeAttribute(e.attr)
+  })
+  
+  $Base.like("use-",data).map(e=>{
+    $Base.tidyUse(e)
+  })
+
+  $$("[\\$del='"+data+"']").map(e=>e.remove())
+  $$("[\\$del0='"+data+"']").map(e=>e.remove())
+  $$("[\\$on='"+data+"']").map(el=>{
+    (new Function("", el.getAttribute("$call") )).call(el)
+  })
+
+
+}
+
+
+
+
+
+
+
+
+
+documenter.then = function(selector, process){
+  if(documenter.then.observer==null){
+    documenter.then.triggers = []
+    
+    documenter.then.check = function(nodes) {
+      for (const node of nodes) {
+        if (node.nodeType === Node.ELEMENT_NODE) {
+          for (const trigger of documenter.then.triggers) {
+            let selector = trigger.selector;
+            if (node.matches(selector)) trigger.process.apply(node, [node]);
+            if (node.querySelectorAll(selector).length > 0) {
+              for (const el of node.querySelectorAll(selector)) {
+                trigger.process.apply(el, [el]);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    documenter.then.observer = new MutationObserver((mutations) => {
+      mutations = mutations.sort((a, b) => {
+        return b.type.localeCompare(a.type)
+      })
+      for (const m of mutations) {
+        if (m.type == "childList") {
+          documenter.then.check(m.removedNodes);
+        }
+      }
+    });
+
+    documenter.then.observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+
+    if(document.readyState=="interactive"){
+      documenter.then.check("add",[document.documentElement]);
+    }else{
+      document.addEventListener("DOMContentLoaded",function(){ documenter.then.check("add",[document.documentElement]); })
+    }
+
+  }
+  documenter.then.triggers.push({
+    selector,
+    process
+  });
+}
+
+
+documenter.when("*",function(){
+  if(this.$$) return
+  this.$$ = true
+  for (let attr of this.attributes) {
+    if (attr.name.startsWith("$$")) {
+      let item = {el:this,attr:attr.name.substring(2),val:attr.value}
+      $Base.$$.push(item)
+      if($Base.get(item.val,null)!=null) item.el.setAttribute(item.attr,item.attr)
+    }else if(attr.name.startsWith("$")){
+      if(attr.name=="$call" || attr.name=="$rendex") continue;
+      let item = {el:this,attr:attr.name.substring(1),val:attr.value}
+      $Base.$.push(item)
+    }else if(attr.name.startsWith("use-rendex")){
+      let splitted = attr.value.split("->")
+      let item = {el:this,attr:"use-rendex",val:splitted[0].trim() , call: splitted[1].trim(), order: splitted.length>2 ? splitted[2].trim() : null }
+      $Base["use-"].push(item)
+      $Base.tidyUse(item)
+    }else if(attr.name.startsWith("on-call")){
+      let splitted = attr.value.split("->")
+      let item = {el:this,attr:"on-call",val:splitted[0].trim() , call: splitted[1].trim() }
+      $Base["set-"].push(item)
+    }else if(attr.name.startsWith("set-")){
+      //if(attr.name=="set-call" || attr.name=="set-rendex") continue;
+      let item = {el:this,attr:attr.name.substring(4),val:attr.value}
+      $Base["set-"].push(item)
+      $Base.tidySet(item)
+    }else if( mat = attr.name.match(/\(on([^\)]*)\)/) ){
+      let splitted = attr.value.split("->")
+      let item = {el:this,attr:"on-call",val:splitted[0].trim() , call: splitted[1].trim() }
+      $Base["set-"].push(item)
+      $Base.tidySet(item)
+    }
+  }
+})
+
+setInterval(e=>{
+  for(let i=$Base.$.length-1; i>-1; i--){
+    if($Base.$[i].el.isConnected==false){
+      $Base.$.splice(i,1)
+    }
+  }
+},100)
+
+
+
+
+
+const Orderify = function(parent,attribute){
+  sorted = $$("["+attribute+"]",parent).sort((a,b)=>{
+    if(a.getAttribute(attribute)<b.getAttribute(attribute)){
+      return 1
+    }
+    return -1
+  })
+  sorted.map((e,i)=>{ e.style.setProperty("--order",i); })
+}
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/App.js
+const App = {}
+const Route = {
+  get group_id (){
+    return this._group_id
+  },
+  set group_id(val){
+    if(Route.direct.readyState==1) Route.direct.send(val+","+"0")
+    if(Route.onlineWS.readyState==1) Route.onlineWS.send(val+","+"0")
+    return this._group_id = val
+  },
+  group_nick : "",
+  order : [],
+  lastSyncTime : performance.now()-1000,
+  firstParameters : {path:null,group:null,action:null},
+}
+
+Object.defineProperty(window,"$GROUP",{
+  get:()=>{
+    return "groups." + Route.group_id
+  }
+})
+
+
+Object.defineProperty(window,"$Group",{
+  get:()=>{
+    return $Base.get($GROUP,{})
+  }
+})
+
+const Cookie = {
+  'get': function (name) {
+    let match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+    return match ? decodeURIComponent(match[2]) : null;
+  },
+  'set': function(name, value, second) {
+    second = second || 60 * 60 * 24 * 365; // varsayılan 1 yıl
+    document.cookie = name + "=" + value + "; Path=/; Max-Age=" + second;
+  },
+  'del': function(name) {
+    document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+  }
+}
+
+
+Route.sync = function(){
+  let order = [];
+  let item;
+  while(item = Route.order.shift()){
+    order.push(item)
+  }
+  order = order.filter(e=>e!=null)
+  let body = order.map(e=>({api:e[0].api,data:e[0].data}))
+  //console.log("SYNC:",Route.order)
+  fetch(API_END_POINT+"!apis", {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRF-Token': Cookie.get("csrf_token") || ''
+      //'Authorization': 'Bearer ' + Cookie.get("auth_session")
+    },
+    body: JSON.stringify( body ),
+  })
+  .then(res => res.json())
+  .then(e=>{
+    //console.log("RESPONSE:",e)
+    let store = []
+    for(let index in Object.values(e.data) ){
+      let d = e.data[index]
+      try{
+        if(order.length==0){
+          console.error("Route Order Length is ZERO")
+        }else{
+          if( order[0][0].callify!=null){
+            order[0][0].callify(d.data)
+          }
+          if( order[0][0].idfy!=null){
+            let key = order[0][0].idfy
+            let id  = "id"
+            if(order[0][0].idfy.split("::").length>1){
+              key = order[0][0].idfy.split("::")[0]
+              id  = order[0][0].idfy.split("::")[1]
+            }
+            $Base.set(key,idfy(d.data,id))
+          }
+          if( order[0][0].setify!=null){
+            $Base.set(order[0][0].setify,d.data)
+          }
+          if( order[0][0].definify!=null){
+            $Base.define(order[0][0].definify)
+            $Base.set(order[0][0].definify,d.data)
+          }
+          if( order[0][0].adify!=null){
+            let list = idfy(d.data)
+            $Base.define(order[0][0].adify)
+            Object.keys(list).map(i=>{
+              $Base.set(order[0][0].adify+"."+i,list[i])
+            })
+          }
+          if( order[0][0].alert!=null ){
+            documenter.alert.status(d)
+          }
+        }
+      }catch(e){
+        console.warn(e)
+      }
+      
+      store.push(d)
+      if( order[0][1]!=null ){
+        if( order[0][2]=="array" ){
+          order[0][1](store)
+        }else{
+          order[0][1](store[0])
+        }
+        store = []
+      }
+      order.shift()
+    }
+  })
+  .catch(console.error);
+}
+
+
+
+setInterval(() => {
+  const rateLimitSecond = 1000
+  if (Route.order.length === 0) return;
+  if (Route.lastSyncTime === 0 || (performance.now() - Route.lastSyncTime) > rateLimitSecond) {
+    Route.lastSyncTime = performance.now()
+    Route.sync();
+  }
+}, 200);
+
+
+
+Route.api = function(body){
+  if(body instanceof Array){
+    for(let i=0; i<body.length-1;i++){
+      Route.order.push([body[i],null,"array"])
+    }
+    return new Promise(res=>{
+      Route.order.push([body[body.length-1],res,"array"])
+    })
+  }else{
+    return new Promise(res=>{
+      Route.order.push([body,res,"single"])
+    })
+  }
+}
+
+
+Route.api.online =function(){
+  return {
+    "api": "/!api/group/online",
+    "data":{"group_nick":Route.group_nick},
+    "callify":(res)=>{ 
+      var onlines = idfy(res.split(",").map(e=>({id:parseInt(e)})))
+      $Base.set("groups."+Route.group_id+".$online",onlines )
+      $Base.set("$online",onlines)
+      var room = res.split(",").map(e=>{
+        let channelID = parseInt( e.split("-")[1] )
+        let userID    = parseInt( e.split("-")[0] )
+        let user      = {id:userID}
+        if($Group.$member[userID]){
+          user = {
+            id    : userID,
+            name  : $Group.$member[userID].name,
+            nick  : $Group.$member[userID].nick,
+            image : $Group.$member[userID].image,
+            channel_id : channelID
+          }
+        }
+        return user
+      })
+      $Base.set("$room",groupify(room,"channel_id","id"))
+    }
+  };
+}
+
+setInterval(()=>{
+  if(Route.group_id){
+    Route.api( Route.api.online() )
+  }
+},10000)
+
+
+Route.parameters = function(url=location){
+  if(typeof(url)=="string") url = new URL(url)
+  let path     = url.pathname
+  let splitted = path.split("/")
+  splitted.shift()
+  if(splitted[0].startsWith("-")){
+    let language = splitted[0]
+    let group    = decodeURIComponent(splitted.length>1 ? splitted[1] : "")
+    let action   = decodeURIComponent(splitted.length>2 ? splitted[2] : "")
+    let value    = decodeURIComponent(splitted.length>3 ? splitted[3] : "")
+    return {language,path,group,action,value}
+  }else{
+    let language = Lang.lang
+    let group    = decodeURIComponent(splitted[0])
+    let action   = decodeURIComponent(splitted.length>1 ? splitted[1] : "")
+    let value    = decodeURIComponent(splitted.length>2 ? splitted[2] : "")
+    return {language,path,group,action,value}
+  }
+}
+
+$Base.define("groups")
+$Base.define("#header")
+$Base.define("$post")
+$Base.define("$messages")
+
+
+Route.groupByNick = function(nick){
+  let _group = [
+    ...Object.values($Base.get("groups",{})).filter(e=>e.nick==nick),
+    ...Object.values($Base.get("mygroups",{})).filter(e=>e.nick==nick)
+  ]
+  if(_group.length>0){
+    return _group[0]
+  }
+  return null
+}
+
+Route.userByNick = function(nick){
+  _user = [
+    ...Object.values($Base.get("$member",{})).filter(e=>e.nick==nick),
+    ...Object.values($Base.get("friends",{})).filter(e=>e.nick==nick)
+  ]
+  if(_user.length>0){
+    return _user[0]
+  }
+  return null
+}
+
+
+Route.userByID = function(id){
+  _user = [
+    ...Object.values($Base.get("$member",{})).filter(e=>e.id==id),
+    ...Object.values($Base.get("friends",{})).filter(e=>e.id==id),
+    ...$Base.list("groups._.$member").map(e=>Object.values(e[1])).flat().filter(e=>e.id==id)
+  ]
+  if(_user.length>0){
+    return _user[0]
+  }
+  return null
+}
+
+
+
+Route.route = function(url=location){
+  let {path,group,action,value} = Route.parameters(url)
+  
+
+
+  if(path=="/" || path==""){
+    Route.api([
+      {"api": "/!api/group/popular"}
+    ]).then(response=>{
+      Route.view()
+    })
+
+    //@ TO DOWN
+    $Base.set("#header.image","/_logo.svg")
+    $Base.set("#header.name","Engelsiz Meydan")
+    Route.onlineWS.send("0,0")
+  }else{
+    if(group.startsWith("@")){
+      Route.api({"api":"/!api/user/info",data:{nick:group.substring(1)},setify:"#user"}).then(e=>{
+        Route.view()
+      })
+      let _user = Route.userByNick(group.substring(1))
+      if(_user){
+        $Base.set("#user",_user)
+      }
+      Route.onlineWS.send("0,0")
+    }else if(group.startsWith("~")){
+      if(group=="~market"){
+        if(action==""){
+          Route.api({"api":"/!api/market/list",data:{limit:100,verified:1},"setify":"$market"}).then(e=>{ Route.view() })
+        }else if(action=="app"){
+          let app_id = parseInt(value)
+          Route.api({"api":"/!api/market/get",data:{app_id:app_id},"definify":"$market."+app_id}).then(e=>{ Route.view() })
+        }else if(action=="publisher"){
+          let publisher_id = parseInt(value)
+          Route.api([
+            {"api":"/!api/market/list",data:{publisher_id:publisher_id,limit:100},"setify":"$market"},
+            {"api":"/!api/market/publisher/get",data:{publisher_id:publisher_id},"setify":"#publisher"}
+          ]).then(e=>{ Route.view() })
+        }else if(action=="type"){
+          let type = value
+          Route.api({"api":"/!api/market/list",data:{limit:100,app_type_ids:type},"setify":"$market"}).then(e=>{ Route.view() })
+        }
+      }
+      Route.onlineWS.send("0,0")
+    }else if(group){
+      if(  Route.group_nick!=group ){
+        Route.group_nick  = group
+        Route.api([
+          {"api": "/!api/group/get","data":{"nick":Route.group_nick},callify:(res)=>{ if(!res || !res.id) return; Route.group_id = res.id; $Base.set("groups."+Route.group_id,res) }},
+          {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
+          {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
+          {"api": "/!api/role/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$role",idfy(res))}},
+          {"api": "/!api/crew/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$crew",idfy(res))}},
+          {"api": "/!api/team/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$team",idfy(res))}},
+          {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>permission",res)}},
+          {"api": "/!api/member/info","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>member_info",res)}},
+          //{"api": "/!api/badge/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$badge",idfy(res))}},
+          {"api": "/!api/badge/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res) return; $Base.set("=badge."+Route.group_id,idfy(res))}},
+          Route.api.online(),
+          {"api": "/!api/group/joinlist","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$joinlist",idfy(res))}},
+          {"api": "/!api/user/info","setify":'user'},
+          {"api": "/!api/group/founder","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>founder",res)}},
+        ]).then(response=>{
+          console.log("=ready")
+          if(response[0] && response[0].data && response[0].data.id) $Base.set("groups."+response[0].data.id+".=ready",response[0].data.id)
+          Cookie.set("lang",$Base.get("user.lang"))
+          Route.view()
+        })
+      }
+      if(action){
+        $Base.remove("#show")
+        Route.api({"api": "/!api/channel/show","data":{"group_nick": group,"channel_nick":action}}).then(e=>{
+          if(e.status=="error"){
+            documenter.alert.status(e)
+          }else{
+            $Base.set("$post."+e.data.channel.id,idfy(e.data.posts))
+            $Base.set("#show",e.data)
+            Route.view()
+          }
+        })
+      }else{
+        $Base.remove("#show")
+      }
+    }
+  }
+  Route.view()
+}
+
+
+Route.view = function(hardReset=false){
+  const start = performance.now();
+  let {path,group,action,value} = Route.parameters(location)
+
+
+  if ( location.pathname == "/" && location.hash != "") {
+    let rawHash = location.hash.substring(1);
+    
+    try {
+      let parsed = JSON.parse(decodeURIComponent(rawHash));
+      
+      if(parsed.access){
+        
+        const formData = new URLSearchParams();
+        formData.append('access', parsed.access);
+        fetch(ACCESS_END_POINT, {method: 'POST',headers: {'Content-Type': 'application/x-www-form-urlencoded'},body: formData,credentials: 'include'})
+          .then(response => response.json())
+          .then(data => {
+            console.log("Success:", data);
+            history.replaceState(null, '', '/');
+            location.reload();
+          });
+        
+      }else{
+        console.log("#ACTION",parsed)
+      }
+      
+      return;
+    } catch (e) {
+      var pass = rawHash;
+      let channel_id = -App.Channel.Hash(pass);
+      App.Channel.Show({ channel: { id: channel_id, type: 2 } });
+      return;
+    }
+
+    return;
+  }
+
+
+  if(path=="/" || path==""){//@ main
+    if($Base.get("populars")){  
+      $(".content").innerHTML = $Rendex["Explore.Index"]($Base.get("populars"))
+      $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
+      console.log("Drawing:favorites")
+      $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
+    }
+    document.body.attr("page","main")
+    Route.header()
+  }else if(group.startsWith("@")){  //@ @user
+    $(".content").innerHTML = $Rendex['User.Home']( $Base.get('#user') )
+    if(Route.firstParameters.group==null){ 
+      $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
+      $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
+    }
+
+    document.body.attr("page","user")
+    Route.header()
+  }else if(group.startsWith("~")){ //@ static page
+    if(group=="~library"){
+      $('.content').innerHTML = $Rendex['Apps']()
+      document.body.attr("page","static")
+    }
+
+    if(group=="~market"){ //@ market
+      Fit( $(".left-menu"), $Rendex['LeftMenu_Market']() )
+      if( (action=="") || (action == "type")){
+        $(".content").innerHTML = $Rendex['Market']()
+      }else if(action == "app"){
+        $(".content").innerHTML = $Rendex['Market_App']( $Base.get("$market."+value) )
+      }else if(action=="publisher"){
+        $(".content").innerHTML = $Rendex['Market_Publisher']()
+      }
+      document.body.attr("page","static")
+    }
+  }else if(group){ //@ group
+
+    let Group = Route.groupByNick(group)
+    
+    
+    if(Group && (Group.id!=$Base.get("group.id"))){
+      $Base.set("group",Group)
+      Route.group_id = Group.id
+    }
+    
+    if(Group){
+      if(action==""){
+        $(".content").innerHTML = $Rendex['Group.Home']( Group )
+        if($(`.left-menu  [group="${Route.group_id}"]`)==null || hardReset){
+          $(".left-menu").innerHTML  = $Rendex['GroupLeftMenu']( Group )
+        }
+        if($(`.right-menu [group="${Route.group_id}"]`)==null || hardReset){
+          $(".right-menu").innerHTML = $Rendex['GroupRightMenu']( Group )
+        }  
+      }
+      App.Header.update()
+      Route.header(Group)
+      document.body.attr("page","group")
+    }else{
+      $(".content").innerHTML = $Rendex['Group.Home']( {} )
+      $(".left-menu").innerHTML  = $Rendex['GroupLeftMenu']( {} )
+      $(".right-menu").innerHTML = $Rendex['GroupRightMenu']( {} )
+    }
+
+    if( action && $Base.get('#show')){ //@ channel
+      App.Channel.Show($Base.get('#show'))
+    }
+
+    document.body.attr("page","group")
+    Route.header()
+  }
+  //console.log(`Render Performance: ${(performance.now() - start).toFixed(3)} ms`);
+}
+
+
+Route.header = function(group){
+  if(group==null){
+    $Base.set("#header",{
+      image:"/_logo.svg",
+      name:"Engelsiz Meydan"
+    })
+  }else{
+    $Base.set("#header",{
+      image:group.image,
+      name:group.name
+    })
+  }
+}
+
+
+function Fit(element, html, callback) {
+  
+  let toggle = Object.fromEntries($$("[save-class]",element).map(e=>([e.getAttribute("save-class"),e.className])))
+  let scrollTop = element.firstElementChild?.scrollTop
+  element.innerHTML = html
+  element.firstElementChild.scrollTop=scrollTop
+  for(let i in toggle){
+    let el = $("[save-class='"+i+"']",element)
+    if(el) el.className=toggle[i]
+  }
+  
+}
+
+
+
+documenter.on("ready",function(e){
+  Route.firstParameters = Route.parameters()
+
+  setTimeout(e=>{
+    Route.api([
+      {"api": "/!api/user/info","setify":"user"},
+      {"api": "/!api/group/list","idfy":"mygroups"},
+      {"api": "/!api/group/popular","idfy":"populars"},
+      {"api": "/!api/user/friends","idfy":"friends"},
+      {"api": "/!api/user/blocked/users","idfy":"blocked"},
+      {"api": "/!api/favorite/list","idfy":"$favorite"},
+      {"api": "/!api/market/myapps","idfy":"$myapps"},
+      {"api": "/!api/market/library/list","idfy":"$app_library"},
+      {"api": "/!api/user/groups", "idfy":"$mygroups"},
+      {"api": "/!api/message/list/user", "idfy":"$messages::message_code"},
+      {"api": "/!api/notification/list", "idfy":"$notification::id"},
+      {"api": "/!api/user/waiting/list", "idfy":"$waiting_list::id"},
+      {"api": "/!api/user/notification/info", "setify":"user/notification/info"},
+    ]).then(e=>{
+      Route.view()
+    })
+    if(!["","/"].includes(Route.parameters().path)){ 
+      Route.route()
+    }else{
+      $Base.set("#header",{
+        image:"/_logo.svg",
+        name:"Engelsiz Meydan"
+      })
+    }
+  },1000)
+})
+
+//@ ROUTE SET @//
+
+//+ using after: member/role/set
+$Base.on("groups/:group_id/$member/:member_id", function(source,parameters,oldValue,newValue){
+  let group_id = parameters.group_id, member_id = parameters.member_id
+  let $member = newValue
+  let $role = $Base.get("groups."+group_id+".$role",{})
+  if($member.role_ids!=null){
+    $member.role_ids.split(",").map(role_id=>{
+      if($role[parseInt(role_id)]){
+        $Base.set("groups."+group_id+".$role."+role_id +".$member."+ $member.id,$member)
+      }
+    })
+  }
+})
+
+$Base.on("groups/:group_id/:table/:table_id", function(source,parameters,oldValue,newValue){
+  let group_id = parameters.group_id,table = parameters.table, table_id = parseInt(parameters.table_id)
+  if(table=="$crew"||table=="$role"){
+    if(!$Data["groups"][group_id][table][table_id]["$member"]) $Data["groups"][group_id][table][table_id]["$member"] = {}
+  }
+})
+
+$Base.on("groups/:group_id/$role", function(source,parameters,oldValue,newValue){
+  let group_id = parameters.group_id
+  let list = $Base.get("groups."+group_id+".$role",{})
+  for(let id in list){
+    let r = list[id]
+    r["$member"] = Object.fromEntries( Object.values($Base.get("groups."+group_id+".$member",{})).filter(e=>e.role_ids.split(",").includes(r.id.toString())).map(e=>([e.id,e])) )
+  }
+})
+
+$Base.on("groups/:group_id/$crew", function(source,parameters,oldValue,newValue){
+  let group_id = parameters.group_id
+  let list = $Base.get("groups."+group_id+".$crew",{})
+  for(let id in list){
+    let r = list[id]
+    r["$member"] = Object.fromEntries( Object.values($Base.get("groups."+group_id+".$member",{})).filter(e=>e.crew_ids.split(",").includes(r.id.toString())).map(e=>([e.id,e])) )
+  }
+})
+
+$Base.on("$room/:channel_id/_",function(source,parameters,oldValue,newValue){
+  let channel_id = parameters.channel_id
+  $Base.set("$room."+channel_id, $Base.get("$room."+channel_id) )
+})
+
+//+ using after: user/set/profile
+$Base.on("=member/:user_id/:property", function(source,parameters,oldValue,newValue){
+  let user_id = parameters.user_id, property = parameters.property
+  let value = newValue
+  $Base.list("groups._._._.$member."+user_id+"."+property).map(e=>{
+    $Base.set(e[0],value)
+  })
+  $Base.list("groups._.$member."+user_id+"."+property).map(e=>{
+    $Base.set(e[0],value)
+  })
+})
+
+//+ using user kicked or leave from server
+$Base.on("-groups._.$member._",function(source,parameters,oldValue,newValue){
+  let group_id = parseInt(parameters[0])
+  let user_id  = parseInt(parameters[1])
+  $Base.list("groups."+group_id+"._._.$member."+user_id).map(e=>{
+    $Base.remove(e[0])
+  })
+})
+
+$Base.on("user",function(){
+  $Base.set("#logined",$Base.get("user") ? true : false)
+  if($Base.get("user",false)==false) $Base.set("mygroups",$Base.get("populars"))
+  if($Base.get("user",false)!=false) $Base.set("user.address", "/@"+$Base.get('user.nick'))
+  // profil resmi yoksa varsayilan logoyu kullan (/null istegini onler)
+  if($Base.get("user",false)!=false && !$Base.get("user.image")) $Base.set("user.image","/_logo.svg")
+})
+
+//+ using when join group, role setted, leave and kick
+$Base.on("groups._.>permission",function(source,parameters,oldValue,newValue){
+  let group_id = parseInt(parameters[0])
+  let permission = $Base.get("groups."+group_id+".>permission")
+  for(let i in permission){
+    document.body.attr("permission-"+i.replace("_","-"),permission[i])
+  }
+})
+
+$Base.ondel("groups._.$member._",function(source,parameters,oldValue){
+  let group_id  = parseInt(parameters[0])
+  let member_id = parseInt(parameters[1])
+  console.log('ondel("groups._.$member._")',parameters)
+  $Base.list("groups."+group_id+"._._.$member."+member_id).map(e=>{
+    $Base.remove(e[0])
+  })
+})
+
+
+//+ using for ui
+$Base.on("user",function(){
+  document.body.attr("user", ($Base.get("user") != null) ? "1" : "0" ) 
+})
+$Base.ondel("user",function(){
+  document.body.attr("user","0")
+})
+
+//+ using after /group/set/profile
+$Base.on("groups._.name",function(source,parameters,oldValue,newValue){
+  let group_id = parseInt(parameters[0])
+  if(group_id==Route.group_id){
+    $Base.set("#header.name", $Base.get("groups."+group_id+".name"))
+  }
+})
+$Base.on("groups._.image",function(source,parameters,oldValue,newValue){
+  let group_id = parseInt(parameters[0])
+  if(group_id==Route.group_id){
+    $Base.set("#header.image", $Base.get("groups."+group_id+".image"))
+  }
+})
+//+ using after /group/set/socials
+$Base.on("=groups._.socials",function(source,parameters,oldValue,newValue){
+  let group_id = parseInt(parameters[0])
+  let socials = $Base.get("=groups."+group_id+".socials")
+  for(let social in socials){
+    $Base.set("groups."+group_id+"."+social, socials[social])
+  }
+  App.Header.update()
+})
+
+
+//@ Route.set @//
+Route.messages = ""
+Route.set = function(message){
+
+  Route.messages += message + "\n"
+
+  let json = message.split(" ");json.shift();json = json.join(" ");
+  
+  // Signal broadcast
+  if(message.startsWith(">signal/broadcast")){
+    let channel_id = message.split(' ',2)[1]
+    let parameters = message.substring(">signal/broadcast".length+2+channel_id.length)
+    let income = JSON.parse(parameters);
+    //income.map(e=>e.user.is_friend=$Base.get('friends.'+e.user.id,false)?true:( $Base.get('user.id',0)==e.user.id ? true: false))
+    App.Channel.Iframe.contentWindow.postMessage({action:">signal/broadcast",parameters: income},App.Channel.Iframe.src)
+    return
+  }
+
+  // Signal room
+  if(message.startsWith(">signal/room")){
+    let channel_id = message.split(' ',2)[1]  
+    let parameters = message.substring(">signal/room".length+2+channel_id.length)
+    let income = JSON.parse(parameters);
+    income.map(e=>e.user.is_friend=$Base.get('friends.'+e.user.id,false)?true:( $Base.get('user.id',0)==e.user.id ? true: false))
+    App.Channel.Iframe.contentWindow.postMessage({action:">signal/room",parameters: income},App.Channel.Iframe.src)
+    return
+  }
+
+  // Signal Hash
+  if(message.startsWith(">signal/hash")){
+    let parameters = message.substring(">signal/hash".length).trim()
+    Route.signalWS.hash = parameters
+    App.Channel.Iframe.contentWindow.postMessage({action:">signal/hash",parameters: JSON.parse(parameters)},App.Channel.Iframe.src)
+    return
+  }
+
+  // direct set >user.nick "Delibas"
+  if( message.startsWith(">") ){
+    $Base.set(message.substring(1).split(" ")[0],JSON.parse(json))
+  }
+
+  // direct set >user.nick "Delibas"
+  if( message.startsWith("+") ){
+    let key = message.substring(1).split(" ")[0]
+    const s = Symbol();
+    if($Base.get(key,s)===s){
+      console.log("Message Error::", key, "is not defined" )
+    }else{
+      let len = $Base.get( key , [] ).length
+      $Base.set(key+"."+len,JSON.parse(json))
+    }
+  }
+
+  // define set =user.nick "Delibas"
+  if( message.startsWith("=") ){
+    $Base.define(message.substring(1).split(" ")[0],JSON.parse(json))
+    $Base.set(message.substring(1).split(" ")[0],JSON.parse(json))
+  }
+
+
+  // direct remove -blocked.26
+  if( message.startsWith("-") ){
+    $Base.remove(message.substring(1).split(" ")[0])
+  }
+
+  // direct update ?blocked /!api/user/blocked/users {} idfy
+  if( message.startsWith("?") ){
+    json = JSON.parse( message.split(" ")[2] || "{}" )
+    let api = message.split(" ")[1]
+    let type = message.split(" ")[3] || "setify"
+    let source = message.split(" ")[0].substring(1)
+    let data = {api:api,data:json}
+    data[type] = source
+    console.log(data)
+    Route.api(data)
+  }
+
+  //!will change from backend
+  // #temp set
+  if( message.startsWith("#") ){
+    $Base.set(message.split(" ")[0],JSON.parse(json))
+  }
+  
+}
+
+
+//-------------- Direct Socket ---------------//
+
+Route.connectDirect = function(){
+  let token = "NONE";
+
+
+  if(Route.direct) Route.direct.close()
+
+  Route.direct = new WebSocket(DIRECT_SOCKET_END_POINT);
+
+  let send = Route.direct.send.bind(Route.direct)
+  let list = []
+  Route.direct.send = function(data){
+    if(Route.direct.readyState==1){
+      send(data)
+    }else{
+      list.push(data)
+    }
+  }
+
+
+
+  Route.direct.onopen = () => {
+    console.log("Connected to /!direct server");
+    Route.direct.send(token);
+    if(Route.group_id){
+      Route.direct.send(Route.group_id+","+0)
+    }
+    if(list.length){
+      for(let data of list){
+        send(data)
+      }
+    }
+  };
+
+  Route.direct.onmessage = (event) => {
+    
+    //documenter.info(event.data)
+
+    let messages = event.data
+    for(let message of messages.split("\n") ){
+      if(message.trim()=="") continue;
+      Route.set(message)
+    }//@ END MESSAGES
+  };
+
+  Route.direct.onclose = (event) => {
+    console.log("Disconnected, retrying in 3s...", event.code, event.reason);
+    setTimeout(()=>{
+      if(Route.direct) Route.direct.close()
+      Route.connectDirect()
+    }, 3000);
+  };
+
+  Route.direct.onerror = (err) => {
+    console.error("WebSocket error:", err);
+    Route.direct.close();
+  };
+}
+Route.connectDirect()
+
+
+
+
+
+Route.connectOnlineWS = function(){
+  let token = "NONE";
+
+
+  if(Route.onlineWS) Route.onlineWS.close()
+
+  Route.onlineWS = new WebSocket(ONLINE_SOCKET_END_POINT);
+
+
+  let send = Route.onlineWS.send.bind(Route.onlineWS)
+  let list = []
+  Route.onlineWS.send = function(data){
+    if(Route.onlineWS.readyState==1){
+      send(data)
+    }else{
+      list.push(data)
+    }
+  }
+
+  Route.onlineWS.onopen = () => {
+    console.log("Connected to /!online server");
+    Route.onlineWS.send(token);
+    if(Route.group_id){
+      Route.onlineWS.send(Route.group_id+","+0)
+    }
+    if(list.length){
+      for(let data of list){
+        send(data)
+      }
+    }
+  };
+
+  Route.onlineWS.onmessage = (event) => {
+    let messages = event.data
+    for(let message of messages.split("\n") ){
+      if(message.trim()=="") continue;
+      Route.set(message)
+    }//@ END MESSAGES
+  };
+
+  Route.onlineWS.onclose = (event) => {
+    console.log("Disconnected onlineWS, retrying in 3s...", event.code, event.reason);
+    setTimeout(()=>{
+      if(Route.onlineWS) Route.onlineWS.close()
+      Route.connectOnlineWS()
+    }, 3000);
+  };
+
+  Route.onlineWS.onerror = (err) => {
+    console.error("WebSocket onlineWS error:", err);
+    Route.onlineWS.close();
+  };
+}
+Route.connectOnlineWS()
+
+
+
+//-------------- Triggers --------------------//
+documenter.on("click","[href]",function(e){
+  let href= this.href || new URL(this.attr("href"), window.location.origin).href;
+  let target = this.target
+  if(target=="_self") return
+  if(target=="_top") return
+  if(href && target!="_blank"){
+    e.preventDefault()
+    Route.go(href)
+  }
+})
+
+Route.go = function(href){
+  href = new URL( href, window.location.origin).href
+  window.history.pushState({}, "", href)
+  Route.route(href)
+  if(window.innerWidth<600){
+    document.body.classList.remove("open-left-menu")
+    document.body.classList.remove("open-right-menu")
+  }
+}
+
+Route.refresh = function(){
+  //href = new URL( location.pathname, window.location.origin).href
+  //Route.route(href)
+  Route.view(true)
+}
+
+
+window.addEventListener('popstate', function() {
+  Route.route(location.href)
+});
+
+
+// Varsayilan avatarlar: profil resmi olmayan hesaplarda id'ye gore secilir
+Components.DefaultAvatars = [
+  "<circle cx='50' cy='50' r='50' fill='#F3B335'/><circle cx='36' cy='42' r='6' fill='#241a04'/><circle cx='64' cy='42' r='6' fill='#241a04'/><path d='M32 60 Q50 78 68 60' stroke='#241a04' stroke-width='6' fill='none' stroke-linecap='round'/>",
+  "<circle cx='50' cy='50' r='50' fill='#f0708d'/><circle cx='64' cy='42' r='6' fill='#3a1320'/><path d='M28 42 h14' stroke='#3a1320' stroke-width='6' stroke-linecap='round'/><path d='M36 62 Q50 74 64 62' stroke='#3a1320' stroke-width='6' fill='none' stroke-linecap='round'/>",
+  "<circle cx='50' cy='50' r='50' fill='#4fd18b'/><circle cx='36' cy='40' r='6' fill='#0f2b1d'/><circle cx='64' cy='40' r='6' fill='#0f2b1d'/><ellipse cx='50' cy='64' rx='13' ry='10' fill='#0f2b1d'/><ellipse cx='50' cy='61' rx='8' ry='4' fill='#e06a7a'/>",
+  "<circle cx='50' cy='50' r='50' fill='#5a9fe0'/><circle cx='36' cy='42' r='6' fill='#0d2035'/><circle cx='64' cy='42' r='6' fill='#0d2035'/><path d='M38 64 h24' stroke='#0d2035' stroke-width='6' stroke-linecap='round'/>",
+  "<circle cx='50' cy='50' r='50' fill='#b48ce0'/><circle cx='36' cy='42' r='6' fill='#251333'/><circle cx='64' cy='42' r='6' fill='#251333'/><circle cx='28' cy='56' r='5' fill='#e0708d' opacity='.8'/><circle cx='72' cy='56' r='5' fill='#e0708d' opacity='.8'/><path d='M36 60 Q50 76 64 60' stroke='#251333' stroke-width='6' fill='none' stroke-linecap='round'/>"
+].map(inner => "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" + inner + "</svg>").replace(/'/g, "%27"))
+
+Components.DefaultAvatar = function(id, image){
+  if(image) return Components.CdnUrl ? Components.CdnUrl(image, {w:160,h:160,q:80}) : image
+  let n = 0
+  if(typeof id == "number"){ n = id }
+  else {
+    let s = String(id || "")
+    for(let i=0;i<s.length;i++){ n = (n*31 + s.charCodeAt(i)) & 0x7fffffff }
+  }
+  let index = Math.abs(n) % Components.DefaultAvatars.length
+  return Components.DefaultAvatars[index]
+}
+
+// Sunucular paneli: populer 3 sunucu + arama
+Components.ServersPanel = Components.ServersPanel || {}
+Components.ServersPanel.filterTimer = null
+Components.ServersPanel.lastError = null
+Components.ServersPanel.loading = false
+
+Components.ServersPanel.Open = function(button){
+  Components.ServersPanel.AuthUpdate()
+  Components.ServersPanel.Filter("")
+  Components.Book.show(button, $("#servers-panel"))
+  let input = $("[server-search-input]")
+  if(input) input.focus()
+  Components.ServersPanel.Load(button)
+}
+
+Components.ServersPanel.Load = function(button){
+  let box = $("[server-search-results]")
+  Components.ServersPanel.loading = true
+  Components.ServersPanel.lastError = null
+  if(box) box.innerHTML = '<div muted padding style="font-size:.85em" role="status">Yükleniyor...</div>'
+  Route.api({api: "/!api/group/popular", idfy: "populars"}).then(response => {
+    Components.ServersPanel.loading = false
+    if(response && response.status == "error"){
+      Components.ServersPanel.lastError = response.message || "error"
+    }
+    let input = $("[server-search-input]")
+    Components.ServersPanel.Filter(input ? input.value : "")
+    // Icerik boyutu degistikten sonra paneli yeniden konumla (erken olcum tasmasini onler)
+    let panel = $("#servers-panel")
+    if(button && panel && Components.Book.book === panel){
+      Components.Book.show(button, panel)
+    }
+  })
+}
+
+// Yazarken her tus vurusunda istek atma, 300ms bekle
+Components.ServersPanel.Search = function(value){
+  clearTimeout(Components.ServersPanel.filterTimer)
+  Components.ServersPanel.filterTimer = setTimeout(() => Components.ServersPanel.Filter(value), 300)
+}
+
+Components.ServersPanel.List = function(query){
+  let list = Object.values($Base.get("populars") || {})
+  query = String(query || "").toLowerCase().trim()
+  if(query){
+    list = list.filter(g =>
+      String(g.name || "").toLowerCase().includes(query) ||
+      String(g.description || "").toLowerCase().includes(query))
+  }
+  list.sort((a, b) => (b.actives || 0) - (a.actives || 0))
+  return list.slice(0, 3)
+}
+
+Components.ServersPanel.Filter = function(query){
+  let box = $("[server-search-results]")
+  if(!box || Components.ServersPanel.loading) return
+  if(Components.ServersPanel.lastError){
+    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">Sunucular yüklenemedi</div>'
+    return
+  }
+  query = String(query || "").trim()
+  let list = Components.ServersPanel.List(query)
+  box.innerHTML = list.map(g => {
+    let img = g.image || "/_logo.svg"
+    return '<a class="context-menu-item" role="menuitem" href="/' + g.nick + '" onclick="Components.Book.hide()">'
+      + '<img src="' + img + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
+      + '<div flex-y style="min-width:0;line-height:1.2">'
+      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (g.name || "") + '</b>'
+      + '<span muted style="font-size:.75em">● ' + (g.actives || 0) + ' çevrimiçi · ' + (g.readonly_member_count || 0) + ' üye</span>'
+      + '</div></a>'
+  }).join("")
+  if(list.length == 0){
+    // Bos arama ile "sonuc yok" durumunu ayir
+    let message = query ? "Sunucu bulunamadı" : "Aramak için yazmaya başla"
+    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">' + message + '</div>'
+  }
+}
+
+// Giris yapmis kullaniciya profil/cikis, yapmamisa giris secenegi
+Components.ServersPanel.AuthUpdate = function(){
+  let area = $("#servers-auth-area")
+  if(!area) return
+  if($Base.get("#logined")){
+    area.innerHTML =
+      '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();App.Menu.ShowOwnProfile($(\'#user-profile\'))"><div documenter-icon="profile"></div>Profil</div>'
+      + '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();User.logout()"><div documenter-icon="power"></div>Çıkış Yap</div>'
+  } else {
+    area.innerHTML = '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()"><div documenter-icon="user"></div>Giriş Yap / Kayıt Ol</div>'
+  }
+}
+
+// ESC: acik olan menu/kitap kapanir
+document.addEventListener("keydown", function(e){
+  if(e.key == "Escape" && typeof Components.Book != "undefined" && Components.Book.book){
+    Components.Book.hide()
+  }
+})
+
+// Auth penceresi: grup/sunucu baglamindan bagimsiz, sadece giris/kayit.
+Components.Auth = Components.Auth || {}
+Components.Auth.Open = function(){
+  Components.Question({
+    title: Lang("login or register"),
+    text: $Rendex['Login'](),
+    button: false
+  })
+}
+
+documenter.on("click","[event='group/join']",function(){
+
+  if($Base.get("user")==null){
+    if(Components.ServersPanel){ Components.ServersPanel.Open(this) } else { Components.Auth.Open() }
+    return
+  }
+
+  let group_id = Route.group_id
+  console.log("group join")
+  Button.loader(this, Route.api({api:"/!api/group/join",data:{group_id: group_id }}).then(e=>{
+    if(e.message=="you are joined to group"){
+
+      Route.api([
+        {"api":"/!api/group/list"},
+        {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
+        {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
+        {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>permission",res)}},
+      ]);
+
+      /*
+      Route.api([
+        {"api":"/!api/group/list"},
+        {"api": "/!api/channel/list","data":{"group_id":group_id}},
+        {"api": "/!api/member/list","data":{"group_id":group_id}},
+        {"api": "/!api/permission/power","data":{"group_id":group_id}},
+        Route.api.online(),
+      ]).then(response=>{
+        $Base.set("groups."+group_id+".$channel",response[1].data || {} )
+        $Base.set("groups."+group_id+".$member",idfy(response[2].data || {}))
+        $Base.set("groups."+group_id+".>permission",response[3].data || {})
+        //$Base.set("groups."+group_id+".$online", (response[4].data || ""))
+        //$Base.set("group",$Data.groups[group_id])
+      })
+      */
+    }
+    documenter.alert.status(e)
+  }))
+})
+
+documenter.on("click","[event='group/new']",function(){
+  if($Base.get("user")==null){
+    Components.Auth.Open()
+    return
+  }
+  Components.Question({title:Lang('new group'),text:$Rendex['Form.NewGroup']()})
+})
+
+documenter.on("click","[event='group/leave']",function(){
+  let group_id = parseInt(Components.Book.book.button.attr("group-id"))
+  Button.loader(this,Route.api({api:"/!api/group/leave",data:{group_id: group_id }}).then(e=>{
+    documenter.alert.status(e)
+    //if(e.status=="success") $Base.remove("mygroups."+group_id)
+  }))
+})
+
+const User = {
+  logout:function(){
+    Components.Question.alert(
+      {title:Lang('logout'),text:Lang('are you sure for logout?'),"button":Lang('confirm')
+    },function(){
+      Button.loader(this,Route.api({"api":"/!api/user/logout"}).then(e=>{
+        const formData = new URLSearchParams();
+        formData.append('access', "EXIT");
+        return fetch(ACCESS_END_POINT, {method: 'POST',headers: {'Content-Type': 'application/x-www-form-urlencoded'},body: formData,credentials: 'include'})
+          .then(response => response.json())
+          .then(data => {
+            $Base.set("user",null);
+            $Base.remove("user");
+            Components.Question.hide()
+          });
+      }))
+    })
+  }
+}
+
+// Tiklanabilir ogeye klavye destegi: role=button + Enter/Space -> click
+Components.KeyActivatable = function(element){
+  if(!element || element.nodeType !== Node.ELEMENT_NODE) return
+  if(element.hasAttribute("data-key-activatable")) return
+  element.setAttribute("data-key-activatable", "")
+  if(!element.hasAttribute("role")) element.setAttribute("role", "button")
+  if(!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "0")
+  element.addEventListener("keydown", function(event){
+    if(event.key == "Enter" || event.key == " "){
+      event.preventDefault()
+      element.click()
+    }
+  })
+}
+
+documenter.on("ready", function(){
+  // Deneme kapsami: yalnizca ray (DM ve sunucu ekle)
+  $$('#button-message, [event="group/new"]').forEach(Components.KeyActivatable)
+  documenter.when('#button-message, [event="group/new"]', Components.KeyActivatable)
+
+  // Sunucu tarafinda Lang() yok; statik etiketleri istemci tarafinda yerellestir.
+  $$('[data-lang-aria-label]').forEach(function(element){
+    let label = Lang(element.getAttribute('data-lang-aria-label'))
+    if(label) element.setAttribute('aria-label', label)
+  })
+})
+
+
+
+
+
+  
+
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/App_Signal.js
+Route.xsignalOnlineWS = function(){
+  let token = "NONE";
+
+
+  if(Route.signalWS) Route.signalWS.close()
+
+  Route.signalWS = new WebSocket(SIGNAL_SOCKET_END_POINT);
+
+  let send = Route.signalWS.send.bind(Route.signalWS)
+  let list = []
+  Route.signalWS.send = function(data){
+    if(Route.signalWS.readyState==1){
+      send(data)
+    }else{
+      list.push(data)
+    }
+  }
+
+  Route.signalWS.onopen = () => {
+    console.log("Connected to /!signal server");
+    Route.signalWS.send(token);
+    if(list.length){
+      for(let data of list){
+        send(data)
+      }
+    }
+    
+    if( $("iframe[channel-id]") && Route.channel_id == parseInt($("iframe[channel-id]").getAttribute("channel-id"))){
+      Route.signalWS.send("join>"+Route.channel_id)
+    }
+    
+  };
+
+  Route.signalWS.onmessage = (event) => {
+    let messages = event.data
+    for(let message of messages.split("\n") ){
+      if(message.trim()=="") continue;
+      Route.set(message)
+    }//@ END MESSAGES
+  };
+
+  Route.signalWS.onclose = (event) => {
+    console.log("Disconnected signalWS, retrying in 3s...", event.code, event.reason);
+    setTimeout(()=>{
+      if(Route.signalWS) Route.signalWS.close()
+      Route.signalOnlineWS()
+    }, 3000);
+  };
+
+  Route.signalWS.onerror = (err) => {
+    console.error("WebSocket signalWS error:", err);
+    Route.signalWS.close();
+  };
+}
+//Route.signalOnlineWS()
+
+
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Base.html <script>
+ (function(){ let that=$Rendex['Base'];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['Base'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Decoder.js
+const Decoder = {}
+
+
+Decoder.HTML = function(val){
+  let textarea = document.createElement("textarea")
+  textarea.innerHTML = val
+  return textarea.textContent
+}
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/FCM.js
+function InitNotification() {
+
+  /* ---------- Helpers ---------- */
+
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+      .replace(/-/g, "+")
+      .replace(/_/g, "/");
+
+    const rawData = atob(base64);
+    return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
+  }
+
+  function requestPermission() {
+    if (Notification.permission === "denied") {
+      console.warn("Bildirimler tarayıcıdan engellenmiş.");
+      return Promise.reject("permission_denied");
+    }
+
+    if (Notification.permission === "default") {
+      return Notification.requestPermission();
+    }
+
+    return Promise.resolve("granted");
+  }
+
+  function unregisterServiceWorkers() {
+    return navigator.serviceWorker
+      .getRegistrations()
+      .then(regs => Promise.all(regs.map(r => r.unregister())));
+  }
+
+  function getVapidKey() {
+    return Route.api({ api: "/!api/notification/get/push/key" })
+      .then(res => {
+        if (res.status !== "success" || !res.data) {
+          throw "vapid_key_not_found";
+        }
+        return res.data;
+      });
+  }
+
+  function registerAndSubscribe(vapidKey) {
+    return navigator.serviceWorker
+      .register("/~sw-"+SW_VERSION+".js")
+      .then(() => {
+        return navigator.serviceWorker.ready;
+      })
+      .then(reg => {
+        return reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidKey)
+        });
+      });
+  }
+
+  function saveSubscription(sub) {
+    sub = JSON.parse(JSON.stringify(sub))
+    console.log("Push subscription:", sub);
+    window.sub = sub
+    return Route.api({
+      api: "/!api/notification/set/push/endpoint",
+      data: {
+        endpoint: `${sub.endpoint};;${sub.keys.p256dh};;${sub.keys.auth}`
+      }
+    }).then(e=>{
+      Route.api({"api": "/!api/user/notification/info", "setify":"user/notification/info"})
+    })
+  }
+
+  /* ---------- Flow ---------- */
+
+  unregisterServiceWorkers()
+    .then(() => requestPermission())
+    .then(permission => {
+      if (permission !== "granted") {
+        throw "permission_not_granted";
+      }
+      return getVapidKey();
+    })
+    .then(vapidKey => registerAndSubscribe(vapidKey))
+    .then(sub => saveSubscription(sub))
+    .catch(err => {
+      if (err !== "permission_denied") {
+        console.error("Notification init error:", err);
+      }
+    });
+}
+
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Login.js
+documenter.on("ready",function(){
+
+  // ref yoksa "null" string'i yazma; varsa yaz, yoksa temizle (number input "null" hatasini onler).
+  var ref = (new URLSearchParams(location.search)).get("ref")
+  if (ref && ref !== "null") localStorage.setItem("ref", ref)
+  else localStorage.removeItem("ref")
+  if (localStorage.getItem("ref") === "null") localStorage.removeItem("ref")
+
+
+  if( (new URLSearchParams(location.search)).get("auth")=="token" ){
+    let iframe = documenter.render('<iframe src="https://auth.topluyo.com/token-bridge" style="position:fixed;left:50%;top:50%;width:400px;height:300px;max-width:90%;max-height:90%;transform:translate(-50%,-50%);border-radius:1em;display:none;"></iframe>')
+    document.body.append(iframe)
+  }
+
+  if( (new URLSearchParams(location.search)).get("action")=="verify-email-code" ){
+    let code = (new URLSearchParams(location.search)).get("code")
+    Route.api({api:"/!api/user/register/verify",data:{code:code}}).then(e=>{
+      if(e.status=="success"){
+        //GET TOKEN SAVE
+                setTimeout(e=>{
+          window.location="/"  
+        },1000)
+      }else{
+        documenter.alert.status(e)
+      }
+    })
+    //window.location="/"
+  }
+
+})
+
+window.addEventListener("message", (event) => {
+  if (event.origin !== "https://auth.topluyo.com") return;
+  if (event.data.type === "AUTH_TOKEN") {
+    const token = event.data.token;
+
+    window.location="/"
+  }
+});
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Sevgi.js
+const Renderer = function (html, on) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, "text/html");
+
+  let id = 0;
+  const declarations = [];
+  const appends = [];
+
+  function walk(node, parentVar = null) {
+    // ==========================
+    // TEXT NODE
+    // ==========================
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent;
+
+      if (!text || !text.trim()) return null;
+
+      const name = "t_" + (id++);
+
+      declarations.push(
+        `var ${name} = document.createTextNode(${Renderer.variable(text)});`
+      );
+
+      if (parentVar) {
+        appends.push(`${parentVar}.appendChild(${name});`);
+      }
+
+      return name;
+    }
+
+    // ==========================
+    // ELEMENT NODE
+    // ==========================
+    if (node.nodeType === Node.ELEMENT_NODE) {
+
+      const name = "el_" + (id++);
+
+      declarations.push(
+        `var ${name} = document.createElement("${node.tagName.toLowerCase()}");`
+      );
+
+      [...node.attributes].forEach(attr => {
+
+        if (attr.name == "@html") {
+
+          declarations.push(
+            `${name}.innerHTML=${Renderer.variable(attr.value)};`
+          );
+
+        } else if (
+          attr.name.startsWith("(") ||
+          attr.name.endsWith(")") ||
+          attr.name.startsWith("@")
+        ) {
+
+          // ignore
+
+        } else {
+
+          declarations.push(
+            `${name}.setAttribute("${attr.name}", ${Renderer.variable(attr.value)});`
+          );
+
+        }
+
+      });
+
+      [...node.childNodes].forEach(child => {
+        walk(child, name);
+      });
+
+      Renderer._on.map(fn => {
+        declarations.push(fn(node, name));
+      });
+
+      if (on) {
+        declarations.push(on(node, name));
+      }
+
+      if (parentVar && node.attributes["@parent"]==null) {
+        appends.push(`${parentVar}.appendChild(${name});`);
+      }
+
+      return name;
+    }
+
+    return null;
+  }
+
+  const roots = [
+    ...doc.body.childNodes,
+    ...doc.head.childNodes
+  ];
+
+  const rootVars = [];
+
+  roots.forEach(node => {
+    const v = walk(node, null);
+    if (v) rootVars.push(v);
+  });
+
+  let incode = `
+    ${declarations.join("\n")}
+    ${appends.join("\n")}
+    return ${rootVars[0] || "null"};
+  `
+
+  console.log(incode)
+
+  return new Function("_", incode);
+};
+
+// ==========================
+// STRING TEMPLATE
+// ==========================
+Renderer.variable = function (text) {
+
+  return "`" + text
+
+    .replace(/\{([^{}]+)\}/g, (_, expr) => {
+      return "${(" + expr.trim() + ")}";
+    })
+
+    .replace(/\$([a-zA-Z0-9_.@]+)/g, (_, v) => {
+      return "${_['" + v.split(".").join("']['") + "']}";
+    })
+
+    + "`";
+};
+
+// ==========================
+// EXPRESSION PARSER
+// ==========================
+Renderer.expression = function (text) {
+
+  text = text.trim();
+
+  const expr = text.match(/^\{([\s\S]+)\}$/);
+
+  if (expr) {
+    return expr[1].trim();
+  }
+
+  if (text.startsWith("$")) {
+    return "_['" + text.slice(1).split(".").join("']['") + "']";
+  }
+
+  return text;
+};
+
+Renderer.items    = {}
+Renderer.forEachs = {}
+
+
+Renderer._on = []
+Renderer.on = function(fn){
+  Renderer._on.push(fn)
+}
+
+Renderer.on(function(node,name){
+  let code = "";
+  [...node.attributes].map(attr => {
+    if(attr.name=="@item"){
+      code += "Renderer.items["+Renderer.variable(attr.value)+"]="+name+";\n"
+      code += name+".item="+Renderer.variable(attr.value)+";\n"
+      code += "Baser.ondel("+Renderer.variable(attr.value)+",()=>{"+name+".remove();delete(Renderer.items["+Renderer.variable(attr.value)+"]); return false;});\n"
+    }else if(attr.name=="@parent"){
+      if(node.attributes["@item"]){
+        code +="let _parent = document.querySelector("+ Renderer.variable(node.attributes["@parent"].nodeValue)+");\n";
+        code +="let _old    = Renderer.items["+ Renderer.variable(node.attributes["@item"].nodeValue)+"];\n";
+        code +="if(_parent){\n"; 
+        code +="let _replace = Array.from(_parent.children).find(e=>e.item=="+Renderer.variable(node.attributes["@item"].value)+");\n";
+        code +="if(_replace){\n"
+        code +="_replace.replaceWith("+name+");\n"
+        code +="}else{\n"
+        code +="if(_old){_old.remove()};\n"
+        code +="_parent.appendChild("+name+");"
+        code +="};\n"
+        code +="};\n"
+      }else{
+        code +="if(document.querySelector('"+attr.value+"')){document.querySelector('"+attr.value+"').appendChild("+name+");};\n"
+      }
+    }else if(attr.name.startsWith("(")&&attr.name.endsWith(")")){
+      if(attr.name=="(@html)"){
+        code += name+".innerHTML = Baser.get("+Renderer.variable(attr.value)+");\n";
+        code += "Baser.on("+Renderer.variable(attr.value)+",(s,p,o,v)=>{ "+name+".innerHTML=v; return "+name+".isConnected; });\n"
+      }else{
+        code += name+".setAttribute( '"+attr.name.slice(1,-1)+"' ,Baser.get("+Renderer.variable(attr.value)+"));\n";
+        code += "Baser.on("+Renderer.variable(attr.value)+",(s,p,o,v)=>{ "+name+".setAttribute('"+attr.name.slice(1,-1)+"',v); return "+name+".isConnected; });\n"
+      }
+    }
+  })
+  return code;
+});
+
+
+
+
+
+
+
+const Emitter = function (obj) {
+  let triggers = [];
+  obj.any = function (process, order=0) {
+    triggers.push({
+      event:"",
+      process,
+      order,
+      type: 'any'
+    });
+  }
+  obj.on = function (event, process, order=0) {
+    triggers.push({
+      event,
+      process,
+      order,
+      type: 'on'
+    });
+  }
+  obj.one = function (event, process, order=0) {
+    triggers.push({
+      event, 
+      process,
+      order,
+      type: 'once'
+    });
+  }
+  obj.emit = function (event, ...args) {
+    for (let i=0; i<triggers.length ; i++) {
+      const trigger = triggers[i]
+      if (trigger.event == event && trigger.type!="any") {
+        trigger.process.apply(obj, args);
+        if (trigger.type == 'once') {
+          triggers.splice(triggers.indexOf(trigger), 1);
+          i--;
+        }
+      }
+      if(trigger.type=="any"){
+        trigger.process.apply(obj, [event,...args] );
+      }
+    }
+  }
+}
+
+
+// @Baser
+const Baser = {}
+
+//@ Baser.match
+/* 
+  user.15/name
+  user._.name
+  user.:id.name
+  user.*
+*/
+Baser.match = function (code, pattern = "*") {
+  if (!code || !pattern) return null;
+  code = code.replace(/\//g, ".");
+  pattern = pattern.replace(/\//g, ".");
+
+  const paramNames = [];
+  const regex = new RegExp("^" + pattern.replace(/\./g, "\\.").replace(/\$/g, "\\$").replace(/\*/g, "(.*)")
+    .replace(/:([a-zA-Z0-9_]+)/g, (_, name) => {
+      paramNames.push(name);
+      return "([^\\.]+?)";
+    }).replace(/_/g, () => {
+      paramNames.push(paramNames.length);
+      return "([^\\.]+?)";
+    }) + "$");
+
+  const match = code.match(regex);
+  if (!match) return null;
+  const result = {};
+  match.slice(1).forEach((val, i) => {
+    const key = paramNames[i] ?? i;
+    result[key] = isNaN(val) ? val : Number(val);
+  });
+  return result;
+};
+
+
+Baser.list = function(path) {
+  const keys = path.split(".").filter(e => e.trim() !== "");
+  function recurse(obj, idx, prefix) {
+    if (obj == null) return [];
+    const key = keys[idx];
+    let results = [];
+    if (idx === keys.length - 1) {
+      if (key === "_") {
+        for (const k in obj) { results.push([prefix + k, obj[k]]); }
+      } else {
+        if (obj[key] !== undefined) { results.push([prefix + key, obj[key]]); }
+      }
+    } else {
+      if (key === "_") {
+        for (const k in obj) {
+          results = results.concat( recurse(obj[k], idx + 1, prefix + k + ".") );
+        }
+      } else {
+        if (obj[key] !== undefined) {
+          results = results.concat( recurse(obj[key], idx + 1, prefix + key + ".") );
+        }
+      }
+    }
+    return results;
+  }
+  return recurse(Baser.data, 0, "");
+}
+
+
+
+
+Baser.list = function(path){
+  const keys = path.split(".").filter(e => e.trim() !== "");
+
+  function matchKey(pattern, key) {
+    if (pattern === "_") return true;
+
+    // "da*" -> regex: /^da.*$/
+    const regex = new RegExp("^" + pattern.split("*").map(escapeRegex).join(".*") + "$");
+    return regex.test(key);
+  }
+
+  function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function recurse(obj, idx, prefix) {
+    if (obj == null) return [];
+
+    const key = keys[idx];
+    let results = [];
+
+    const isWildcard = key.includes("*") || key === "_";
+
+    const getKeys = (obj) => {
+      return isWildcard
+        ? Object.keys(obj).filter(k => matchKey(key, k))
+        : (obj[key] !== undefined ? [key] : []);
+    };
+
+    if (idx === keys.length - 1) {
+      for (const k of getKeys(obj)) {
+        results.push([prefix + k, obj[k]]);
+      }
+    } else {
+      for (const k of getKeys(obj)) {
+        results = results.concat(
+          recurse(obj[k], idx + 1, prefix + k + ".")
+        );
+      }
+    }
+
+    return results;
+  }
+
+  return recurse(Baser.data, 0, "");
+
+
+}
+
+
+Baser.data = {}
+
+
+
+Baser._on = []
+Baser.on = function(patterns,func){
+  return patterns.split(",").map(e=>e.trim()).map(pattern=>Baser._on.push({pattern,func}) )
+}
+
+Baser.once = function(patterns,func){
+  patterns.split(",").map(e=>e.trim()).map(pattern=> Baser._on.push({pattern,func,once:true}) )
+}
+
+Baser._ondel = []
+Baser.ondel = function(patterns,func){
+  patterns.split(",").map(e=>e.trim()).map(pattern=> Baser._ondel.push({pattern,func}) )
+}
+
+
+Baser.set = function(data,value,skip=false){
+  let keys = data.split(".").filter(e=>e.trim()!="");
+  data = keys.join(".")
+  let oldValue = Baser.get(data)
+  let is_new = true
+  if(!skip){
+    let _v = Baser.data
+    for(let i =0 ; i<keys.length-1; i++){
+      _v = _v[keys[i]] = _v[keys[i]] || {}
+    }
+    if(_v[keys[keys.length-1]]!=null) is_new=false
+    _v[keys[keys.length-1]] = value
+  }
+
+  for(let i = Baser._on.length-1; i>=0; i-- ){
+    let pattern=Baser._on[i].pattern,func=Baser._on[i].func,once=Baser._on[i].once
+    let params = Baser.match(data,pattern)
+    if(params){
+      let response = func(data,params,oldValue,value)
+      if(once || response===false){
+        Baser._on.splice(i, 1);
+      }
+    }
+  }
+
+  Baser.wemit(data)
+  
+}
+
+
+
+
+Baser.get = function(data,def=null){
+  let keys = data.split(".").filter(e=>e.trim()!="");
+  data = keys.join(".")
+  let _v = Baser.data
+  for(let i =0 ; i<keys.length-1; i++){
+    if(_v==null) return def
+    _v = _v[keys[i]]
+  }
+  if(_v==null) return def
+  if(_v[keys[keys.length-1]]!=null) return _v[keys[keys.length-1]]
+  return def
+}
+
+
+
+
+Baser.del = function(data,skip=false){
+  let keys = data.split(".").filter(e=>e.trim()!="");
+  data = keys.join(".")
+  let oldValue = Baser.get(data)
+  if(!skip){
+    let _v = Baser.data
+    for(let i =0 ; i<keys.length-1; i++){
+      if(_v==null) break
+      _v = _v[keys[i]]
+    }
+    if(_v!=null)
+      delete _v[keys[keys.length-1]] 
+  }
+  
+
+  for(let i = Baser._ondel.length-1; i>=0; i-- ){
+
+    let pattern = Baser._ondel[i].pattern
+    let func    = Baser._ondel[i].func
+    let params  = Baser.match(data,pattern)
+    if(params){
+      let response = func(data,params,oldValue)
+      if(response===false){
+        Baser._ondel.splice(i, 1);
+      }
+    }
+  }
+  Baser.wemit(data)
+
+}
+
+
+Baser.same = function(path1, path2) {
+  const a = path1.split(".").filter(Boolean);
+  const b = path2.split(".").filter(Boolean);
+
+  function match(segA, segB) {
+    if (segA === "_" || segB === "_") return true;
+
+    // wildcard prefix: "y*" vs "yxxxx"
+    if (segA.includes("*") || segB.includes("*")) {
+      const [pat, val] = segA.includes("*")
+        ? [segA, segB]
+        : [segB, segA];
+
+      const prefix = pat.split("*")[0];
+      return val.startsWith(prefix);
+    }
+
+    return segA === segB;
+  }
+
+  function dfs(i, j) {
+    if (i === a.length || j === b.length) {
+      // biri bittiyse kalan segmentler sadece wildcard ise devam edebilir
+      const restA = a.slice(i);
+      const restB = b.slice(j);
+
+      const allWildcard = segs =>
+        segs.every(s => s === "_" || s.includes("*"));
+
+      return allWildcard(restA) && allWildcard(restB);
+    }
+
+    const segA = a[i];
+    const segB = b[j];
+
+    if (segA === "_") {
+      // A wildcard → B'nin her ihtimali denenir
+      return true;
+    }
+    if (segB === "_") {
+      return true;
+    }
+    if (segA.includes("*") || segB.includes("*") || segA === segB) {
+      if (match(segA, segB)) {
+        return dfs(i + 1, j + 1);
+      }
+      return false;
+    }
+    return false;
+  }
+  return dfs(0, 0);
+};
+
+Baser._whens = []
+
+Baser._wemits = {}
+
+Baser.wemit = function(k){
+  for(let when of Baser._whens){
+    if(!Baser.same(when.Path,k)){
+      continue
+    }
+    console.log("SEARCH::",when.Path,k)
+    // buraya same ise devam et diyecceğiz
+    let list = Baser.list(when.Path)
+    for( let pair of list ){
+      let key = pair[0], val = pair[1]
+      if(Baser._wemits[when.Path][key]==null && pair[1]){
+        //new
+        console.log("ADDING",when.Ons.Add)
+        when.Ons.Add(key,val)
+        Baser._wemits[when.Path][key] = val
+      }else if(Baser._wemits[when.Path][key]!=null && Baser._wemits[when.Path][key]!=val){
+        console.log("SETTING")
+        when.Ons.Set(key,val)
+        Baser._wemits[when.Path][key] = val
+      }
+    }
+    
+    for( let key in Baser._wemits[when.Path] ){
+      if(Baser.get(key,undefined)==undefined){
+        console.log("DELETING")
+        when.Ons.Del(key)
+        delete( Baser._wemits[when.Path][key] )
+      }
+    }
+
+  }
+}
+
+Baser.when = function(Path,Ons={}){
+  if(Ons.Add == null && Ons.add==null){ Ons.Add =()=>{}; }
+  if(Ons.Set == null && Ons.set==null){ Ons.Set =()=>{}; }
+  if(Ons.Del == null && Ons.del==null){ Ons.Del =()=>{}; }
+  
+  if(Ons.Add == null && Ons.add!=null){ Ons.Add = Ons.add; }
+  if(Ons.Set == null && Ons.set!=null){ Ons.Set = Ons.set; }
+  if(Ons.Del == null && Ons.del!=null){ Ons.Del = Ons.del; }
+  
+  
+  Baser._whens.push({Path,Ons})
+  Baser._wemits[Path] = {}
+}
+
+
+
+
+
+
+
+
+const Elementer = {};
+Elementer.render = function(html){
+    var mime = html.indexOf("xmlns=") == -1 ? "text/html" : "image/svg+xml";   
+    var parsed= Elementer.render.parser.parseFromString(html, mime);
+    return mime=="text/html" ? parsed.body.firstChild : parsed.firstChild;
+}
+Elementer.render.parser = new DOMParser();
+Elementer.when = function(selector, process, order = 0, type = "on") {
+  if (!Elementer.when.observer) {
+    Elementer.when.triggers = [];
+    Elementer.when.check = function(nodes) {
+      for (const node of nodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) continue;
+        for (const trigger of [...Elementer.when.triggers]) {
+          if (node.matches(trigger.selector)) {
+            trigger.process.call(node, node);
+            if (trigger.type === "once") {
+              Elementer.when.triggers.splice(Elementer.when.triggers.indexOf(trigger),1);
+            }
+          }
+          for (const el of node.querySelectorAll(trigger.selector)) {
+            trigger.process.call(el, el);
+            if (trigger.type === "once") {
+              Elementer.when.triggers.splice(Elementer.when.triggers.indexOf(trigger),1);
+            }
+          }
+        }
+      }
+    };
+
+    Elementer.when.observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === "childList") {
+          Elementer.when.check(mutation.addedNodes);
+        }
+      }
+    });
+
+    Elementer.when.observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+
+    const init = () => Elementer.when.check([document.documentElement]);
+
+    if ( document.readyState === "interactive" || document.readyState === "complete" ) {
+      init();
+    } else {
+      document.addEventListener("DOMContentLoaded", init);
+    }
+  }
+
+  Elementer.when.triggers.push({
+    selector,
+    process,
+    order,
+    type
+  });
+};
+
+
+Elementer.then = function(selector, process, order = 0, type = "on") {
+  if (!Elementer.then.observer) {
+    Elementer.then.triggers = [];
+    Elementer.then.check = function(nodes) {
+      for (const node of nodes) {
+        if (node.nodeType !== Node.ELEMENT_NODE) continue;
+        for (const trigger of [...Elementer.then.triggers]) {
+          if (node.matches(trigger.selector)) {
+            trigger.process.call(node, node);
+            if (trigger.type === "once") {
+              Elementer.then.triggers.splice(Elementer.then.triggers.indexOf(trigger),1);
+            }
+          }
+
+          for (const el of node.querySelectorAll(trigger.selector)) {
+            trigger.process.call(el, el);
+            if (trigger.type === "once") {
+              Elementer.then.triggers.splice(Elementer.then.triggers.indexOf(trigger),1);
+            }
+          }
+        }
+      }
+    };
+
+    Elementer.then.observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        if (mutation.type === "childList") {
+          Elementer.then.check(mutation.removedNodes);
+        }
+      }
+    });
+
+    Elementer.then.observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true
+    });
+  }
+
+  Elementer.then.triggers.push({
+    selector,
+    process,
+    order,
+    type
+  });
+};
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Sorts.js
+//@ Sort Text Channels
+Sortable(
+  ".left-menu [visible-channel-1]",
+  ".left-menu [visible-channel-1] [channel-type='1'],.left-menu [visible-channel-1] [channel-type='0']",
+  ".left-menu [visible-channel-1] [channel-type='1'],.left-menu [visible-channel-1] [channel-type='0']",
+  //"[visible-channel-1] [channel-type='1'] [channel-sort-icon],[visible-channel-1] [channel-type='0'] [channel-sort-icon]",
+function(els){
+  let channel_ids = els.map(e=>e.getAttribute("channel-id")).join(",")
+  let group_id = $Group.id
+  Route.api({"api":"/!api/channel/sort",data:{channel_ids,group_id}})
+  els.map((e,i)=>{ e.style.setProperty("--order",i) })
+},function(e){
+  if(window.innerWidth<480) return false
+  if(e.composedPath().some(e=> e instanceof HTMLElement && e.matches("[menu-settings]"))) return false
+  return document.body.getAttribute("permission-channel")=="1"
+})
+
+//@ Sort App Channels
+Sortable(
+  ".left-menu [visible-channel-10]",
+  ".left-menu [visible-channel-10] [channel-type='10'],.left-menu [visible-channel-10] [channel-type='20'],.left-menu [visible-channel-10] [channel-type='-20']",
+  ".left-menu [visible-channel-10] [channel-type='10'],.left-menu [visible-channel-10] [channel-type='20'],.left-menu [visible-channel-10] [channel-type='-20']",
+  //"[visible-channel-1] [channel-type='1'] [channel-sort-icon],[visible-channel-1] [channel-type='0'] [channel-sort-icon]",
+function(els){
+  let channel_ids = els.map(e=>e.getAttribute("channel-id")).join(",")
+  let group_id = $Group.id
+  Route.api({"api":"/!api/channel/sort",data:{channel_ids,group_id}})
+  els.map((e,i)=>{ e.style.setProperty("--order",i) })
+},function(e){
+  if(window.innerWidth<480) return false
+  if(e.composedPath().some(e=> e instanceof HTMLElement && e.matches("[menu-settings]"))) return false
+  return document.body.getAttribute("permission-channel")=="1"
+})
+
+
+//@ Sort Voice Channels
+Sortable(
+  ".left-menu [visible-channel-2]",
+  ".left-menu [visible-channel-2] [channel-type='2']",
+  ".left-menu [visible-channel-2] [channel-type='2']",
+  //"[visible-channel-1] [channel-type='1'] [channel-sort-icon],[visible-channel-1] [channel-type='0'] [channel-sort-icon]",
+function(els){
+  let channel_ids = els.map(e=>e.getAttribute("channel-id")).join(",")
+  let group_id = $Group.id
+  Route.api({"api":"/!api/channel/sort",data:{channel_ids,group_id}})
+  els.map((e,i)=>{ e.style.setProperty("--order",i) })
+},function(e){
+  if(window.innerWidth<480) return false
+  if(e.composedPath().some(e=> e instanceof HTMLElement && e.matches("[menu-settings]"))) return false
+  return document.body.getAttribute("permission-channel")=="1"
+})
+
+
+
+
+
+//@ Sort Groups
+Sortable(
+  ".group-list",
+  ".group-list .group",
+  ".group-list .group",
+  function (els){
+    let group_ids = els.map(e=>e.getAttribute("group-id")).join(",")
+    Route.api({"api":"/!api/group/sort",data:{group_ids}})
+    els.map((e,i)=>{ e.style.setProperty("--order",i) })
+  },function(e){
+    if(window.innerWidth<480) return false
+  }
+)
+
+
+
+function order(arr,key="order"){
+  return arr.sort((a,b)=>a[key]>b[key]?1:-1)
+}
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Standart.js
+function base(...url) {
+  const topluyoServer = location.host.endsWith("topluyo.com")
+  let urlStr = url.join("");  
+  urlStr = trimSpecial(urlStr, "/");
+  const domainName = location.host; 
+  if (topluyoServer) {
+    return location.protocol + "//" + domainName + "/" + urlStr;
+  } else {
+    return location.protocol + "//" + domainName + "/" + urlStr.replace(/\/\//g, "/").replace(new RegExp("^" + domainName), "");
+  }
+}
+
+function trimSpecial(url, char) {
+  while(url.startsWith(char)) url = url.slice(1);
+  while(url.endsWith(char)) url = url.slice(0, -1);
+  return url;
+}
+
+function attr(str) {
+  if (!str) return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function mark(str){
+  return MARKTOP(MARKTOP.unescapeHtml(str))
+}
+
+function marktext(str){
+  let div = document.createElement("div")
+  div.innerHTML = mark(str)
+  return div.innerText
+}
+
+function idfy(array,id="id") {
+  if(array==null) return {}
+  if (!Array.isArray(array)) {
+    return array;
+  }
+  let objs = {}
+  for(let i=0;i<array.length;i++){
+    objs[array[i][id]] = array[i]
+  }
+  return objs
+}
+
+function groupify(data, group_key,id_key=null) {
+  if(id_key==null){
+    return data.reduce((acc, item) => {
+      const key = item[group_key];
+      if (!acc[key]) {
+        acc[key] = [];
+      }
+      acc[key].push(item);
+      return acc;
+    }, {});
+  }else{
+    return data.reduce((acc, item) => {
+      const key = item[group_key];
+      if (!acc[key]) {
+        acc[key] = {};
+      }
+      acc[key][item[id_key]]=item;
+      return acc;
+    }, {});
+  }
+}
+
+/*
+function adify(base,add){
+  for(let i in add){
+    $Base.set(base+"."+i,add)
+  }
+}
+*/
+function uppercase(str){
+  return str.toLocaleUpperCase(document.documentElement.lang)
+}
+
+function slugify(text, lower = true) {
+  const find = ['Ç', 'Ş', 'Ğ', 'Ü', 'İ', 'Ö', 'ç', 'ş', 'ş', 'ğ', 'ü', 'ö', 'ı', '+', '#'];
+  const replace = ['c', 's', 'g', 'u', 'i', 'o', 'c', 's', 's', 'g', 'u', 'o', 'i', 'plus', '-'];
+  for (let i = 0; i < find.length; i++) {
+    text = text.split(find[i]).join(replace[i]);
+  }
+  if (lower) text = text.toLowerCase();
+  text = text.replace(/[^A-Za-z0-9\-_.+]/g, ' ');
+  text = text.trim().replace(/\s+/g, ' ');
+  text = text.replace(/ /g, '-');
+  text = text.replace(/\./g, '');
+  return text;
+}
+
+Object.defineProperty(window,"$group_nick",function(){
+  get:()=>{
+    return Route.group_nick
+  }
+})
+
+function emoji_emoji(string) {
+  if(!string) return ""
+  const regex = /^\p{Emoji}/u;
+  const match = string.match(regex);
+  if (match) {
+    let emoji = match[0];
+    if (!emoji.includes("\uFE0F")) {
+      emoji += "\uFE0F";
+    }
+    return emoji;
+  }
+  return "";
+}
+
+function emoji_text(string){
+  if(!string) return ""
+  return string.replace(/^\p{Emoji}\uFE0F?[-\s]?/u, "");
+}
+
+
+documenter.when("[one]",function(){
+  if($$("[one='"+this.getAttribute("one")+"']").filter(e=>e.parent==this.parent).length>1){
+    this.remove()
+  }
+})
+
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Topluyo.js
+const Topluyo = {}
+window.Topluyo = Topluyo
+
+//@ Electron dan gelen Mikrofon açma isteği
+Topluyo.Microphone = function(enabled){
+  $$("iframe[channel-id]").forEach(iframe=>{
+    iframe.contentWindow.postMessage({action:">topluyo/push-to-talk",parameters: {data:enabled,source:"TOPLUYO"}},iframe.src)
+  }) 
+}
+
+//@ Electrondan gelen bildirim responsu
+Topluyo.NotificationResponse = function(obj){
+  console.log("Notification Response")
+}
+
+Topluyo.ExitVoiceChannel =  function(){
+  $$("iframe[page='meet']").forEach(iframe=>{
+    iframe.src = "about:blank"
+    iframe.remove()
+    document.body.classList.remove("mobile-attach")
+    Cable.channels[channel_id].close()
+  })
+}
+
+;(function(){
+  let lastState = false;
+  setInterval(e=>{
+    if(window.Flutter){
+      if( $("iframe[page='meet']") && lastState==false ){
+        Flutter.EnableInBackgroundMicrophone(lastState=true)
+      }
+      if( !$("iframe[page='meet']") && lastState==true ){
+        Flutter.EnableInBackgroundMicrophone(lastState=false)
+      }
+    }
+  },500)
+
+})();
+
+
+
+setTimeout(e=>{
+  if(window.Electron){
+    let key = localStorage.getItem("Electron.SetPTTKey.Value")
+    if(!key){
+      localStorage.setItem("Electron.SetPTTKey.Value",71)
+      key = 71
+    }
+    key = parseInt(key)
+    Electron.SetPTTKey(key)
+  }
+},1000)
+
+/*
+
+//! Electron' uygulamasına Mikrofon Açma Kapamatma için kullanılır
+Electron.SetPTTKey(code)
+
+
+
+//! Sesi arka planda çalıştır
+Flutter.EnableInBackgroundMicrophone( bool )
+
+
+
+*/
+
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/App.html <script>
  (function(){ let that=$Rendex['App'];
 setTimeout(e=>{
@@ -96,61 +2875,6 @@ documenter.when("[page]",function(el){
 
 
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Button/Button.js
-const Button = {}
-
-
-Button.loader = function(el,action){
-  Button.loading(el)
-  if(action){
-    action.then(e=>{
-      Button.success(el)
-    })
-  }
-}
-
-Button.loading = function(button){
-  if(button._innerHTML==null) button._innerHTML = button.innerHTML
-  button.classList.add("loading")
-}
-
-Button.loaded = function(button){
-  if(button._innerHTML==null) button.innerHTML = button._innerHTML
-  button.classList.remove("loading")
-}
-
-Button.success = function(el){
-  if(!el._innerHTML) el._innerHTML = el.innerHTML;
-  el.style.width = el.offsetWidth + "px";
-  el.style.height = el.offsetHeight + "px";
-  el._textAlign = el.style.textAlign
-  el.style.textAlign = "center"
-  el.innerHTML = "✔"
-  el.classList.remove("loading")
-  setTimeout(e=>{
-    el.innerHTML = el._innerHTML
-    el.style.width = null;
-    el.style.height = null;
-    el.style.textAlign = el._textAlign
-  },1000)
-}
-
-Button.error = function(el){
-  if(!el._innerHTML) el._innerHTML = el.innerHTML;
-  el.style.width = el.offsetWidth + "px";
-  el.style.height = el.offsetHeight + "px";
-  el._textAlign = el.style.textAlign
-  el.style.textAlign = "center"
-  el.innerHTML = "✕"
-  el.classList.remove("loading")
-  setTimeout(e=>{
-    el.innerHTML = el._innerHTML
-    el.style.width = null;
-    el.style.height = null;
-    el.style.textAlign = el._textAlign
-  },1000)
-}
-
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Color.js
 const Color = {
   hexToRgb(hex) {
@@ -196,315 +2920,6 @@ const Color = {
     return nearestColor.toUpperCase();
   }
 };
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Copier/Copier.js
-function Copier(text) { 
-  const t = document.createElement('textarea'); 
-  t.value = text; 
-  document.body.appendChild(t); 
-  t.select(); 
-  t.setSelectionRange(0, 99999); 
-  try { 
-    document.execCommand('copy'); 
-    console.log('Text copied to clipboard!'); 
-  } catch (e) { 
-    console.error('Failed to copy text:', e); 
-  } 
-  document.body.removeChild(t); 
-}
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Image/image-not-found.js
-Components.Image_empty = 'data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgc3R5bGU9IndpZHRoOiAxMDAlO2hlaWdodDoxMDAlIj4KICA8cGF0aCBpZD0ibGVmdC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTIxMCwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9ImxlZnQtZXllLWRvd24iIGNsYXNzPSJleWUiIGQ9Im0yMTAsMTc4IGwgMCw2OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CgogIDxwYXRoIGlkPSJyaWdodC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTMwMiwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9InJpZ2h0LWV5ZS1kb3duIiBjbGFzcz0iZXllIiBkPSJtMzAyLDE3OCBsIDAsNjgiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgoKICA8cGF0aCBjbGFzcz0ibW91bnRoIiBpZD0ibW91bnRoLXJpZ2h0IiBkPSJNIDI1NS4yOSA0MTEuOTI0NSBDIDI3Ni43NzMgNDExLjkyNDUgMjkzLjQzODYgNDA2LjYwNDkgMjk5Ljg1NTYgNDA0LjIwNTUgQyAzNDkuNzU5NCAzODUuNTEyNSAzODQuNjA2NSAzMzQuNjQxNSAzODguNjQyNyAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgogIDxwYXRoIGNsYXNzPSJtb3VudGgiIGlkPSJtb3VudGgtbGVmdCIgZD0iTTI1Ni42MTA2IDQxMS45MjQ1QzIzNS4xMjc2IDQxMS45MjQ1IDIxOC40NjIgNDA2LjYwNDkgMjEyLjA0NSA0MDQuMjA1NSAxNjIuMTQxMiAzODUuNTEyNSAxMjcuMjk0MSAzMzQuNjQxNSAxMjMuMjU3OSAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgo8L3N2Zz4KCgo='
-/*
-documenter.when("img",function(){
-  let src = this.getAttribute("src");
-  console.log("img src",src)
-  if(src.startsWith("CDN::/")){
-    this.setAttribute("src", src.replace("CDN::/",CDN_END_POINT+"/"))
-  }
-})
-*/
-
-function watchAllImageSrcChanges(root = document.body, onSrcChange) {
-  if (!root || typeof onSrcChange !== 'function') {
-    return () => {};
-  }
-
-  // Aynı img için aynı newSrc değerini tekrar tekrar işlememek için son işlenen değeri tutar
-  const lastHandledSrc = new WeakMap();
-
-  const notifyIfChanged = (img, oldSrc, mutation = null) => {
-    if (!(img instanceof HTMLImageElement)) return;
-
-    const newSrc = img.getAttribute('src');
-    const prevKnownSrc = lastHandledSrc.get(img);
-
-    // Daha önce işlenmiş aynı değerle tekrar tetiklenmeyi engeller
-    if (prevKnownSrc === newSrc) return;
-
-    lastHandledSrc.set(img, newSrc);
-    onSrcChange({ img, oldSrc, newSrc, mutation });
-  };
-
-  // 1. Gözlemci başlamadan önce DOM'da mevcut olan tüm <img> elemanlarını işle
-  if (root instanceof HTMLImageElement) {
-    notifyIfChanged(root, null);
-  }
-  root.querySelectorAll?.('img').forEach((img) => {
-    notifyIfChanged(img, null);
-  });
-
-  // 2. Sonradan eklenen elemanları ve src öznitelik değişikliklerini izle
-  const observer = new MutationObserver((mutationsList) => {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'attributes' && mutation.attributeName === 'src') {
-        notifyIfChanged(mutation.target, mutation.oldValue, mutation);
-      } else if (mutation.type === 'childList') {
-        for (const node of mutation.addedNodes) {
-          if (node instanceof HTMLImageElement) {
-            notifyIfChanged(node, null, mutation);
-          } else if (node.nodeType === Node.ELEMENT_NODE) {
-            node.querySelectorAll('img').forEach((img) => {
-              notifyIfChanged(img, null, mutation);
-            });
-          }
-        }
-      }
-    }
-  });
-
-  observer.observe(root, {
-    subtree: true,
-    childList: true,       // Yeni eklenen düğümleri yakala
-    attributes: true,
-    attributeFilter: ['src'],
-    attributeOldValue: true
-  });
-
-  return () => observer.disconnect();
-}
-
-
-documenter.on("ready", function() {
-
-  watchAllImageSrcChanges(document.body, ({ img, oldSrc, newSrc }) => {
-    let src = newSrc
-    if(!src) return
-
-    // lazysizes'in yukledigi adresi tekrar isleme sokma
-    if(img.dataset.lazySrc && src === img.dataset.lazySrc) return
-    if(img.dataset.lazySrc){
-      // Uygulama gorseli sonradan degistirdi; eski lazy kaydini temizle
-      delete img.dataset.lazySrc
-      img.removeAttribute("data-src")
-      img.classList.remove("lazyload")
-    }
-
-    let optimized = src
-    if(src.startsWith("CDN::/")){
-      optimized = Components.CdnUrl ? Components.CdnUrl(src) : src.replace("CDN::/",CDN_END_POINT+"/")
-    } else if(typeof Components !== "undefined" && Components.ImageKitURL){
-      optimized = Components.ImageKitURL(src)
-    }
-
-    let finalSrc = src
-    if(optimized && optimized !== src){
-      let safe = MARKTOP.fixurl(optimized)
-      if(!safe) return
-      finalSrc = safe
-    }
-
-    // Gorsel ekranin epey disindaysa gercek yuklemeyi lazysizes'e birak.
-    // Gorunur alandakiler eskisi gibi hemen yuklenir.
-    if(typeof lazySizes === "object" && /^https?:\/\//.test(finalSrc)){
-      let rect = img.getBoundingClientRect()
-      let near = rect.bottom > -400 && rect.top < (window.innerHeight || 800) + 400
-      if(!near){
-        img.dataset.lazySrc = finalSrc
-        img.setAttribute("data-src", finalSrc)
-        img.classList.add("lazyload")
-        img.removeAttribute("src")
-        return
-      }
-    }
-
-    if(finalSrc !== src) img.setAttribute("src", finalSrc)
-  });
-})
-
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Image/image-selector.js
-documenter.when("img[image-selector][src='']",function(){
-  this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4Ij48cGF0aCBkPSJNNDgwLTI2MHE3NSAwIDEyNy41LTUyLjVUNjYwLTQ0MHEwLTc1LTUyLjUtMTI3LjVUNDgwLTYyMHEtNzUgMC0xMjcuNSA1Mi41VDMwMC00NDBxMCA3NSA1Mi41IDEyNy41VDQ4MC0yNjBabTAtODBxLTQyIDAtNzEtMjl0LTI5LTcxcTAtNDIgMjktNzF0NzEtMjlxNDIgMCA3MSAyOXQyOSA3MXEwIDQyLTI5IDcxdC03MSAyOVpNMTYwLTEyMHEtMzMgMC01Ni41LTIzLjVUODAtMjAwdi00ODBxMC0zMyAyMy41LTU2LjVUMTYwLTc2MGgxMjZsNzQtODBoMjQwbDc0IDgwaDEyNnEzMyAwIDU2LjUgMjMuNVQ4ODAtNjgwdjQ4MHEwIDMzLTIzLjUgNTYuNVQ4MDAtMTIwSDE2MFptMC04MGg2NDB2LTQ4MEg2MzhsLTczLTgwSDM5NWwtNzMgODBIMTYwdjQ4MFptMzIwLTI0MFoiLz48L3N2Zz4='
-})
-
-documenter.on("click","[image-selector]",function(){
-  let el = this
-  let type = el.attr("image-selector")
-  let size = type.split(",")[1]
-  let max = type.split(",")[2]
-  type = type.split(",")[0]
-
-  function upload(base64){
-    if( base64.length/1024 > max ){
-      el.parent.classList.remove("loading")
-      return documenter.alert.error(Lang("file size great than $0kb",max))
-    }
-    //this.src = e
-    Components.Image.fetch({group_id:Route.group_id,type:type}, Components.Image.base64ToBlob(base64) ).then(e=>{
-      el.parent.classList.remove("loading")
-      if(e.status=="success"){
-        el.next.value = e.data
-        let preview = (type == "banner")
-          ? Components.CdnUrl(e.data, {w:960,h:339,q:80})
-          : Components.CdnUrl(e.data, {w:parseInt(size, 10) || 128,h:parseInt(size, 10) || 128,q:80})
-        el.src  = preview
-      }else{
-        documenter.alert.error(Lang(e.message))
-      }
-    })
-  }
-
-  documenter.readImage().then(src=>{
-    el.parent.classList.add("loading")
-
-    if(type == "banner"){
-      // Banner: 17:6 oranina getir; oran uymuyorsa kullanici onayi ile kirp
-      Components.Image.bannerCrop(src, 1360, 480, max).then(result=>{
-        el.parent.classList.remove("loading")
-        if(result.correct){
-          upload(result.data)
-        }else{
-          Components.Question({
-            title: "Afişi kırp",
-            text: '<div flex-y gap style="max-width:26em;"><img src="'+result.data+'" style="width:100%;border-radius:.5em;"/><div muted style="font-size:.85em;">Yüklediğin görsel 17:6 oranına uymuyor. Onaylarsan kırpılıp 1360×480 olarak yüklenecek.</div></div>',
-            button: "Onayla"
-          }, function(){
-            Components.Question.hide()
-            el.parent.classList.add("loading")
-            upload(result.data)
-          })
-        }
-      }).catch(error=>{
-        el.parent.classList.remove("loading")
-        if(error && error.message == "min-size"){
-          documenter.alert.error("Afiş için en az 680×240 piksel görsel seç")
-        }
-      })
-    }else{
-      Components.Image.resizeBase64Image(src,size).then(e=>{
-        el.parent.classList.remove("loading")
-        upload(e)
-      })
-    }
-  })
-})
-
-
-Components.Image = {}
-
-// Banner gorselini 17:6 oranina getirir (1360x480).
-// Oran zaten uygunsa correct=true doner (dogrudan yuklenebilir).
-// maxKb verilirse kaliteyi otomatik dusurerek limitin altina inmeye calisir.
-Components.Image.bannerCrop = function(base64, targetWidth, targetHeight, maxKb) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      if (img.width < 680 || img.height < 240) {
-        reject(new Error("min-size"));
-        return;
-      }
-      const ratio = targetWidth / targetHeight;
-      const imgRatio = img.width / img.height;
-      const correct = Math.abs(imgRatio - ratio) / ratio < 0.02;
-
-      let sw = img.width;
-      let sh = img.height;
-      if (sw / sh > ratio) {
-        sw = Math.round(sh * ratio);
-      } else {
-        sh = Math.round(sw / ratio);
-      }
-      const sx = Math.round((img.width - sw) / 2);
-      const sy = Math.round((img.height - sh) / 2);
-
-      const canvas = document.createElement("canvas");
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
-      canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
-
-      const qualities = [0.85, 0.7, 0.55, 0.4];
-      let out = canvas.toDataURL("image/webp", qualities[0]);
-      for (let i = 1; maxKb && out.length / 1024 > maxKb && i < qualities.length; i++) {
-        out = canvas.toDataURL("image/webp", qualities[i]);
-      }
-      resolve({ data: out, correct: correct });
-    };
-    img.onerror = reject;
-    img.src = base64;
-  });
-}
-
-Components.Image.resizeBase64Image = function(base64, maxSize) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      let { width, height } = img;
-
-      // Keep aspect ratio
-      if (width > height) {
-        if (width > maxSize) {
-          height *= maxSize / width;
-          width = maxSize;
-        }
-      } else {
-        if (height > maxSize) {
-          width *= maxSize / height;
-          height = maxSize;
-        }
-      }
-
-      // Draw to canvas
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, width, height);
-
-      // Return base64
-      resolve(canvas.toDataURL("image/webp", 0.85));
-    };
-    img.onerror = reject;
-    img.src = base64;
-  });
-}
-
-Components.Image.base64ToBlob = function(base64, contentType = "image/webp") {
-  const byteString = atob(base64.split(",")[1]);
-  const ab = new ArrayBuffer(byteString.length);
-  const ia = new Uint8Array(ab);
-  for (let i = 0; i < byteString.length; i++) {
-    ia[i] = byteString.charCodeAt(i);
-  }
-  return new Blob([ab], { type: contentType });
-}
-
-
-Components.Image.fetch = function(data,blob) {
-  const formData = new FormData();
-  formData.append("file", blob, "file.webp");
-  for(let key in data){
-    formData.append(key,data[key])
-  }
-
-  return fetch(API_END_POINT+"!upload", {
-    method: "POST",
-    headers: {
-      'X-CSRF-Token': Cookie.get("csrf_token") || ''
-    },
-    body: formData,
-  }).then(e=>e.json())
-}
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Input.js
 const Input = {};
@@ -736,21 +3151,6 @@ function time_string(unix_time) {
   const date = new Date(unix_time * 1000); // Convert to milliseconds
   const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
   return date.toLocaleString('tr-TR', options); // Format for Turkish
-}
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Tooltip/Tooltip.js
-function Tooltip(text,element){
-  const t=document.createElement('div');
-  t.setAttribute("tooltip-ui-up","tooltip-ui-up");
-  t.textContent=text;
-  
-  const r=element.getBoundingClientRect();
-  t.style.left=`${r.left+(r.width-t.offsetWidth)/2}px`;
-  t.style.transform="translate(-50%)";
-  t.style.top=`${r.bottom+window.scrollY+5}px`;
-  document.body.appendChild(t);
-  setTimeout(()=>{t.remove();},2000);
-
 }
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/countdown.js
@@ -3176,7 +5576,7 @@ MARKTOP.fixurl = function(input) {
   // Control characters engelle (CRLF vs)
   if (/[\u0000-\u001F\u007F]/.test(input)) return null;
 
-  input = input.replace(/^CDN::\//, `${CDN_END_POINT}/`);
+  input = input.replace(/^cdn::\//i, `${CDN_END_POINT}/`);
 
   try {
     const url = new URL(input, window.location.origin);
@@ -3638,1654 +6038,6 @@ MARKTOP.MARK = function(text) {
 
 }).bind($Rendex['JTML'])()
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/$Data.js
-
-const $Data = {
-  "$favorite": {}
-}
-
-
-const $Base = {
-  "$$"  : [],
-  "$"  : [],
-  "set-": [],
-  "use-": [],
-  //"--"  : [],
-  //"-"  : [],
-}
-
-documenter.emitter($Base)
-
-$Base.find = function(key,attr,val=null){
-  if(attr==null && val!=null){
-    return $Base[key].filter(e=>e.val == val)
-  }
-  if(val){
-    return $Base[key].filter(e=>e.attr==attr && e.val == val)
-  }
-  return $Base[key].filter(e=>e.attr==attr)
-}
-
-$Base.starts = function(key,val){
-  return $Base[key].filter(e=>e.val.startsWith(val))
-}
-
-$Base.like = function(key,val){
-  return [...$Base[key].filter(e=>e.val.startsWith(val)), ...$Base[key].filter(e=>val.startsWith(e.val))]
-}
-
-
-$Base.is = function(key,val){
-  return $Base[key].filter(e=>e.val==val)
-}
-
-
-$Base.get = function(data,def=null){
-  let keys = data.split(".").filter(e=>e.trim()!="");
-  data = keys.join(".")
-  let _v = $Data
-  for(let i =0 ; i<keys.length-1; i++){
-    if(_v==null) return def
-    _v = _v[keys[i]]
-  }
-  if(_v==null) return def
-  if(_v[keys[keys.length-1]]!=null) return _v[keys[keys.length-1]]
-  return def
-}
-
-
-$Base.list = function(path) {
-  const keys = path.split(".").filter(e => e.trim() !== "");
-  
-  function recurse(obj, idx, prefix) {
-    if (obj == null) return [];
-
-    const key = keys[idx];
-    let results = [];
-
-    if (idx === keys.length - 1) {
-      // Last key
-      if (key === "_") {
-        for (const k in obj) {
-          results.push([prefix + k, obj[k]]);
-        }
-      } else {
-        if (obj[key] !== undefined) {
-          results.push([prefix + key, obj[key]]);
-        }
-      }
-    } else {
-      // Not last, go deeper
-      if (key === "_") {
-        for (const k in obj) {
-          results = results.concat(
-            recurse(obj[k], idx + 1, prefix + k + ".")
-          );
-        }
-      } else {
-        if (obj[key] !== undefined) {
-          results = results.concat(
-            recurse(obj[key], idx + 1, prefix + key + ".")
-          );
-        }
-      }
-    }
-    return results;
-  }
-
-  return recurse($Data, 0, "");
-}
-
-
-$Base.define = function(data){
-  if($Base.get(data)==null){
-    
-    let keys = data.split(".").filter(e=>e.trim()!="");
-    // Prototype kirletmeyi engelle
-    for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
-    data = keys.join(".")
-    let _v = $Data
-    for(let i =0 ; i<keys.length-1; i++){
-      if(_v[keys[i]] == null) _v[keys[i]] = {}
-      _v = _v[keys[i]]
-    }
-    _v[keys[keys.length-1]] = {}
-  }
-}
-
-$Base._on = []
-$Base.on = function(patterns,func){
-  patterns.split(",").map(e=>e.trim()).map(pattern=> $Base._on.push({pattern,func}) )
-}
-
-$Base.once = function(patterns,func){
-  patterns.split(",").map(e=>e.trim()).map(pattern=> $Base._on.push({pattern,func,once:true}) )
-}
-
-$Base._ondel = []
-$Base.ondel = function(patterns,func){
-  patterns.split(",").map(e=>e.trim()).map(pattern=> $Base._ondel.push({pattern,func}) )
-}
-
-
-$Base.tidySet = function(e){
-  var el = e.el, key = e.attr, val = e.val
-  if(key=="on-call"){
-    (new Function("value", e.call )).call(e.el,$Base.get(val))
-  }else if(key=="html"){
-    el.innerHTML = $Base.get( el.attr("set-"+key) )
-  }else{
-    el.setAttribute(key,$Base.get( el.attr("set-"+key) ))
-  }
-}
-
-$Base.tidyUse = function(e){
-  var el = e.el, key = e.attr, val = e.val
-  if(key=="use-rendex"){
-    e.el.innerHTML = $Rendex[e.call]($Base.get(e.val))
-    if(e.order){
-      Orderify(e.el,e.order)
-    }
-  }
-}
-
-
-$Base.match = function (code, pattern = "groups._.$crew._") {
-  if (!code || !pattern) return null;
-
-  // "/" -> "." normalize
-  code = code.replace(/\//g, ".");
-  pattern = pattern.replace(/\//g, ".");
-
-  const paramNames = [];
-
-  let regexStr = pattern
-    .replace(/\./g, "\\.")                // dot escape
-    .replace(/\$/g, "\\$")                // $ escape
-    .replace(/\*/g, "(.*)")               // * -> greedy capture
-    .replace(/:([a-zA-Z0-9_]+)/g, (_, name) => {
-      paramNames.push(name);
-      return "([^\\.]+?)";                // named param
-    })
-    .replace(/_/g, () => {
-      paramNames.push(paramNames.length); // numeric index
-      return "([^\\.]+?)";                // single segment
-    });
-
-  const regex = new RegExp("^" + regexStr + "$");
-  const match = code.match(regex);
-
-  if (!match) return null;
-
-  const result = {};
-
-  match.slice(1).forEach((val, i) => {
-    const key = paramNames[i] ?? i;
-    result[key] = isNaN(val) ? val : Number(val);
-  });
-
-  return result;
-};
-
-
-$Base.set = function(data,value,skip=false){
-
-  let is_temp = data[0]=="#" || data[0]=="="
-  let keys = data.split(".").filter(e=>e.trim()!="");
-  // Prototype kirletmeyi engelle
-  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
-  data = keys.join(".")
-
-  let oldValue = $Base.get(data)
-
-  let is_new = true
-
-  if(!skip){
-    let _v = $Data
-    for(let i =0 ; i<keys.length-1; i++){
-      if(!is_temp){
-        _v = _v[keys[i]]
-      }else{
-        _v = _v[keys[i]] = _v[keys[i]] || {}
-      }
-    }
-    if(_v[keys[keys.length-1]]!=null) is_new=false
-    _v[keys[keys.length-1]] = value
-  }
-
-  for(let i = $Base._on.length-1; i>=0; i-- ){
-    let pattern=$Base._on[i].pattern,func=$Base._on[i].func,once=$Base._on[i].once
-    let params = $Base.match(data,pattern)
-    if(params){
-      func(data,params,oldValue,value)
-      if(once){
-        $Base._on.splice(i, 1);
-      }
-    }
-  }
-  /*
-  for(let {pattern,func} of $Base._on){
-    let params = $Base.match(data,pattern)
-    if(params){
-      func(data,params,oldValue,value)
-    }
-  }
-  */
-
-  $Base.starts("$$",data).map(e=>{
-    e.el.setAttribute(e.attr,e.attr)
-  })
-
-
-  $Base.starts("$",data).map(e=>{
-    if(value==null){
-      if(e.attr=="del"){
-        e.el.remove()
-      }
-    }
-    if(e.attr=="on"){
-      (new Function("", e.el.getAttribute("$call") )).call(e.el)
-    }else if(e.attr=="on0"){
-      (new Function("", e.el.getAttribute("$call0") )).call(e.el)
-    }else if(e.attr=="on1"){
-      (new Function("", e.el.getAttribute("$call1") )).call(e.el)
-    }else if(e.attr=="on2"){
-      (new Function("", e.el.getAttribute("$call2") )).call(e.el)
-    }else if(e.attr=="on3"){
-      (new Function("", e.el.getAttribute("$call3") )).call(e.el)
-    }else if(e.attr=="add"){
-      let rendex = e.el.getAttribute("$rendex")
-      let parameter = e.el.getAttribute("$parameter") || e.val
-      if(!e.val.endsWith(".")){
-        e.el.innerHTML = $Rendex[rendex].bind(e.el)($Base.get(e.val),parameter)
-      }
-    }else if(e.attr=="set"){
-      let rendex = e.el.getAttribute("$rendex")
-      let parameter = e.el.getAttribute("$parameter") || e.val
-      e.el.innerHTML = $Rendex[rendex].bind(e.el)($Base.get(e.val),parameter)
-    }else if(e.attr=="html"){
-      e.el.innerHTML = $Base.get(e.val)
-    }else if(e.attr=="visible"){
-      e.el.attr("visible", $Base.get(e.val) ? 'true' : 'false')
-    }else if(e.attr=="unvisible"){
-      e.el.attr("unvisible", $Base.get(e.val) ? 'false' : 'true')
-    }else if(e.attr=="rendex" || e.attr=="id" || e.attr=="parameter" || e.attr=="add" || e.attr=="del" || e.attr=="set"){
-
-    }else{
-      // Deger yoksa ozniteligi yazma: img[src] gibi yerlerde yedek deger korunsun
-      let deger = $Base.get(e.val)
-      if(deger == null) return
-      e.el.setAttribute(e.attr,deger)
-    }    
-  })
-
-  if(is_new){
-    let dotadd = data.split(".")
-    dotadd.pop()
-    dotadd = dotadd.join(".") + "."
-    $Base.find("$","add",dotadd).map(e=>{
-      let rendex = e.el.getAttribute("$rendex")
-      let parameter1 = e.el.getAttribute("$add")
-      e.el.append( documenter.render( $Rendex[rendex].bind(e.el)( value, parameter1 )) )
-    })
-    $Base.find("$","prepend",dotadd).map(e=>{
-      let rendex = e.el.getAttribute("$rendex")
-      let parameter1 = e.el.getAttribute("$prepend")
-      e.el.prepend( documenter.render( $Rendex[rendex].bind(e.el)( value, parameter1 )) )
-    })
-  }
-
-  
-  $Base.starts("set-",data).map(e=>{
-    $Base.tidySet(e)
-  })
-
-  $Base.like("use-",data).map(e=>{
-    $Base.tidyUse(e)
-  })
-
-
-}
-
-
-$Base.remove = function(data,skip=false){
-  let keys = data.split(".").filter(e=>e.trim()!="");
-  // Prototype kirletmeyi engelle
-  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
-  data = keys.join(".")
-
-  let oldValue = $Base.get(data)
-
-  if(!skip){
-    let _v = $Data
-    for(let i =0 ; i<keys.length-1; i++){
-      if(_v==null) break
-      _v = _v[keys[i]]
-    }
-    if(_v!=null)
-      delete _v[keys[keys.length-1]] 
-  }
-
-  
-  for(let {pattern,func} of $Base._ondel){
-    let params = $Base.match(data,pattern)
-    if(params){
-      func(data,params,oldValue)
-    }
-  }
-
-  $Base.starts("$$",data).map(e=>{
-    e.el.removeAttribute(e.attr)
-  })
-  
-  $Base.like("use-",data).map(e=>{
-    $Base.tidyUse(e)
-  })
-
-  $$("[\\$del='"+data+"']").map(e=>e.remove())
-  $$("[\\$del0='"+data+"']").map(e=>e.remove())
-  $$("[\\$on='"+data+"']").map(el=>{
-    (new Function("", el.getAttribute("$call") )).call(el)
-  })
-
-
-}
-
-
-
-
-
-
-
-
-
-documenter.then = function(selector, process){
-  if(documenter.then.observer==null){
-    documenter.then.triggers = []
-    
-    documenter.then.check = function(nodes) {
-      for (const node of nodes) {
-        if (node.nodeType === Node.ELEMENT_NODE) {
-          for (const trigger of documenter.then.triggers) {
-            let selector = trigger.selector;
-            if (node.matches(selector)) trigger.process.apply(node, [node]);
-            if (node.querySelectorAll(selector).length > 0) {
-              for (const el of node.querySelectorAll(selector)) {
-                trigger.process.apply(el, [el]);
-              }
-            }
-          }
-        }
-      }
-    }
-
-    documenter.then.observer = new MutationObserver((mutations) => {
-      mutations = mutations.sort((a, b) => {
-        return b.type.localeCompare(a.type)
-      })
-      for (const m of mutations) {
-        if (m.type == "childList") {
-          documenter.then.check(m.removedNodes);
-        }
-      }
-    });
-
-    documenter.then.observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true
-    });
-
-    if(document.readyState=="interactive"){
-      documenter.then.check("add",[document.documentElement]);
-    }else{
-      document.addEventListener("DOMContentLoaded",function(){ documenter.then.check("add",[document.documentElement]); })
-    }
-
-  }
-  documenter.then.triggers.push({
-    selector,
-    process
-  });
-}
-
-
-documenter.when("*",function(){
-  if(this.$$) return
-  this.$$ = true
-  for (let attr of this.attributes) {
-    if (attr.name.startsWith("$$")) {
-      let item = {el:this,attr:attr.name.substring(2),val:attr.value}
-      $Base.$$.push(item)
-      if($Base.get(item.val,null)!=null) item.el.setAttribute(item.attr,item.attr)
-    }else if(attr.name.startsWith("$")){
-      if(attr.name=="$call" || attr.name=="$rendex") continue;
-      let item = {el:this,attr:attr.name.substring(1),val:attr.value}
-      $Base.$.push(item)
-    }else if(attr.name.startsWith("use-rendex")){
-      let splitted = attr.value.split("->")
-      let item = {el:this,attr:"use-rendex",val:splitted[0].trim() , call: splitted[1].trim(), order: splitted.length>2 ? splitted[2].trim() : null }
-      $Base["use-"].push(item)
-      $Base.tidyUse(item)
-    }else if(attr.name.startsWith("on-call")){
-      let splitted = attr.value.split("->")
-      let item = {el:this,attr:"on-call",val:splitted[0].trim() , call: splitted[1].trim() }
-      $Base["set-"].push(item)
-    }else if(attr.name.startsWith("set-")){
-      //if(attr.name=="set-call" || attr.name=="set-rendex") continue;
-      let item = {el:this,attr:attr.name.substring(4),val:attr.value}
-      $Base["set-"].push(item)
-      $Base.tidySet(item)
-    }else if( mat = attr.name.match(/\(on([^\)]*)\)/) ){
-      let splitted = attr.value.split("->")
-      let item = {el:this,attr:"on-call",val:splitted[0].trim() , call: splitted[1].trim() }
-      $Base["set-"].push(item)
-      $Base.tidySet(item)
-    }
-  }
-})
-
-setInterval(e=>{
-  for(let i=$Base.$.length-1; i>-1; i--){
-    if($Base.$[i].el.isConnected==false){
-      $Base.$.splice(i,1)
-    }
-  }
-},100)
-
-
-
-
-
-const Orderify = function(parent,attribute){
-  sorted = $$("["+attribute+"]",parent).sort((a,b)=>{
-    if(a.getAttribute(attribute)<b.getAttribute(attribute)){
-      return 1
-    }
-    return -1
-  })
-  sorted.map((e,i)=>{ e.style.setProperty("--order",i); })
-}
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/App.js
-const App = {}
-const Route = {
-  get group_id (){
-    return this._group_id
-  },
-  set group_id(val){
-    if(Route.direct.readyState==1) Route.direct.send(val+","+"0")
-    if(Route.onlineWS.readyState==1) Route.onlineWS.send(val+","+"0")
-    return this._group_id = val
-  },
-  group_nick : "",
-  order : [],
-  lastSyncTime : performance.now()-1000,
-  firstParameters : {path:null,group:null,action:null},
-}
-
-Object.defineProperty(window,"$GROUP",{
-  get:()=>{
-    return "groups." + Route.group_id
-  }
-})
-
-
-Object.defineProperty(window,"$Group",{
-  get:()=>{
-    return $Base.get($GROUP,{})
-  }
-})
-
-const Cookie = {
-  'get': function (name) {
-    let match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
-    return match ? decodeURIComponent(match[2]) : null;
-  },
-  'set': function(name, value, second) {
-    second = second || 60 * 60 * 24 * 365; // varsayılan 1 yıl
-    document.cookie = name + "=" + value + "; Path=/; Max-Age=" + second;
-  },
-  'del': function(name) {
-    document.cookie = name +'=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
-  }
-}
-
-
-Route.sync = function(){
-  let order = [];
-  let item;
-  while(item = Route.order.shift()){
-    order.push(item)
-  }
-  order = order.filter(e=>e!=null)
-  let body = order.map(e=>({api:e[0].api,data:e[0].data}))
-  //console.log("SYNC:",Route.order)
-  fetch(API_END_POINT+"!apis", {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-CSRF-Token': Cookie.get("csrf_token") || ''
-      //'Authorization': 'Bearer ' + Cookie.get("auth_session")
-    },
-    body: JSON.stringify( body ),
-  })
-  .then(res => res.json())
-  .then(e=>{
-    //console.log("RESPONSE:",e)
-    let store = []
-    for(let index in Object.values(e.data) ){
-      let d = e.data[index]
-      try{
-        if(order.length==0){
-          console.error("Route Order Length is ZERO")
-        }else{
-          if( order[0][0].callify!=null){
-            order[0][0].callify(d.data)
-          }
-          if( order[0][0].idfy!=null){
-            let key = order[0][0].idfy
-            let id  = "id"
-            if(order[0][0].idfy.split("::").length>1){
-              key = order[0][0].idfy.split("::")[0]
-              id  = order[0][0].idfy.split("::")[1]
-            }
-            $Base.set(key,idfy(d.data,id))
-          }
-          if( order[0][0].setify!=null){
-            $Base.set(order[0][0].setify,d.data)
-          }
-          if( order[0][0].definify!=null){
-            $Base.define(order[0][0].definify)
-            $Base.set(order[0][0].definify,d.data)
-          }
-          if( order[0][0].adify!=null){
-            let list = idfy(d.data)
-            $Base.define(order[0][0].adify)
-            Object.keys(list).map(i=>{
-              $Base.set(order[0][0].adify+"."+i,list[i])
-            })
-          }
-          if( order[0][0].alert!=null ){
-            documenter.alert.status(d)
-          }
-        }
-      }catch(e){
-        console.warn(e)
-      }
-      
-      store.push(d)
-      if( order[0][1]!=null ){
-        if( order[0][2]=="array" ){
-          order[0][1](store)
-        }else{
-          order[0][1](store[0])
-        }
-        store = []
-      }
-      order.shift()
-    }
-  })
-  .catch(console.error);
-}
-
-
-
-setInterval(() => {
-  const rateLimitSecond = 1000
-  if (Route.order.length === 0) return;
-  if (Route.lastSyncTime === 0 || (performance.now() - Route.lastSyncTime) > rateLimitSecond) {
-    Route.lastSyncTime = performance.now()
-    Route.sync();
-  }
-}, 200);
-
-
-
-Route.api = function(body){
-  if(body instanceof Array){
-    for(let i=0; i<body.length-1;i++){
-      Route.order.push([body[i],null,"array"])
-    }
-    return new Promise(res=>{
-      Route.order.push([body[body.length-1],res,"array"])
-    })
-  }else{
-    return new Promise(res=>{
-      Route.order.push([body,res,"single"])
-    })
-  }
-}
-
-
-Route.api.online =function(){
-  return {
-    "api": "/!api/group/online",
-    "data":{"group_nick":Route.group_nick},
-    "callify":(res)=>{ 
-      var onlines = idfy(res.split(",").map(e=>({id:parseInt(e)})))
-      $Base.set("groups."+Route.group_id+".$online",onlines )
-      $Base.set("$online",onlines)
-      var room = res.split(",").map(e=>{
-        let channelID = parseInt( e.split("-")[1] )
-        let userID    = parseInt( e.split("-")[0] )
-        let user      = {id:userID}
-        if($Group.$member[userID]){
-          user = {
-            id    : userID,
-            name  : $Group.$member[userID].name,
-            nick  : $Group.$member[userID].nick,
-            image : $Group.$member[userID].image,
-            channel_id : channelID
-          }
-        }
-        return user
-      })
-      $Base.set("$room",groupify(room,"channel_id","id"))
-    }
-  };
-}
-
-setInterval(()=>{
-  if(Route.group_id){
-    Route.api( Route.api.online() )
-  }
-},10000)
-
-
-Route.parameters = function(url=location){
-  if(typeof(url)=="string") url = new URL(url)
-  let path     = url.pathname
-  let splitted = path.split("/")
-  splitted.shift()
-  if(splitted[0].startsWith("-")){
-    let language = splitted[0]
-    let group    = decodeURIComponent(splitted.length>1 ? splitted[1] : "")
-    let action   = decodeURIComponent(splitted.length>2 ? splitted[2] : "")
-    let value    = decodeURIComponent(splitted.length>3 ? splitted[3] : "")
-    return {language,path,group,action,value}
-  }else{
-    let language = Lang.lang
-    let group    = decodeURIComponent(splitted[0])
-    let action   = decodeURIComponent(splitted.length>1 ? splitted[1] : "")
-    let value    = decodeURIComponent(splitted.length>2 ? splitted[2] : "")
-    return {language,path,group,action,value}
-  }
-}
-
-$Base.define("groups")
-$Base.define("#header")
-$Base.define("$post")
-$Base.define("$messages")
-
-
-Route.groupByNick = function(nick){
-  let _group = [
-    ...Object.values($Base.get("groups",{})).filter(e=>e.nick==nick),
-    ...Object.values($Base.get("mygroups",{})).filter(e=>e.nick==nick)
-  ]
-  if(_group.length>0){
-    return _group[0]
-  }
-  return null
-}
-
-Route.userByNick = function(nick){
-  _user = [
-    ...Object.values($Base.get("$member",{})).filter(e=>e.nick==nick),
-    ...Object.values($Base.get("friends",{})).filter(e=>e.nick==nick)
-  ]
-  if(_user.length>0){
-    return _user[0]
-  }
-  return null
-}
-
-
-Route.userByID = function(id){
-  _user = [
-    ...Object.values($Base.get("$member",{})).filter(e=>e.id==id),
-    ...Object.values($Base.get("friends",{})).filter(e=>e.id==id),
-    ...$Base.list("groups._.$member").map(e=>Object.values(e[1])).flat().filter(e=>e.id==id)
-  ]
-  if(_user.length>0){
-    return _user[0]
-  }
-  return null
-}
-
-
-
-Route.route = function(url=location){
-  let {path,group,action,value} = Route.parameters(url)
-  
-
-
-  if(path=="/" || path==""){
-    Route.api([
-      {"api": "/!api/group/popular"}
-    ]).then(response=>{
-      Route.view()
-    })
-
-    //@ TO DOWN
-    $Base.set("#header.image","/_logo.svg")
-    $Base.set("#header.name","Engelsiz Meydan")
-    Route.onlineWS.send("0,0")
-  }else{
-    if(group.startsWith("@")){
-      Route.api({"api":"/!api/user/info",data:{nick:group.substring(1)},setify:"#user"}).then(e=>{
-        Route.view()
-      })
-      let _user = Route.userByNick(group.substring(1))
-      if(_user){
-        $Base.set("#user",_user)
-      }
-      Route.onlineWS.send("0,0")
-    }else if(group.startsWith("~")){
-      if(group=="~market"){
-        if(action==""){
-          Route.api({"api":"/!api/market/list",data:{limit:100,verified:1},"setify":"$market"}).then(e=>{ Route.view() })
-        }else if(action=="app"){
-          let app_id = parseInt(value)
-          Route.api({"api":"/!api/market/get",data:{app_id:app_id},"definify":"$market."+app_id}).then(e=>{ Route.view() })
-        }else if(action=="publisher"){
-          let publisher_id = parseInt(value)
-          Route.api([
-            {"api":"/!api/market/list",data:{publisher_id:publisher_id,limit:100},"setify":"$market"},
-            {"api":"/!api/market/publisher/get",data:{publisher_id:publisher_id},"setify":"#publisher"}
-          ]).then(e=>{ Route.view() })
-        }else if(action=="type"){
-          let type = value
-          Route.api({"api":"/!api/market/list",data:{limit:100,app_type_ids:type},"setify":"$market"}).then(e=>{ Route.view() })
-        }
-      }
-      Route.onlineWS.send("0,0")
-    }else if(group){
-      if(  Route.group_nick!=group ){
-        Route.group_nick  = group
-        Route.api([
-          {"api": "/!api/group/get","data":{"nick":Route.group_nick},callify:(res)=>{ if(!res || !res.id) return; Route.group_id = res.id; $Base.set("groups."+Route.group_id,res) }},
-          {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
-          {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
-          {"api": "/!api/role/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$role",idfy(res))}},
-          {"api": "/!api/crew/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$crew",idfy(res))}},
-          {"api": "/!api/team/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$team",idfy(res))}},
-          {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>permission",res)}},
-          {"api": "/!api/member/info","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>member_info",res)}},
-          //{"api": "/!api/badge/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ $Base.set("groups."+Route.group_id+".$badge",idfy(res))}},
-          {"api": "/!api/badge/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res) return; $Base.set("=badge."+Route.group_id,idfy(res))}},
-          Route.api.online(),
-          {"api": "/!api/group/joinlist","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$joinlist",idfy(res))}},
-          {"api": "/!api/user/info","setify":'user'},
-          {"api": "/!api/group/founder","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>founder",res)}},
-        ]).then(response=>{
-          console.log("=ready")
-          if(response[0] && response[0].data && response[0].data.id) $Base.set("groups."+response[0].data.id+".=ready",response[0].data.id)
-          Cookie.set("lang",$Base.get("user.lang"))
-          Route.view()
-        })
-      }
-      if(action){
-        $Base.remove("#show")
-        Route.api({"api": "/!api/channel/show","data":{"group_nick": group,"channel_nick":action}}).then(e=>{
-          if(e.status=="error"){
-            documenter.alert.status(e)
-          }else{
-            $Base.set("$post."+e.data.channel.id,idfy(e.data.posts))
-            $Base.set("#show",e.data)
-            Route.view()
-          }
-        })
-      }else{
-        $Base.remove("#show")
-      }
-    }
-  }
-  Route.view()
-}
-
-
-Route.view = function(hardReset=false){
-  const start = performance.now();
-  let {path,group,action,value} = Route.parameters(location)
-
-
-  if ( location.pathname == "/" && location.hash != "") {
-    let rawHash = location.hash.substring(1);
-    
-    try {
-      let parsed = JSON.parse(decodeURIComponent(rawHash));
-      
-      if(parsed.access){
-        
-        const formData = new URLSearchParams();
-        formData.append('access', parsed.access);
-        fetch(ACCESS_END_POINT, {method: 'POST',headers: {'Content-Type': 'application/x-www-form-urlencoded'},body: formData,credentials: 'include'})
-          .then(response => response.json())
-          .then(data => {
-            console.log("Success:", data);
-            history.replaceState(null, '', '/');
-            location.reload();
-          });
-        
-      }else{
-        console.log("#ACTION",parsed)
-      }
-      
-      return;
-    } catch (e) {
-      var pass = rawHash;
-      let channel_id = -App.Channel.Hash(pass);
-      App.Channel.Show({ channel: { id: channel_id, type: 2 } });
-      return;
-    }
-
-    return;
-  }
-
-
-  if(path=="/" || path==""){//@ main
-    if($Base.get("populars")){  
-      $(".content").innerHTML = $Rendex["Explore.Index"]($Base.get("populars"))
-      $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
-      console.log("Drawing:favorites")
-      $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
-    }
-    document.body.attr("page","main")
-    Route.header()
-  }else if(group.startsWith("@")){  //@ @user
-    $(".content").innerHTML = $Rendex['User.Home']( $Base.get('#user') )
-    if(Route.firstParameters.group==null){ 
-      $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
-      $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
-    }
-
-    document.body.attr("page","user")
-    Route.header()
-  }else if(group.startsWith("~")){ //@ static page
-    if(group=="~library"){
-      $('.content').innerHTML = $Rendex['Apps']()
-      document.body.attr("page","static")
-    }
-
-    if(group=="~market"){ //@ market
-      Fit( $(".left-menu"), $Rendex['LeftMenu_Market']() )
-      if( (action=="") || (action == "type")){
-        $(".content").innerHTML = $Rendex['Market']()
-      }else if(action == "app"){
-        $(".content").innerHTML = $Rendex['Market_App']( $Base.get("$market."+value) )
-      }else if(action=="publisher"){
-        $(".content").innerHTML = $Rendex['Market_Publisher']()
-      }
-      document.body.attr("page","static")
-    }
-  }else if(group){ //@ group
-
-    let Group = Route.groupByNick(group)
-    
-    
-    if(Group && (Group.id!=$Base.get("group.id"))){
-      $Base.set("group",Group)
-      Route.group_id = Group.id
-    }
-    
-    if(Group){
-      if(action==""){
-        $(".content").innerHTML = $Rendex['Group.Home']( Group )
-        if($(`.left-menu  [group="${Route.group_id}"]`)==null || hardReset){
-          $(".left-menu").innerHTML  = $Rendex['GroupLeftMenu']( Group )
-        }
-        if($(`.right-menu [group="${Route.group_id}"]`)==null || hardReset){
-          $(".right-menu").innerHTML = $Rendex['GroupRightMenu']( Group )
-        }  
-      }
-      App.Header.update()
-      Route.header(Group)
-      document.body.attr("page","group")
-    }else{
-      $(".content").innerHTML = $Rendex['Group.Home']( {} )
-      $(".left-menu").innerHTML  = $Rendex['GroupLeftMenu']( {} )
-      $(".right-menu").innerHTML = $Rendex['GroupRightMenu']( {} )
-    }
-
-    if( action && $Base.get('#show')){ //@ channel
-      App.Channel.Show($Base.get('#show'))
-    }
-
-    document.body.attr("page","group")
-    Route.header()
-  }
-  //console.log(`Render Performance: ${(performance.now() - start).toFixed(3)} ms`);
-}
-
-
-Route.header = function(group){
-  if(group==null){
-    $Base.set("#header",{
-      image:"/_logo.svg",
-      name:"Engelsiz Meydan"
-    })
-  }else{
-    $Base.set("#header",{
-      image:group.image,
-      name:group.name
-    })
-  }
-}
-
-
-function Fit(element, html, callback) {
-  
-  let toggle = Object.fromEntries($$("[save-class]",element).map(e=>([e.getAttribute("save-class"),e.className])))
-  let scrollTop = element.firstElementChild?.scrollTop
-  element.innerHTML = html
-  element.firstElementChild.scrollTop=scrollTop
-  for(let i in toggle){
-    let el = $("[save-class='"+i+"']",element)
-    if(el) el.className=toggle[i]
-  }
-  
-}
-
-
-
-documenter.on("ready",function(e){
-  Route.firstParameters = Route.parameters()
-
-  setTimeout(e=>{
-    Route.api([
-      {"api": "/!api/user/info","setify":"user"},
-      {"api": "/!api/group/list","idfy":"mygroups"},
-      {"api": "/!api/group/popular","idfy":"populars"},
-      {"api": "/!api/user/friends","idfy":"friends"},
-      {"api": "/!api/user/blocked/users","idfy":"blocked"},
-      {"api": "/!api/favorite/list","idfy":"$favorite"},
-      {"api": "/!api/market/myapps","idfy":"$myapps"},
-      {"api": "/!api/market/library/list","idfy":"$app_library"},
-      {"api": "/!api/user/groups", "idfy":"$mygroups"},
-      {"api": "/!api/message/list/user", "idfy":"$messages::message_code"},
-      {"api": "/!api/notification/list", "idfy":"$notification::id"},
-      {"api": "/!api/user/waiting/list", "idfy":"$waiting_list::id"},
-      {"api": "/!api/user/notification/info", "setify":"user/notification/info"},
-    ]).then(e=>{
-      Route.view()
-    })
-    if(!["","/"].includes(Route.parameters().path)){ 
-      Route.route()
-    }else{
-      $Base.set("#header",{
-        image:"/_logo.svg",
-        name:"Engelsiz Meydan"
-      })
-    }
-  },1000)
-})
-
-//@ ROUTE SET @//
-
-//+ using after: member/role/set
-$Base.on("groups/:group_id/$member/:member_id", function(source,parameters,oldValue,newValue){
-  let group_id = parameters.group_id, member_id = parameters.member_id
-  let $member = newValue
-  let $role = $Base.get("groups."+group_id+".$role",{})
-  if($member.role_ids!=null){
-    $member.role_ids.split(",").map(role_id=>{
-      if($role[parseInt(role_id)]){
-        $Base.set("groups."+group_id+".$role."+role_id +".$member."+ $member.id,$member)
-      }
-    })
-  }
-})
-
-$Base.on("groups/:group_id/:table/:table_id", function(source,parameters,oldValue,newValue){
-  let group_id = parameters.group_id,table = parameters.table, table_id = parseInt(parameters.table_id)
-  if(table=="$crew"||table=="$role"){
-    if(!$Data["groups"][group_id][table][table_id]["$member"]) $Data["groups"][group_id][table][table_id]["$member"] = {}
-  }
-})
-
-$Base.on("groups/:group_id/$role", function(source,parameters,oldValue,newValue){
-  let group_id = parameters.group_id
-  let list = $Base.get("groups."+group_id+".$role",{})
-  for(let id in list){
-    let r = list[id]
-    r["$member"] = Object.fromEntries( Object.values($Base.get("groups."+group_id+".$member",{})).filter(e=>e.role_ids.split(",").includes(r.id.toString())).map(e=>([e.id,e])) )
-  }
-})
-
-$Base.on("groups/:group_id/$crew", function(source,parameters,oldValue,newValue){
-  let group_id = parameters.group_id
-  let list = $Base.get("groups."+group_id+".$crew",{})
-  for(let id in list){
-    let r = list[id]
-    r["$member"] = Object.fromEntries( Object.values($Base.get("groups."+group_id+".$member",{})).filter(e=>e.crew_ids.split(",").includes(r.id.toString())).map(e=>([e.id,e])) )
-  }
-})
-
-$Base.on("$room/:channel_id/_",function(source,parameters,oldValue,newValue){
-  let channel_id = parameters.channel_id
-  $Base.set("$room."+channel_id, $Base.get("$room."+channel_id) )
-})
-
-//+ using after: user/set/profile
-$Base.on("=member/:user_id/:property", function(source,parameters,oldValue,newValue){
-  let user_id = parameters.user_id, property = parameters.property
-  let value = newValue
-  $Base.list("groups._._._.$member."+user_id+"."+property).map(e=>{
-    $Base.set(e[0],value)
-  })
-  $Base.list("groups._.$member."+user_id+"."+property).map(e=>{
-    $Base.set(e[0],value)
-  })
-})
-
-//+ using user kicked or leave from server
-$Base.on("-groups._.$member._",function(source,parameters,oldValue,newValue){
-  let group_id = parseInt(parameters[0])
-  let user_id  = parseInt(parameters[1])
-  $Base.list("groups."+group_id+"._._.$member."+user_id).map(e=>{
-    $Base.remove(e[0])
-  })
-})
-
-$Base.on("user",function(){
-  $Base.set("#logined",$Base.get("user") ? true : false)
-  if($Base.get("user",false)==false) $Base.set("mygroups",$Base.get("populars"))
-  if($Base.get("user",false)!=false) $Base.set("user.address", "/@"+$Base.get('user.nick'))
-  // profil resmi yoksa varsayilan logoyu kullan (/null istegini onler)
-  if($Base.get("user",false)!=false && !$Base.get("user.image")) $Base.set("user.image","/_logo.svg")
-})
-
-//+ using when join group, role setted, leave and kick
-$Base.on("groups._.>permission",function(source,parameters,oldValue,newValue){
-  let group_id = parseInt(parameters[0])
-  let permission = $Base.get("groups."+group_id+".>permission")
-  for(let i in permission){
-    document.body.attr("permission-"+i.replace("_","-"),permission[i])
-  }
-})
-
-$Base.ondel("groups._.$member._",function(source,parameters,oldValue){
-  let group_id  = parseInt(parameters[0])
-  let member_id = parseInt(parameters[1])
-  console.log('ondel("groups._.$member._")',parameters)
-  $Base.list("groups."+group_id+"._._.$member."+member_id).map(e=>{
-    $Base.remove(e[0])
-  })
-})
-
-
-//+ using for ui
-$Base.on("user",function(){
-  document.body.attr("user", ($Base.get("user") != null) ? "1" : "0" ) 
-})
-$Base.ondel("user",function(){
-  document.body.attr("user","0")
-})
-
-//+ using after /group/set/profile
-$Base.on("groups._.name",function(source,parameters,oldValue,newValue){
-  let group_id = parseInt(parameters[0])
-  if(group_id==Route.group_id){
-    $Base.set("#header.name", $Base.get("groups."+group_id+".name"))
-  }
-})
-$Base.on("groups._.image",function(source,parameters,oldValue,newValue){
-  let group_id = parseInt(parameters[0])
-  if(group_id==Route.group_id){
-    $Base.set("#header.image", $Base.get("groups."+group_id+".image"))
-  }
-})
-//+ using after /group/set/socials
-$Base.on("=groups._.socials",function(source,parameters,oldValue,newValue){
-  let group_id = parseInt(parameters[0])
-  let socials = $Base.get("=groups."+group_id+".socials")
-  for(let social in socials){
-    $Base.set("groups."+group_id+"."+social, socials[social])
-  }
-  App.Header.update()
-})
-
-
-//@ Route.set @//
-Route.messages = ""
-Route.set = function(message){
-
-  Route.messages += message + "\n"
-
-  let json = message.split(" ");json.shift();json = json.join(" ");
-  
-  // Signal broadcast
-  if(message.startsWith(">signal/broadcast")){
-    let channel_id = message.split(' ',2)[1]
-    let parameters = message.substring(">signal/broadcast".length+2+channel_id.length)
-    let income = JSON.parse(parameters);
-    //income.map(e=>e.user.is_friend=$Base.get('friends.'+e.user.id,false)?true:( $Base.get('user.id',0)==e.user.id ? true: false))
-    App.Channel.Iframe.contentWindow.postMessage({action:">signal/broadcast",parameters: income},App.Channel.Iframe.src)
-    return
-  }
-
-  // Signal room
-  if(message.startsWith(">signal/room")){
-    let channel_id = message.split(' ',2)[1]  
-    let parameters = message.substring(">signal/room".length+2+channel_id.length)
-    let income = JSON.parse(parameters);
-    income.map(e=>e.user.is_friend=$Base.get('friends.'+e.user.id,false)?true:( $Base.get('user.id',0)==e.user.id ? true: false))
-    App.Channel.Iframe.contentWindow.postMessage({action:">signal/room",parameters: income},App.Channel.Iframe.src)
-    return
-  }
-
-  // Signal Hash
-  if(message.startsWith(">signal/hash")){
-    let parameters = message.substring(">signal/hash".length).trim()
-    Route.signalWS.hash = parameters
-    App.Channel.Iframe.contentWindow.postMessage({action:">signal/hash",parameters: JSON.parse(parameters)},App.Channel.Iframe.src)
-    return
-  }
-
-  // direct set >user.nick "Delibas"
-  if( message.startsWith(">") ){
-    $Base.set(message.substring(1).split(" ")[0],JSON.parse(json))
-  }
-
-  // direct set >user.nick "Delibas"
-  if( message.startsWith("+") ){
-    let key = message.substring(1).split(" ")[0]
-    const s = Symbol();
-    if($Base.get(key,s)===s){
-      console.log("Message Error::", key, "is not defined" )
-    }else{
-      let len = $Base.get( key , [] ).length
-      $Base.set(key+"."+len,JSON.parse(json))
-    }
-  }
-
-  // define set =user.nick "Delibas"
-  if( message.startsWith("=") ){
-    $Base.define(message.substring(1).split(" ")[0],JSON.parse(json))
-    $Base.set(message.substring(1).split(" ")[0],JSON.parse(json))
-  }
-
-
-  // direct remove -blocked.26
-  if( message.startsWith("-") ){
-    $Base.remove(message.substring(1).split(" ")[0])
-  }
-
-  // direct update ?blocked /!api/user/blocked/users {} idfy
-  if( message.startsWith("?") ){
-    json = JSON.parse( message.split(" ")[2] || "{}" )
-    let api = message.split(" ")[1]
-    let type = message.split(" ")[3] || "setify"
-    let source = message.split(" ")[0].substring(1)
-    let data = {api:api,data:json}
-    data[type] = source
-    console.log(data)
-    Route.api(data)
-  }
-
-  //!will change from backend
-  // #temp set
-  if( message.startsWith("#") ){
-    $Base.set(message.split(" ")[0],JSON.parse(json))
-  }
-  
-}
-
-
-//-------------- Direct Socket ---------------//
-
-Route.connectDirect = function(){
-  let token = "NONE";
-
-
-  if(Route.direct) Route.direct.close()
-
-  Route.direct = new WebSocket(DIRECT_SOCKET_END_POINT);
-
-  let send = Route.direct.send.bind(Route.direct)
-  let list = []
-  Route.direct.send = function(data){
-    if(Route.direct.readyState==1){
-      send(data)
-    }else{
-      list.push(data)
-    }
-  }
-
-
-
-  Route.direct.onopen = () => {
-    console.log("Connected to /!direct server");
-    Route.direct.send(token);
-    if(Route.group_id){
-      Route.direct.send(Route.group_id+","+0)
-    }
-    if(list.length){
-      for(let data of list){
-        send(data)
-      }
-    }
-  };
-
-  Route.direct.onmessage = (event) => {
-    
-    //documenter.info(event.data)
-
-    let messages = event.data
-    for(let message of messages.split("\n") ){
-      if(message.trim()=="") continue;
-      Route.set(message)
-    }//@ END MESSAGES
-  };
-
-  Route.direct.onclose = (event) => {
-    console.log("Disconnected, retrying in 3s...", event.code, event.reason);
-    setTimeout(()=>{
-      if(Route.direct) Route.direct.close()
-      Route.connectDirect()
-    }, 3000);
-  };
-
-  Route.direct.onerror = (err) => {
-    console.error("WebSocket error:", err);
-    Route.direct.close();
-  };
-}
-Route.connectDirect()
-
-
-
-
-
-Route.connectOnlineWS = function(){
-  let token = "NONE";
-
-
-  if(Route.onlineWS) Route.onlineWS.close()
-
-  Route.onlineWS = new WebSocket(ONLINE_SOCKET_END_POINT);
-
-
-  let send = Route.onlineWS.send.bind(Route.onlineWS)
-  let list = []
-  Route.onlineWS.send = function(data){
-    if(Route.onlineWS.readyState==1){
-      send(data)
-    }else{
-      list.push(data)
-    }
-  }
-
-  Route.onlineWS.onopen = () => {
-    console.log("Connected to /!online server");
-    Route.onlineWS.send(token);
-    if(Route.group_id){
-      Route.onlineWS.send(Route.group_id+","+0)
-    }
-    if(list.length){
-      for(let data of list){
-        send(data)
-      }
-    }
-  };
-
-  Route.onlineWS.onmessage = (event) => {
-    let messages = event.data
-    for(let message of messages.split("\n") ){
-      if(message.trim()=="") continue;
-      Route.set(message)
-    }//@ END MESSAGES
-  };
-
-  Route.onlineWS.onclose = (event) => {
-    console.log("Disconnected onlineWS, retrying in 3s...", event.code, event.reason);
-    setTimeout(()=>{
-      if(Route.onlineWS) Route.onlineWS.close()
-      Route.connectOnlineWS()
-    }, 3000);
-  };
-
-  Route.onlineWS.onerror = (err) => {
-    console.error("WebSocket onlineWS error:", err);
-    Route.onlineWS.close();
-  };
-}
-Route.connectOnlineWS()
-
-
-
-//-------------- Triggers --------------------//
-documenter.on("click","[href]",function(e){
-  let href= this.href || new URL(this.attr("href"), window.location.origin).href;
-  let target = this.target
-  if(target=="_self") return
-  if(target=="_top") return
-  if(href && target!="_blank"){
-    e.preventDefault()
-    Route.go(href)
-  }
-})
-
-Route.go = function(href){
-  href = new URL( href, window.location.origin).href
-  window.history.pushState({}, "", href)
-  Route.route(href)
-  if(window.innerWidth<600){
-    document.body.classList.remove("open-left-menu")
-    document.body.classList.remove("open-right-menu")
-  }
-}
-
-Route.refresh = function(){
-  //href = new URL( location.pathname, window.location.origin).href
-  //Route.route(href)
-  Route.view(true)
-}
-
-
-window.addEventListener('popstate', function() {
-  Route.route(location.href)
-});
-
-
-// Varsayilan avatarlar: profil resmi olmayan hesaplarda id'ye gore secilir
-Components.DefaultAvatars = [
-  "<circle cx='50' cy='50' r='50' fill='#F3B335'/><circle cx='36' cy='42' r='6' fill='#241a04'/><circle cx='64' cy='42' r='6' fill='#241a04'/><path d='M32 60 Q50 78 68 60' stroke='#241a04' stroke-width='6' fill='none' stroke-linecap='round'/>",
-  "<circle cx='50' cy='50' r='50' fill='#f0708d'/><circle cx='64' cy='42' r='6' fill='#3a1320'/><path d='M28 42 h14' stroke='#3a1320' stroke-width='6' stroke-linecap='round'/><path d='M36 62 Q50 74 64 62' stroke='#3a1320' stroke-width='6' fill='none' stroke-linecap='round'/>",
-  "<circle cx='50' cy='50' r='50' fill='#4fd18b'/><circle cx='36' cy='40' r='6' fill='#0f2b1d'/><circle cx='64' cy='40' r='6' fill='#0f2b1d'/><ellipse cx='50' cy='64' rx='13' ry='10' fill='#0f2b1d'/><ellipse cx='50' cy='61' rx='8' ry='4' fill='#e06a7a'/>",
-  "<circle cx='50' cy='50' r='50' fill='#5a9fe0'/><circle cx='36' cy='42' r='6' fill='#0d2035'/><circle cx='64' cy='42' r='6' fill='#0d2035'/><path d='M38 64 h24' stroke='#0d2035' stroke-width='6' stroke-linecap='round'/>",
-  "<circle cx='50' cy='50' r='50' fill='#b48ce0'/><circle cx='36' cy='42' r='6' fill='#251333'/><circle cx='64' cy='42' r='6' fill='#251333'/><circle cx='28' cy='56' r='5' fill='#e0708d' opacity='.8'/><circle cx='72' cy='56' r='5' fill='#e0708d' opacity='.8'/><path d='M36 60 Q50 76 64 60' stroke='#251333' stroke-width='6' fill='none' stroke-linecap='round'/>"
-].map(inner => "data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>" + inner + "</svg>").replace(/'/g, "%27"))
-
-Components.DefaultAvatar = function(id, image){
-  if(image) return Components.CdnUrl ? Components.CdnUrl(image, {w:160,h:160,q:80}) : image
-  let n = 0
-  if(typeof id == "number"){ n = id }
-  else {
-    let s = String(id || "")
-    for(let i=0;i<s.length;i++){ n = (n*31 + s.charCodeAt(i)) & 0x7fffffff }
-  }
-  let index = Math.abs(n) % Components.DefaultAvatars.length
-  return Components.DefaultAvatars[index]
-}
-
-// Sunucular paneli: populer 3 sunucu + arama
-Components.ServersPanel = Components.ServersPanel || {}
-Components.ServersPanel.filterTimer = null
-Components.ServersPanel.lastError = null
-Components.ServersPanel.loading = false
-
-Components.ServersPanel.Open = function(button){
-  Components.ServersPanel.AuthUpdate()
-  Components.ServersPanel.Filter("")
-  Components.Book.show(button, $("#servers-panel"))
-  let input = $("[server-search-input]")
-  if(input) input.focus()
-  Components.ServersPanel.Load(button)
-}
-
-Components.ServersPanel.Load = function(button){
-  let box = $("[server-search-results]")
-  Components.ServersPanel.loading = true
-  Components.ServersPanel.lastError = null
-  if(box) box.innerHTML = '<div muted padding style="font-size:.85em" role="status">Yükleniyor...</div>'
-  Route.api({api: "/!api/group/popular", idfy: "populars"}).then(response => {
-    Components.ServersPanel.loading = false
-    if(response && response.status == "error"){
-      Components.ServersPanel.lastError = response.message || "error"
-    }
-    let input = $("[server-search-input]")
-    Components.ServersPanel.Filter(input ? input.value : "")
-    // Icerik boyutu degistikten sonra paneli yeniden konumla (erken olcum tasmasini onler)
-    let panel = $("#servers-panel")
-    if(button && panel && Components.Book.book === panel){
-      Components.Book.show(button, panel)
-    }
-  })
-}
-
-// Yazarken her tus vurusunda istek atma, 300ms bekle
-Components.ServersPanel.Search = function(value){
-  clearTimeout(Components.ServersPanel.filterTimer)
-  Components.ServersPanel.filterTimer = setTimeout(() => Components.ServersPanel.Filter(value), 300)
-}
-
-Components.ServersPanel.List = function(query){
-  let list = Object.values($Base.get("populars") || {})
-  query = String(query || "").toLowerCase().trim()
-  if(query){
-    list = list.filter(g =>
-      String(g.name || "").toLowerCase().includes(query) ||
-      String(g.description || "").toLowerCase().includes(query))
-  }
-  list.sort((a, b) => (b.actives || 0) - (a.actives || 0))
-  return list.slice(0, 3)
-}
-
-Components.ServersPanel.Filter = function(query){
-  let box = $("[server-search-results]")
-  if(!box || Components.ServersPanel.loading) return
-  if(Components.ServersPanel.lastError){
-    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">Sunucular yüklenemedi</div>'
-    return
-  }
-  query = String(query || "").trim()
-  let list = Components.ServersPanel.List(query)
-  box.innerHTML = list.map(g => {
-    let img = g.image || "/_logo.svg"
-    return '<a class="context-menu-item" role="menuitem" href="/' + g.nick + '" onclick="Components.Book.hide()">'
-      + '<img src="' + img + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
-      + '<div flex-y style="min-width:0;line-height:1.2">'
-      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (g.name || "") + '</b>'
-      + '<span muted style="font-size:.75em">● ' + (g.actives || 0) + ' çevrimiçi · ' + (g.readonly_member_count || 0) + ' üye</span>'
-      + '</div></a>'
-  }).join("")
-  if(list.length == 0){
-    // Bos arama ile "sonuc yok" durumunu ayir
-    let message = query ? "Sunucu bulunamadı" : "Aramak için yazmaya başla"
-    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">' + message + '</div>'
-  }
-}
-
-// Giris yapmis kullaniciya profil/cikis, yapmamisa giris secenegi
-Components.ServersPanel.AuthUpdate = function(){
-  let area = $("#servers-auth-area")
-  if(!area) return
-  if($Base.get("#logined")){
-    area.innerHTML =
-      '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();App.Menu.ShowOwnProfile($(\'#user-profile\'))"><div documenter-icon="profile"></div>Profil</div>'
-      + '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();User.logout()"><div documenter-icon="power"></div>Çıkış Yap</div>'
-  } else {
-    area.innerHTML = '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()"><div documenter-icon="user"></div>Giriş Yap / Kayıt Ol</div>'
-  }
-}
-
-// ESC: acik olan menu/kitap kapanir
-document.addEventListener("keydown", function(e){
-  if(e.key == "Escape" && typeof Components.Book != "undefined" && Components.Book.book){
-    Components.Book.hide()
-  }
-})
-
-// Auth penceresi: grup/sunucu baglamindan bagimsiz, sadece giris/kayit.
-Components.Auth = Components.Auth || {}
-Components.Auth.Open = function(){
-  Components.Question({
-    title: Lang("login or register"),
-    text: $Rendex['Login'](),
-    button: false
-  })
-}
-
-documenter.on("click","[event='group/join']",function(){
-
-  if($Base.get("user")==null){
-    if(Components.ServersPanel){ Components.ServersPanel.Open(this) } else { Components.Auth.Open() }
-    return
-  }
-
-  let group_id = Route.group_id
-  console.log("group join")
-  Button.loader(this, Route.api({api:"/!api/group/join",data:{group_id: group_id }}).then(e=>{
-    if(e.message=="you are joined to group"){
-
-      Route.api([
-        {"api":"/!api/group/list"},
-        {"api": "/!api/channel/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$channel",idfy(res))}},
-        {"api": "/!api/member/list","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".$member",idfy(res))}},
-        {"api": "/!api/permission/power","data":{"group_nick":Route.group_nick},callify:(res)=>{ if(!res || !Route.group_id) return; $Base.set("groups."+Route.group_id+".>permission",res)}},
-      ]);
-
-      /*
-      Route.api([
-        {"api":"/!api/group/list"},
-        {"api": "/!api/channel/list","data":{"group_id":group_id}},
-        {"api": "/!api/member/list","data":{"group_id":group_id}},
-        {"api": "/!api/permission/power","data":{"group_id":group_id}},
-        Route.api.online(),
-      ]).then(response=>{
-        $Base.set("groups."+group_id+".$channel",response[1].data || {} )
-        $Base.set("groups."+group_id+".$member",idfy(response[2].data || {}))
-        $Base.set("groups."+group_id+".>permission",response[3].data || {})
-        //$Base.set("groups."+group_id+".$online", (response[4].data || ""))
-        //$Base.set("group",$Data.groups[group_id])
-      })
-      */
-    }
-    documenter.alert.status(e)
-  }))
-})
-
-documenter.on("click","[event='group/new']",function(){
-  if($Base.get("user")==null){
-    Components.Auth.Open()
-    return
-  }
-  Components.Question({title:Lang('new group'),text:$Rendex['Form.NewGroup']()})
-})
-
-documenter.on("click","[event='group/leave']",function(){
-  let group_id = parseInt(Components.Book.book.button.attr("group-id"))
-  Button.loader(this,Route.api({api:"/!api/group/leave",data:{group_id: group_id }}).then(e=>{
-    documenter.alert.status(e)
-    //if(e.status=="success") $Base.remove("mygroups."+group_id)
-  }))
-})
-
-const User = {
-  logout:function(){
-    Components.Question.alert(
-      {title:Lang('logout'),text:Lang('are you sure for logout?'),"button":Lang('confirm')
-    },function(){
-      Button.loader(this,Route.api({"api":"/!api/user/logout"}).then(e=>{
-        const formData = new URLSearchParams();
-        formData.append('access', "EXIT");
-        return fetch(ACCESS_END_POINT, {method: 'POST',headers: {'Content-Type': 'application/x-www-form-urlencoded'},body: formData,credentials: 'include'})
-          .then(response => response.json())
-          .then(data => {
-            $Base.set("user",null);
-            $Base.remove("user");
-            Components.Question.hide()
-          });
-      }))
-    })
-  }
-}
-
-// Tiklanabilir ogeye klavye destegi: role=button + Enter/Space -> click
-Components.KeyActivatable = function(element){
-  if(!element || element.nodeType !== Node.ELEMENT_NODE) return
-  if(element.hasAttribute("data-key-activatable")) return
-  element.setAttribute("data-key-activatable", "")
-  if(!element.hasAttribute("role")) element.setAttribute("role", "button")
-  if(!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "0")
-  element.addEventListener("keydown", function(event){
-    if(event.key == "Enter" || event.key == " "){
-      event.preventDefault()
-      element.click()
-    }
-  })
-}
-
-documenter.on("ready", function(){
-  // Deneme kapsami: yalnizca ray (DM ve sunucu ekle)
-  $$('#button-message, [event="group/new"]').forEach(Components.KeyActivatable)
-  documenter.when('#button-message, [event="group/new"]', Components.KeyActivatable)
-
-  // Sunucu tarafinda Lang() yok; statik etiketleri istemci tarafinda yerellestir.
-  $$('[data-lang-aria-label]').forEach(function(element){
-    let label = Lang(element.getAttribute('data-lang-aria-label'))
-    if(label) element.setAttribute('aria-label', label)
-  })
-})
-
-
-
-
-
-  
-
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/App_Signal.js
-Route.xsignalOnlineWS = function(){
-  let token = "NONE";
-
-
-  if(Route.signalWS) Route.signalWS.close()
-
-  Route.signalWS = new WebSocket(SIGNAL_SOCKET_END_POINT);
-
-  let send = Route.signalWS.send.bind(Route.signalWS)
-  let list = []
-  Route.signalWS.send = function(data){
-    if(Route.signalWS.readyState==1){
-      send(data)
-    }else{
-      list.push(data)
-    }
-  }
-
-  Route.signalWS.onopen = () => {
-    console.log("Connected to /!signal server");
-    Route.signalWS.send(token);
-    if(list.length){
-      for(let data of list){
-        send(data)
-      }
-    }
-    
-    if( $("iframe[channel-id]") && Route.channel_id == parseInt($("iframe[channel-id]").getAttribute("channel-id"))){
-      Route.signalWS.send("join>"+Route.channel_id)
-    }
-    
-  };
-
-  Route.signalWS.onmessage = (event) => {
-    let messages = event.data
-    for(let message of messages.split("\n") ){
-      if(message.trim()=="") continue;
-      Route.set(message)
-    }//@ END MESSAGES
-  };
-
-  Route.signalWS.onclose = (event) => {
-    console.log("Disconnected signalWS, retrying in 3s...", event.code, event.reason);
-    setTimeout(()=>{
-      if(Route.signalWS) Route.signalWS.close()
-      Route.signalOnlineWS()
-    }, 3000);
-  };
-
-  Route.signalWS.onerror = (err) => {
-    console.error("WebSocket signalWS error:", err);
-    Route.signalWS.close();
-  };
-}
-//Route.signalOnlineWS()
-
-
-
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html <script>
  (function(){ let that=$Rendex['Apps'];
 
@@ -5346,38 +6098,6 @@ $Base.on("$messages._",function(source,params,oldValue,newValue){
     AudioManager.play("message_income")
   }
 })
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Base.html <script>
- (function(){ let that=$Rendex['Base'];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['Base'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Basic/ImageUserText.html <script>
  (function(){ let that=$Rendex['ImageUserText'];
@@ -5622,108 +6342,6 @@ documenter.when("[tab-panel]",function(el){
   $("[tab-area]",el).style.display="block"
 })
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Decoder.js
-const Decoder = {}
-
-
-Decoder.HTML = function(val){
-  let textarea = document.createElement("textarea")
-  textarea.innerHTML = val
-  return textarea.textContent
-}
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/FCM.js
-function InitNotification() {
-
-  /* ---------- Helpers ---------- */
-
-  function urlBase64ToUint8Array(base64String) {
-    const padding = "=".repeat((4 - base64String.length % 4) % 4);
-    const base64 = (base64String + padding)
-      .replace(/-/g, "+")
-      .replace(/_/g, "/");
-
-    const rawData = atob(base64);
-    return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
-  }
-
-  function requestPermission() {
-    if (Notification.permission === "denied") {
-      console.warn("Bildirimler tarayıcıdan engellenmiş.");
-      return Promise.reject("permission_denied");
-    }
-
-    if (Notification.permission === "default") {
-      return Notification.requestPermission();
-    }
-
-    return Promise.resolve("granted");
-  }
-
-  function unregisterServiceWorkers() {
-    return navigator.serviceWorker
-      .getRegistrations()
-      .then(regs => Promise.all(regs.map(r => r.unregister())));
-  }
-
-  function getVapidKey() {
-    return Route.api({ api: "/!api/notification/get/push/key" })
-      .then(res => {
-        if (res.status !== "success" || !res.data) {
-          throw "vapid_key_not_found";
-        }
-        return res.data;
-      });
-  }
-
-  function registerAndSubscribe(vapidKey) {
-    return navigator.serviceWorker
-      .register("/~sw-"+SW_VERSION+".js")
-      .then(() => {
-        return navigator.serviceWorker.ready;
-      })
-      .then(reg => {
-        return reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(vapidKey)
-        });
-      });
-  }
-
-  function saveSubscription(sub) {
-    sub = JSON.parse(JSON.stringify(sub))
-    console.log("Push subscription:", sub);
-    window.sub = sub
-    return Route.api({
-      api: "/!api/notification/set/push/endpoint",
-      data: {
-        endpoint: `${sub.endpoint};;${sub.keys.p256dh};;${sub.keys.auth}`
-      }
-    }).then(e=>{
-      Route.api({"api": "/!api/user/notification/info", "setify":"user/notification/info"})
-    })
-  }
-
-  /* ---------- Flow ---------- */
-
-  unregisterServiceWorkers()
-    .then(() => requestPermission())
-    .then(permission => {
-      if (permission !== "granted") {
-        throw "permission_not_granted";
-      }
-      return getVapidKey();
-    })
-    .then(vapidKey => registerAndSubscribe(vapidKey))
-    .then(sub => saveSubscription(sub))
-    .catch(err => {
-      if (err !== "permission_denied") {
-        console.error("Notification init error:", err);
-      }
-    });
-}
-
-
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Badge.html <script>
  (function(){ let that=$Rendex['Badge'];
 
@@ -5742,6 +6360,988 @@ function InitNotification() {
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Main.Footer.html <script>
  (function(){ let that=$Rendex['Main.Footer'];
 }).bind($Rendex['Main.Footer'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Modal.html <script>
+ (function(){ let that=$Rendex['Modal'];
+}).bind($Rendex['Modal'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Modal.js
+Components.Modal = function(data={}, onConfirm = () => {}) {
+  if (data.button==null) data.button = "Kapat";
+  if (data.title==null) data.title = "Bilgi";
+  if (data.text==null) data.text = "Bilgi";
+  if (data.fullscreen==null) data.fullscreen = false;
+  if (data.id==null) data.id = "";
+  
+  $$(".topluyo-window").map(e=>e.remove())
+
+  const modalHTML = $Rendex["Modal"](data)
+  const modal = documenter.render(modalHTML);
+  document.body.appendChild(modal)
+  $(".topluyo-modal-content",modal).innerHTML = data.text
+};
+
+
+Components.Modal.hide = function(){
+  $$(".topluyo-window").map(e=>e.remove()) 
+}
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Question.html <script>
+ (function(){ let that=$Rendex['Question'];
+}).bind($Rendex['Question'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Question.js
+Components.Question = function(data={},onConfirm= ()=>{},onClose=()=>{}){
+  if (!data.button) data.button = Lang("confirm");
+  if (!data.title) data.title = Lang("info");
+  if (!data.text) data.text = Lang("info");
+  if (!data.id) data.id = "topluyo-modal";
+  if (!data.front) data.front = "var(--primary-text)";
+  if (!data.back) data.back = "var(--primary)";
+  if (data.footer===undefined) data.footer=true
+  
+  Components.Question.hide()
+  modal = documenter.render( $Rendex["Question"](data) )
+  $(".topluyo-modal-content",modal).innerHTML = data.text
+  confirm_button = $("[topluyo-modal-confirm-button]",modal)
+  if(confirm_button) confirm_button.onclick = onConfirm
+  $$("[topluyo-modal-close-button]",modal).map(e=>e.onclick=onClose)
+  document.body.appendChild(modal);
+}
+
+Components.Question.info = function(data={},onConfirm=()=>{}){
+  if (!data.button) data.button = Lang("confirm");
+  if (!data.title) data.title = Lang("info");
+  if (!data.text) data.text = Lang("info");
+  if (!data.id) data.id = "topluyo-modal";
+  Components.Question(data,onConfirm)
+}
+Components.Question.alert = function(data={},onConfirm=()=>{}){
+  if (!data.button) data.button = Lang("confirm");
+  if (!data.title) data.title = Lang("warning");
+  if (!data.text) data.text = Lang("warning");
+  if (!data.id) data.id = "topluyo-modal";
+  if (!data.front) data.front = "#FFF";
+  if (!data.back) data.back = "#D22";
+  Components.Question(data,onConfirm)
+}
+
+Components.Question.hide = function(){
+  $$(".topluyo-question").map(e=>e.remove()) 
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    Components.Question.hide()
+  }
+});
+documenter.on("click","[topluyo-modal-close-button]",()=>{
+  Components.Question.hide()
+})
+
+
+
+Components.Question.action = function(data){
+  Components.Question(data, function(){
+    if( typeof(data.data)=="function" ){
+      data.data = data.data()
+    }
+    Button.loader(this,Route.api({'api':data.api,'data':data.data}).then(response=>{
+      if(response.status=="success"){
+        documenter.alert.success(Lang(response.message))
+      }else{
+        documenter.alert.error(Lang(response.message))
+      }
+      setTimeout(e=>Components.Question.hide(),500)
+    }))
+  })
+} 
+
+Components.Question.alert.action = function(data){
+  Components.Question.alert(data, function(){
+    if( typeof(data.data)=="function" ){
+      data.data = data.data()
+    }
+    Button.loader(this,Route.api({'api':data.api,'data':data.data}).then(response=>{
+      if(response.status=="success"){
+        documenter.alert.success(Lang(response.message))
+      }else{
+        documenter.alert.error(Lang(response.message))
+      }
+      setTimeout(e=>Components.Question.hide(),500)
+    }))
+  })
+}
+
+
+
+/*
+      USAGE
+=================
+
+Components.Question.alert({title:"Başlık",text:"Metin içeriği","button":"Onayla"},console.log)
+
+
+Components.Question.alert({title:"Kanalı Sil",text:"Kanalı silmek istediğinizden emin misiniz?","button":"Onayla"},console.log)
+
+ */
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/TopluyoForm.js
+documenter.when("[checkbox-group]",function(el){
+  var random = (Math.random() * 100000).toString(16)
+  $("label",el).setAttribute("for","checkbox-"+random)
+  $("input",el).setAttribute("id","checkbox-"+random)
+})
+
+documenter.when("select[value]",function(){
+  this.value=this.getAttribute("value")
+})
+
+
+documenter.when("[topluyo-form-color]",function(){
+  $$("[value]",this).map(el=>{
+    if(el.attr("value").toLowerCase()==this.attr("value").toLowerCase()){
+      el.classList.add("topluyo-form-color-active")
+    }else{
+      el.classList.remove("topluyo-form-color-active")
+    }
+  })
+  if($("[value].topluyo-form-color-active",this)==null){
+    $("[value='#000000']",this).classList.add("topluyo-form-color-active")
+  }
+  $("input[name=color]",this.parent).value = this.attr("value")
+})
+
+
+documenter.when("input[type=checkbox][value='1']",function(){
+  this.checked=1
+})
+
+
+documenter.on("click","[topluyo-form-color] [value]",function(){
+  $$("[value]",this.parent).map(e=>{e.classList.remove("topluyo-form-color-active")})
+  this.classList.add("topluyo-form-color-active")
+  $("input[name=color]",this.parent.parent).value = this.attr("value")
+})
+
+
+const TopluyoForm = function(element){
+  return Object.fromEntries( $$("input[name], textarea[name], select[name]",element).map(e=>{
+    if(e.attr("type")=="checkbox")
+      return [e.name,e.checked?1:0]
+    if(e.attr("type")=="number")
+      return [e.name,parseFloat(e.value)]
+    return [e.name,e.value]
+  }))
+}
+
+
+/*
+<topluyo-form api="/!api/turbo/transfer">
+
+</topluyo-form>
+*/
+
+documenter.on("click",".topluyo-modal [topluyo-modal-confirm-button], [topluyo-form-confirm-button]",function(e){  
+  e.preventDefault();
+
+  let topluyo_modal = documenter.parent(this,".topluyo-modal")
+  let topluyo_form  = documenter.parent(this,"topluyo-form")
+  if(topluyo_form instanceof HTMLHtmlElement) topluyo_form = documenter.parent(this,"[topluyo-form]")
+  if(topluyo_form instanceof HTMLHtmlElement) topluyo_form = $("topluyo-form",topluyo_modal)
+  
+  if(topluyo_form instanceof HTMLHtmlElement) documenter.alert.error("UI ERROR : Form Not Found")
+  if(topluyo_form==null) return
+
+  // api tanimli degilse istek atma (orn. baska bir modal'in onay butonu)
+  let topluyo_form_api = topluyo_form.attr("api")
+  if(!topluyo_form_api) return
+
+  Button.loader( this, Route.api({'api':topluyo_form_api,'data':TopluyoForm(topluyo_form)}).then(e=>{
+    //Route.api({'api':'/!api/role/list','data':{}})
+    
+    if(e.status=="error"){
+      documenter.alert("<div documenter-icon='close' style='color:#D22;'></div>"+Lang(e.message))
+    }else{
+      let message = Lang(e.message)
+      if(!message) message = topluyo_form.attr("success-message")
+      if(!message) message = Lang('success')
+      documenter.alert.success(message)
+      setTimeout(e=>{
+        Components.Question.hide()
+      },500)
+    }
+
+    let response = e;
+    const ondone = topluyo_form.getAttribute("ondone")
+    if(ondone){
+      try{
+        new Function("response", "topluyo_form", ondone).call(this, response, topluyo_form)
+      }catch(error){
+        console.error("Failed to execute topluyo-form ondone handler:", error)
+      }
+    }
+  }))
+})
+
+
+
+
+
+documenter.on("input","[slugify]",function(){    
+  var input = this
+  let value = input.value;
+  let target = $(this.attr('slugify'), this.closest("topluyo-form,form") ) 
+  value = value.replace(/\s+/g, '-');
+  value = value.replace(/\//g, '-');
+  value = slugify(value)
+  target.value = value;
+})
+
+function slugify(str) {
+  const charMap = {
+    // Turkish
+    'İ': 'I', 'ı': 'i', 'Ş': 'S', 'ş': 's', 'Ç': 'C', 'ç': 'c',
+    'Ö': 'O', 'ö': 'o', 'Ü': 'U', 'ü': 'u', 'Ğ': 'G', 'ğ': 'g',
+    // extras
+    'ß': 'ss', 'Æ': 'AE', 'æ': 'ae', 'Œ': 'OE', 'œ': 'oe',
+    'Þ': 'th', 'þ': 'th', 'Ł': 'L', 'ł': 'l'
+  };
+
+  // build safe regex to replace only mapped chars
+  const chars = Object.keys(charMap).map(c => c.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')).join('');
+  const reMap = new RegExp('[' + chars + ']', 'g');
+
+  // 1) apply explicit mapping (fixes 'ı' etc.)
+  let s = str.replace(reMap, ch => charMap[ch]);
+
+  // 2) decompose accents (NFD) and strip diacritics
+  s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  // 3) lowercase, replace non-alnum with '-', trim
+  s = s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+  return s;
+}
+
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/ContextMenuGroup.html <script>
+ (function(){ let that=$Rendex['ContextMenuGroup'];
+}).bind($Rendex['ContextMenuGroup'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/Form.NewGroup.html <script>
+ (function(){ let that=$Rendex['Form.NewGroup'];
+
+
+
+
+
+}).bind($Rendex['Form.NewGroup'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/MyGroupsList.html <script>
+ (function(){ let that=$Rendex['MyGroupsList'];
+
+}).bind($Rendex['MyGroupsList'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Header.js
+App.Header = {}
+App.Header.socialLinkStarts = {
+  "instagram" : "https://instagram.com/",
+  "x"         : "https://x.com/",
+  "youtube"   : "https://youtube.com/@",
+  "tiktok"    : "https://tiktok.com/@",
+  "kick"      : "https://kick.com/",
+  "twitch"    : "https://twitch.tv/",
+  "steam"     : "",
+  "github"    : "https://github.com/",
+  "linkedin"  : "",
+  "website"   : "",
+}
+App.Header.update = function(){
+  for(let social of ["instagram","youtube","x","twitch","kick","linkedin","tiktok","steam","github"]){
+    let src = App.Header.socialLinkStarts
+    let el = $("[\\$data-source=\"group."+social+"\"]")
+    if(el==null) continue;
+    let data = $Base.get("groups."+Route.group_id+".social_"+social)
+    if(data){
+      el.style.display = null
+      el.href = src[social] + data
+    }else{
+      el.style.display = "none"
+    }
+  }
+
+  if($("#header-join-button")){
+    $("#header-join-button").innerHTML = Lang('join') + '<svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg>'
+  }
+  /*
+  if($Base.get("user")==null){
+    $("#header-join-button").innerHTML = "<a button href='https://auth.topluyo.com/'>"+Lang("join")+"</a>";
+  }else if($Base.get("group.>permission.is_member",-1)==0){
+    $("#header-join-button").innerHTML = "<div button event-data='"+$Base.get("group.id")+"' event='group/join'>"+Lang("join")+"</div>";
+  }
+  */
+}
+
+
+
+
+    
+documenter.on("click","[share-link]",function(){
+  function AddParameterCurrentLink(param,value){const url=new URL(window.location);url.searchParams.set(param,value);return url.toString();}
+  let ref = $Data.user ? $Data.user.id : "0"
+  Copier(AddParameterCurrentLink("ref",ref))
+  this.parentElement.setAttribute("tooltip-bottom",Lang("copied"));
+  setTimeout(e=>{
+    this.parentElement.setAttribute("tooltip-bottom",Lang("invite"));
+  },2500)
+})
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/toggle-next.js
+documenter.on("click","[toggle-next-button]",function(){
+  this.parent.classList.toggle("toggle-next") 
+})
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html <script>
+ (function(){ let that=$Rendex['GlobalBadge'];
+
+  App.Badges = {}
+
+  Route.api({api:"/!api/badge/all"}).then(e=>App.Badges=idfy(e.data))
+
+  documenter.when("[tp-badge]",function(el){
+    if(el.getAttribute("tp-badge")==null) return
+    let _badges = el.getAttribute("tp-badge")
+    if(_badges=="undefined") return
+    _badges = _badges.split(",").map(e=>e.trim()).filter(e=>e!="")
+
+    el.innerHTML = _badges.filter(e=>App.Badges[e]).map(e=>`<div style="display:flex;" tooltip-bottom='${App.Badges[e].name}'><img src='${App.Badges[e].image}'></div>`).join("")
+  })}).bind($Rendex['GlobalBadge'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.Publish.html <script>
+ (function(){ let that=$Rendex['Form.Publish'];
+
+
+
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['Form.Publish'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html <script>
+ (function(){ let that=$Rendex['Form.PublishEdit'];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['Form.PublishEdit'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html <script>
+ (function(){ let that=$Rendex['LeftMenu_Market'];
+
+
+
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['LeftMenu_Market'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market.html <script>
+ (function(){ let that=$Rendex['Market'];
+
+
+
+
+
+
+
+
+
+  App.Market = App.Market || {}
+  App.Market.Types = ["all apps","theme","education","service","game","business","friendship","tools","tuition","application","demo","bot","turbostore","profile slide"]
+}).bind($Rendex['Market'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html <script>
+ (function(){ let that=$Rendex['Market_App'];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  App.Market = App.Market || {}
+
+  App.Market.show = function(item){
+    console.log(item)
+    var link = item.link;
+    $(".content").innerHTML = "<iframe src='"+link+"'></iframe>"
+  }
+}).bind($Rendex['Market_App'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment.html <script>
+ (function(){ let that=$Rendex['Market_App_Comment'];
+}).bind($Rendex['Market_App_Comment'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment_Item.html <script>
+ (function(){ let that=$Rendex['Market_App_Comment_Item'];
+}).bind($Rendex['Market_App_Comment_Item'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html <script>
+ (function(){ let that=$Rendex['Market_Item'];
+
+
+
+}).bind($Rendex['Market_Item'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html <script>
+ (function(){ let that=$Rendex['Market_Publisher'];
+
+
+
+
+}).bind($Rendex['Market_Publisher'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Post/Image.js
+window.addEventListener('message', function(event) {
+  if(event.data.action=="<share"){
+    $("[send-post-textarea]").value += event.data.data
+  }
+})
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Post/Post.Posts.html <script>
+ (function(){ let that=$Rendex['Post.Posts'];
+}).bind($Rendex['Post.Posts'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Profile/Profile.Share.html <script>
+ (function(){ let that=$Rendex['Profile.Share'];
+
+
+
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['Profile.Share'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html <script>
+ (function(){ let that=$Rendex['Alfa.Info'];
+
+  documenter.on("ready",function(){
+    if(location.host=="alfa.topluyo.com"){
+      Components.Question({
+        title:"Uyarı",
+        text:"Şuanda alfa versiyonu yani (test sürümünü) kullanıyorsunuz,<br> stabil versiyonu kullanmak için <a href='topluyo.com' underline onclick='window.location = \"https://topluyo.com/\"'>topluyo.com</a> kullanın.",
+        button:"topluyo.com' a geç"
+      },function(){
+        window.location = "https://topluyo.com/"
+      })
+    }
+  })
+}).bind($Rendex['Alfa.Info'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Debug.html <script>
+ (function(){ let that=$Rendex['Debug'];
+  documenter.on("contextmenu","footer",function(e){
+    if(e.ctrlKey && e.shiftKey){
+      document.body.attr("debug",document.body.attr("debug")=="enabled"?"disabled":"enabled")
+      localStorage.setItem("debug-mode",document.body.attr("debug"))
+    }
+    if(document.body.attr("debug")=="enabled"){
+      document.body.classList.toggle("test")
+      e.preventDefault()
+    }
+  })
+  documenter.on("ready",function(){
+    document.body.attr("debug",localStorage.getItem("debug-mode") || "disabled" )
+  })}).bind($Rendex['Debug'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Iframe.html <script>
+ (function(){ let that=$Rendex['Turbo.Iframe'];
+
+
+
+    window.parent.postMessage(JSON.stringify({action:"update:turbo"}));}).bind($Rendex['Turbo.Iframe'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Send.html <script>
+ (function(){ let that=$Rendex['Turbo.Send'];
+}).bind($Rendex['Turbo.Send'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.js
+Components.Turbo = Components.Turbo || {}
+
+Components.Turbo.Send = function(data){
+  Components.Question.info({ 
+    title:"Turbo Transferi", 
+    text:$Rendex['Turbo.Send'](data),button:false
+  });
+}
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/UIVisible/UI.js
+documenter.on("ready",function(){
+  if(window.innerWidth>990){
+    document.body.classList.add("open-left-menu")
+    document.body.classList.add("open-right-menu")
+  }
+})
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Button/Button.js
+const Button = {}
+
+
+Button.loader = function(el,action){
+  Button.loading(el)
+  if(action){
+    action.then(e=>{
+      Button.success(el)
+    })
+  }
+}
+
+Button.loading = function(button){
+  if(button._innerHTML==null) button._innerHTML = button.innerHTML
+  button.classList.add("loading")
+}
+
+Button.loaded = function(button){
+  if(button._innerHTML==null) button.innerHTML = button._innerHTML
+  button.classList.remove("loading")
+}
+
+Button.success = function(el){
+  if(!el._innerHTML) el._innerHTML = el.innerHTML;
+  el.style.width = el.offsetWidth + "px";
+  el.style.height = el.offsetHeight + "px";
+  el._textAlign = el.style.textAlign
+  el.style.textAlign = "center"
+  el.innerHTML = "✔"
+  el.classList.remove("loading")
+  setTimeout(e=>{
+    el.innerHTML = el._innerHTML
+    el.style.width = null;
+    el.style.height = null;
+    el.style.textAlign = el._textAlign
+  },1000)
+}
+
+Button.error = function(el){
+  if(!el._innerHTML) el._innerHTML = el.innerHTML;
+  el.style.width = el.offsetWidth + "px";
+  el.style.height = el.offsetHeight + "px";
+  el._textAlign = el.style.textAlign
+  el.style.textAlign = "center"
+  el.innerHTML = "✕"
+  el.classList.remove("loading")
+  setTimeout(e=>{
+    el.innerHTML = el._innerHTML
+    el.style.width = null;
+    el.style.height = null;
+    el.style.textAlign = el._textAlign
+  },1000)
+}
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Copier/Copier.js
+function Copier(text) { 
+  const t = document.createElement('textarea'); 
+  t.value = text; 
+  document.body.appendChild(t); 
+  t.select(); 
+  t.setSelectionRange(0, 99999); 
+  try { 
+    document.execCommand('copy'); 
+    console.log('Text copied to clipboard!'); 
+  } catch (e) { 
+    console.error('Failed to copy text:', e); 
+  } 
+  document.body.removeChild(t); 
+}
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Image/image-not-found.js
+Components.Image_empty = 'data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgc3R5bGU9IndpZHRoOiAxMDAlO2hlaWdodDoxMDAlIj4KICA8cGF0aCBpZD0ibGVmdC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTIxMCwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9ImxlZnQtZXllLWRvd24iIGNsYXNzPSJleWUiIGQ9Im0yMTAsMTc4IGwgMCw2OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CgogIDxwYXRoIGlkPSJyaWdodC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTMwMiwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9InJpZ2h0LWV5ZS1kb3duIiBjbGFzcz0iZXllIiBkPSJtMzAyLDE3OCBsIDAsNjgiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgoKICA8cGF0aCBjbGFzcz0ibW91bnRoIiBpZD0ibW91bnRoLXJpZ2h0IiBkPSJNIDI1NS4yOSA0MTEuOTI0NSBDIDI3Ni43NzMgNDExLjkyNDUgMjkzLjQzODYgNDA2LjYwNDkgMjk5Ljg1NTYgNDA0LjIwNTUgQyAzNDkuNzU5NCAzODUuNTEyNSAzODQuNjA2NSAzMzQuNjQxNSAzODguNjQyNyAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgogIDxwYXRoIGNsYXNzPSJtb3VudGgiIGlkPSJtb3VudGgtbGVmdCIgZD0iTTI1Ni42MTA2IDQxMS45MjQ1QzIzNS4xMjc2IDQxMS45MjQ1IDIxOC40NjIgNDA2LjYwNDkgMjEyLjA0NSA0MDQuMjA1NSAxNjIuMTQxMiAzODUuNTEyNSAxMjcuMjk0MSAzMzQuNjQxNSAxMjMuMjU3OSAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgo8L3N2Zz4KCgo='
+/*
+documenter.when("img",function(){
+  let src = this.getAttribute("src");
+  console.log("img src",src)
+  if(src.startsWith("CDN::/")){
+    this.setAttribute("src", src.replace("CDN::/",CDN_END_POINT+"/"))
+  }
+})
+*/
+
+function watchAllImageSrcChanges(root = document.body, onSrcChange) {
+  if (!root || typeof onSrcChange !== 'function') {
+    return () => {};
+  }
+
+  // Aynı img için aynı newSrc değerini tekrar tekrar işlememek için son işlenen değeri tutar
+  const lastHandledSrc = new WeakMap();
+
+  const notifyIfChanged = (img, oldSrc, mutation = null) => {
+    if (!(img instanceof HTMLImageElement)) return;
+
+    const newSrc = img.getAttribute('src');
+    const prevKnownSrc = lastHandledSrc.get(img);
+
+    // Daha önce işlenmiş aynı değerle tekrar tetiklenmeyi engeller
+    if (prevKnownSrc === newSrc) return;
+
+    lastHandledSrc.set(img, newSrc);
+    onSrcChange({ img, oldSrc, newSrc, mutation });
+  };
+
+  // 1. Gözlemci başlamadan önce DOM'da mevcut olan tüm <img> elemanlarını işle
+  if (root instanceof HTMLImageElement) {
+    notifyIfChanged(root, null);
+  }
+  root.querySelectorAll?.('img').forEach((img) => {
+    notifyIfChanged(img, null);
+  });
+
+  // 2. Sonradan eklenen elemanları ve src öznitelik değişikliklerini izle
+  const observer = new MutationObserver((mutationsList) => {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'attributes' && mutation.attributeName === 'src') {
+        notifyIfChanged(mutation.target, mutation.oldValue, mutation);
+      } else if (mutation.type === 'childList') {
+        for (const node of mutation.addedNodes) {
+          if (node instanceof HTMLImageElement) {
+            notifyIfChanged(node, null, mutation);
+          } else if (node.nodeType === Node.ELEMENT_NODE) {
+            node.querySelectorAll('img').forEach((img) => {
+              notifyIfChanged(img, null, mutation);
+            });
+          }
+        }
+      }
+    }
+  });
+
+  observer.observe(root, {
+    subtree: true,
+    childList: true,       // Yeni eklenen düğümleri yakala
+    attributes: true,
+    attributeFilter: ['src'],
+    attributeOldValue: true
+  });
+
+  return () => observer.disconnect();
+}
+
+
+documenter.on("ready", function() {
+
+  watchAllImageSrcChanges(document.body, ({ img, oldSrc, newSrc }) => {
+    let src = newSrc
+    if(!src) return
+
+    // lazysizes'in yukledigi adresi tekrar isleme sokma
+    if(img.dataset.lazySrc && src === img.dataset.lazySrc) return
+    if(img.dataset.lazySrc){
+      // Uygulama gorseli sonradan degistirdi; eski lazy kaydini temizle
+      delete img.dataset.lazySrc
+      img.removeAttribute("data-src")
+      img.classList.remove("lazyload")
+    }
+
+    let optimized = src
+    if(/^cdn::\//i.test(src)){
+      optimized = Components.CdnUrl ? Components.CdnUrl(src) : src.replace(/^cdn::\//i,CDN_END_POINT+"/")
+    } else if(typeof Components !== "undefined" && Components.ImageKitURL){
+      optimized = Components.ImageKitURL(src)
+    }
+
+    let finalSrc = src
+    if(optimized && optimized !== src){
+      let safe = MARKTOP.fixurl(optimized)
+      if(!safe) return
+      finalSrc = safe
+    }
+
+    // Gorsel ekranin epey disindaysa gercek yuklemeyi lazysizes'e birak.
+    // Gorunur alandakiler eskisi gibi hemen yuklenir.
+    if(typeof lazySizes === "object" && /^https?:\/\//.test(finalSrc)){
+      let rect = img.getBoundingClientRect()
+      let near = rect.bottom > -400 && rect.top < (window.innerHeight || 800) + 400
+      if(!near){
+        img.dataset.lazySrc = finalSrc
+        img.setAttribute("data-src", finalSrc)
+        img.classList.add("lazyload")
+        img.removeAttribute("src")
+        return
+      }
+    }
+
+    if(finalSrc !== src) img.setAttribute("src", finalSrc)
+  });
+})
+
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Image/image-selector.js
+documenter.when("img[image-selector][src='']",function(){
+  this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4Ij48cGF0aCBkPSJNNDgwLTI2MHE3NSAwIDEyNy41LTUyLjVUNjYwLTQ0MHEwLTc1LTUyLjUtMTI3LjVUNDgwLTYyMHEtNzUgMC0xMjcuNSA1Mi41VDMwMC00NDBxMCA3NSA1Mi41IDEyNy41VDQ4MC0yNjBabTAtODBxLTQyIDAtNzEtMjl0LTI5LTcxcTAtNDIgMjktNzF0NzEtMjlxNDIgMCA3MSAyOXQyOSA3MXEwIDQyLTI5IDcxdC03MSAyOVpNMTYwLTEyMHEtMzMgMC01Ni41LTIzLjVUODAtMjAwdi00ODBxMC0zMyAyMy41LTU2LjVUMTYwLTc2MGgxMjZsNzQtODBoMjQwbDc0IDgwaDEyNnEzMyAwIDU2LjUgMjMuNVQ4ODAtNjgwdjQ4MHEwIDMzLTIzLjUgNTYuNVQ4MDAtMTIwSDE2MFptMC04MGg2NDB2LTQ4MEg2MzhsLTczLTgwSDM5NWwtNzMgODBIMTYwdjQ4MFptMzIwLTI0MFoiLz48L3N2Zz4='
+})
+
+documenter.on("click","[image-selector]",function(){
+  let el = this
+  let type = el.attr("image-selector")
+  let size = type.split(",")[1]
+  let max = type.split(",")[2]
+  type = type.split(",")[0]
+
+  function upload(base64){
+    if( base64.length/1024 > max ){
+      el.parent.classList.remove("loading")
+      return documenter.alert.error(Lang("file size great than $0kb",max))
+    }
+    //this.src = e
+    Components.Image.fetch({group_id:Route.group_id,type:type}, Components.Image.base64ToBlob(base64) ).then(e=>{
+      el.parent.classList.remove("loading")
+      if(e.status=="success"){
+        el.next.value = e.data
+        let preview = (type == "banner")
+          ? Components.CdnUrl(e.data, {w:960,h:339,q:80})
+          : Components.CdnUrl(e.data, {w:parseInt(size, 10) || 128,h:parseInt(size, 10) || 128,q:80})
+        el.src  = preview
+      }else{
+        documenter.alert.error(Lang(e.message))
+      }
+    })
+  }
+
+  documenter.readImage().then(src=>{
+    el.parent.classList.add("loading")
+
+    if(type == "banner"){
+      // Banner: 17:6 oranina getir; oran uymuyorsa kullanici onayi ile kirp
+      Components.Image.bannerCrop(src, 1360, 480, max).then(result=>{
+        el.parent.classList.remove("loading")
+        if(result.correct){
+          upload(result.data)
+        }else{
+          Components.Question({
+            title: "Afişi kırp",
+            text: '<div flex-y gap style="max-width:26em;"><img src="'+result.data+'" style="width:100%;border-radius:.5em;"/><div muted style="font-size:.85em;">Yüklediğin görsel 17:6 oranına uymuyor. Onaylarsan kırpılıp 1360×480 olarak yüklenecek.</div></div>',
+            button: "Onayla"
+          }, function(){
+            Components.Question.hide()
+            el.parent.classList.add("loading")
+            upload(result.data)
+          })
+        }
+      }).catch(error=>{
+        el.parent.classList.remove("loading")
+        if(error && error.message == "min-size"){
+          documenter.alert.error("Afiş için en az 680×240 piksel görsel seç")
+        }
+      })
+    }else{
+      Components.Image.resizeBase64Image(src,size).then(e=>{
+        el.parent.classList.remove("loading")
+        upload(e)
+      })
+    }
+  })
+})
+
+
+Components.Image = {}
+
+// Banner gorselini 17:6 oranina getirir (1360x480).
+// Oran zaten uygunsa correct=true doner (dogrudan yuklenebilir).
+// maxKb verilirse kaliteyi otomatik dusurerek limitin altina inmeye calisir.
+Components.Image.bannerCrop = function(base64, targetWidth, targetHeight, maxKb) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      if (img.width < 680 || img.height < 240) {
+        reject(new Error("min-size"));
+        return;
+      }
+      const ratio = targetWidth / targetHeight;
+      const imgRatio = img.width / img.height;
+      const correct = Math.abs(imgRatio - ratio) / ratio < 0.02;
+
+      let sw = img.width;
+      let sh = img.height;
+      if (sw / sh > ratio) {
+        sw = Math.round(sh * ratio);
+      } else {
+        sh = Math.round(sw / ratio);
+      }
+      const sx = Math.round((img.width - sw) / 2);
+      const sy = Math.round((img.height - sh) / 2);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+
+      const qualities = [0.85, 0.7, 0.55, 0.4];
+      let out = canvas.toDataURL("image/webp", qualities[0]);
+      for (let i = 1; maxKb && out.length / 1024 > maxKb && i < qualities.length; i++) {
+        out = canvas.toDataURL("image/webp", qualities[i]);
+      }
+      resolve({ data: out, correct: correct });
+    };
+    img.onerror = reject;
+    img.src = base64;
+  });
+}
+
+Components.Image.resizeBase64Image = function(base64, maxSize) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+
+      // Keep aspect ratio
+      if (width > height) {
+        if (width > maxSize) {
+          height *= maxSize / width;
+          width = maxSize;
+        }
+      } else {
+        if (height > maxSize) {
+          width *= maxSize / height;
+          height = maxSize;
+        }
+      }
+
+      // Draw to canvas
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      // Return base64
+      resolve(canvas.toDataURL("image/webp", 0.85));
+    };
+    img.onerror = reject;
+    img.src = base64;
+  });
+}
+
+Components.Image.base64ToBlob = function(base64, contentType = "image/webp") {
+  const byteString = atob(base64.split(",")[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+  for (let i = 0; i < byteString.length; i++) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  return new Blob([ab], { type: contentType });
+}
+
+
+Components.Image.fetch = function(data,blob) {
+  const formData = new FormData();
+  formData.append("file", blob, "file.webp");
+  for(let key in data){
+    formData.append(key,data[key])
+  }
+
+  return fetch(API_END_POINT+"!upload", {
+    method: "POST",
+    headers: {
+      'X-CSRF-Token': Cookie.get("csrf_token") || ''
+    },
+    body: formData,
+  }).then(e=>e.json())
+}
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Tooltip/Tooltip.js
+function Tooltip(text,element){
+  const t=document.createElement('div');
+  t.setAttribute("tooltip-ui-up","tooltip-ui-up");
+  t.textContent=text;
+  
+  const r=element.getBoundingClientRect();
+  t.style.left=`${r.left+(r.width-t.offsetWidth)/2}px`;
+  t.style.transform="translate(-50%)";
+  t.style.top=`${r.bottom+window.scrollY+5}px`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.remove();},2000);
+
+}
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html <script>
  (function(){ let that=$Rendex['Footer.Message.Panel'];
@@ -6330,287 +7930,6 @@ documenter.on("keyup","[footer-search-panel-search-input]",function(){
     }
   }}).bind($Rendex['Widget'])()
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Modal.html <script>
- (function(){ let that=$Rendex['Modal'];
-}).bind($Rendex['Modal'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Modal.js
-Components.Modal = function(data={}, onConfirm = () => {}) {
-  if (data.button==null) data.button = "Kapat";
-  if (data.title==null) data.title = "Bilgi";
-  if (data.text==null) data.text = "Bilgi";
-  if (data.fullscreen==null) data.fullscreen = false;
-  if (data.id==null) data.id = "";
-  
-  $$(".topluyo-window").map(e=>e.remove())
-
-  const modalHTML = $Rendex["Modal"](data)
-  const modal = documenter.render(modalHTML);
-  document.body.appendChild(modal)
-  $(".topluyo-modal-content",modal).innerHTML = data.text
-};
-
-
-Components.Modal.hide = function(){
-  $$(".topluyo-window").map(e=>e.remove()) 
-}
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Question.html <script>
- (function(){ let that=$Rendex['Question'];
-}).bind($Rendex['Question'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Question.js
-Components.Question = function(data={},onConfirm= ()=>{},onClose=()=>{}){
-  if (!data.button) data.button = Lang("confirm");
-  if (!data.title) data.title = Lang("info");
-  if (!data.text) data.text = Lang("info");
-  if (!data.id) data.id = "topluyo-modal";
-  if (!data.front) data.front = "var(--primary-text)";
-  if (!data.back) data.back = "var(--primary)";
-  if (data.footer===undefined) data.footer=true
-  
-  Components.Question.hide()
-  modal = documenter.render( $Rendex["Question"](data) )
-  $(".topluyo-modal-content",modal).innerHTML = data.text
-  confirm_button = $("[topluyo-modal-confirm-button]",modal)
-  if(confirm_button) confirm_button.onclick = onConfirm
-  $$("[topluyo-modal-close-button]",modal).map(e=>e.onclick=onClose)
-  document.body.appendChild(modal);
-}
-
-Components.Question.info = function(data={},onConfirm=()=>{}){
-  if (!data.button) data.button = Lang("confirm");
-  if (!data.title) data.title = Lang("info");
-  if (!data.text) data.text = Lang("info");
-  if (!data.id) data.id = "topluyo-modal";
-  Components.Question(data,onConfirm)
-}
-Components.Question.alert = function(data={},onConfirm=()=>{}){
-  if (!data.button) data.button = Lang("confirm");
-  if (!data.title) data.title = Lang("warning");
-  if (!data.text) data.text = Lang("warning");
-  if (!data.id) data.id = "topluyo-modal";
-  if (!data.front) data.front = "#FFF";
-  if (!data.back) data.back = "#D22";
-  Components.Question(data,onConfirm)
-}
-
-Components.Question.hide = function(){
-  $$(".topluyo-question").map(e=>e.remove()) 
-}
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    Components.Question.hide()
-  }
-});
-documenter.on("click","[topluyo-modal-close-button]",()=>{
-  Components.Question.hide()
-})
-
-
-
-Components.Question.action = function(data){
-  Components.Question(data, function(){
-    if( typeof(data.data)=="function" ){
-      data.data = data.data()
-    }
-    Button.loader(this,Route.api({'api':data.api,'data':data.data}).then(response=>{
-      if(response.status=="success"){
-        documenter.alert.success(Lang(response.message))
-      }else{
-        documenter.alert.error(Lang(response.message))
-      }
-      setTimeout(e=>Components.Question.hide(),500)
-    }))
-  })
-} 
-
-Components.Question.alert.action = function(data){
-  Components.Question.alert(data, function(){
-    if( typeof(data.data)=="function" ){
-      data.data = data.data()
-    }
-    Button.loader(this,Route.api({'api':data.api,'data':data.data}).then(response=>{
-      if(response.status=="success"){
-        documenter.alert.success(Lang(response.message))
-      }else{
-        documenter.alert.error(Lang(response.message))
-      }
-      setTimeout(e=>Components.Question.hide(),500)
-    }))
-  })
-}
-
-
-
-/*
-      USAGE
-=================
-
-Components.Question.alert({title:"Başlık",text:"Metin içeriği","button":"Onayla"},console.log)
-
-
-Components.Question.alert({title:"Kanalı Sil",text:"Kanalı silmek istediğinizden emin misiniz?","button":"Onayla"},console.log)
-
- */
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/TopluyoForm.js
-documenter.when("[checkbox-group]",function(el){
-  var random = (Math.random() * 100000).toString(16)
-  $("label",el).setAttribute("for","checkbox-"+random)
-  $("input",el).setAttribute("id","checkbox-"+random)
-})
-
-documenter.when("select[value]",function(){
-  this.value=this.getAttribute("value")
-})
-
-
-documenter.when("[topluyo-form-color]",function(){
-  $$("[value]",this).map(el=>{
-    if(el.attr("value").toLowerCase()==this.attr("value").toLowerCase()){
-      el.classList.add("topluyo-form-color-active")
-    }else{
-      el.classList.remove("topluyo-form-color-active")
-    }
-  })
-  if($("[value].topluyo-form-color-active",this)==null){
-    $("[value='#000000']",this).classList.add("topluyo-form-color-active")
-  }
-  $("input[name=color]",this.parent).value = this.attr("value")
-})
-
-
-documenter.when("input[type=checkbox][value='1']",function(){
-  this.checked=1
-})
-
-
-documenter.on("click","[topluyo-form-color] [value]",function(){
-  $$("[value]",this.parent).map(e=>{e.classList.remove("topluyo-form-color-active")})
-  this.classList.add("topluyo-form-color-active")
-  $("input[name=color]",this.parent.parent).value = this.attr("value")
-})
-
-
-const TopluyoForm = function(element){
-  return Object.fromEntries( $$("input[name], textarea[name], select[name]",element).map(e=>{
-    if(e.attr("type")=="checkbox")
-      return [e.name,e.checked?1:0]
-    if(e.attr("type")=="number")
-      return [e.name,parseFloat(e.value)]
-    return [e.name,e.value]
-  }))
-}
-
-
-/*
-<topluyo-form api="/!api/turbo/transfer">
-
-</topluyo-form>
-*/
-
-documenter.on("click",".topluyo-modal [topluyo-modal-confirm-button], [topluyo-form-confirm-button]",function(e){  
-  e.preventDefault();
-
-  let topluyo_modal = documenter.parent(this,".topluyo-modal")
-  let topluyo_form  = documenter.parent(this,"topluyo-form")
-  if(topluyo_form instanceof HTMLHtmlElement) topluyo_form = documenter.parent(this,"[topluyo-form]")
-  if(topluyo_form instanceof HTMLHtmlElement) topluyo_form = $("topluyo-form",topluyo_modal)
-  
-  if(topluyo_form instanceof HTMLHtmlElement) documenter.alert.error("UI ERROR : Form Not Found")
-  if(topluyo_form==null) return
-
-  // api tanimli degilse istek atma (orn. baska bir modal'in onay butonu)
-  let topluyo_form_api = topluyo_form.attr("api")
-  if(!topluyo_form_api) return
-
-  Button.loader( this, Route.api({'api':topluyo_form_api,'data':TopluyoForm(topluyo_form)}).then(e=>{
-    //Route.api({'api':'/!api/role/list','data':{}})
-    
-    if(e.status=="error"){
-      documenter.alert("<div documenter-icon='close' style='color:#D22;'></div>"+Lang(e.message))
-    }else{
-      let message = Lang(e.message)
-      if(!message) message = topluyo_form.attr("success-message")
-      if(!message) message = Lang('success')
-      documenter.alert.success(message)
-      setTimeout(e=>{
-        Components.Question.hide()
-      },500)
-    }
-
-    let response = e;
-    const ondone = topluyo_form.getAttribute("ondone")
-    if(ondone){
-      try{
-        new Function("response", "topluyo_form", ondone).call(this, response, topluyo_form)
-      }catch(error){
-        console.error("Failed to execute topluyo-form ondone handler:", error)
-      }
-    }
-  }))
-})
-
-
-
-
-
-documenter.on("input","[slugify]",function(){    
-  var input = this
-  let value = input.value;
-  let target = $(this.attr('slugify'), this.closest("topluyo-form,form") ) 
-  value = value.replace(/\s+/g, '-');
-  value = value.replace(/\//g, '-');
-  value = slugify(value)
-  target.value = value;
-})
-
-function slugify(str) {
-  const charMap = {
-    // Turkish
-    'İ': 'I', 'ı': 'i', 'Ş': 'S', 'ş': 's', 'Ç': 'C', 'ç': 'c',
-    'Ö': 'O', 'ö': 'o', 'Ü': 'U', 'ü': 'u', 'Ğ': 'G', 'ğ': 'g',
-    // extras
-    'ß': 'ss', 'Æ': 'AE', 'æ': 'ae', 'Œ': 'OE', 'œ': 'oe',
-    'Þ': 'th', 'þ': 'th', 'Ł': 'L', 'ł': 'l'
-  };
-
-  // build safe regex to replace only mapped chars
-  const chars = Object.keys(charMap).map(c => c.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')).join('');
-  const reMap = new RegExp('[' + chars + ']', 'g');
-
-  // 1) apply explicit mapping (fixes 'ı' etc.)
-  let s = str.replace(reMap, ch => charMap[ch]);
-
-  // 2) decompose accents (NFD) and strip diacritics
-  s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
-  // 3) lowercase, replace non-alnum with '-', trim
-  s = s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-
-  return s;
-}
-
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/ContextMenuGroup.html <script>
- (function(){ let that=$Rendex['ContextMenuGroup'];
-}).bind($Rendex['ContextMenuGroup'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/Form.NewGroup.html <script>
- (function(){ let that=$Rendex['Form.NewGroup'];
-
-
-
-
-
-}).bind($Rendex['Form.NewGroup'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Groups/MyGroupsList.html <script>
- (function(){ let that=$Rendex['MyGroupsList'];
-
-}).bind($Rendex['MyGroupsList'])()
-
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/ContextMenuGroupProfile.html <script>
  (function(){ let that=$Rendex['ContextMenuGroupProfile'];
 
@@ -6846,60 +8165,6 @@ let user_nick_name_debounce = documenter.debounce(function(){
 })();
 
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Header.js
-App.Header = {}
-App.Header.socialLinkStarts = {
-  "instagram" : "https://instagram.com/",
-  "x"         : "https://x.com/",
-  "youtube"   : "https://youtube.com/@",
-  "tiktok"    : "https://tiktok.com/@",
-  "kick"      : "https://kick.com/",
-  "twitch"    : "https://twitch.tv/",
-  "steam"     : "",
-  "github"    : "https://github.com/",
-  "linkedin"  : "",
-  "website"   : "",
-}
-App.Header.update = function(){
-  for(let social of ["instagram","youtube","x","twitch","kick","linkedin","tiktok","steam","github"]){
-    let src = App.Header.socialLinkStarts
-    let el = $("[\\$data-source=\"group."+social+"\"]")
-    if(el==null) continue;
-    let data = $Base.get("groups."+Route.group_id+".social_"+social)
-    if(data){
-      el.style.display = null
-      el.href = src[social] + data
-    }else{
-      el.style.display = "none"
-    }
-  }
-
-  if($("#header-join-button")){
-    $("#header-join-button").innerHTML = Lang('join') + '<svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg>'
-  }
-  /*
-  if($Base.get("user")==null){
-    $("#header-join-button").innerHTML = "<a button href='https://auth.topluyo.com/'>"+Lang("join")+"</a>";
-  }else if($Base.get("group.>permission.is_member",-1)==0){
-    $("#header-join-button").innerHTML = "<div button event-data='"+$Base.get("group.id")+"' event='group/join'>"+Lang("join")+"</div>";
-  }
-  */
-}
-
-
-
-
-    
-documenter.on("click","[share-link]",function(){
-  function AddParameterCurrentLink(param,value){const url=new URL(window.location);url.searchParams.set(param,value);return url.toString();}
-  let ref = $Data.user ? $Data.user.id : "0"
-  Copier(AddParameterCurrentLink("ref",ref))
-  this.parentElement.setAttribute("tooltip-bottom",Lang("copied"));
-  setTimeout(e=>{
-    this.parentElement.setAttribute("tooltip-bottom",Lang("invite"));
-  },2500)
-})
-
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Login/Login.html <script>
  (function(){ let that=$Rendex['Login'];
 
@@ -7062,730 +8327,9 @@ base.scanner = function(){
   return base._scanner
 } }).bind($Rendex['Login_WithQR_Camera'])()
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html <script>
- (function(){ let that=$Rendex['Channel.Item'];
-
-
-
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['Channel.Item'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/ContextMenuChannel.html <script>
- (function(){ let that=$Rendex['ContextMenuChannel'];
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['ContextMenuChannel'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html <script>
- (function(){ let that=$Rendex['Form.Channel'];
-
-
-
-
-
-
-
-
-    documenter.on("click","[channel-type-box] [value]",function(){
-      this.parent.parent.parent.attr("channel-type",this.attr('value'))
-    })
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-class BaseSearch extends HTMLElement {
-  constructor() {
-    super();
-    this._list = []
-    this._index = 0
-  }
-
-  connectedCallback() {
-    this.innerHTML = "";
-    this.input = document.createElement("input");
-    this.input.contentEditable="true"
-    this.input.setAttribute("spellcheck","false")
-    this.input.style.outline="none"
-    this.appendChild(this.input);
-
-    this.image = document.createElement("img")
-    this.searchICON = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4NCI+PHBhdGggZD0iTTM4MC0zMjBxLTEwOSAwLTE4NC41LTc1LjVUMTIwLTU4MHEwLTEwOSA3NS41LTE4NC41VDM4MC04NDBxMTA5IDAgMTg0LjUgNzUuNVQ2NDAtNTgwcTAgNDQtMTQgODN0LTM4IDY5bDIyNCAyMjRxMTEgMTEgMTEgMjh0LTExIDI4cS0xMSAxMS0yOCAxMXQtMjgtMTFMNTMyLTM3MnEtMzAgMjQtNjkgMzh0LTgzIDE0Wm0wLTgwcTc1IDAgMTI3LjUtNTIuNVQ1NjAtNTgwcTAtNzUtNTIuNS0xMjcuNVQzODAtNzYwcS03NSAwLTEyNy41IDUyLjVUMjAwLTU4MHEwIDc1IDUyLjUgMTI3LjVUMzgwLTQwMFoiLz48L3N2Zz4="
-    this.image.src = this.searchICON
-    this.appendChild(this.image)
-    this.image.setAttribute("base-search-selected-image","base-search-selected-image")
-
-    this.input.onpointerdown = (event)=>{
-      this.setAttribute("focus","true")
-      this.input.oninput()
-      this.renderFocus()
-    }
-    this.input.onblur = ()=>{
-      this.setAttribute("focus","false")
-      this.setAttribute("position","none")  
-    }
-    this.input.onfocus = ()=>{
-      this.setAttribute("focus","true")
-    }
-    this.input.oninput = (event)=>{
-      if(this.oninput) {
-        this.oninput(event)
-      }
-      //this.input.textContent
-      if(this.input.value.trim()==""){
-        this.setAttribute("position","none")  
-      }else{
-        this.setAttribute("position","up")
-      }
-    }
-    this.input.onkeydown = (event)=>{
-      if(this.input.value.trim()!="") this.setAttribute("position","up")
-      if(event.keyCode==40){
-        this._index++;
-        this.renderFocus()
-        event.preventDefault()
-      }
-
-      if(event.keyCode==38){
-        this._index--;
-        this.renderFocus()
-        event.preventDefault()
-      }
-
-
-      if(event.keyCode==13){
-        if(this.value){
-          this.renderSelect()
-        }
-        this.setAttribute("position","none")
-        event.preventDefault()
-      }
-    }
-
-    this.container = document.createElement("base-search-container")
-    this.appendChild(this.container)
-    this.setAttribute("position","none")
-
-    this.renderItems()
-
-    this.input.placeholder = this.getAttribute("placeholder") || "";
-  }
-
-  renderItems(){
-    this.container.innerHTML = ""
-    this.list.map((item,i)=>{
-      let element;
-      if(this.onitem){
-        element = this.onitem(item,i)
-      }else{
-        element = document.createElement("base-search-item")
-        element.setAttribute("search-id", item.id)
-        let img = document.createElement("img")
-        img.src = item.image
-        let name = document.createElement("base-search-item-name")
-        name.textContent = item.nick
-        element.append(img,name)
-      }
-
-      element.onpointermove = ()=>{
-        this._index = i
-        this.renderFocus()
-      }
-      element.onpointerdown = ()=>{
-        this._index = i
-        this.renderSelect()
-        this.setAttribute("position","none")
-      }
-      this.container.appendChild(element)
-    })
-  }
-  renderFocus(){
-    Array.from(this.container.children).map(e=>{
-      e.removeAttribute("base-search-item-over")
-    })
-    if(this._index<0) this._index=0
-    if(this._index>this.container.children.length-1) this._index=this.container.children.length-1;
-    if(this.list.length==0) return
-    if(this._index==-1) return
-    this.container.children[this._index].setAttribute("base-search-item-over","base-search-item-over")
-    this.container.children[this._index].scrollIntoViewIfNeeded(this.container)
-  }
-
-  renderSelect(){
-
-    if(this.value){
-      this.input.value = this.value.name
-      this.image.src = this.value.image || this.searchICON
-    }else{
-      this.input.value = ""
-      this.image.src = this.value.image || this.searchICON
-    }
-
-    if(this.onselected){
-      this.onselected(this.value)
-    }
-  }
-
-
-  set list(val){
-    this.__list = val
-    this._list = val
-    this._index = 0
-    this.renderItems()
-    this.renderFocus()
-  }
-  get list(){
-    return this._list
-  }
-
-  get value(){
-    if(this._index==-1) return null
-    if(this._index<0) {
-      this._index=0;
-    }
-    if(this._index>this.list.length-1){
-      this._index=this.list.length-1;
-    }
-    if(this.list.length==0) return null
-    return this.list[this._index]
-  }
-
-  clear(){
-    this._index=-1
-    this.input.value = ""
-    this.image.src = this.searchICON
-  }
-
-  reset(){
-    this._index=-1
-  }
-}
-customElements.define("base-search", BaseSearch);
-
-
-
-
-
-
-
-//  /!api/public/search
-
-  documenter.when("base-search[user-search]",function(el){
-    el.debounce = documenter.debounce(function(){
-      if(el.input.value.trim()==""){
-        return el.list=[]
-      }
-      Route.api({api:"/!api/public/search",data:{text: el.input.value}}).then(data=>{
-        if(data.status!="error"){
-          el.list = data.data.map(user=>{
-            user.id = user.user_id
-            return user
-          })
-        }else{
-          el.list = []
-        }
-      })
-    },500)
-
-    el.oninput = (val)=>{ 
-      el.debounce() 
-    }
-  })
-
-  documenter.when("base-search[user-search-add-next]",function(el){
-
-    el.onselected = function(val){
-      if(val==null) return
-      el.parent.append(documenter.render($Rendex["Components.UserList.Item"](el.value)))
-      el.clear()
-      Components.UserList.Update(el.parent)
-    }
-
-  })
-
-
-
-  that.Details = function(){
-    $Base.once("#channel-details",function(s,p,o,n){
-      for(let i in n){
-        userList = $("[user-list='"+i+"']")
-        if(userList){
-          let name = userList.getAttribute("name")
-          userList.innerHTML = $Rendex["Components.UserList"]({name,users:n[i]})
-        }
-      }
-    })
-  }
-
-  Components.UserList = function(name,users){
-    $("[user-list='"+name+"']").innerHTML = $Rendex['Components.UserList'](users)
-  }
-
-  Components.UserList.Update = function(el){
-    let closest = el.closest("[user-list-component]")
-    $("input[name]",closest).value = $$("[user-id]",closest).map(e=>e.getAttribute("user-id")).join(",")
-  }
-
-  documenter.when("[topluyo-form-multiple-select]",function(el){
-    let input = $("input",this)
-    let value = input.value
-    let values= value.split(",").map(e=>e.trim()).filter(e=>e!="")
-    $$("[topluyo-form-multiple-option]",this).map(e=>{
-      let val = e.attr("topluyo-form-multiple-option")
-      e.className = values.includes(val) ? "selected" : ""
-    })
-  })
-
-  documenter.on("click", "[topluyo-form-multiple-option]", function(){
-    this.classList.toggle("selected")
-    let input = $("input",this.parent)
-    input.value = $$("[topluyo-form-multiple-option]",this.parent).filter(e=>e.classList.contains("selected")).map(e=>e.attr("topluyo-form-multiple-option"))
-  })
-
-}).bind($Rendex['Form.Channel'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu.html <script>
- (function(){ let that=$Rendex['GroupLeftMenu'];
-}).bind($Rendex['GroupLeftMenu'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu_Content.html <script>
- (function(){ let that=$Rendex['GroupLeftMenu_Content'];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function Distance(a, b) {
-    const dr = a.r - b.r;
-    const dg = a.g - b.g;
-    const db = a.b - b.b;
-
-    return Math.sqrt(dr * dr + dg * dg + db * db);
-}
-
-App.Image = {} 
-
-function GetPalette(img){
-  const canvas = document.createElement("canvas");
-  canvas.width = 32;
-  canvas.height = 32;
-
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(img, 0, 0, 32, 32);
-
-  const data = ctx.getImageData(0, 0, 32, 32).data;
-
-  const colors = new Map();
-
-  for (let i = 0; i < data.length; i += 4) {
-
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      const a = data[i + 3];
-
-      if (a < 128) continue;
-
-      const hsl = RGBtoHSL(r, g, b);
-
-      // Gri, siyah, beyaz at
-      if (hsl.s < 0.25) continue;
-      if (hsl.l < 0.12) continue;
-      if (hsl.l > 0.90) continue;
-
-      // Quantize
-      const qr = r >> 4;
-      const qg = g >> 4;
-      const qb = b >> 4;
-
-      const key = `${qr}-${qg}-${qb}`;
-
-      if (!colors.has(key))
-          colors.set(key, {
-              count: 0,
-              r,
-              g,
-              b,
-              s: hsl.s
-          });
-
-      colors.get(key).count++;
-  }
-
-  const palette = [...colors.values()]
-      .sort((a, b) =>
-          b.count * b.s - a.count * a.s
-      );
-
-  let primary = palette[0];
-  const secondary =
-      palette.find(c => Distance(primary, c) > 90) || palette[1];
-
-  const text = App.Image.BestTextColor(primary);
-
-
-  if(primary==null){
-    primary={r:222,g:17,b:186}
-  }
-
-  return {
-      primary: RGB(primary),
-      secondary: RGB(secondary),
-      text
-  };
-}
-
-function RGB(c) {
-  if(c==null){
-    return "transparent"
-  }
-  return `rgb(${c.r}, ${c.g}, ${c.b})`;
-}
-
-function RGBtoHSL(r, g, b) {
-    r /= 255;
-    g /= 255;
-    b /= 255;
-
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-
-    let h = 0;
-    let s = 0;
-    const l = (max + min) / 2;
-
-    if (max !== min) {
-        const d = max - min;
-
-        s = l > 0.5
-            ? d / (2 - max - min)
-            : d / (max + min);
-
-        switch (max) {
-            case r:
-                h = (g - b) / d + (g < b ? 6 : 0);
-                break;
-
-            case g:
-                h = (b - r) / d + 2;
-                break;
-
-            case b:
-                h = (r - g) / d + 4;
-                break;
-        }
-
-        h *= 60;
-    }
-
-    return {
-        h,          // 0 - 360
-        s,          // 0 - 1
-        l           // 0 - 1
-    };
-}
-
-App.Image.GetPalette = function(url) {
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-  img.src =  url;
-
-  return new Promise((res)=>{
-    img.onload = () => {
-      res(GetPalette(img));
-    };
-  })
-}
-
-documenter.when("[app_image_get_palette]",function(el){
-  App.Image.GetPalette(el.getAttribute("app_image_get_palette")).then((e)=>{
-    for(let k in e){
-      el.style.setProperty("--"+k,e[k])
-    }
-  })
-})
-
-App.Image.BestTextColor = function(c) {
-    if(c==null){
-      return "var(--front)"
-    }
-    const l =
-        (0.299 * c.r +
-         0.587 * c.g +
-         0.114 * c.b) / 255;
-
-    return l > 0.55
-        ? "#111"
-        : "#fff";
-}}).bind($Rendex['GroupLeftMenu_Content'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html <script>
- (function(){ let that=$Rendex['ContextMenuCrew'];
-}).bind($Rendex['ContextMenuCrew'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMember.html <script>
- (function(){ let that=$Rendex['ContextMenuMember'];
-}).bind($Rendex['ContextMenuMember'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.html <script>
- (function(){ let that=$Rendex['ContextMenuMemberInfo'];
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['ContextMenuMemberInfo'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.js
-documenter.on("click","[context-menu-member-info-roles] [context-menu-member-info-role]",function(){
-  if($Base.get("groups."+Route.group_id+".>permission.member",0)==0) return
-  this.classList.toggle("selected")
-  $("[context-menu-member-info-roles]").next.style.display=null
-})
-
-documenter.on("ready",function(){
-  ContextMenuMemberInfo.SetRole = function(el){
-    Button.loader(el,Route.api({api:'/!api/member/role/set',data:{
-      group_id:Route.group_id,
-      user_id:$Base.get('#member.id'),
-      role_ids:$$('[context-menu-member-info-roles] [context-menu-member-info-role].selected').map(e=>e.attr('context-menu-member-info-role')).join(',')
-    }}).then(e=>{
-      setTimeout(e=>{
-        this.style.display="none"
-      },500)
-      if(e.status=="error") documenter.alert.error(Lang(e.message))
-      if(e.status=="success") documenter.alert.success(Lang(e.message))
-    }))
-  }
-})
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Crews.html <script>
- (function(){ let that=$Rendex['ContextMenuMemberInfo_Crews'];
-}).bind($Rendex['ContextMenuMemberInfo_Crews'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Roles.html <script>
- (function(){ let that=$Rendex['ContextMenuMemberInfo_Roles'];
-}).bind($Rendex['ContextMenuMemberInfo_Roles'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuRole.html <script>
- (function(){ let that=$Rendex['ContextMenuRole'];
-}).bind($Rendex['ContextMenuRole'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Crew.Item.html <script>
- (function(){ let that=$Rendex['Crew.Item'];
-
-
-}).bind($Rendex['Crew.Item'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Crew.html <script>
- (function(){ let that=$Rendex['Form.Crew'];
-}).bind($Rendex['Form.Crew'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.Edit.html <script>
- (function(){ let that=$Rendex['Form.Role.Edit'];
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['Form.Role.Edit'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.New.html <script>
- (function(){ let that=$Rendex['Form.Role.New'];
-
-
-
-
-
-
-
-
-}).bind($Rendex['Form.Role.New'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu.html <script>
- (function(){ let that=$Rendex['GroupRightMenu'];
-
-
-
-
-
-}).bind($Rendex['GroupRightMenu'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu_Content.html <script>
- (function(){ let that=$Rendex['GroupRightMenu_Content'];
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['GroupRightMenu_Content'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Member.Item.html <script>
- (function(){ let that=$Rendex['Member.Item'];
-}).bind($Rendex['Member.Item'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Move.Member.js
-(function(){
-  return
-  let started = false
-  let clone = null
-  let user = null
-  let x=null,y=null 
-  documenter.on("pointerdown","[view=members] [user]",function(e){
-    x = e.pageX
-    y = e.pageY
-    user = this
-    console.log(x,y,user)
-  })
-
-  documenter.on("pointermove",function(e){
-    if(e.buttons>0){
-      if( user && started==false && Math.abs(e.pageX-x) + Math.abs(e.pageY-y)>10){
-        started = true
-        console.log("user moving")
-        clone = user.cloneNode(true)
-        clone.style.position="fixed"
-        clone.style.zIndex=9999
-        clone.style.transform="translate(-50% , -50%)"
-        document.body.append(clone)
-      }
-      if(started){
-        clone.style.left = e.pageX + "px"
-        clone.style.top  = e.pageY + "px"
-      }
-    }
-  })
-})();
-
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Role.Item.html <script>
- (function(){ let that=$Rendex['Role.Item'];
-
-}).bind($Rendex['Role.Item'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Team.Item.html <script>
- (function(){ let that=$Rendex['Team.Item'];
-}).bind($Rendex['Team.Item'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Waiter.Item.html <script>
- (function(){ let that=$Rendex['Waiter.Item'];
-
-}).bind($Rendex['Waiter.Item'])()
-
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/Friend.Item.html <script>
  (function(){ let that=$Rendex['Friend.Item'];
 }).bind($Rendex['Friend.Item'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites.html <script>
- (function(){ let that=$Rendex['Favorites'];
-}).bind($Rendex['Favorites'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Channel.Item.html <script>
- (function(){ let that=$Rendex['Favorites_Channel.Item'];
-
-
-
-
-
-
-
-
-}).bind($Rendex['Favorites_Channel.Item'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Content.html <script>
- (function(){ let that=$Rendex['Favorites_Content'];
-
-
-
-
-
-
-
-
-}).bind($Rendex['Favorites_Content'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/UserRightMenu.html <script>
  (function(){ let that=$Rendex['UserRightMenu'];
@@ -7800,52 +8344,6 @@ documenter.on("ready",function(){
 
 
 }).bind($Rendex['UserRightMenu'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/toggle-next.js
-documenter.on("click","[toggle-next-button]",function(){
-  this.parent.classList.toggle("toggle-next") 
-})
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Login.js
-documenter.on("ready",function(){
-
-  // ref yoksa "null" string'i yazma; varsa yaz, yoksa temizle (number input "null" hatasini onler).
-  var ref = (new URLSearchParams(location.search)).get("ref")
-  if (ref && ref !== "null") localStorage.setItem("ref", ref)
-  else localStorage.removeItem("ref")
-  if (localStorage.getItem("ref") === "null") localStorage.removeItem("ref")
-
-
-  if( (new URLSearchParams(location.search)).get("auth")=="token" ){
-    let iframe = documenter.render('<iframe src="https://auth.topluyo.com/token-bridge" style="position:fixed;left:50%;top:50%;width:400px;height:300px;max-width:90%;max-height:90%;transform:translate(-50%,-50%);border-radius:1em;display:none;"></iframe>')
-    document.body.append(iframe)
-  }
-
-  if( (new URLSearchParams(location.search)).get("action")=="verify-email-code" ){
-    let code = (new URLSearchParams(location.search)).get("code")
-    Route.api({api:"/!api/user/register/verify",data:{code:code}}).then(e=>{
-      if(e.status=="success"){
-        //GET TOKEN SAVE
-                setTimeout(e=>{
-          window.location="/"  
-        },1000)
-      }else{
-        documenter.alert.status(e)
-      }
-    })
-    //window.location="/"
-  }
-
-})
-
-window.addEventListener("message", (event) => {
-  if (event.origin !== "https://auth.topluyo.com") return;
-  if (event.data.type === "AUTH_TOKEN") {
-    const token = event.data.token;
-
-    window.location="/"
-  }
-});
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html <script>
  (function(){ let that=$Rendex['BotHelper'];
@@ -8875,22 +9373,6 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     }
   })}).bind($Rendex['Explore.Index'])()
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html <script>
- (function(){ let that=$Rendex['GlobalBadge'];
-
-  App.Badges = {}
-
-  Route.api({api:"/!api/badge/all"}).then(e=>App.Badges=idfy(e.data))
-
-  documenter.when("[tp-badge]",function(el){
-    if(el.getAttribute("tp-badge")==null) return
-    let _badges = el.getAttribute("tp-badge")
-    if(_badges=="undefined") return
-    _badges = _badges.split(",").map(e=>e.trim()).filter(e=>e!="")
-
-    el.innerHTML = _badges.filter(e=>App.Badges[e]).map(e=>`<div style="display:flex;" tooltip-bottom='${App.Badges[e].name}'><img src='${App.Badges[e].image}'></div>`).join("")
-  })}).bind($Rendex['GlobalBadge'])()
-
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html <script>
  (function(){ let that=$Rendex['Group.Home'];
 
@@ -9381,7 +9863,7 @@ Components.ImageKitURL = function(src, options){
 
 Components.CdnUrl = function(src, options){
   if(!src) return ''
-  let url = src.startsWith('CDN::/') ? CDN_END_POINT + '/' + src.slice(6) : src
+  let url = /^cdn::\//i.test(src) ? CDN_END_POINT + '/' + src.replace(/^cdn::\//i, '') : src
   return Components.ImageKitURL(url, options)
 }
 
@@ -9544,8 +10026,8 @@ documenter.on("ready", function(){
 
 }).bind($Rendex['User.Menu'])()
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.Publish.html <script>
- (function(){ let that=$Rendex['Form.Publish'];
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html <script>
+ (function(){ let that=$Rendex['Channel.Item'];
 
 
 
@@ -9558,11 +10040,11 @@ documenter.on("ready", function(){
 
 
 
-}).bind($Rendex['Form.Publish'])()
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html <script>
- (function(){ let that=$Rendex['Form.PublishEdit'];
+}).bind($Rendex['Channel.Item'])()
 
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/ContextMenuChannel.html <script>
+ (function(){ let that=$Rendex['ContextMenuChannel'];
 
 
 
@@ -9572,7 +10054,10 @@ documenter.on("ready", function(){
 
 
 
+}).bind($Rendex['ContextMenuChannel'])()
 
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html <script>
+ (function(){ let that=$Rendex['Form.Channel'];
 
 
 
@@ -9581,1168 +10066,683 @@ documenter.on("ready", function(){
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['Form.PublishEdit'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html <script>
- (function(){ let that=$Rendex['LeftMenu_Market'];
-
-
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['LeftMenu_Market'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market.html <script>
- (function(){ let that=$Rendex['Market'];
-
-
-
-
-
-
-
-
-
-  App.Market = App.Market || {}
-  App.Market.Types = ["all apps","theme","education","service","game","business","friendship","tools","tuition","application","demo","bot","turbostore","profile slide"]
-}).bind($Rendex['Market'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html <script>
- (function(){ let that=$Rendex['Market_App'];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  App.Market = App.Market || {}
-
-  App.Market.show = function(item){
-    console.log(item)
-    var link = item.link;
-    $(".content").innerHTML = "<iframe src='"+link+"'></iframe>"
-  }
-}).bind($Rendex['Market_App'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment.html <script>
- (function(){ let that=$Rendex['Market_App_Comment'];
-}).bind($Rendex['Market_App_Comment'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment_Item.html <script>
- (function(){ let that=$Rendex['Market_App_Comment_Item'];
-}).bind($Rendex['Market_App_Comment_Item'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html <script>
- (function(){ let that=$Rendex['Market_Item'];
-
-
-
-}).bind($Rendex['Market_Item'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html <script>
- (function(){ let that=$Rendex['Market_Publisher'];
-
-
-
-
-}).bind($Rendex['Market_Publisher'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Post/Image.js
-window.addEventListener('message', function(event) {
-  if(event.data.action=="<share"){
-    $("[send-post-textarea]").value += event.data.data
-  }
-})
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Post/Post.Posts.html <script>
- (function(){ let that=$Rendex['Post.Posts'];
-}).bind($Rendex['Post.Posts'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Profile/Profile.Share.html <script>
- (function(){ let that=$Rendex['Profile.Share'];
-
-
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['Profile.Share'])()
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Sevgi.js
-const Renderer = function (html, on) {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
-
-  let id = 0;
-  const declarations = [];
-  const appends = [];
-
-  function walk(node, parentVar = null) {
-    // ==========================
-    // TEXT NODE
-    // ==========================
-    if (node.nodeType === Node.TEXT_NODE) {
-      const text = node.textContent;
-
-      if (!text || !text.trim()) return null;
-
-      const name = "t_" + (id++);
-
-      declarations.push(
-        `var ${name} = document.createTextNode(${Renderer.variable(text)});`
-      );
-
-      if (parentVar) {
-        appends.push(`${parentVar}.appendChild(${name});`);
-      }
-
-      return name;
-    }
-
-    // ==========================
-    // ELEMENT NODE
-    // ==========================
-    if (node.nodeType === Node.ELEMENT_NODE) {
-
-      const name = "el_" + (id++);
-
-      declarations.push(
-        `var ${name} = document.createElement("${node.tagName.toLowerCase()}");`
-      );
-
-      [...node.attributes].forEach(attr => {
-
-        if (attr.name == "@html") {
-
-          declarations.push(
-            `${name}.innerHTML=${Renderer.variable(attr.value)};`
-          );
-
-        } else if (
-          attr.name.startsWith("(") ||
-          attr.name.endsWith(")") ||
-          attr.name.startsWith("@")
-        ) {
-
-          // ignore
-
-        } else {
-
-          declarations.push(
-            `${name}.setAttribute("${attr.name}", ${Renderer.variable(attr.value)});`
-          );
-
-        }
-
-      });
-
-      [...node.childNodes].forEach(child => {
-        walk(child, name);
-      });
-
-      Renderer._on.map(fn => {
-        declarations.push(fn(node, name));
-      });
-
-      if (on) {
-        declarations.push(on(node, name));
-      }
-
-      if (parentVar && node.attributes["@parent"]==null) {
-        appends.push(`${parentVar}.appendChild(${name});`);
-      }
-
-      return name;
-    }
-
-    return null;
-  }
-
-  const roots = [
-    ...doc.body.childNodes,
-    ...doc.head.childNodes
-  ];
-
-  const rootVars = [];
-
-  roots.forEach(node => {
-    const v = walk(node, null);
-    if (v) rootVars.push(v);
-  });
-
-  let incode = `
-    ${declarations.join("\n")}
-    ${appends.join("\n")}
-    return ${rootVars[0] || "null"};
-  `
-
-  console.log(incode)
-
-  return new Function("_", incode);
-};
-
-// ==========================
-// STRING TEMPLATE
-// ==========================
-Renderer.variable = function (text) {
-
-  return "`" + text
-
-    .replace(/\{([^{}]+)\}/g, (_, expr) => {
-      return "${(" + expr.trim() + ")}";
+    documenter.on("click","[channel-type-box] [value]",function(){
+      this.parent.parent.parent.attr("channel-type",this.attr('value'))
     })
 
-    .replace(/\$([a-zA-Z0-9_.@]+)/g, (_, v) => {
-      return "${_['" + v.split(".").join("']['") + "']}";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class BaseSearch extends HTMLElement {
+  constructor() {
+    super();
+    this._list = []
+    this._index = 0
+  }
+
+  connectedCallback() {
+    this.innerHTML = "";
+    this.input = document.createElement("input");
+    this.input.contentEditable="true"
+    this.input.setAttribute("spellcheck","false")
+    this.input.style.outline="none"
+    this.appendChild(this.input);
+
+    this.image = document.createElement("img")
+    this.searchICON = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4NCI+PHBhdGggZD0iTTM4MC0zMjBxLTEwOSAwLTE4NC41LTc1LjVUMTIwLTU4MHEwLTEwOSA3NS41LTE4NC41VDM4MC04NDBxMTA5IDAgMTg0LjUgNzUuNVQ2NDAtNTgwcTAgNDQtMTQgODN0LTM4IDY5bDIyNCAyMjRxMTEgMTEgMTEgMjh0LTExIDI4cS0xMSAxMS0yOCAxMXQtMjgtMTFMNTMyLTM3MnEtMzAgMjQtNjkgMzh0LTgzIDE0Wm0wLTgwcTc1IDAgMTI3LjUtNTIuNVQ1NjAtNTgwcTAtNzUtNTIuNS0xMjcuNVQzODAtNzYwcS03NSAwLTEyNy41IDUyLjVUMjAwLTU4MHEwIDc1IDUyLjUgMTI3LjVUMzgwLTQwMFoiLz48L3N2Zz4="
+    this.image.src = this.searchICON
+    this.appendChild(this.image)
+    this.image.setAttribute("base-search-selected-image","base-search-selected-image")
+
+    this.input.onpointerdown = (event)=>{
+      this.setAttribute("focus","true")
+      this.input.oninput()
+      this.renderFocus()
+    }
+    this.input.onblur = ()=>{
+      this.setAttribute("focus","false")
+      this.setAttribute("position","none")  
+    }
+    this.input.onfocus = ()=>{
+      this.setAttribute("focus","true")
+    }
+    this.input.oninput = (event)=>{
+      if(this.oninput) {
+        this.oninput(event)
+      }
+      //this.input.textContent
+      if(this.input.value.trim()==""){
+        this.setAttribute("position","none")  
+      }else{
+        this.setAttribute("position","up")
+      }
+    }
+    this.input.onkeydown = (event)=>{
+      if(this.input.value.trim()!="") this.setAttribute("position","up")
+      if(event.keyCode==40){
+        this._index++;
+        this.renderFocus()
+        event.preventDefault()
+      }
+
+      if(event.keyCode==38){
+        this._index--;
+        this.renderFocus()
+        event.preventDefault()
+      }
+
+
+      if(event.keyCode==13){
+        if(this.value){
+          this.renderSelect()
+        }
+        this.setAttribute("position","none")
+        event.preventDefault()
+      }
+    }
+
+    this.container = document.createElement("base-search-container")
+    this.appendChild(this.container)
+    this.setAttribute("position","none")
+
+    this.renderItems()
+
+    this.input.placeholder = this.getAttribute("placeholder") || "";
+  }
+
+  renderItems(){
+    this.container.innerHTML = ""
+    this.list.map((item,i)=>{
+      let element;
+      if(this.onitem){
+        element = this.onitem(item,i)
+      }else{
+        element = document.createElement("base-search-item")
+        element.setAttribute("search-id", item.id)
+        let img = document.createElement("img")
+        img.src = item.image
+        let name = document.createElement("base-search-item-name")
+        name.textContent = item.nick
+        element.append(img,name)
+      }
+
+      element.onpointermove = ()=>{
+        this._index = i
+        this.renderFocus()
+      }
+      element.onpointerdown = ()=>{
+        this._index = i
+        this.renderSelect()
+        this.setAttribute("position","none")
+      }
+      this.container.appendChild(element)
     })
-
-    + "`";
-};
-
-// ==========================
-// EXPRESSION PARSER
-// ==========================
-Renderer.expression = function (text) {
-
-  text = text.trim();
-
-  const expr = text.match(/^\{([\s\S]+)\}$/);
-
-  if (expr) {
-    return expr[1].trim();
+  }
+  renderFocus(){
+    Array.from(this.container.children).map(e=>{
+      e.removeAttribute("base-search-item-over")
+    })
+    if(this._index<0) this._index=0
+    if(this._index>this.container.children.length-1) this._index=this.container.children.length-1;
+    if(this.list.length==0) return
+    if(this._index==-1) return
+    this.container.children[this._index].setAttribute("base-search-item-over","base-search-item-over")
+    this.container.children[this._index].scrollIntoViewIfNeeded(this.container)
   }
 
-  if (text.startsWith("$")) {
-    return "_['" + text.slice(1).split(".").join("']['") + "']";
-  }
+  renderSelect(){
 
-  return text;
-};
-
-Renderer.items    = {}
-Renderer.forEachs = {}
-
-
-Renderer._on = []
-Renderer.on = function(fn){
-  Renderer._on.push(fn)
-}
-
-Renderer.on(function(node,name){
-  let code = "";
-  [...node.attributes].map(attr => {
-    if(attr.name=="@item"){
-      code += "Renderer.items["+Renderer.variable(attr.value)+"]="+name+";\n"
-      code += name+".item="+Renderer.variable(attr.value)+";\n"
-      code += "Baser.ondel("+Renderer.variable(attr.value)+",()=>{"+name+".remove();delete(Renderer.items["+Renderer.variable(attr.value)+"]); return false;});\n"
-    }else if(attr.name=="@parent"){
-      if(node.attributes["@item"]){
-        code +="let _parent = document.querySelector("+ Renderer.variable(node.attributes["@parent"].nodeValue)+");\n";
-        code +="let _old    = Renderer.items["+ Renderer.variable(node.attributes["@item"].nodeValue)+"];\n";
-        code +="if(_parent){\n"; 
-        code +="let _replace = Array.from(_parent.children).find(e=>e.item=="+Renderer.variable(node.attributes["@item"].value)+");\n";
-        code +="if(_replace){\n"
-        code +="_replace.replaceWith("+name+");\n"
-        code +="}else{\n"
-        code +="if(_old){_old.remove()};\n"
-        code +="_parent.appendChild("+name+");"
-        code +="};\n"
-        code +="};\n"
-      }else{
-        code +="if(document.querySelector('"+attr.value+"')){document.querySelector('"+attr.value+"').appendChild("+name+");};\n"
-      }
-    }else if(attr.name.startsWith("(")&&attr.name.endsWith(")")){
-      if(attr.name=="(@html)"){
-        code += name+".innerHTML = Baser.get("+Renderer.variable(attr.value)+");\n";
-        code += "Baser.on("+Renderer.variable(attr.value)+",(s,p,o,v)=>{ "+name+".innerHTML=v; return "+name+".isConnected; });\n"
-      }else{
-        code += name+".setAttribute( '"+attr.name.slice(1,-1)+"' ,Baser.get("+Renderer.variable(attr.value)+"));\n";
-        code += "Baser.on("+Renderer.variable(attr.value)+",(s,p,o,v)=>{ "+name+".setAttribute('"+attr.name.slice(1,-1)+"',v); return "+name+".isConnected; });\n"
-      }
+    if(this.value){
+      this.input.value = this.value.name
+      this.image.src = this.value.image || this.searchICON
+    }else{
+      this.input.value = ""
+      this.image.src = this.value.image || this.searchICON
     }
-  })
-  return code;
-});
 
-
-
-
-
-
-
-const Emitter = function (obj) {
-  let triggers = [];
-  obj.any = function (process, order=0) {
-    triggers.push({
-      event:"",
-      process,
-      order,
-      type: 'any'
-    });
+    if(this.onselected){
+      this.onselected(this.value)
+    }
   }
-  obj.on = function (event, process, order=0) {
-    triggers.push({
-      event,
-      process,
-      order,
-      type: 'on'
-    });
+
+
+  set list(val){
+    this.__list = val
+    this._list = val
+    this._index = 0
+    this.renderItems()
+    this.renderFocus()
   }
-  obj.one = function (event, process, order=0) {
-    triggers.push({
-      event, 
-      process,
-      order,
-      type: 'once'
-    });
+  get list(){
+    return this._list
   }
-  obj.emit = function (event, ...args) {
-    for (let i=0; i<triggers.length ; i++) {
-      const trigger = triggers[i]
-      if (trigger.event == event && trigger.type!="any") {
-        trigger.process.apply(obj, args);
-        if (trigger.type == 'once') {
-          triggers.splice(triggers.indexOf(trigger), 1);
-          i--;
+
+  get value(){
+    if(this._index==-1) return null
+    if(this._index<0) {
+      this._index=0;
+    }
+    if(this._index>this.list.length-1){
+      this._index=this.list.length-1;
+    }
+    if(this.list.length==0) return null
+    return this.list[this._index]
+  }
+
+  clear(){
+    this._index=-1
+    this.input.value = ""
+    this.image.src = this.searchICON
+  }
+
+  reset(){
+    this._index=-1
+  }
+}
+customElements.define("base-search", BaseSearch);
+
+
+
+
+
+
+
+//  /!api/public/search
+
+  documenter.when("base-search[user-search]",function(el){
+    el.debounce = documenter.debounce(function(){
+      if(el.input.value.trim()==""){
+        return el.list=[]
+      }
+      Route.api({api:"/!api/public/search",data:{text: el.input.value}}).then(data=>{
+        if(data.status!="error"){
+          el.list = data.data.map(user=>{
+            user.id = user.user_id
+            return user
+          })
+        }else{
+          el.list = []
         }
-      }
-      if(trigger.type=="any"){
-        trigger.process.apply(obj, [event,...args] );
-      }
-    }
-  }
-}
-
-
-// @Baser
-const Baser = {}
-
-//@ Baser.match
-/* 
-  user.15/name
-  user._.name
-  user.:id.name
-  user.*
-*/
-Baser.match = function (code, pattern = "*") {
-  if (!code || !pattern) return null;
-  code = code.replace(/\//g, ".");
-  pattern = pattern.replace(/\//g, ".");
-
-  const paramNames = [];
-  const regex = new RegExp("^" + pattern.replace(/\./g, "\\.").replace(/\$/g, "\\$").replace(/\*/g, "(.*)")
-    .replace(/:([a-zA-Z0-9_]+)/g, (_, name) => {
-      paramNames.push(name);
-      return "([^\\.]+?)";
-    }).replace(/_/g, () => {
-      paramNames.push(paramNames.length);
-      return "([^\\.]+?)";
-    }) + "$");
-
-  const match = code.match(regex);
-  if (!match) return null;
-  const result = {};
-  match.slice(1).forEach((val, i) => {
-    const key = paramNames[i] ?? i;
-    result[key] = isNaN(val) ? val : Number(val);
-  });
-  return result;
-};
-
-
-Baser.list = function(path) {
-  const keys = path.split(".").filter(e => e.trim() !== "");
-  function recurse(obj, idx, prefix) {
-    if (obj == null) return [];
-    const key = keys[idx];
-    let results = [];
-    if (idx === keys.length - 1) {
-      if (key === "_") {
-        for (const k in obj) { results.push([prefix + k, obj[k]]); }
-      } else {
-        if (obj[key] !== undefined) { results.push([prefix + key, obj[key]]); }
-      }
-    } else {
-      if (key === "_") {
-        for (const k in obj) {
-          results = results.concat( recurse(obj[k], idx + 1, prefix + k + ".") );
-        }
-      } else {
-        if (obj[key] !== undefined) {
-          results = results.concat( recurse(obj[key], idx + 1, prefix + key + ".") );
-        }
-      }
-    }
-    return results;
-  }
-  return recurse(Baser.data, 0, "");
-}
-
-
-
-
-Baser.list = function(path){
-  const keys = path.split(".").filter(e => e.trim() !== "");
-
-  function matchKey(pattern, key) {
-    if (pattern === "_") return true;
-
-    // "da*" -> regex: /^da.*$/
-    const regex = new RegExp("^" + pattern.split("*").map(escapeRegex).join(".*") + "$");
-    return regex.test(key);
-  }
-
-  function escapeRegex(str) {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-
-  function recurse(obj, idx, prefix) {
-    if (obj == null) return [];
-
-    const key = keys[idx];
-    let results = [];
-
-    const isWildcard = key.includes("*") || key === "_";
-
-    const getKeys = (obj) => {
-      return isWildcard
-        ? Object.keys(obj).filter(k => matchKey(key, k))
-        : (obj[key] !== undefined ? [key] : []);
-    };
-
-    if (idx === keys.length - 1) {
-      for (const k of getKeys(obj)) {
-        results.push([prefix + k, obj[k]]);
-      }
-    } else {
-      for (const k of getKeys(obj)) {
-        results = results.concat(
-          recurse(obj[k], idx + 1, prefix + k + ".")
-        );
-      }
-    }
-
-    return results;
-  }
-
-  return recurse(Baser.data, 0, "");
-
-
-}
-
-
-Baser.data = {}
-
-
-
-Baser._on = []
-Baser.on = function(patterns,func){
-  return patterns.split(",").map(e=>e.trim()).map(pattern=>Baser._on.push({pattern,func}) )
-}
-
-Baser.once = function(patterns,func){
-  patterns.split(",").map(e=>e.trim()).map(pattern=> Baser._on.push({pattern,func,once:true}) )
-}
-
-Baser._ondel = []
-Baser.ondel = function(patterns,func){
-  patterns.split(",").map(e=>e.trim()).map(pattern=> Baser._ondel.push({pattern,func}) )
-}
-
-
-Baser.set = function(data,value,skip=false){
-  let keys = data.split(".").filter(e=>e.trim()!="");
-  data = keys.join(".")
-  let oldValue = Baser.get(data)
-  let is_new = true
-  if(!skip){
-    let _v = Baser.data
-    for(let i =0 ; i<keys.length-1; i++){
-      _v = _v[keys[i]] = _v[keys[i]] || {}
-    }
-    if(_v[keys[keys.length-1]]!=null) is_new=false
-    _v[keys[keys.length-1]] = value
-  }
-
-  for(let i = Baser._on.length-1; i>=0; i-- ){
-    let pattern=Baser._on[i].pattern,func=Baser._on[i].func,once=Baser._on[i].once
-    let params = Baser.match(data,pattern)
-    if(params){
-      let response = func(data,params,oldValue,value)
-      if(once || response===false){
-        Baser._on.splice(i, 1);
-      }
-    }
-  }
-
-  Baser.wemit(data)
-  
-}
-
-
-
-
-Baser.get = function(data,def=null){
-  let keys = data.split(".").filter(e=>e.trim()!="");
-  data = keys.join(".")
-  let _v = Baser.data
-  for(let i =0 ; i<keys.length-1; i++){
-    if(_v==null) return def
-    _v = _v[keys[i]]
-  }
-  if(_v==null) return def
-  if(_v[keys[keys.length-1]]!=null) return _v[keys[keys.length-1]]
-  return def
-}
-
-
-
-
-Baser.del = function(data,skip=false){
-  let keys = data.split(".").filter(e=>e.trim()!="");
-  data = keys.join(".")
-  let oldValue = Baser.get(data)
-  if(!skip){
-    let _v = Baser.data
-    for(let i =0 ; i<keys.length-1; i++){
-      if(_v==null) break
-      _v = _v[keys[i]]
-    }
-    if(_v!=null)
-      delete _v[keys[keys.length-1]] 
-  }
-  
-
-  for(let i = Baser._ondel.length-1; i>=0; i-- ){
-
-    let pattern = Baser._ondel[i].pattern
-    let func    = Baser._ondel[i].func
-    let params  = Baser.match(data,pattern)
-    if(params){
-      let response = func(data,params,oldValue)
-      if(response===false){
-        Baser._ondel.splice(i, 1);
-      }
-    }
-  }
-  Baser.wemit(data)
-
-}
-
-
-Baser.same = function(path1, path2) {
-  const a = path1.split(".").filter(Boolean);
-  const b = path2.split(".").filter(Boolean);
-
-  function match(segA, segB) {
-    if (segA === "_" || segB === "_") return true;
-
-    // wildcard prefix: "y*" vs "yxxxx"
-    if (segA.includes("*") || segB.includes("*")) {
-      const [pat, val] = segA.includes("*")
-        ? [segA, segB]
-        : [segB, segA];
-
-      const prefix = pat.split("*")[0];
-      return val.startsWith(prefix);
-    }
-
-    return segA === segB;
-  }
-
-  function dfs(i, j) {
-    if (i === a.length || j === b.length) {
-      // biri bittiyse kalan segmentler sadece wildcard ise devam edebilir
-      const restA = a.slice(i);
-      const restB = b.slice(j);
-
-      const allWildcard = segs =>
-        segs.every(s => s === "_" || s.includes("*"));
-
-      return allWildcard(restA) && allWildcard(restB);
-    }
-
-    const segA = a[i];
-    const segB = b[j];
-
-    if (segA === "_") {
-      // A wildcard → B'nin her ihtimali denenir
-      return true;
-    }
-    if (segB === "_") {
-      return true;
-    }
-    if (segA.includes("*") || segB.includes("*") || segA === segB) {
-      if (match(segA, segB)) {
-        return dfs(i + 1, j + 1);
-      }
-      return false;
-    }
-    return false;
-  }
-  return dfs(0, 0);
-};
-
-Baser._whens = []
-
-Baser._wemits = {}
-
-Baser.wemit = function(k){
-  for(let when of Baser._whens){
-    if(!Baser.same(when.Path,k)){
-      continue
-    }
-    console.log("SEARCH::",when.Path,k)
-    // buraya same ise devam et diyecceğiz
-    let list = Baser.list(when.Path)
-    for( let pair of list ){
-      let key = pair[0], val = pair[1]
-      if(Baser._wemits[when.Path][key]==null && pair[1]){
-        //new
-        console.log("ADDING",when.Ons.Add)
-        when.Ons.Add(key,val)
-        Baser._wemits[when.Path][key] = val
-      }else if(Baser._wemits[when.Path][key]!=null && Baser._wemits[when.Path][key]!=val){
-        console.log("SETTING")
-        when.Ons.Set(key,val)
-        Baser._wemits[when.Path][key] = val
-      }
-    }
-    
-    for( let key in Baser._wemits[when.Path] ){
-      if(Baser.get(key,undefined)==undefined){
-        console.log("DELETING")
-        when.Ons.Del(key)
-        delete( Baser._wemits[when.Path][key] )
-      }
-    }
-
-  }
-}
-
-Baser.when = function(Path,Ons={}){
-  if(Ons.Add == null && Ons.add==null){ Ons.Add =()=>{}; }
-  if(Ons.Set == null && Ons.set==null){ Ons.Set =()=>{}; }
-  if(Ons.Del == null && Ons.del==null){ Ons.Del =()=>{}; }
-  
-  if(Ons.Add == null && Ons.add!=null){ Ons.Add = Ons.add; }
-  if(Ons.Set == null && Ons.set!=null){ Ons.Set = Ons.set; }
-  if(Ons.Del == null && Ons.del!=null){ Ons.Del = Ons.del; }
-  
-  
-  Baser._whens.push({Path,Ons})
-  Baser._wemits[Path] = {}
-}
-
-
-
-
-
-
-
-
-const Elementer = {};
-Elementer.render = function(html){
-    var mime = html.indexOf("xmlns=") == -1 ? "text/html" : "image/svg+xml";   
-    var parsed= Elementer.render.parser.parseFromString(html, mime);
-    return mime=="text/html" ? parsed.body.firstChild : parsed.firstChild;
-}
-Elementer.render.parser = new DOMParser();
-Elementer.when = function(selector, process, order = 0, type = "on") {
-  if (!Elementer.when.observer) {
-    Elementer.when.triggers = [];
-    Elementer.when.check = function(nodes) {
-      for (const node of nodes) {
-        if (node.nodeType !== Node.ELEMENT_NODE) continue;
-        for (const trigger of [...Elementer.when.triggers]) {
-          if (node.matches(trigger.selector)) {
-            trigger.process.call(node, node);
-            if (trigger.type === "once") {
-              Elementer.when.triggers.splice(Elementer.when.triggers.indexOf(trigger),1);
-            }
-          }
-          for (const el of node.querySelectorAll(trigger.selector)) {
-            trigger.process.call(el, el);
-            if (trigger.type === "once") {
-              Elementer.when.triggers.splice(Elementer.when.triggers.indexOf(trigger),1);
-            }
-          }
-        }
-      }
-    };
-
-    Elementer.when.observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (mutation.type === "childList") {
-          Elementer.when.check(mutation.addedNodes);
-        }
-      }
-    });
-
-    Elementer.when.observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true
-    });
-
-    const init = () => Elementer.when.check([document.documentElement]);
-
-    if ( document.readyState === "interactive" || document.readyState === "complete" ) {
-      init();
-    } else {
-      document.addEventListener("DOMContentLoaded", init);
-    }
-  }
-
-  Elementer.when.triggers.push({
-    selector,
-    process,
-    order,
-    type
-  });
-};
-
-
-Elementer.then = function(selector, process, order = 0, type = "on") {
-  if (!Elementer.then.observer) {
-    Elementer.then.triggers = [];
-    Elementer.then.check = function(nodes) {
-      for (const node of nodes) {
-        if (node.nodeType !== Node.ELEMENT_NODE) continue;
-        for (const trigger of [...Elementer.then.triggers]) {
-          if (node.matches(trigger.selector)) {
-            trigger.process.call(node, node);
-            if (trigger.type === "once") {
-              Elementer.then.triggers.splice(Elementer.then.triggers.indexOf(trigger),1);
-            }
-          }
-
-          for (const el of node.querySelectorAll(trigger.selector)) {
-            trigger.process.call(el, el);
-            if (trigger.type === "once") {
-              Elementer.then.triggers.splice(Elementer.then.triggers.indexOf(trigger),1);
-            }
-          }
-        }
-      }
-    };
-
-    Elementer.then.observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (mutation.type === "childList") {
-          Elementer.then.check(mutation.removedNodes);
-        }
-      }
-    });
-
-    Elementer.then.observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true
-    });
-  }
-
-  Elementer.then.triggers.push({
-    selector,
-    process,
-    order,
-    type
-  });
-};
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Sorts.js
-//@ Sort Text Channels
-Sortable(
-  ".left-menu [visible-channel-1]",
-  ".left-menu [visible-channel-1] [channel-type='1'],.left-menu [visible-channel-1] [channel-type='0']",
-  ".left-menu [visible-channel-1] [channel-type='1'],.left-menu [visible-channel-1] [channel-type='0']",
-  //"[visible-channel-1] [channel-type='1'] [channel-sort-icon],[visible-channel-1] [channel-type='0'] [channel-sort-icon]",
-function(els){
-  let channel_ids = els.map(e=>e.getAttribute("channel-id")).join(",")
-  let group_id = $Group.id
-  Route.api({"api":"/!api/channel/sort",data:{channel_ids,group_id}})
-  els.map((e,i)=>{ e.style.setProperty("--order",i) })
-},function(e){
-  if(window.innerWidth<480) return false
-  if(e.composedPath().some(e=> e instanceof HTMLElement && e.matches("[menu-settings]"))) return false
-  return document.body.getAttribute("permission-channel")=="1"
-})
-
-//@ Sort App Channels
-Sortable(
-  ".left-menu [visible-channel-10]",
-  ".left-menu [visible-channel-10] [channel-type='10'],.left-menu [visible-channel-10] [channel-type='20'],.left-menu [visible-channel-10] [channel-type='-20']",
-  ".left-menu [visible-channel-10] [channel-type='10'],.left-menu [visible-channel-10] [channel-type='20'],.left-menu [visible-channel-10] [channel-type='-20']",
-  //"[visible-channel-1] [channel-type='1'] [channel-sort-icon],[visible-channel-1] [channel-type='0'] [channel-sort-icon]",
-function(els){
-  let channel_ids = els.map(e=>e.getAttribute("channel-id")).join(",")
-  let group_id = $Group.id
-  Route.api({"api":"/!api/channel/sort",data:{channel_ids,group_id}})
-  els.map((e,i)=>{ e.style.setProperty("--order",i) })
-},function(e){
-  if(window.innerWidth<480) return false
-  if(e.composedPath().some(e=> e instanceof HTMLElement && e.matches("[menu-settings]"))) return false
-  return document.body.getAttribute("permission-channel")=="1"
-})
-
-
-//@ Sort Voice Channels
-Sortable(
-  ".left-menu [visible-channel-2]",
-  ".left-menu [visible-channel-2] [channel-type='2']",
-  ".left-menu [visible-channel-2] [channel-type='2']",
-  //"[visible-channel-1] [channel-type='1'] [channel-sort-icon],[visible-channel-1] [channel-type='0'] [channel-sort-icon]",
-function(els){
-  let channel_ids = els.map(e=>e.getAttribute("channel-id")).join(",")
-  let group_id = $Group.id
-  Route.api({"api":"/!api/channel/sort",data:{channel_ids,group_id}})
-  els.map((e,i)=>{ e.style.setProperty("--order",i) })
-},function(e){
-  if(window.innerWidth<480) return false
-  if(e.composedPath().some(e=> e instanceof HTMLElement && e.matches("[menu-settings]"))) return false
-  return document.body.getAttribute("permission-channel")=="1"
-})
-
-
-
-
-
-//@ Sort Groups
-Sortable(
-  ".group-list",
-  ".group-list .group",
-  ".group-list .group",
-  function (els){
-    let group_ids = els.map(e=>e.getAttribute("group-id")).join(",")
-    Route.api({"api":"/!api/group/sort",data:{group_ids}})
-    els.map((e,i)=>{ e.style.setProperty("--order",i) })
-  },function(e){
-    if(window.innerWidth<480) return false
-  }
-)
-
-
-
-function order(arr,key="order"){
-  return arr.sort((a,b)=>a[key]>b[key]?1:-1)
-}
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Standart.js
-function base(...url) {
-  const topluyoServer = location.host.endsWith("topluyo.com")
-  let urlStr = url.join("");  
-  urlStr = trimSpecial(urlStr, "/");
-  const domainName = location.host; 
-  if (topluyoServer) {
-    return location.protocol + "//" + domainName + "/" + urlStr;
-  } else {
-    return location.protocol + "//" + domainName + "/" + urlStr.replace(/\/\//g, "/").replace(new RegExp("^" + domainName), "");
-  }
-}
-
-function trimSpecial(url, char) {
-  while(url.startsWith(char)) url = url.slice(1);
-  while(url.endsWith(char)) url = url.slice(0, -1);
-  return url;
-}
-
-function attr(str) {
-  if (!str) return '';
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-function mark(str){
-  return MARKTOP(MARKTOP.unescapeHtml(str))
-}
-
-function marktext(str){
-  let div = document.createElement("div")
-  div.innerHTML = mark(str)
-  return div.innerText
-}
-
-function idfy(array,id="id") {
-  if(array==null) return {}
-  if (!Array.isArray(array)) {
-    return array;
-  }
-  let objs = {}
-  for(let i=0;i<array.length;i++){
-    objs[array[i][id]] = array[i]
-  }
-  return objs
-}
-
-function groupify(data, group_key,id_key=null) {
-  if(id_key==null){
-    return data.reduce((acc, item) => {
-      const key = item[group_key];
-      if (!acc[key]) {
-        acc[key] = [];
-      }
-      acc[key].push(item);
-      return acc;
-    }, {});
-  }else{
-    return data.reduce((acc, item) => {
-      const key = item[group_key];
-      if (!acc[key]) {
-        acc[key] = {};
-      }
-      acc[key][item[id_key]]=item;
-      return acc;
-    }, {});
-  }
-}
-
-/*
-function adify(base,add){
-  for(let i in add){
-    $Base.set(base+"."+i,add)
-  }
-}
-*/
-function uppercase(str){
-  return str.toLocaleUpperCase(document.documentElement.lang)
-}
-
-function slugify(text, lower = true) {
-  const find = ['Ç', 'Ş', 'Ğ', 'Ü', 'İ', 'Ö', 'ç', 'ş', 'ş', 'ğ', 'ü', 'ö', 'ı', '+', '#'];
-  const replace = ['c', 's', 'g', 'u', 'i', 'o', 'c', 's', 's', 'g', 'u', 'o', 'i', 'plus', '-'];
-  for (let i = 0; i < find.length; i++) {
-    text = text.split(find[i]).join(replace[i]);
-  }
-  if (lower) text = text.toLowerCase();
-  text = text.replace(/[^A-Za-z0-9\-_.+]/g, ' ');
-  text = text.trim().replace(/\s+/g, ' ');
-  text = text.replace(/ /g, '-');
-  text = text.replace(/\./g, '');
-  return text;
-}
-
-Object.defineProperty(window,"$group_nick",function(){
-  get:()=>{
-    return Route.group_nick
-  }
-})
-
-function emoji_emoji(string) {
-  if(!string) return ""
-  const regex = /^\p{Emoji}/u;
-  const match = string.match(regex);
-  if (match) {
-    let emoji = match[0];
-    if (!emoji.includes("\uFE0F")) {
-      emoji += "\uFE0F";
-    }
-    return emoji;
-  }
-  return "";
-}
-
-function emoji_text(string){
-  if(!string) return ""
-  return string.replace(/^\p{Emoji}\uFE0F?[-\s]?/u, "");
-}
-
-
-documenter.when("[one]",function(){
-  if($$("[one='"+this.getAttribute("one")+"']").filter(e=>e.parent==this.parent).length>1){
-    this.remove()
-  }
-})
-
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html <script>
- (function(){ let that=$Rendex['Alfa.Info'];
-
-  documenter.on("ready",function(){
-    if(location.host=="alfa.topluyo.com"){
-      Components.Question({
-        title:"Uyarı",
-        text:"Şuanda alfa versiyonu yani (test sürümünü) kullanıyorsunuz,<br> stabil versiyonu kullanmak için <a href='topluyo.com' underline onclick='window.location = \"https://topluyo.com/\"'>topluyo.com</a> kullanın.",
-        button:"topluyo.com' a geç"
-      },function(){
-        window.location = "https://topluyo.com/"
       })
+    },500)
+
+    el.oninput = (val)=>{ 
+      el.debounce() 
     }
   })
-}).bind($Rendex['Alfa.Info'])()
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Debug.html <script>
- (function(){ let that=$Rendex['Debug'];
-  documenter.on("contextmenu","footer",function(e){
-    if(e.ctrlKey && e.shiftKey){
-      document.body.attr("debug",document.body.attr("debug")=="enabled"?"disabled":"enabled")
-      localStorage.setItem("debug-mode",document.body.attr("debug"))
+  documenter.when("base-search[user-search-add-next]",function(el){
+
+    el.onselected = function(val){
+      if(val==null) return
+      el.parent.append(documenter.render($Rendex["Components.UserList.Item"](el.value)))
+      el.clear()
+      Components.UserList.Update(el.parent)
     }
-    if(document.body.attr("debug")=="enabled"){
-      document.body.classList.toggle("test")
-      e.preventDefault()
-    }
+
   })
-  documenter.on("ready",function(){
-    document.body.attr("debug",localStorage.getItem("debug-mode") || "disabled" )
-  })}).bind($Rendex['Debug'])()
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Topluyo.js
-const Topluyo = {}
-window.Topluyo = Topluyo
 
-//@ Electron dan gelen Mikrofon açma isteği
-Topluyo.Microphone = function(enabled){
-  $$("iframe[channel-id]").forEach(iframe=>{
-    iframe.contentWindow.postMessage({action:">topluyo/push-to-talk",parameters: {data:enabled,source:"TOPLUYO"}},iframe.src)
-  }) 
-}
 
-//@ Electrondan gelen bildirim responsu
-Topluyo.NotificationResponse = function(obj){
-  console.log("Notification Response")
-}
-
-Topluyo.ExitVoiceChannel =  function(){
-  $$("iframe[page='meet']").forEach(iframe=>{
-    iframe.src = "about:blank"
-    iframe.remove()
-    document.body.classList.remove("mobile-attach")
-    Cable.channels[channel_id].close()
-  })
-}
-
-;(function(){
-  let lastState = false;
-  setInterval(e=>{
-    if(window.Flutter){
-      if( $("iframe[page='meet']") && lastState==false ){
-        Flutter.EnableInBackgroundMicrophone(lastState=true)
+  that.Details = function(){
+    $Base.once("#channel-details",function(s,p,o,n){
+      for(let i in n){
+        userList = $("[user-list='"+i+"']")
+        if(userList){
+          let name = userList.getAttribute("name")
+          userList.innerHTML = $Rendex["Components.UserList"]({name,users:n[i]})
+        }
       }
-      if( !$("iframe[page='meet']") && lastState==true ){
-        Flutter.EnableInBackgroundMicrophone(lastState=false)
+    })
+  }
+
+  Components.UserList = function(name,users){
+    $("[user-list='"+name+"']").innerHTML = $Rendex['Components.UserList'](users)
+  }
+
+  Components.UserList.Update = function(el){
+    let closest = el.closest("[user-list-component]")
+    $("input[name]",closest).value = $$("[user-id]",closest).map(e=>e.getAttribute("user-id")).join(",")
+  }
+
+  documenter.when("[topluyo-form-multiple-select]",function(el){
+    let input = $("input",this)
+    let value = input.value
+    let values= value.split(",").map(e=>e.trim()).filter(e=>e!="")
+    $$("[topluyo-form-multiple-option]",this).map(e=>{
+      let val = e.attr("topluyo-form-multiple-option")
+      e.className = values.includes(val) ? "selected" : ""
+    })
+  })
+
+  documenter.on("click", "[topluyo-form-multiple-option]", function(){
+    this.classList.toggle("selected")
+    let input = $("input",this.parent)
+    input.value = $$("[topluyo-form-multiple-option]",this.parent).filter(e=>e.classList.contains("selected")).map(e=>e.attr("topluyo-form-multiple-option"))
+  })
+
+}).bind($Rendex['Form.Channel'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu.html <script>
+ (function(){ let that=$Rendex['GroupLeftMenu'];
+}).bind($Rendex['GroupLeftMenu'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu_Content.html <script>
+ (function(){ let that=$Rendex['GroupLeftMenu_Content'];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function Distance(a, b) {
+    const dr = a.r - b.r;
+    const dg = a.g - b.g;
+    const db = a.b - b.b;
+
+    return Math.sqrt(dr * dr + dg * dg + db * db);
+}
+
+App.Image = {} 
+
+function GetPalette(img){
+  const canvas = document.createElement("canvas");
+  canvas.width = 32;
+  canvas.height = 32;
+
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, 32, 32);
+
+  const data = ctx.getImageData(0, 0, 32, 32).data;
+
+  const colors = new Map();
+
+  for (let i = 0; i < data.length; i += 4) {
+
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const a = data[i + 3];
+
+      if (a < 128) continue;
+
+      const hsl = RGBtoHSL(r, g, b);
+
+      // Gri, siyah, beyaz at
+      if (hsl.s < 0.25) continue;
+      if (hsl.l < 0.12) continue;
+      if (hsl.l > 0.90) continue;
+
+      // Quantize
+      const qr = r >> 4;
+      const qg = g >> 4;
+      const qb = b >> 4;
+
+      const key = `${qr}-${qg}-${qb}`;
+
+      if (!colors.has(key))
+          colors.set(key, {
+              count: 0,
+              r,
+              g,
+              b,
+              s: hsl.s
+          });
+
+      colors.get(key).count++;
+  }
+
+  const palette = [...colors.values()]
+      .sort((a, b) =>
+          b.count * b.s - a.count * a.s
+      );
+
+  let primary = palette[0];
+  const secondary =
+      palette.find(c => Distance(primary, c) > 90) || palette[1];
+
+  const text = App.Image.BestTextColor(primary);
+
+
+  if(primary==null){
+    primary={r:222,g:17,b:186}
+  }
+
+  return {
+      primary: RGB(primary),
+      secondary: RGB(secondary),
+      text
+  };
+}
+
+function RGB(c) {
+  if(c==null){
+    return "transparent"
+  }
+  return `rgb(${c.r}, ${c.g}, ${c.b})`;
+}
+
+function RGBtoHSL(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
+
+    if (max !== min) {
+        const d = max - min;
+
+        s = l > 0.5
+            ? d / (2 - max - min)
+            : d / (max + min);
+
+        switch (max) {
+            case r:
+                h = (g - b) / d + (g < b ? 6 : 0);
+                break;
+
+            case g:
+                h = (b - r) / d + 2;
+                break;
+
+            case b:
+                h = (r - g) / d + 4;
+                break;
+        }
+
+        h *= 60;
+    }
+
+    return {
+        h,          // 0 - 360
+        s,          // 0 - 1
+        l           // 0 - 1
+    };
+}
+
+App.Image.GetPalette = function(url) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src =  url;
+
+  return new Promise((res)=>{
+    img.onload = () => {
+      res(GetPalette(img));
+    };
+  })
+}
+
+documenter.when("[app_image_get_palette]",function(el){
+  App.Image.GetPalette(el.getAttribute("app_image_get_palette")).then((e)=>{
+    for(let k in e){
+      el.style.setProperty("--"+k,e[k])
+    }
+  })
+})
+
+App.Image.BestTextColor = function(c) {
+    if(c==null){
+      return "var(--front)"
+    }
+    const l =
+        (0.299 * c.r +
+         0.587 * c.g +
+         0.114 * c.b) / 255;
+
+    return l > 0.55
+        ? "#111"
+        : "#fff";
+}}).bind($Rendex['GroupLeftMenu_Content'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html <script>
+ (function(){ let that=$Rendex['ContextMenuCrew'];
+}).bind($Rendex['ContextMenuCrew'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMember.html <script>
+ (function(){ let that=$Rendex['ContextMenuMember'];
+}).bind($Rendex['ContextMenuMember'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.html <script>
+ (function(){ let that=$Rendex['ContextMenuMemberInfo'];
+
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['ContextMenuMemberInfo'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.js
+documenter.on("click","[context-menu-member-info-roles] [context-menu-member-info-role]",function(){
+  if($Base.get("groups."+Route.group_id+".>permission.member",0)==0) return
+  this.classList.toggle("selected")
+  $("[context-menu-member-info-roles]").next.style.display=null
+})
+
+documenter.on("ready",function(){
+  ContextMenuMemberInfo.SetRole = function(el){
+    Button.loader(el,Route.api({api:'/!api/member/role/set',data:{
+      group_id:Route.group_id,
+      user_id:$Base.get('#member.id'),
+      role_ids:$$('[context-menu-member-info-roles] [context-menu-member-info-role].selected').map(e=>e.attr('context-menu-member-info-role')).join(',')
+    }}).then(e=>{
+      setTimeout(e=>{
+        this.style.display="none"
+      },500)
+      if(e.status=="error") documenter.alert.error(Lang(e.message))
+      if(e.status=="success") documenter.alert.success(Lang(e.message))
+    }))
+  }
+})
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Crews.html <script>
+ (function(){ let that=$Rendex['ContextMenuMemberInfo_Crews'];
+}).bind($Rendex['ContextMenuMemberInfo_Crews'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Roles.html <script>
+ (function(){ let that=$Rendex['ContextMenuMemberInfo_Roles'];
+}).bind($Rendex['ContextMenuMemberInfo_Roles'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuRole.html <script>
+ (function(){ let that=$Rendex['ContextMenuRole'];
+}).bind($Rendex['ContextMenuRole'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Crew.Item.html <script>
+ (function(){ let that=$Rendex['Crew.Item'];
+
+
+}).bind($Rendex['Crew.Item'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Crew.html <script>
+ (function(){ let that=$Rendex['Form.Crew'];
+}).bind($Rendex['Form.Crew'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.Edit.html <script>
+ (function(){ let that=$Rendex['Form.Role.Edit'];
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['Form.Role.Edit'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.New.html <script>
+ (function(){ let that=$Rendex['Form.Role.New'];
+
+
+
+
+
+
+
+
+}).bind($Rendex['Form.Role.New'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu.html <script>
+ (function(){ let that=$Rendex['GroupRightMenu'];
+
+
+
+
+
+}).bind($Rendex['GroupRightMenu'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu_Content.html <script>
+ (function(){ let that=$Rendex['GroupRightMenu_Content'];
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['GroupRightMenu_Content'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Member.Item.html <script>
+ (function(){ let that=$Rendex['Member.Item'];
+}).bind($Rendex['Member.Item'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Move.Member.js
+(function(){
+  return
+  let started = false
+  let clone = null
+  let user = null
+  let x=null,y=null 
+  documenter.on("pointerdown","[view=members] [user]",function(e){
+    x = e.pageX
+    y = e.pageY
+    user = this
+    console.log(x,y,user)
+  })
+
+  documenter.on("pointermove",function(e){
+    if(e.buttons>0){
+      if( user && started==false && Math.abs(e.pageX-x) + Math.abs(e.pageY-y)>10){
+        started = true
+        console.log("user moving")
+        clone = user.cloneNode(true)
+        clone.style.position="fixed"
+        clone.style.zIndex=9999
+        clone.style.transform="translate(-50% , -50%)"
+        document.body.append(clone)
+      }
+      if(started){
+        clone.style.left = e.pageX + "px"
+        clone.style.top  = e.pageY + "px"
       }
     }
-  },500)
-
+  })
 })();
 
 
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Role.Item.html <script>
+ (function(){ let that=$Rendex['Role.Item'];
 
-setTimeout(e=>{
-  if(window.Electron){
-    let key = localStorage.getItem("Electron.SetPTTKey.Value")
-    if(!key){
-      localStorage.setItem("Electron.SetPTTKey.Value",71)
-      key = 71
-    }
-    key = parseInt(key)
-    Electron.SetPTTKey(key)
-  }
-},1000)
+}).bind($Rendex['Role.Item'])()
 
-/*
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Team.Item.html <script>
+ (function(){ let that=$Rendex['Team.Item'];
+}).bind($Rendex['Team.Item'])()
 
-//! Electron' uygulamasına Mikrofon Açma Kapamatma için kullanılır
-Electron.SetPTTKey(code)
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Waiter.Item.html <script>
+ (function(){ let that=$Rendex['Waiter.Item'];
 
+}).bind($Rendex['Waiter.Item'])()
 
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites.html <script>
+ (function(){ let that=$Rendex['Favorites'];
+}).bind($Rendex['Favorites'])()
 
-//! Sesi arka planda çalıştır
-Flutter.EnableInBackgroundMicrophone( bool )
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Channel.Item.html <script>
+ (function(){ let that=$Rendex['Favorites_Channel.Item'];
 
 
 
-*/
-
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Iframe.html <script>
- (function(){ let that=$Rendex['Turbo.Iframe'];
 
 
 
-    window.parent.postMessage(JSON.stringify({action:"update:turbo"}));}).bind($Rendex['Turbo.Iframe'])()
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Send.html <script>
- (function(){ let that=$Rendex['Turbo.Send'];
-}).bind($Rendex['Turbo.Send'])()
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.js
-Components.Turbo = Components.Turbo || {}
+}).bind($Rendex['Favorites_Channel.Item'])()
 
-Components.Turbo.Send = function(data){
-  Components.Question.info({ 
-    title:"Turbo Transferi", 
-    text:$Rendex['Turbo.Send'](data),button:false
-  });
-}
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Content.html <script>
+ (function(){ let that=$Rendex['Favorites_Content'];
 
-;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/UIVisible/UI.js
-documenter.on("ready",function(){
-  if(window.innerWidth>990){
-    document.body.classList.add("open-left-menu")
-    document.body.classList.add("open-right-menu")
-  }
-})
+
+
+
+
+
+
+
+}).bind($Rendex['Favorites_Content'])()

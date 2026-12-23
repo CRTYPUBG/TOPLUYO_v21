@@ -235,7 +235,7 @@ Components.ImageKitURL = function(src, options){
 
 Components.CdnUrl = function(src, options){
   if(!src) return ''
-  let url = src.startsWith('CDN::/') ? CDN_END_POINT + '/' + src.slice(6) : src
+  let url = /^cdn::\//i.test(src) ? CDN_END_POINT + '/' + src.replace(/^cdn::\//i, '') : src
   return Components.ImageKitURL(url, options)
 }
 

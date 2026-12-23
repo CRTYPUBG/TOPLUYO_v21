@@ -354,13 +354,22 @@ class Rendex{
     $relative = function ($file) use ($sourceNorm) {
       return ltrim(substr(str_replace('\\', '/', $file), strlen($sourceNorm)), '/');
     };
-    usort($libs, function ($a, $b) use ($cssFirst, $relative) {
+    // Onemli: kok dosyalar (ornek $Data.js -> documenter.then) alt klasorlerden
+    // ONCE yuklenmeli. Eski globRecursive davranisi buydu; siralama bunu korur:
+    // once temel CSS, sonra dizin derinligi, sonra alfabetik yol.
+    $depth = function ($file) use ($relative) {
+      return substr_count(str_replace('\\', '/', $relative($file)), '/');
+    };
+    usort($libs, function ($a, $b) use ($cssFirst, $relative, $depth) {
       $ra = array_search($relative($a), $cssFirst, true);
       $rb = array_search($relative($b), $cssFirst, true);
       $ra = ($ra === false) ? PHP_INT_MAX : $ra;
       $rb = ($rb === false) ? PHP_INT_MAX : $rb;
       if ($ra != $rb) return $ra <=> $rb;
-      return strcmp($relative($a), $relative($b));
+      $da = $depth($a);
+      $db = $depth($b);
+      if ($da != $db) return $da <=> $db;
+      return strcmp(str_replace('\\', '/', $relative($a)), str_replace('\\', '/', $relative($b)));
     });
     $css = "";
     $js  = "";

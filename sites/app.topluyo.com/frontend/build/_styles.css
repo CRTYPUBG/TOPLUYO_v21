@@ -1721,6 +1721,37 @@ body:before{
     object-fit: cover;
   }
 
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Base.html <css>*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/App.html <css>*/
 
 
@@ -1747,74 +1778,6 @@ body.mobile-attach .main{
   height: calc(100% - 9em);
 }
 
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Button/Button.css */
-button.loading, .button.loading,[button].loading,.loading{
-  color: transparent!important;
-  position: relative;
-}
-
-.loading * {
-  visibility: hidden;
-}
-
-button.loading:after, .button.loading:after, [button].loading:after,.loading:after{
-  content:"";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  width: 1em;
-  height: 1em;
-  border-radius: 100%;
-  border:2px solid var(--front);
-  clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0% 100%);
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Image/image-selector.css */
-[image-selector]{
-  outline: 2px dashed var(--light);
-  outline-offset: -2px;
-  width: 4.5em;
-  min-width:4.5em;
-  height:4.5em;
-  cursor: pointer;
-}
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Tooltip/Tooltip.css */
-[tooltip-ui-up]{
-  position:fixed;
-  background-color:var(--back);
-  color:var(--front);
-  padding:.5em 1em;
-  border-radius:.2em;
-  z-index:1000;
-  white-space:nowrap;
-  text-align:center;
-  box-shadow: 0 0 0 1px #888;
-}
-
-[tooltip-ui-up]:before{
-  content: "";
-  width: 1em;
-  height: 1em;
-  top: 0px;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-45deg);
-  position: absolute;
-  border-radius: 0 .2em 0 0;
-  z-index: 1000;
-  clip-path: polygon(-10% -10%, 110% -10%, 110% 110%);
-  background: var(--back);
-  box-shadow: 0 0 0 1px #888;
-}
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Api/Api.html <css>*/
 
@@ -1869,37 +1832,6 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html <css>*/
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Base.html <css>*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2128,337 +2060,6 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Main.Footer.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html <css>*/
-
-
-
-
-
-
-
-
-  [info]{
-    padding:.4em;
-    position:relative;
-  }
-  [info]:hover{
-    cursor:pointer;
-    background:#8882;
-  }
-  [info] [primary-outline]:not([primary-outline='null']){
-    outline: 2px solid var(--primary);
-
-  }
-  [info-image]{
-    border-radius:25%;
-    object-fit:cover;
-    width:1em;
-    height:1em;
-  }
-  [info-title]{
-    font-weight:bold;
-    font-size:.8em;
-  }
-  [info-texts]{
-    overflow:hidden;
-    line-height:1.4;
-  }
-  [info-text]{
-    font-size: .75em;
-    opacity: .8;
-    overflow: hidden;
-    white-space: pre;
-    width: 100%;
-    text-overflow: ellipsis;
-  }
-  [here]{
-    position: relative;
-    display: inline-block;
-    min-width: .6em;
-    min-height: .6em;
-    overflow: hidden;
-    background: var(--primary);
-    color: var(--primary-text);
-    border-radius: 1em;
-  }
-
-  [info][message-seen="1"][message-is-mine="1"] [info-text]:before{
-    content: "";
-    background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4Ij48cGF0aCBkPSJNNzAtNDM4cS0xMi0xMi0xMS41LTI4VDcxLTQ5NHExMi0xMSAyOC0xMS41dDI4IDExLjVsMTQyIDE0MiAxNCAxNCAxNCAxNHExMiAxMiAxMS41IDI4VDI5Ni0yNjhxLTEyIDExLTI4IDExLjVUMjQwLTI2OEw3MC00MzhabTQyNCA4NSAzNDAtMzQwcTEyLTEyIDI4LTExLjV0MjggMTIuNXExMSAxMiAxMS41IDI4VDg5MC02MzZMNTIyLTI2OHEtMTIgMTItMjggMTJ0LTI4LTEyTDI5Ni00MzhxLTExLTExLTExLTI3LjV0MTEtMjguNXExMi0xMiAyOC41LTEydDI4LjUgMTJsMTQxIDE0MVptMTY5LTI4Mkw1MjItNDk0cS0xMSAxMS0yNy41IDExVDQ2Ni00OTRxLTEyLTEyLTEyLTI4LjV0MTItMjguNWwxNDEtMTQxcTExLTExIDI3LjUtMTF0MjguNSAxMXExMiAxMiAxMiAyOC41VDY2My02MzVaIi8+PC9zdmc+);
-    background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDI0IDI0IiBoZWlnaHQ9IjI0cHgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0cHgiIGZpbGw9IiM4ODgiPjxyZWN0IGZpbGw9Im5vbmUiIGhlaWdodD0iMjQiIHdpZHRoPSIyNCIvPjxwYXRoIGQ9Ik0yMS4yOSw1Ljg5bC0xMCwxMGMtMC4zOSwwLjM5LTEuMDIsMC4zOS0xLjQxLDBsLTIuODMtMi44M2MtMC4zOS0wLjM5LTAuMzktMS4wMiwwLTEuNDFsMCwwYzAuMzktMC4zOSwxLjAyLTAuMzksMS40MSwwIGwyLjEyLDIuMTJsOS4yOS05LjI5YzAuMzktMC4zOSwxLjAyLTAuMzksMS40MSwwbDAsMEMyMS42OCw0Ljg3LDIxLjY4LDUuNSwyMS4yOSw1Ljg5eiBNMTUuNzcsMi43NGMtMS42OS0wLjY5LTMuNjEtMC45My01LjYxLTAuNTcgQzYuMDksMi45LDIuODQsNi4xOCwyLjE1LDEwLjI1QzEuMDEsMTcsNi42MywyMi43OCwxMy4zNCwyMS45MWMzLjk2LTAuNTEsNy4yOC0zLjQ2LDguMzItNy4zMWMwLjQtMS40NywwLjQ0LTIuODksMC4yMS00LjIyIGMtMC4xMy0wLjgtMS4xMi0xLjExLTEuNy0wLjU0djBjLTAuMjMsMC4yMy0wLjMzLDAuNTctMC4yNywwLjg5YzAuMjIsMS4zMywwLjEyLDIuNzUtMC41Miw0LjI2Yy0xLjE2LDIuNzEtMy42OCw0LjctNi42MSw0Ljk3IGMtNS4xLDAuNDctOS4zMy0zLjg1LTguNy04Ljk4YzAuNDMtMy41NCwzLjI4LTYuNDIsNi44MS02LjkxYzEuNzMtMC4yNCwzLjM3LDAuMDksNC43NywwLjgxYzAuMzksMC4yLDAuODYsMC4xMywxLjE3LTAuMThsMCwwIGMwLjQ4LTAuNDgsMC4zNi0xLjI5LTAuMjQtMS42QzE2LjMxLDIuOTgsMTYuMDQsMi44NSwxNS43NywyLjc0eiIvPjwvc3ZnPg==);
-    background-size: cover;
-    line-height: 0;
-    width: 1.4em;
-    height: 1.4em;
-    border-radius: 100%;
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: .5em;
-  }
-
-  [info][message-seen="0"][message-is-mine="1"] [info-text]:before{
-    content: "";
-    background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4Ij48cGF0aCBkPSJNNDgwLTgwcS04MyAwLTE1Ni0zMS41VDE5Ny0xOTdxLTU0LTU0LTg1LjUtMTI3VDgwLTQ4MHEwLTgzIDMxLjUtMTU2VDE5Ny03NjNxNTQtNTQgMTI3LTg1LjVUNDgwLTg4MHE4MyAwIDE1NiAzMS41VDc2My03NjNxNTQgNTQgODUuNSAxMjdUODgwLTQ4MHEwIDgzLTMxLjUgMTU2VDc2My0xOTdxLTU0IDU0LTEyNyA4NS41VDQ4MC04MFptMC04MHExMzQgMCAyMjctOTN0OTMtMjI3cTAtMTM0LTkzLTIyN3QtMjI3LTkzcS0xMzQgMC0yMjcgOTN0LTkzIDIyN3EwIDEzNCA5MyAyMjd0MjI3IDkzWm0wLTMyMFoiLz48L3N2Zz4=);
-    background-size: cover;
-    line-height: 0;
-    width: 1.4em;
-    height: 1.4em;
-    border-radius: 100%;
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: .5em;
-  }
-
-  [info-text][message-unread]:not([message-unread="0"])[info-text]:before{
-    content: attr(message-unread);
-    background: var(--primary);
-    color: var(--primary-text);
-    justify-content: center;
-    align-items: center;
-    background-size: cover;
-    line-height: 0;
-    width: 1.4em;
-    height: 1.4em;
-    border-radius: 100%;
-    display: inline-flex;
-    vertical-align: middle;
-    margin-right: .5em;
-  }
-
-  [message-direction]{
-    padding:0 .25em;
-  }
-
-  [message-user]{
-    font-weight: bold;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: .5em;
-    padding-top: .3em;
-  }
-  [message-user] b{
-    opacity:.4;
-    font-weight:bold;
-  }
-  [message-user] img[favicon]{
-    font-size:1.5em;
-    object-fit:cover;
-  }
-  [message-text]{
-    user-select:text;
-    padding-left:2em;
-    overflow-wrap: anywhere;
-  }
-
-  [message-direction="me"]{
-    background:#8881;
-  }
-  [message-seen-text]{
-    text-align:center;
-    order:-1;
-    padding.2em;
-    opacity:.6;
-    font-size:.8em;
-    display:none;
-  }
-  [message-unseen]{
-    text-align:center;
-    order:-1;
-    padding.2em;
-    opacity:.6;
-    font-size:.8em;
-  }
-  [message-seen="1"] > [message-unseen]{
-    display:none;
-  }
-  [message-seen="1"][last-message-is-mine="1"] > [message-seen-text]{
-    display:block;
-  }
-
-
-
-  [footer-message-panel-preview] [info-text] .marktop-image,[footer-message-panel-preview] [info-text] .marktop-frame,[footer-message-panel-preview] [info-text] .marktop-iframe{
-    max-height: 2em;
-    max-width: 2em;
-    vertical-align: middle;
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html <css>*/
-
-
-  [showing-tab-panel="0"] > :not(:nth-child(1)) { display: none; }
-  [showing-tab-panel="1"] > :not(:nth-child(2)) { display: none; }
-  [showing-tab-panel="2"] > :not(:nth-child(3)) { display: none; }
-  [showing-tab-panel="3"] > :not(:nth-child(4)) { display: none; }
-
-
-
-
-  [notification-readed]{
-    opacity:.3;
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.css */
-
-[footer-search-panel-hint] a{
-  padding: .5em;
-}
-[footer-search-panel-hint] a img{
-  width: 24px;
-  height: 24px;
-  object-fit: cover;
-  border-radius: 25%;
-}
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Users.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Widget/Widget.html <css>*/
-
-
-
-  [icon-button][widget]{
-    border-radius:.25em;
-  }
-  [widget-container] iframe{
-    border:none;
-  }
-  [widget-badge]{
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    border-radius: .5em;
-    background: var(--primary);
-    color: var(--primary-text);
-    font-size: .6em;
-    font-weight: 500;
-    min-width: 1.4em;
-    min-height: 1.4em;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 0;
-  }
-  [widget-badge]:empty{
-    opacity:0
-  }
-  [widget-panel]{
-    position: fixed;
-    z-index: 100;
-  }
-  [widget-title]{
-    font-weight: bold;
-    opacity: .8;
-    cursor: move;
-    white-space: pre;
-    overflow: hidden;
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Modal.css */
@@ -2820,6 +2421,1085 @@ input[switch]:before{
   }
 
 
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Profile-Form.css */
+[tab-menu]{
+  margin:.5em;
+  border-radius:.5em;
+}
+[input-placeholder] {
+  display:grid;
+}
+
+[input-placeholder] input:not([high-selector]):not([high-selector]){
+  height: auto;
+  padding: .75em 1em;
+}
+[input-placeholder] label {
+  --padding: 1em;
+  --height: 2.2em;
+  display: inline-block;
+  position: relative;
+}
+
+[input-placeholder] label:before {
+  --left: calc(.5 * var(--padding));
+  content: attr(aria-label);
+  position: absolute;
+  top: 50%;
+  transform: translate(0,-50%);
+  left: var(--left);
+  max-width: calc(100% - 2 * var(--left));
+  transition: transform .4s, top .4s, opacity .4s;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 calc(.5 * var(--padding));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  transform-origin: left;
+  background-color: var(--back);
+  z-index:2;
+  border-radius:4px;
+  line-height: 1;
+  opacity: .6;
+}
+
+[input-placeholder] input,[input-placeholder] textarea {
+  background: var(--back)!important;
+  width:100%;
+}
+
+[input-placeholder] input:autofill {
+  
+}
+
+[input-placeholder] input::placeholder,[input-placeholder] textarea::placeholder {
+  color: transparent;
+}
+
+[input-placeholder] label:has(input:focus):before,
+[input-placeholder] label:has(input:autofill):before,
+[input-placeholder] label:has(:not(input:placeholder-shown)):before, 
+[input-placeholder] label:has(textarea:focus):before{
+  top:0;
+  transform: translateY(-50%) scale(.8);
+  opacity: 1;
+}
+
+
+[input-placeholder] label[name=nick] input:focus{
+  box-shadow:inset 0 0 0 2px #8884;
+}
+[input-placeholder] label[name=nick][status=error] input,[input-placeholder] label[name=nick][status=error] input:focus{
+  box-shadow:inset 0 0 0 2px #F22!important;
+}
+
+[input-placeholder] label[name=nick][status=success] input,[input-placeholder] label[name=nick][status=success] input:focus{
+  box-shadow:inset 0 0 0 2px #2B2!important;
+}
+
+
+label[disabled],input[disabled]:not([high-selector]):not([high-selector]){
+  opacity: .45;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+select,
+::picker(select) {
+  appearance: base-select;
+}
+
+select {
+  flex: 1;
+}
+
+select::picker-icon {
+  color: #888;
+  transition: 0.4s rotate;
+}
+select:open::picker-icon {
+  rotate: 180deg;
+}
+::picker(select) {
+  border: none;
+}
+option {
+  display: flex;
+  justify-content: flex-start;
+  gap: 1em;
+  border: 2px solid var(--light);
+  padding:.5em;
+  font-size:.85em;
+}
+
+option:focus-visible {
+  outline: 3px solid var(--em-focus, var(--primary));
+  outline-offset: -3px;
+}
+
+option:not(option:last-of-type) {
+  border-bottom: none;
+}
+option:nth-of-type(odd) {
+  x-background: var(--light);
+}
+
+option:hover {
+  background: #8884;
+}
+/*
+option:focus{
+  background:var(--primary);
+  color:var(--primary-text);
+}
+*/
+option:checked {
+  font-weight: bold;
+}
+option::checkmark {
+  order: 1;
+  margin-left: auto;
+  content: "✔";
+}
+::picker(select) {
+  opacity: 0;
+}
+::picker(select):popover-open {
+  opacity: 1;
+}
+@starting-style {
+  ::picker(select):popover-open {
+    opacity: 0;
+  }
+}
+::picker(select) {
+  top: calc(anchor(bottom) + 1px);
+}
+
+
+
+
+
+
+[input-placeholder=input]{
+  padding-top: 1.5em;
+}
+
+[input-placeholder=select] {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+}
+
+[input-placehoder="select"] label{
+  display: inline-flex;
+  left: .6em;
+  position: relative;
+  top: 0.8em;
+  z-index: 1;
+  background: var(--back);
+  padding: 0 .6em;
+  font-size: .8em;
+  align-items: flex-start;
+}
+
+[input-placehoder="select"] select{
+  padding: .75em 1em;
+}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Online.css */
+[online=null]{
+  order:2;
+}
+
+[online=null] [menu-icon],
+[online=null] [menu-link]{
+  opacity:.4;
+  font-weight: normal;
+}
+
+[online]:not([online=null]) img{
+  x-outline: 2px solid var(--primary);
+  x-outline-offset: -2px;
+  padding: 1px;
+}
+
+[is-online="0"] [menu-icon],
+[is-online="0"] [menu-link]{
+  opacity:.4;
+  font-weight: normal;
+}
+
+[is-online]:not([is-online="0"]) img{
+  x-outline: 2px solid var(--primary);
+  x-outline-offset: -2px;
+  padding: 1px;
+}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/RightMenu.css */
+/*
+.right-menu.show-stream [view=members]{
+  display:none;
+}
+.right-menu:not(.show-stream) [view=stream]{
+  display:none;
+}
+*/
+
+
+[view=members] :not([user])>img[src="data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgc3R5bGU9IndpZHRoOiAxMDAlO2hlaWdodDoxMDAlIj4KICA8cGF0aCBpZD0ibGVmdC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTIxMCwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9ImxlZnQtZXllLWRvd24iIGNsYXNzPSJleWUiIGQ9Im0yMTAsMTc4IGwgMCw2OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CgogIDxwYXRoIGlkPSJyaWdodC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTMwMiwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9InJpZ2h0LWV5ZS1kb3duIiBjbGFzcz0iZXllIiBkPSJtMzAyLDE3OCBsIDAsNjgiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgoKICA8cGF0aCBjbGFzcz0ibW91bnRoIiBpZD0ibW91bnRoLXJpZ2h0IiBkPSJNIDI1NS4yOSA0MTEuOTI0NSBDIDI3Ni43NzMgNDExLjkyNDUgMjkzLjQzODYgNDA2LjYwNDkgMjk5Ljg1NTYgNDA0LjIwNTUgQyAzNDkuNzU5NCAzODUuNTEyNSAzODQuNjA2NSAzMzQuNjQxNSAzODguNjQyNyAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgogIDxwYXRoIGNsYXNzPSJtb3VudGgiIGlkPSJtb3VudGgtbGVmdCIgZD0iTTI1Ni42MTA2IDQxMS45MjQ1QzIzNS4xMjc2IDQxMS45MjQ1IDIxOC40NjIgNDA2LjYwNDkgMjEyLjA0NSA0MDQuMjA1NSAxNjIuMTQxMiAzODUuNTEyNSAxMjcuMjk0MSAzMzQuNjQxNSAxMjMuMjU3OSAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgo8L3N2Zz4KCgo="]{
+  display:none!important;
+}
+[view=members] img[src=""]{
+  display:none!important;
+}
+
+
+
+[im-here="0"] [show-when="[im-here=1]"]{
+  display: none;
+}
+
+[im-here="1"] [show-when="[im-here=0]"]{
+  display: none;
+}
+
+
+[hide-offlines] [online="null"]{
+  display: none;
+}
+
+[hide-onlines] [online]:not([online="null"]){
+  display: none;
+}
+
+/* Basliklar kesilmesin: tek satir + ellipsis, ayar ikonu hep gorunur */
+.right-menu [menu-title]{
+  min-width: 0;
+  gap: .4em;
+}
+.right-menu [menu-title] > div:first-child{
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.right-menu [menu-title] [menu-settings]{
+  flex: 0 0 auto;
+}
+
+/* Karanlik temaya uygun ince kaydirma cubugu */
+.right-menu,
+.right-menu *{
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.18) transparent;
+}
+.right-menu ::-webkit-scrollbar{
+  width: 6px;
+  height: 6px;
+}
+.right-menu ::-webkit-scrollbar-track{
+  background: transparent;
+}
+.right-menu ::-webkit-scrollbar-thumb{
+  background: rgba(255,255,255,.18);
+  border-radius: 3px;
+}
+.right-menu ::-webkit-scrollbar-thumb:hover{
+  background: rgba(255,255,255,.3);
+}
+
+/* Boş çevrimiçi/çevrimdışı/katılma isteği bölümlerini gizle */
+[view=group-right-menu] [menu-title]:has(+ [hide-offlines]){
+  display: none;
+}
+[view=group-right-menu]:has([hide-offlines] [online]:not([online="null"])) [menu-title]:has(+ [hide-offlines]){
+  display: flex;
+}
+[view=group-right-menu] [menu-title]:has(+ [hide-onlines]){
+  display: none;
+}
+[view=group-right-menu]:has([hide-onlines] [online="null"]) [menu-title]:has(+ [hide-onlines]){
+  display: flex;
+}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/toggle-next.css */
+[toggle-next-button] svg{
+  transition: transform .2s;
+  transform: scaleY(-1);
+}
+.toggle-next [toggle-next-button] svg{
+  transform: scaleY(1);
+}
+
+.toggle-next + * {
+  display: none!important;
+}
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html <css>*/
+   [tp-badge]{
+    display:flex;
+    flex-direction:row;
+    gap:.2em;
+  }
+  [tp-badge] img{
+    width:1.2em;height:1.2em;
+  }
+  [tp-badge]:empty{
+    display:none;
+  }
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Main.css */
+.title-bar{
+  border-bottom:2px solid #8882;
+  height: 3em;
+  width: 100%;
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.Publish.html <css>*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html <css>*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html <css>*/
+
+
+
+
+
+
+
+    [app-hide="0"]{
+      order:1;
+    }
+    [app-hide="1"]{
+      order:2;
+    }
+    [app-hide="1"] img,[app-hide="1"] a{
+      opacity:.25;
+    }
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market.html <css>*/
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html <css>*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment_Item.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html <css>*/
+
+  /* Stitch tasarim sistemi: market */
+  .em-tabs{
+    display:flex; flex-wrap:wrap; align-items:center; gap:var(--gutter-sm, 8px);
+    padding:.2em 0; margin-bottom:1em; overflow-x:auto;
+  }
+  .em-tab{
+    border-radius:var(--radius-pill, 999px);
+    background:var(--surface-2, #211E1A);
+    border:1px solid var(--border, #2C2924);
+    color:var(--text);
+    font-size:var(--text-label-md, 12px);
+    font-weight:600;
+    padding:.35em .9em !important;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+  .em-tab:hover{ background:var(--surface-3, #2A2621); }
+  .em-tab.aktif{ background:var(--primary); color:var(--ink, #131210); border-color:var(--primary); }
+
+  .em-app-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:var(--gutter-lg, 12px);
+  }
+  .em-app-card{
+    display:flex; flex-direction:column; justify-content:space-between; gap:var(--gutter-md, 12px);
+    padding:var(--gutter-lg, 16px);
+    border-radius:var(--radius-md, 12px);
+    background:var(--surface-1, #1A1815);
+    border:1px solid var(--border, #2C2924);
+    color:inherit; text-decoration:none;
+  }
+  .em-app-card:hover{ border-color:var(--border-strong, #413D36); }
+  .em-app-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md, 12px); }
+  .em-app-card__icon{
+    width:48px; height:48px; flex:none; border-radius:var(--radius-sm, 8px);
+    background:var(--surface-3, #2A2621); overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .em-app-card__icon img{ width:100%; height:100%; object-fit:cover; }
+  .em-app-card__name{
+    margin:0; font-size:var(--text-title-md, 16px); font-weight:700;
+    font-family:"Nunito",sans-serif; text-transform:none; letter-spacing:0;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .em-app-card__meta{ margin:.15em 0 0; font-size:var(--text-label-sm, 12px); color:var(--text-muted); }
+  .em-app-card__desc{
+    margin:0; font-size:var(--text-body-md, 14px); color:var(--text-muted);
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .em-app-card__foot{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding-top:8px; border-top:1px solid var(--border);
+  }
+  .em-app-card__verified{ display:flex; align-items:center; gap:4px; color:var(--primary); font-size:var(--text-label-md, 12px); }
+  .em-app-card__tag{ font-size:var(--text-label-md, 12px); color:var(--text-muted); }
+
+  /* Market uygulama detay sayfasi */
+  .em-uygulama-ikon{
+    font-size:5.8em;
+    border-radius:var(--radius-lg, 16px);
+    overflow:hidden;
+    background:var(--surface-3, #2A2621);
+    border:1px solid var(--border-strong, #413D36);
+  }
+  .em-uygulama-ikon img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .em-uygulama-ad{
+    font-family:"Space Grotesk",sans-serif;
+    font-size:var(--text-headline-md, 24px);
+    font-weight:700;
+    margin:0;
+    text-transform:none;
+    letter-spacing:0;
+    line-height:1.25;
+  }
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html <css>*/
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Post/Post.Posts.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Profile/Profile.Share.html <css>*/
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html <css>*/
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Debug.html <css>*/
+  body[debug=disabled] [enable-on-debug]{
+    display:none!important;
+  }
+  body.test *{
+    outline:1px solid #0F0;
+    outline-offset:-1px;
+    border-radius:0!important;
+  }
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Iframe.html <css>*/
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Send.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/UIVisible/Page.css */
+body[page="group"] [hide-page-group],
+body[page="user"] [hide-page-user],
+body[page="main"] [hide-page-main],
+body[page="static"] [hide-page-static],
+body[page="static"][user="1"] [hide-page-static-and-user-1]{
+  display:none;
+}
+
+
+body[page="main"][user="1"] [hide-page-main-and-user-1]{
+  display: none;
+}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/UIVisible/Permission.css */
+/*
+permission_group="1" 
+permission_role="1" 
+permission_member="1" 
+permission_channel="1" 
+permission_room="1" 
+permission_post="1" 
+permission_team="1" 
+permission_block="0"
+*/
+
+body[page="group"][permission-is-member="0"] [hide-permission-is-member-0],
+body[permission-group="0"] [hide-permission-group-0],
+body[permission-role="0"] [hide-permission-role-0],
+body[permission-member="0"] [hide-permission-member-0],
+body[permission-channel="0"] [hide-permission-channel-0],
+body[permission-room="0"] [hide-permission-room-0],
+body[permission-post="0"] [hide-permission-post-0],
+body[permission-team="0"] [hide-permission-team-0],
+body[permission-block="0"] [hide-permission-block-0],
+body[user="0"] [hide-user-0]{
+  display: none;
+}
+
+
+
+body[page="group"][permission-is-member="1"] [hide-permission-is-member-1],
+body[permission-group="1"] [hide-permission-group-1],
+body[permission-role="1"] [hide-permission-role-1],
+body[permission-member="1"] [hide-permission-member-1],
+body[permission-channel="1"] [hide-permission-channel-1],
+body[permission-room="1"] [hide-permission-room-1],
+body[permission-post="1"] [hide-permission-post-1],
+body[permission-team="1"] [hide-permission-team-1],
+body[permission-block="1"] [hide-permission-block-1],
+body[user="1"] [hide-user-1]{
+  display: none;
+}
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Button/Button.css */
+button.loading, .button.loading,[button].loading,.loading{
+  color: transparent!important;
+  position: relative;
+}
+
+.loading * {
+  visibility: hidden;
+}
+
+button.loading:after, .button.loading:after, [button].loading:after,.loading:after{
+  content:"";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1em;
+  height: 1em;
+  border-radius: 100%;
+  border:2px solid var(--front);
+  clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0% 100%);
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Image/image-selector.css */
+[image-selector]{
+  outline: 2px dashed var(--light);
+  outline-offset: -2px;
+  width: 4.5em;
+  min-width:4.5em;
+  height:4.5em;
+  cursor: pointer;
+}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Tooltip/Tooltip.css */
+[tooltip-ui-up]{
+  position:fixed;
+  background-color:var(--back);
+  color:var(--front);
+  padding:.5em 1em;
+  border-radius:.2em;
+  z-index:1000;
+  white-space:nowrap;
+  text-align:center;
+  box-shadow: 0 0 0 1px #888;
+}
+
+[tooltip-ui-up]:before{
+  content: "";
+  width: 1em;
+  height: 1em;
+  top: 0px;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-45deg);
+  position: absolute;
+  border-radius: 0 .2em 0 0;
+  z-index: 1000;
+  clip-path: polygon(-10% -10%, 110% -10%, 110% 110%);
+  background: var(--back);
+  box-shadow: 0 0 0 1px #888;
+}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html <css>*/
+
+
+
+
+
+
+
+
+  [info]{
+    padding:.4em;
+    position:relative;
+  }
+  [info]:hover{
+    cursor:pointer;
+    background:#8882;
+  }
+  [info] [primary-outline]:not([primary-outline='null']){
+    outline: 2px solid var(--primary);
+
+  }
+  [info-image]{
+    border-radius:25%;
+    object-fit:cover;
+    width:1em;
+    height:1em;
+  }
+  [info-title]{
+    font-weight:bold;
+    font-size:.8em;
+  }
+  [info-texts]{
+    overflow:hidden;
+    line-height:1.4;
+  }
+  [info-text]{
+    font-size: .75em;
+    opacity: .8;
+    overflow: hidden;
+    white-space: pre;
+    width: 100%;
+    text-overflow: ellipsis;
+  }
+  [here]{
+    position: relative;
+    display: inline-block;
+    min-width: .6em;
+    min-height: .6em;
+    overflow: hidden;
+    background: var(--primary);
+    color: var(--primary-text);
+    border-radius: 1em;
+  }
+
+  [info][message-seen="1"][message-is-mine="1"] [info-text]:before{
+    content: "";
+    background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4Ij48cGF0aCBkPSJNNzAtNDM4cS0xMi0xMi0xMS41LTI4VDcxLTQ5NHExMi0xMSAyOC0xMS41dDI4IDExLjVsMTQyIDE0MiAxNCAxNCAxNCAxNHExMiAxMiAxMS41IDI4VDI5Ni0yNjhxLTEyIDExLTI4IDExLjVUMjQwLTI2OEw3MC00MzhabTQyNCA4NSAzNDAtMzQwcTEyLTEyIDI4LTExLjV0MjggMTIuNXExMSAxMiAxMS41IDI4VDg5MC02MzZMNTIyLTI2OHEtMTIgMTItMjggMTJ0LTI4LTEyTDI5Ni00MzhxLTExLTExLTExLTI3LjV0MTEtMjguNXExMi0xMiAyOC41LTEydDI4LjUgMTJsMTQxIDE0MVptMTY5LTI4Mkw1MjItNDk0cS0xMSAxMS0yNy41IDExVDQ2Ni00OTRxLTEyLTEyLTEyLTI4LjV0MTItMjguNWwxNDEtMTQxcTExLTExIDI3LjUtMTF0MjguNSAxMXExMiAxMiAxMiAyOC41VDY2My02MzVaIi8+PC9zdmc+);
+    background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGVuYWJsZS1iYWNrZ3JvdW5kPSJuZXcgMCAwIDI0IDI0IiBoZWlnaHQ9IjI0cHgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgd2lkdGg9IjI0cHgiIGZpbGw9IiM4ODgiPjxyZWN0IGZpbGw9Im5vbmUiIGhlaWdodD0iMjQiIHdpZHRoPSIyNCIvPjxwYXRoIGQ9Ik0yMS4yOSw1Ljg5bC0xMCwxMGMtMC4zOSwwLjM5LTEuMDIsMC4zOS0xLjQxLDBsLTIuODMtMi44M2MtMC4zOS0wLjM5LTAuMzktMS4wMiwwLTEuNDFsMCwwYzAuMzktMC4zOSwxLjAyLTAuMzksMS40MSwwIGwyLjEyLDIuMTJsOS4yOS05LjI5YzAuMzktMC4zOSwxLjAyLTAuMzksMS40MSwwbDAsMEMyMS42OCw0Ljg3LDIxLjY4LDUuNSwyMS4yOSw1Ljg5eiBNMTUuNzcsMi43NGMtMS42OS0wLjY5LTMuNjEtMC45My01LjYxLTAuNTcgQzYuMDksMi45LDIuODQsNi4xOCwyLjE1LDEwLjI1QzEuMDEsMTcsNi42MywyMi43OCwxMy4zNCwyMS45MWMzLjk2LTAuNTEsNy4yOC0zLjQ2LDguMzItNy4zMWMwLjQtMS40NywwLjQ0LTIuODksMC4yMS00LjIyIGMtMC4xMy0wLjgtMS4xMi0xLjExLTEuNy0wLjU0djBjLTAuMjMsMC4yMy0wLjMzLDAuNTctMC4yNywwLjg5YzAuMjIsMS4zMywwLjEyLDIuNzUtMC41Miw0LjI2Yy0xLjE2LDIuNzEtMy42OCw0LjctNi42MSw0Ljk3IGMtNS4xLDAuNDctOS4zMy0zLjg1LTguNy04Ljk4YzAuNDMtMy41NCwzLjI4LTYuNDIsNi44MS02LjkxYzEuNzMtMC4yNCwzLjM3LDAuMDksNC43NywwLjgxYzAuMzksMC4yLDAuODYsMC4xMywxLjE3LTAuMThsMCwwIGMwLjQ4LTAuNDgsMC4zNi0xLjI5LTAuMjQtMS42QzE2LjMxLDIuOTgsMTYuMDQsMi44NSwxNS43NywyLjc0eiIvPjwvc3ZnPg==);
+    background-size: cover;
+    line-height: 0;
+    width: 1.4em;
+    height: 1.4em;
+    border-radius: 100%;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: .5em;
+  }
+
+  [info][message-seen="0"][message-is-mine="1"] [info-text]:before{
+    content: "";
+    background: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4Ij48cGF0aCBkPSJNNDgwLTgwcS04MyAwLTE1Ni0zMS41VDE5Ny0xOTdxLTU0LTU0LTg1LjUtMTI3VDgwLTQ4MHEwLTgzIDMxLjUtMTU2VDE5Ny03NjNxNTQtNTQgMTI3LTg1LjVUNDgwLTg4MHE4MyAwIDE1NiAzMS41VDc2My03NjNxNTQgNTQgODUuNSAxMjdUODgwLTQ4MHEwIDgzLTMxLjUgMTU2VDc2My0xOTdxLTU0IDU0LTEyNyA4NS41VDQ4MC04MFptMC04MHExMzQgMCAyMjctOTN0OTMtMjI3cTAtMTM0LTkzLTIyN3QtMjI3LTkzcS0xMzQgMC0yMjcgOTN0LTkzIDIyN3EwIDEzNCA5MyAyMjd0MjI3IDkzWm0wLTMyMFoiLz48L3N2Zz4=);
+    background-size: cover;
+    line-height: 0;
+    width: 1.4em;
+    height: 1.4em;
+    border-radius: 100%;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: .5em;
+  }
+
+  [info-text][message-unread]:not([message-unread="0"])[info-text]:before{
+    content: attr(message-unread);
+    background: var(--primary);
+    color: var(--primary-text);
+    justify-content: center;
+    align-items: center;
+    background-size: cover;
+    line-height: 0;
+    width: 1.4em;
+    height: 1.4em;
+    border-radius: 100%;
+    display: inline-flex;
+    vertical-align: middle;
+    margin-right: .5em;
+  }
+
+  [message-direction]{
+    padding:0 .25em;
+  }
+
+  [message-user]{
+    font-weight: bold;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: .5em;
+    padding-top: .3em;
+  }
+  [message-user] b{
+    opacity:.4;
+    font-weight:bold;
+  }
+  [message-user] img[favicon]{
+    font-size:1.5em;
+    object-fit:cover;
+  }
+  [message-text]{
+    user-select:text;
+    padding-left:2em;
+    overflow-wrap: anywhere;
+  }
+
+  [message-direction="me"]{
+    background:#8881;
+  }
+  [message-seen-text]{
+    text-align:center;
+    order:-1;
+    padding.2em;
+    opacity:.6;
+    font-size:.8em;
+    display:none;
+  }
+  [message-unseen]{
+    text-align:center;
+    order:-1;
+    padding.2em;
+    opacity:.6;
+    font-size:.8em;
+  }
+  [message-seen="1"] > [message-unseen]{
+    display:none;
+  }
+  [message-seen="1"][last-message-is-mine="1"] > [message-seen-text]{
+    display:block;
+  }
+
+
+
+  [footer-message-panel-preview] [info-text] .marktop-image,[footer-message-panel-preview] [info-text] .marktop-frame,[footer-message-panel-preview] [info-text] .marktop-iframe{
+    max-height: 2em;
+    max-width: 2em;
+    vertical-align: middle;
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html <css>*/
+
+
+  [showing-tab-panel="0"] > :not(:nth-child(1)) { display: none; }
+  [showing-tab-panel="1"] > :not(:nth-child(2)) { display: none; }
+  [showing-tab-panel="2"] > :not(:nth-child(3)) { display: none; }
+  [showing-tab-panel="3"] > :not(:nth-child(4)) { display: none; }
+
+
+
+
+  [notification-readed]{
+    opacity:.3;
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.css */
+
+[footer-search-panel-hint] a{
+  padding: .5em;
+}
+[footer-search-panel-hint] a img{
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 25%;
+}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Users.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Widget/Widget.html <css>*/
+
+
+
+  [icon-button][widget]{
+    border-radius:.25em;
+  }
+  [widget-container] iframe{
+    border:none;
+  }
+  [widget-badge]{
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    border-radius: .5em;
+    background: var(--primary);
+    color: var(--primary-text);
+    font-size: .6em;
+    font-weight: 500;
+    min-width: 1.4em;
+    min-height: 1.4em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+  }
+  [widget-badge]:empty{
+    opacity:0
+  }
+  [widget-panel]{
+    position: fixed;
+    z-index: 100;
+  }
+  [widget-title]{
+    font-weight: bold;
+    opacity: .8;
+    cursor: move;
+    white-space: pre;
+    overflow: hidden;
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/ContextMenuGroupProfile.html <css>*/
 
 
@@ -3034,638 +3714,7 @@ input[switch]:before{
 
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Profile-Form.css */
-[tab-menu]{
-  margin:.5em;
-  border-radius:.5em;
-}
-[input-placeholder] {
-  display:grid;
-}
-
-[input-placeholder] input:not([high-selector]):not([high-selector]){
-  height: auto;
-  padding: .75em 1em;
-}
-[input-placeholder] label {
-  --padding: 1em;
-  --height: 2.2em;
-  display: inline-block;
-  position: relative;
-}
-
-[input-placeholder] label:before {
-  --left: calc(.5 * var(--padding));
-  content: attr(aria-label);
-  position: absolute;
-  top: 50%;
-  transform: translate(0,-50%);
-  left: var(--left);
-  max-width: calc(100% - 2 * var(--left));
-  transition: transform .4s, top .4s, opacity .4s;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 calc(.5 * var(--padding));
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-  transform-origin: left;
-  background-color: var(--back);
-  z-index:2;
-  border-radius:4px;
-  line-height: 1;
-  opacity: .6;
-}
-
-[input-placeholder] input,[input-placeholder] textarea {
-  background: var(--back)!important;
-  width:100%;
-}
-
-[input-placeholder] input:autofill {
-  
-}
-
-[input-placeholder] input::placeholder,[input-placeholder] textarea::placeholder {
-  color: transparent;
-}
-
-[input-placeholder] label:has(input:focus):before,
-[input-placeholder] label:has(input:autofill):before,
-[input-placeholder] label:has(:not(input:placeholder-shown)):before, 
-[input-placeholder] label:has(textarea:focus):before{
-  top:0;
-  transform: translateY(-50%) scale(.8);
-  opacity: 1;
-}
-
-
-[input-placeholder] label[name=nick] input:focus{
-  box-shadow:inset 0 0 0 2px #8884;
-}
-[input-placeholder] label[name=nick][status=error] input,[input-placeholder] label[name=nick][status=error] input:focus{
-  box-shadow:inset 0 0 0 2px #F22!important;
-}
-
-[input-placeholder] label[name=nick][status=success] input,[input-placeholder] label[name=nick][status=success] input:focus{
-  box-shadow:inset 0 0 0 2px #2B2!important;
-}
-
-
-label[disabled],input[disabled]:not([high-selector]):not([high-selector]){
-  opacity: .45;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-select,
-::picker(select) {
-  appearance: base-select;
-}
-
-select {
-  flex: 1;
-}
-
-select::picker-icon {
-  color: #888;
-  transition: 0.4s rotate;
-}
-select:open::picker-icon {
-  rotate: 180deg;
-}
-::picker(select) {
-  border: none;
-}
-option {
-  display: flex;
-  justify-content: flex-start;
-  gap: 1em;
-  border: 2px solid var(--light);
-  padding:.5em;
-  font-size:.85em;
-}
-
-option:focus-visible {
-  outline: 3px solid var(--em-focus, var(--primary));
-  outline-offset: -3px;
-}
-
-option:not(option:last-of-type) {
-  border-bottom: none;
-}
-option:nth-of-type(odd) {
-  x-background: var(--light);
-}
-
-option:hover {
-  background: #8884;
-}
-/*
-option:focus{
-  background:var(--primary);
-  color:var(--primary-text);
-}
-*/
-option:checked {
-  font-weight: bold;
-}
-option::checkmark {
-  order: 1;
-  margin-left: auto;
-  content: "✔";
-}
-::picker(select) {
-  opacity: 0;
-}
-::picker(select):popover-open {
-  opacity: 1;
-}
-@starting-style {
-  ::picker(select):popover-open {
-    opacity: 0;
-  }
-}
-::picker(select) {
-  top: calc(anchor(bottom) + 1px);
-}
-
-
-
-
-
-
-[input-placeholder=input]{
-  padding-top: 1.5em;
-}
-
-[input-placeholder=select] {
-    align-items: flex-start;
-    display: flex;
-    flex-direction: column;
-}
-
-[input-placehoder="select"] label{
-  display: inline-flex;
-  left: .6em;
-  position: relative;
-  top: 0.8em;
-  z-index: 1;
-  background: var(--back);
-  padding: 0 .6em;
-  font-size: .8em;
-  align-items: flex-start;
-}
-
-[input-placehoder="select"] select{
-  padding: .75em 1em;
-}
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html <css>*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/ContextMenuChannel.html <css>*/
-
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html <css>*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  [user-list]{
-    width:100%;
-  }
-
-  [base-search]{
-
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  base-search{
-    display:block;
-    position:relative;
-  }
-  base-search input:before{
-    content:"";
-    background-size: cover;
-    position: absolute;
-    left:.5em;
-    top:.5em;
-    width:1.5em;
-    height:1.5em;
-  }
-  base-search input{
-    font-size: 1em!important;
-    height: 2.5em!important;
-    line-height: 2.5em!important;
-    display: block!important;
-    width: 100%!important;
-    padding: .25em!important;
-    padding-left: 2.75em!important;
-    font-family: inherit!important;
-    margin: 0!important;
-    border: none!important;
-    outline: none!important;
-    background: transparent!important;
-    box-shadow: none!important;
-    width:100%;
-    border: 2px solid #8882 !important;
-    border-radius: 0 !important;
-  }
-  base-search-container{
-    position: absolute;
-    background: var(--back,#FFF);
-    width: 100%;
-    height:7.5em;
-    overflow-y: auto;
-    left:0;
-    z-index:2;
-  }
-  base-search[position=none] base-search-container{
-    display:none;
-  }
-  base-search[position=none] input{
-    border-radius: var(--border-radius,0)!important;
-  }
-  base-search[position=up] base-search-container{
-    bottom: 100%;
-    border-left:2px solid var(--primary,#888);
-    border-top:2px solid var(--primary,#888);
-    border-right:2px solid var(--primary,#888);
-    border-radius: var(--border-radius,0) var(--border-radius,0) 0 0!important;
-  }
-
-  base-search[position=down] base-search-container{
-    top: 100%;
-    border-left:2px solid var(--primary,#888);
-    border-bottom:2px solid var(--primary,#888);
-    border-right:2px solid var(--primary,#888);
-    border-radius: 0 0 var(--border-radius,0) var(--border-radius,0) !important;
-  }
-  base-search[focus=true] input{
-    border: 2px solid var(--primary,#8882) !important;
-  }
-  base-search[position=down] input{
-    border-radius: var(--border-radius,0) var(--border-radius,0) 0 0 !important
-  }
-  base-search[position=up] input{
-    border-radius: 0 0 var(--border-radius,0) var(--border-radius,0) !important
-  }
-  base-search-item{
-    display:flex;
-    gap:.5em;
-    align-items:center;
-    padding:.25em;
-    cursor:default;
-    user-select:none;
-  }
-  base-search-item[base-search-item-over]{
-    background:#8884;
-  }
-  base-search img{
-    width:2em;
-    height:2em;
-    object-fit:cover;
-    border-radius:10%;
-  }
-  base-search [base-search-selected-image]{
-    position:absolute;
-    left:.25em;top:.25em;
-  }
-  base-search-item:hover{
-    background:#8881;
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu_Content.html <css>*/
-
-
-
-
-
-
-
-
-  [channels]{
-    display:flex;
-    flex-direction:column;
-  }
-  [channels] > * {
-    order:var(--order);
-  }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMember.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.html <css>*/
-
-
-
-
-
-
-
-[book=user]{
-  overflow: hidden;
-}
-
-[book=user]:before{
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 6.2em;;
-  background: var(--slide-background);
-  z-index: -1;
-}
-
-
-
-[book=user]:after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, var(--back), transparent);
-  z-index: -1;
-}
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Crews.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Roles.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuRole.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Crew.Item.html <css>*/
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Crew.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.Edit.html <css>*/
-
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.New.html <css>*/
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu.html <css>*/
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu_Content.html <css>*/
-
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Member.Item.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Role.Item.html <css>*/
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Team.Item.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Waiter.Item.html <css>*/
-
-
-
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/Friend.Item.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Channel.Item.html <css>*/
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Content.html <css>*/
-
-
-
-
-
-
-
-
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/UserRightMenu.html <css>*/
@@ -3699,136 +3748,6 @@ option::checkmark {
   [view="offline-friends"] [documenter-icon="waiting"]{
     display:none;
   }
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Online.css */
-[online=null]{
-  order:2;
-}
-
-[online=null] [menu-icon],
-[online=null] [menu-link]{
-  opacity:.4;
-  font-weight: normal;
-}
-
-[online]:not([online=null]) img{
-  x-outline: 2px solid var(--primary);
-  x-outline-offset: -2px;
-  padding: 1px;
-}
-
-[is-online="0"] [menu-icon],
-[is-online="0"] [menu-link]{
-  opacity:.4;
-  font-weight: normal;
-}
-
-[is-online]:not([is-online="0"]) img{
-  x-outline: 2px solid var(--primary);
-  x-outline-offset: -2px;
-  padding: 1px;
-}
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/RightMenu.css */
-/*
-.right-menu.show-stream [view=members]{
-  display:none;
-}
-.right-menu:not(.show-stream) [view=stream]{
-  display:none;
-}
-*/
-
-
-[view=members] :not([user])>img[src="data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgc3R5bGU9IndpZHRoOiAxMDAlO2hlaWdodDoxMDAlIj4KICA8cGF0aCBpZD0ibGVmdC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTIxMCwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9ImxlZnQtZXllLWRvd24iIGNsYXNzPSJleWUiIGQ9Im0yMTAsMTc4IGwgMCw2OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CgogIDxwYXRoIGlkPSJyaWdodC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTMwMiwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9InJpZ2h0LWV5ZS1kb3duIiBjbGFzcz0iZXllIiBkPSJtMzAyLDE3OCBsIDAsNjgiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgoKICA8cGF0aCBjbGFzcz0ibW91bnRoIiBpZD0ibW91bnRoLXJpZ2h0IiBkPSJNIDI1NS4yOSA0MTEuOTI0NSBDIDI3Ni43NzMgNDExLjkyNDUgMjkzLjQzODYgNDA2LjYwNDkgMjk5Ljg1NTYgNDA0LjIwNTUgQyAzNDkuNzU5NCAzODUuNTEyNSAzODQuNjA2NSAzMzQuNjQxNSAzODguNjQyNyAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgogIDxwYXRoIGNsYXNzPSJtb3VudGgiIGlkPSJtb3VudGgtbGVmdCIgZD0iTTI1Ni42MTA2IDQxMS45MjQ1QzIzNS4xMjc2IDQxMS45MjQ1IDIxOC40NjIgNDA2LjYwNDkgMjEyLjA0NSA0MDQuMjA1NSAxNjIuMTQxMiAzODUuNTEyNSAxMjcuMjk0MSAzMzQuNjQxNSAxMjMuMjU3OSAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgo8L3N2Zz4KCgo="]{
-  display:none!important;
-}
-[view=members] img[src=""]{
-  display:none!important;
-}
-
-
-
-[im-here="0"] [show-when="[im-here=1]"]{
-  display: none;
-}
-
-[im-here="1"] [show-when="[im-here=0]"]{
-  display: none;
-}
-
-
-[hide-offlines] [online="null"]{
-  display: none;
-}
-
-[hide-onlines] [online]:not([online="null"]){
-  display: none;
-}
-
-/* Basliklar kesilmesin: tek satir + ellipsis, ayar ikonu hep gorunur */
-.right-menu [menu-title]{
-  min-width: 0;
-  gap: .4em;
-}
-.right-menu [menu-title] > div:first-child{
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.right-menu [menu-title] [menu-settings]{
-  flex: 0 0 auto;
-}
-
-/* Karanlik temaya uygun ince kaydirma cubugu */
-.right-menu,
-.right-menu *{
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.18) transparent;
-}
-.right-menu ::-webkit-scrollbar{
-  width: 6px;
-  height: 6px;
-}
-.right-menu ::-webkit-scrollbar-track{
-  background: transparent;
-}
-.right-menu ::-webkit-scrollbar-thumb{
-  background: rgba(255,255,255,.18);
-  border-radius: 3px;
-}
-.right-menu ::-webkit-scrollbar-thumb:hover{
-  background: rgba(255,255,255,.3);
-}
-
-/* Boş çevrimiçi/çevrimdışı/katılma isteği bölümlerini gizle */
-[view=group-right-menu] [menu-title]:has(+ [hide-offlines]){
-  display: none;
-}
-[view=group-right-menu]:has([hide-offlines] [online]:not([online="null"])) [menu-title]:has(+ [hide-offlines]){
-  display: flex;
-}
-[view=group-right-menu] [menu-title]:has(+ [hide-onlines]){
-  display: none;
-}
-[view=group-right-menu]:has([hide-onlines] [online="null"]) [menu-title]:has(+ [hide-onlines]){
-  display: flex;
-}
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/toggle-next.css */
-[toggle-next-button] svg{
-  transition: transform .2s;
-  transform: scaleY(-1);
-}
-.toggle-next [toggle-next-button] svg{
-  transform: scaleY(1);
-}
-
-.toggle-next + * {
-  display: none!important;
-}
-
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html <css>*/
 
@@ -4584,23 +4503,6 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html <css>*/
-   [tp-badge]{
-    display:flex;
-    flex-direction:row;
-    gap:.2em;
-  }
-  [tp-badge] img{
-    width:1.2em;height:1.2em;
-  }
-  [tp-badge]:empty{
-    display:none;
-  }
-
-
-
-
-
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html <css>*/
 
 
@@ -4911,17 +4813,6 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   }
 }
 
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Main.css */
-.title-bar{
-  border-bottom:2px solid #8882;
-  height: 3em;
-  width: 100%;
-  padding: 0 1rem;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html <css>*/
 
@@ -5576,7 +5467,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   #user-profile-book [user-profile-box-danger] > div{ color:inherit; }
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.Publish.html <css>*/
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html <css>*/
 
 
 
@@ -5591,8 +5482,8 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html <css>*/
 
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/ContextMenuChannel.html <css>*/
 
 
 
@@ -5604,6 +5495,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
 
 
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html <css>*/
 
 
 
@@ -5639,171 +5531,20 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html <css>*/
 
 
 
 
 
-
-
-    [app-hide="0"]{
-      order:1;
-    }
-    [app-hide="1"]{
-      order:2;
-    }
-    [app-hide="1"] img,[app-hide="1"] a{
-      opacity:.25;
-    }
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market.html <css>*/
-
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html <css>*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment_Item.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html <css>*/
-
-  /* Stitch tasarim sistemi: market */
-  .em-tabs{
-    display:flex; flex-wrap:wrap; align-items:center; gap:var(--gutter-sm, 8px);
-    padding:.2em 0; margin-bottom:1em; overflow-x:auto;
+  [user-list]{
+    width:100%;
   }
-  .em-tab{
-    border-radius:var(--radius-pill, 999px);
-    background:var(--surface-2, #211E1A);
-    border:1px solid var(--border, #2C2924);
-    color:var(--text);
-    font-size:var(--text-label-md, 12px);
-    font-weight:600;
-    padding:.35em .9em !important;
-    text-decoration:none;
-    white-space:nowrap;
-  }
-  .em-tab:hover{ background:var(--surface-3, #2A2621); }
-  .em-tab.aktif{ background:var(--primary); color:var(--ink, #131210); border-color:var(--primary); }
 
-  .em-app-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
-    gap:var(--gutter-lg, 12px);
-  }
-  .em-app-card{
-    display:flex; flex-direction:column; justify-content:space-between; gap:var(--gutter-md, 12px);
-    padding:var(--gutter-lg, 16px);
-    border-radius:var(--radius-md, 12px);
-    background:var(--surface-1, #1A1815);
-    border:1px solid var(--border, #2C2924);
-    color:inherit; text-decoration:none;
-  }
-  .em-app-card:hover{ border-color:var(--border-strong, #413D36); }
-  .em-app-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md, 12px); }
-  .em-app-card__icon{
-    width:48px; height:48px; flex:none; border-radius:var(--radius-sm, 8px);
-    background:var(--surface-3, #2A2621); overflow:hidden;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .em-app-card__icon img{ width:100%; height:100%; object-fit:cover; }
-  .em-app-card__name{
-    margin:0; font-size:var(--text-title-md, 16px); font-weight:700;
-    font-family:"Nunito",sans-serif; text-transform:none; letter-spacing:0;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
-  .em-app-card__meta{ margin:.15em 0 0; font-size:var(--text-label-sm, 12px); color:var(--text-muted); }
-  .em-app-card__desc{
-    margin:0; font-size:var(--text-body-md, 14px); color:var(--text-muted);
-    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
-  }
-  .em-app-card__foot{
-    display:flex; align-items:center; justify-content:space-between; gap:8px;
-    padding-top:8px; border-top:1px solid var(--border);
-  }
-  .em-app-card__verified{ display:flex; align-items:center; gap:4px; color:var(--primary); font-size:var(--text-label-md, 12px); }
-  .em-app-card__tag{ font-size:var(--text-label-md, 12px); color:var(--text-muted); }
+  [base-search]{
 
-  /* Market uygulama detay sayfasi */
-  .em-uygulama-ikon{
-    font-size:5.8em;
-    border-radius:var(--radius-lg, 16px);
-    overflow:hidden;
-    background:var(--surface-3, #2A2621);
-    border:1px solid var(--border-strong, #413D36);
-  }
-  .em-uygulama-ikon img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .em-uygulama-ad{
-    font-family:"Space Grotesk",sans-serif;
-    font-size:var(--text-headline-md, 24px);
-    font-weight:700;
-    margin:0;
-    text-transform:none;
-    letter-spacing:0;
-    line-height:1.25;
   }
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html <css>*/
-
-
-
-
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Post/Post.Posts.html <css>*/
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Profile/Profile.Share.html <css>*/
 
 
 
@@ -5818,81 +5559,340 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html <css>*/
 
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Test/Debug.html <css>*/
-  body[debug=disabled] [enable-on-debug]{
-    display:none!important;
+
+
+
+
+  base-search{
+    display:block;
+    position:relative;
   }
-  body.test *{
-    outline:1px solid #0F0;
-    outline-offset:-1px;
-    border-radius:0!important;
+  base-search input:before{
+    content:"";
+    background-size: cover;
+    position: absolute;
+    left:.5em;
+    top:.5em;
+    width:1.5em;
+    height:1.5em;
+  }
+  base-search input{
+    font-size: 1em!important;
+    height: 2.5em!important;
+    line-height: 2.5em!important;
+    display: block!important;
+    width: 100%!important;
+    padding: .25em!important;
+    padding-left: 2.75em!important;
+    font-family: inherit!important;
+    margin: 0!important;
+    border: none!important;
+    outline: none!important;
+    background: transparent!important;
+    box-shadow: none!important;
+    width:100%;
+    border: 2px solid #8882 !important;
+    border-radius: 0 !important;
+  }
+  base-search-container{
+    position: absolute;
+    background: var(--back,#FFF);
+    width: 100%;
+    height:7.5em;
+    overflow-y: auto;
+    left:0;
+    z-index:2;
+  }
+  base-search[position=none] base-search-container{
+    display:none;
+  }
+  base-search[position=none] input{
+    border-radius: var(--border-radius,0)!important;
+  }
+  base-search[position=up] base-search-container{
+    bottom: 100%;
+    border-left:2px solid var(--primary,#888);
+    border-top:2px solid var(--primary,#888);
+    border-right:2px solid var(--primary,#888);
+    border-radius: var(--border-radius,0) var(--border-radius,0) 0 0!important;
   }
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Iframe.html <css>*/
+  base-search[position=down] base-search-container{
+    top: 100%;
+    border-left:2px solid var(--primary,#888);
+    border-bottom:2px solid var(--primary,#888);
+    border-right:2px solid var(--primary,#888);
+    border-radius: 0 0 var(--border-radius,0) var(--border-radius,0) !important;
+  }
+  base-search[focus=true] input{
+    border: 2px solid var(--primary,#8882) !important;
+  }
+  base-search[position=down] input{
+    border-radius: var(--border-radius,0) var(--border-radius,0) 0 0 !important
+  }
+  base-search[position=up] input{
+    border-radius: 0 0 var(--border-radius,0) var(--border-radius,0) !important
+  }
+  base-search-item{
+    display:flex;
+    gap:.5em;
+    align-items:center;
+    padding:.25em;
+    cursor:default;
+    user-select:none;
+  }
+  base-search-item[base-search-item-over]{
+    background:#8884;
+  }
+  base-search img{
+    width:2em;
+    height:2em;
+    object-fit:cover;
+    border-radius:10%;
+  }
+  base-search [base-search-selected-image]{
+    position:absolute;
+    left:.25em;top:.25em;
+  }
+  base-search-item:hover{
+    background:#8881;
+  }
 
 
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Send.html <css>*/
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/UIVisible/Page.css */
-body[page="group"] [hide-page-group],
-body[page="user"] [hide-page-user],
-body[page="main"] [hide-page-main],
-body[page="static"] [hide-page-static],
-body[page="static"][user="1"] [hide-page-static-and-user-1]{
-  display:none;
+
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu_Content.html <css>*/
+
+
+
+
+
+
+
+
+  [channels]{
+    display:flex;
+    flex-direction:column;
+  }
+  [channels] > * {
+    order:var(--order);
+  }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMember.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.html <css>*/
+
+
+
+
+
+
+
+[book=user]{
+  overflow: hidden;
+}
+
+[book=user]:before{
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 6.2em;;
+  background: var(--slide-background);
+  z-index: -1;
 }
 
 
-body[page="main"][user="1"] [hide-page-main-and-user-1]{
-  display: none;
+
+[book=user]:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--back), transparent);
+  z-index: -1;
 }
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/UIVisible/Permission.css */
-/*
-permission_group="1" 
-permission_role="1" 
-permission_member="1" 
-permission_channel="1" 
-permission_room="1" 
-permission_post="1" 
-permission_team="1" 
-permission_block="0"
-*/
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Crews.html <css>*/
 
-body[page="group"][permission-is-member="0"] [hide-permission-is-member-0],
-body[permission-group="0"] [hide-permission-group-0],
-body[permission-role="0"] [hide-permission-role-0],
-body[permission-member="0"] [hide-permission-member-0],
-body[permission-channel="0"] [hide-permission-channel-0],
-body[permission-room="0"] [hide-permission-room-0],
-body[permission-post="0"] [hide-permission-post-0],
-body[permission-team="0"] [hide-permission-team-0],
-body[permission-block="0"] [hide-permission-block-0],
-body[user="0"] [hide-user-0]{
-  display: none;
-}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Roles.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuRole.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Crew.Item.html <css>*/
 
 
 
-body[page="group"][permission-is-member="1"] [hide-permission-is-member-1],
-body[permission-group="1"] [hide-permission-group-1],
-body[permission-role="1"] [hide-permission-role-1],
-body[permission-member="1"] [hide-permission-member-1],
-body[permission-channel="1"] [hide-permission-channel-1],
-body[permission-room="1"] [hide-permission-room-1],
-body[permission-post="1"] [hide-permission-post-1],
-body[permission-team="1"] [hide-permission-team-1],
-body[permission-block="1"] [hide-permission-block-1],
-body[user="1"] [hide-user-1]{
-  display: none;
-}
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Crew.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.Edit.html <css>*/
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.New.html <css>*/
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu.html <css>*/
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu_Content.html <css>*/
+
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Member.Item.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Role.Item.html <css>*/
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Team.Item.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Waiter.Item.html <css>*/
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites.html <css>*/
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Channel.Item.html <css>*/
+
+
+
+
+
+
+
+
+
+
+/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Content.html <css>*/
+
+
+
+
+
+
 
 
 
