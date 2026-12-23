@@ -264,6 +264,9 @@ try {
     Write-Host "[host] Node.js bulunamadi, router atlandi."
   }
 
+  # --- Phalanx L7 koruma :8079 (upstream router :8080) ---
+  [void](Start-EmProcess -Name 'phalanx' -FilePath (Join-Path $Bin 'phalanxd.exe') -ArgumentList @('-config', 'config.yaml') -WorkingDirectory (Join-Path $Root 'phalanx-master') -Port 8079)
+
   # --- Cloudflare tuneli ---
   if ($env:SERVER_NO_TUNNEL) {
     Write-Host "[host] SERVER_NO_TUNNEL=1, tunel atlandi (yalnizca yerel calisma)."

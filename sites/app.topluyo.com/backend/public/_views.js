@@ -292,8 +292,8 @@ body{
 $Rendex["LanguageSelector"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LanguageSelector"];
 let _ = "";
 _ += `<div>\n`;
-_ += `  <button type="button" flex-x center gap hover down data-set-lang="tr" style="padding:.5em 1em;border:0;background:none;text-align:left;"><div documenter-icon="flag-tr" aria-hidden="true"></div>Türkçe</button>\n`;
-_ += `  <button type="button" flex-x center gap hover down data-set-lang="az" style="padding:.5em 1em;border:0;background:none;text-align:left;"><div documenter-icon="flag-az" aria-hidden="true"></div>Azərbaycanca</button>\n`;
+_ += `  <button type="button" flex-x center gap hover down data-set-lang="tr" style="padding:.5em 1em;border:0;background:none;text-align:left;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-flag-tr"/></svg>Türkçe</button>\n`;
+_ += `  <button type="button" flex-x center gap hover down data-set-lang="az" style="padding:.5em 1em;border:0;background:none;text-align:left;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-flag-az"/></svg>Azərbaycanca</button>\n`;
 _ += `</div>\n`;
 
 
