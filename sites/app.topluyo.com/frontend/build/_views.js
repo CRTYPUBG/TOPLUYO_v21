@@ -1693,11 +1693,11 @@ _ += `      <div post-mention-helper></div>\n`;
 _ += `      <textarea id="post-send-text-area" space \n`;
 _ += `          message-panel-text-input\n`;
 _ += `          oninput="$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');"\n`;
-_ += `          onkeyup="if(event.keyCode==13 && event.ctrlKey==false && event.shiftKey==false) $Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 }, this);$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="${ Lang('write your message...') }"></textarea>\n`;
-_ += `      <textarea id="hidden-message-send-text-area" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="${ Lang('write your post...') }"></textarea>\n`;
+_ += `          onkeyup="if(event.keyCode==13 && event.ctrlKey==false && event.shiftKey==false) $Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 }, this);$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: var(--radius-md);resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: var(--surface-2);padding-right:4em;" placeholder="${ Lang('write your message...') }"></textarea>\n`;
+_ += `      <textarea id="hidden-message-send-text-area" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: var(--radius-md);resize: none;box-shadow: none;background: var(--surface-2);padding-right: 4em;height: 2.5em;" placeholder="${ Lang('write your post...') }"></textarea>\n`;
 _ += `      <img ui="textarea-inside-image-selector" over hover id="message-image-selector" image-selector="posts,1080,100" favicon down src="">\n`;
 _ += `      <input id="message-send-image-input" style="display:none" type="text" name="image" value="">\n`;
-_ += `      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 }, this)" id="post-send-button" message-panel-send-button down documenter-icon="send-message"></button>\n`;
+_ += `      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 }, this)" id="post-send-button" message-panel-send-button down aria-label="Mesajı gönder"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send"/></svg></button>\n`;
 _ += `    </div>\n`;
 _ += `    <!--\n`;
 _ += `    <div style="padding: .25em;gap: .25em;" flex-cx>\n`;
