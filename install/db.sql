@@ -4,7 +4,11 @@ CREATE TABLE IF NOT EXISTS `abuse` (
   `post_id` int(11) NOT NULL,
   `reporter_user_id` int(11) NOT NULL,
   `reporter_user_text` text NOT NULL,
-  PRIMARY KEY (`id`)
+  `status` varchar(16) NOT NULL DEFAULT 'open',
+  `resolved_by` int(11) DEFAULT NULL,
+  `resolved_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_abuse_status_id` (`status`,`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
