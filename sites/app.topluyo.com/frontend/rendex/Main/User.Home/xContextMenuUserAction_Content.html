@@ -1,5 +1,5 @@
 <div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#user.id'))">
-  <div documenter-icon="email"></div>
+  <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>
   {{ Lang('send message') }}
 </div>
 
@@ -9,25 +9,25 @@ $> let direction = $Base.get("friends."+$Base.get("#user.id")+".direction",-1)
 @if(accept==-1)
   <div class="context-menu-item" 
     onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-    <div documenter-icon="user"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>
     {{ Lang('add friend') }}
   </div>
 @elseif( accept==0 && direction==1 )
-  <div class="context-menu-item" auto-color="#FF0000" style="color:var(--color);"
+  <div class="context-menu-item" style="color:var(--danger-text);"
     onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-    <div documenter-icon="times"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>
     {{ Lang('cancel add request') }}
   </div>
 @elseif(accept==0 && direction==-1)
 <div class="context-menu-item" 
   onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-  <div documenter-icon="user"></div>
+  <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>
   {{ Lang('accept friend') }}
 </div>
 @elseif(accept==1)
   <div class="context-menu-item" 
     onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">
-    <div documenter-icon="user"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>
     {{ Lang('remove friend') }}
   </div>
 @end
@@ -35,7 +35,7 @@ $> let direction = $Base.get("friends."+$Base.get("#user.id")+".direction",-1)
 
 
 @if(!$Base.get('blocked.'+$Base.get('#user.id')))
-  <div class="context-menu-item" style="color:#D22" 
+  <div class="context-menu-item" style="color:var(--danger-text)" 
     onclick="Components.Question.alert.action({
       title: Lang('are you sure?'),
       text : Lang('are you sure block $0?', $Base.get('#user.name') ) ,
@@ -44,13 +44,13 @@ $> let direction = $Base.get("friends."+$Base.get("#user.id")+".direction",-1)
       data: { 'user_id': parseInt($Base.get('#user.id')) }
     });Components.Book.hide()"
   >
-    <div documenter-icon="times"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>
     {{ Lang('block this user') }}
   </div>
 @end
 
 @if( $Base.get('blocked.'+$Base.get('#user.id')) )
-  <div class="context-menu-item" style="color:#D22" 
+  <div class="context-menu-item" style="color:var(--danger-text)" 
     onclick="Components.Question.alert.action({
       title: Lang('are you sure?'),
       text : Lang('are you sure unblock $0?', $Base.get('#user.name') ) ,
@@ -59,7 +59,7 @@ $> let direction = $Base.get("friends."+$Base.get("#user.id")+".direction",-1)
       data: { 'user_id': parseInt($Base.get('#user.id')) }
     });Components.Book.hide()"
   >
-    <div documenter-icon="times"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>
     {{ Lang('unblock this user') }}
   </div>
 @end

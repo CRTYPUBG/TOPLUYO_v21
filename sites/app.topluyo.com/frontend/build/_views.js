@@ -4941,7 +4941,7 @@ _ += `</div>\n`;
 $Rendex["xContextMenuUserAction_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["xContextMenuUserAction_Content"];
 let _ = "";
 _ += `<div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#user.id'))">\n`;
-_ += `  <div documenter-icon="email"></div>\n`;
+_ += `  <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
 _ += `  ${ Lang('send message') }\n`;
 _ += `</div>\n`;
 
@@ -4951,25 +4951,25 @@ _ += `</div>\n`;
 if (accept==-1) {
 _ += `  <div class="context-menu-item" \n`;
 _ += `    onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `    <div documenter-icon="user"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>\n`;
 _ += `    ${ Lang('add friend') }\n`;
 _ += `  </div>\n`;
 } else if ( accept==0 && direction==1 ) {
-_ += `  <div class="context-menu-item" auto-color="#FF0000" style="color:var(--color);"\n`;
+_ += `  <div class="context-menu-item" style="color:var(--danger-text);"\n`;
 _ += `    onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `    <div documenter-icon="times"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
 _ += `    ${ Lang('cancel add request') }\n`;
 _ += `  </div>\n`;
 } else if (accept==0 && direction==-1) {
 _ += `<div class="context-menu-item" \n`;
 _ += `  onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `  <div documenter-icon="user"></div>\n`;
+_ += `  <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>\n`;
 _ += `  ${ Lang('accept friend') }\n`;
 _ += `</div>\n`;
 } else if (accept==1) {
 _ += `  <div class="context-menu-item" \n`;
 _ += `    onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `    <div documenter-icon="user"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>\n`;
 _ += `    ${ Lang('remove friend') }\n`;
 _ += `  </div>\n`;
 }
@@ -4977,7 +4977,7 @@ _ += `  </div>\n`;
 
 
 if (!$Base.get('blocked.'+$Base.get('#user.id'))) {
-_ += `  <div class="context-menu-item" style="color:#D22" \n`;
+_ += `  <div class="context-menu-item" style="color:var(--danger-text)" \n`;
 _ += `    onclick="Components.Question.alert.action({\n`;
 _ += `      title: Lang('are you sure?'),\n`;
 _ += `      text : Lang('are you sure block $0?', $Base.get('#user.name') ) ,\n`;
@@ -4986,13 +4986,13 @@ _ += `      api: '/!api/user/block',\n`;
 _ += `      data: { 'user_id': parseInt($Base.get('#user.id')) }\n`;
 _ += `    });Components.Book.hide()"\n`;
 _ += `  >\n`;
-_ += `    <div documenter-icon="times"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
 _ += `    ${ Lang('block this user') }\n`;
 _ += `  </div>\n`;
 }
 
 if ( $Base.get('blocked.'+$Base.get('#user.id')) ) {
-_ += `  <div class="context-menu-item" style="color:#D22" \n`;
+_ += `  <div class="context-menu-item" style="color:var(--danger-text)" \n`;
 _ += `    onclick="Components.Question.alert.action({\n`;
 _ += `      title: Lang('are you sure?'),\n`;
 _ += `      text : Lang('are you sure unblock $0?', $Base.get('#user.name') ) ,\n`;
@@ -5001,7 +5001,7 @@ _ += `      api: '/!api/user/unblock',\n`;
 _ += `      data: { 'user_id': parseInt($Base.get('#user.id')) }\n`;
 _ += `    });Components.Book.hide()"\n`;
 _ += `  >\n`;
-_ += `    <div documenter-icon="times"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
 _ += `    ${ Lang('unblock this user') }\n`;
 _ += `  </div>\n`;
 }
