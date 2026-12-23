@@ -6324,11 +6324,11 @@ _ += `<div flex-x center menu-title>\n`;
 _ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("roles")) } </div>\n`;
 _ += `  <space></space>\n`;
 
-_ += `  <div hide-permission-role-0 down over menu-settings documenter-icon="plus" onclick="Components.Question({\n`;
+_ += `  <div hide-permission-role-0 down over menu-settings aria-label="Yeni rol" onclick="Components.Question({\n`;
 _ += `    title: Lang('create new role'),\n`;
 _ += `    text : $Rendex['Form.Role.New'](),\n`;
 _ += `    button: Lang('create')\n`;
-_ += `  })"></div>\n`;
+_ += `  })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
 
 _ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `</div>\n`;
@@ -6342,11 +6342,11 @@ _ += `</div>\n`;
 _ += `<div flex-x center menu-title>\n`;
 _ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("crews")) } </div>\n`;
 _ += `  <space></space>\n`;
-_ += `  <div hide-permission-role-0 down over menu-settings documenter-icon="plus" onclick="Components.Question({\n`;
+_ += `  <div hide-permission-role-0 down over menu-settings aria-label="Yeni ekip" onclick="Components.Question({\n`;
 _ += `    title: Lang('create new crew'),\n`;
 _ += `    text : $Rendex['Form.Crew'](),\n`;
 _ += `    button: Lang('create')\n`;
-_ += `  })"></div>\n`;
+_ += `  })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
 _ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `</div>\n`;
  source = $$GROUP + ".$crew."

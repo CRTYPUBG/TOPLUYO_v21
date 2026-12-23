@@ -42,11 +42,11 @@ $> return _
   <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("roles")) }} </div>
   <space></space>
   
-  <div hide-permission-role-0 down over menu-settings documenter-icon="plus" onclick="Components.Question({
+  <div hide-permission-role-0 down over menu-settings aria-label="Yeni rol" onclick="Components.Question({
     title: Lang('create new role'),
     text : $Rendex['Form.Role.New'](),
     button: Lang('create')
-  })"></div>
+  })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>
 
   <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
@@ -60,11 +60,11 @@ $> let source = $$GROUP + ".$role."
 <div flex-x center menu-title>
   <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("crews")) }} </div>
   <space></space>
-  <div hide-permission-role-0 down over menu-settings documenter-icon="plus" onclick="Components.Question({
+  <div hide-permission-role-0 down over menu-settings aria-label="Yeni ekip" onclick="Components.Question({
     title: Lang('create new crew'),
     text : $Rendex['Form.Crew'](),
     button: Lang('create')
-  })"></div>
+  })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>
   <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
 $> source = $$GROUP + ".$crew."
