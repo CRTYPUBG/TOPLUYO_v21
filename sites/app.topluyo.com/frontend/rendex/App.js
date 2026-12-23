@@ -568,10 +568,10 @@ App.LocalizeLabels = function(){
     let label = Lang(element.getAttribute('data-lang-aria-label'))
     if(label) element.setAttribute('aria-label', label)
   })
-  // Dile gore yol ureten baglantilar (or. ray Market)
+  // Dile gore yol ureten baglantilar (or. ray Market): /-<dil>/yol
   $$('[data-lang-href]').forEach(function(element){
     let path = element.getAttribute('data-lang-href')
-    element.setAttribute('href', "/" + (Lang.lang || "tr") + "/" + String(path).replace(/^\/+/, ""))
+    element.setAttribute('href', "/-" + (Lang.lang || "tr") + "/" + String(path).replace(/^\/+/, ""))
   })
 }
 
