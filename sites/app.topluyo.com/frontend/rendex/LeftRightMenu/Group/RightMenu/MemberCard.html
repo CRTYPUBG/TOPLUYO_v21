@@ -2,9 +2,7 @@
   $> let u = $_ || {}
   $> let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
   $> let about = String(u.about_me || '').trim()
-  $> let roles = Array.isArray(u.roles)
-    ? u.roles.map(e => (e && typeof e === 'object') ? (e.name || e.title || e.id) : e).filter(e => e != null)
-    : String(u.roles || '').split(',').map(e => e.trim()).filter(Boolean)
+  $> let roles = Array.isArray(u.roles) ? u.roles.map(e => (e && typeof e === 'object') ? (e.name || e.title || e.id) : e).filter(e => e != null) : String(u.roles || '').split(',').map(e => e.trim()).filter(Boolean)
   $> let isOnline = !!u.online
   <div member-card flex-y>
     <div member-card-banner style="{{ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:600,h:212,q:80}) + ')' : '' }}"></div>
@@ -54,9 +52,7 @@
   $> let u = $_ || {}
   $> let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
   $> let about = String(u.about_me || '').trim()
-  $> let roles = Array.isArray(u.roles)
-    ? u.roles.map(e => (e && typeof e === 'object') ? (e.name || e.title || e.id) : e).filter(e => e != null)
-    : String(u.roles || '').split(',').map(e => e.trim()).filter(Boolean)
+  $> let roles = Array.isArray(u.roles) ? u.roles.map(e => (e && typeof e === 'object') ? (e.name || e.title || e.id) : e).filter(e => e != null) : String(u.roles || '').split(',').map(e => e.trim()).filter(Boolean)
   <div member-profile flex-y>
     <div member-card-banner style="{{ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:960,h:339,q:80}) + ')' : '' }}"></div>
     <div member-card-avatar-wrap>
