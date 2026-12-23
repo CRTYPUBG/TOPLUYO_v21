@@ -10758,10 +10758,6 @@ documenter.on("ready", function(){
   var openTimer = null;
   var closeTimer = null;
 
-  function hoverCapable() {
-    return !!(window.matchMedia && window.matchMedia(HOVER_QUERY).matches);
-  }
-
   function cardBox() {
     return typeof ContextMenu !== "undefined" && ContextMenu ? ContextMenu.MemberCard : null;
   }
@@ -10860,18 +10856,6 @@ documenter.on("ready", function(){
     row.setAttribute("role", "button");
     row.setAttribute("aria-haspopup", "dialog");
     if (!row.hasAttribute("aria-expanded")) row.setAttribute("aria-expanded", "false");
-
-    if (hoverCapable()) {
-      row.addEventListener("mouseenter", function () {
-        if (pinned) return;
-        openTimerFor(row, currentRow ? SWITCH_DELAY : OPEN_DELAY);
-      });
-      row.addEventListener("mouseleave", function () {
-        if (pinned) return;
-        if (openTimer) { clearTimeout(openTimer); openTimer = null; }
-        if (currentRow === row) closeTimerFor();
-      });
-    }
 
     row.addEventListener("click", function (event) {
       if (event.target.closest && event.target.closest("[menu-settings]")) return;
