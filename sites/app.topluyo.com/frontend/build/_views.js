@@ -5899,17 +5899,17 @@ _ += `    title: Lang('update crew'),\n`;
 _ += `    text : $Rendex['Form.Crew']($Base.get($$GROUP+'.$crew.'+Components.Book.book.button.attr('crew-id'))),\n`;
 _ += `    button: Lang('update')\n`;
 _ += `  });Components.Book.hide()">\n`;
-_ += `    <div documenter-icon="edit"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
 _ += `    ${ Lang('edit crew') }\n`;
 _ += `  </div>\n`;
-_ += `  <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({\n`;
+_ += `  <div class="context-menu-item" style="color:var(--danger-text)" onclick="Components.Question.alert.action({\n`;
 _ += `    title: Lang('are you sure?'),\n`;
 _ += `    text : Lang('are you sure delete $0 crew?', $Base.get($$GROUP+'.$crew.'+Components.Book.book.button.attr('crew-id')+'.name') ),\n`;
 _ += `    button: Lang('delete'),\n`;
 _ += `    api: '/!api/crew/del',\n`;
 _ += `    data: { 'crew_id': parseInt(Components.Book.book.button.attr('crew-id')) }\n`;
 _ += `  });Components.Book.hide()">\n`;
-_ += `    <div documenter-icon="delete"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
 _ += `    ${ Lang('delete crew') }\n`;
 _ += `  </div>\n`;
 _ += `</div>\n`;
