@@ -6721,7 +6721,15 @@ func Route_Message_Send(r *http.Request, param map[string]interface{}) Response 
 
 		//+ Burada Mesaj Gönderiyoruz
 		code := Func_Message_Code(remote_id, user_id)
-		id := Add_Message(user_id, remote_id, code, message, "")
+		// Yardimci guvenlik sinyali: mesaj basina yalnizca bir kez, hata toleransli calisir.
+		safety_info := ""
+		raw_message, _ := param["message"].(string)
+		if result, err := SafetyAnalyze(raw_message); err == nil {
+			safety_info = FormatSafetyInfo(result)
+		} else {
+			log.Println("(Route_Message_Send) safety engine atlandi:", err)
+		}
+		id := Add_Message(user_id, remote_id, code, message, safety_info)
 
 		if strings.HasPrefix(target_user.Nick, "bot") || strings.HasSuffix(target_user.Nick, "bot") {
 			go Bot("message/send", 0, remote_id, 0, user_id, 0, message)

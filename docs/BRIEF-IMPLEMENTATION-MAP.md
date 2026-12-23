@@ -1,0 +1,150 @@
+# BRIEF-IMPLEMENTATION-MAP
+
+Bu belge, görev brief'indeki özellikleri mevcut kodla eşler. Her satırda ilgili dosya/sembol ve varsa test kanıtı bulunur.
+
+**Durumlar**
+
+| Durum | Anlamı |
+|---|---|
+| **Mevcut** | Kodda var ve çalışma kanıtı bulunuyor |
+| **Kısmi** | Bir bölümü uygulanmış |
+| **Eksik** | Gerekli işlev bulunmuyor |
+| **Doğrulanamadı** | Kod mevcut, çalışma durumu kanıtlanamadı |
+
+Bu harita 22 Aralık 2026'daki çalışma ağacına aittir (dal: `tasarim-gecisi`).
+
+---
+
+## 0. Depo ve çalışma ortamı
+
+| Öğe | Yer | Durum | Kanıt |
+|---|---|---|---|
+| Go uygulama sunucusu (SSR + statik) | `sites/app.topluyo.com/backend/main.go` (`MainPage`, `Render`) | Mevcut | `go build`; `GET /` → 200 |
+| Ana API (Go, monolit) | `sites/apis.topluyo.com/Build/main.go` | Mevcut | `go build`; `POST /!apis` → 200 |
+| Yerel router (reverse proxy) | `router.js` | Mevcut | 8080 dinliyor; `/!api`, `/!auth`, `/!cdn` yönlendirmeleri |
+| Kimlik/OAuth servisi | `sites/auth.topluyo.com` → `sites/auth.topluyo.com/main.go` | Mevcut | Google/Kick yönlendirme 302; id_token doğrulaması eklendi |
+| Erişim/çerez servisi | `sites/access.topluyo.com/main.go` | Mevcut | `TopluyoACCESS` çerezi; köken kontrolü |
+| Şablon sistemi | `sites/app.topluyo.com/frontend/rendex.php` | Mevcut | `php rendex.php` üretim kodu |
+| MariaDB | `install/db.sql` + canlı `db` veritabanı | Mevcut | 42+ tablo; servisler 3306'ya bağlanıyor |
+| Rust API dilimi | `crates/{api,core,store,server}` | Kısmi | `/servers/search`; kimlik doğrulaması ve `q` filtresi eksik |
+| Rust güvenlik motoru | `crates/safety-engine` | Mevcut | `cargo test -p safety-engine` → 10 test geçti |
+
+---
+
+## 1. Kimlik doğrulama ve oturum
+
+| Özellik | Yer | Durum | Kanıt |
+|---|---|---|---|
+| Kayıt | `Route_User_Register`, `Route_User_Register_Verify` (`Build/main.go`) | Mevcut | Kayıt + doğrulama kodu ile `demohesap2` oluşturuldu |
+| Giriş | `Route_User_Login` | Mevcut | Demo hesapla `login success` |
+| Oturum tablosu | `session` (token, ip, info, expire) | Mevcut | Satırlar `session` tablosunda |
+| Çerez güvenliği | `setAuthSessionCookie` (`auth_session` HttpOnly + SameSite=Lax), `TopluyoACCESS` | Mevcut | `Set-Cookie ... HttpOnly; SameSite=Lax` |
+| CSRF | `checkCSRF` / `csrf_token` çerezi | Mevcut | `/!apis` başlıksız → `csrf token invalid`; başlıkla → başarılı |
+| Parola özeti | bcrypt + eski MD5 sarmalı (`verify_user_pass`, `Wrap_Legacy_Passwords`) | Mevcut | Geçici birim testi; girişte `$2a$` yükseltmesi |
+| E-posta gönderimi | `email_list` kuyruğu; gerçek gönderici yok | Kısmi | Doğrulama kodu DB'den okunuyor; e-posta teslimi yapılandırılmamış |
+| OAuth state | `setOAuthState` / `verifyOAuthState` | Mevcut | Çerezsiz/yanlış state reddedildi |
+| Çıkış | `Route_User_Logout`, `/!access` (`access=EXIT`) | Mevcut | Oturum silme + çerez temizleme |
+
+---
+
+## 2. Mesajlaşma (DM) ve gerçek zamanlı iletişim
+
+| Özellik | Yer | Durum | Kanıt |
+|---|---|---|---|
+| Mesaj gönderme (DM) | `Route_Message_Send` (`Build/main.go:6680`) | Mevcut | `demohesap → demohesap2` "hello" (mesaj id 12) |
+| Kalıcı saklama | `Add_Message` (`:6363`) → `message` tablosu | Mevcut | DB satırı doğrulandı |
+| Mesaj geçmişi | `List_Messages`, `List_User_Message` | Mevcut | DM listesi API üzerinden döndü |
+| Yetki kontrolleri | `Func_User_ID`, engel kontrolü, alıcı ayarları | Mevcut (kısmi) | Kodda var; `///! BURASI GEÇİCİ OLARAK ATLANIYOR` notu arkadaşlık kontrolünü devre dışı bırakıyor |
+| Hız sınırı | `Limiter("message/send/", user_id, 10, 10)` | Mevcut | Kodda |
+| WebSocket | `sites/direct`, `sites/online`, `sites/cable`; `Route.connectDirect` | Mevcut | "Connected to /!direct server" konsol kaydı |
+| Yeniden bağlanma | `App.js` `onclose` → 3 sn sonra tekrar | Mevcut | Kodda |
+| Okunmamış mesaj | `message_unread`, badge | Mevcut | Kodda |
+| Mesaj düzenleme/silme | `Route_Post_Del`/`Set`; DM için sınırlı | Kısmi | DM düzenleme/silme akışı mesaj ucu üzerinde uygulanmamış |
+| Güvenlik analizi | `Route_Message_Send` içinde `SafetyAnalyze` → `message.info` | Mevcut (bu dilim) | `sf1:<puan>:<sinyaller>` DB'de; motor hatasında mesaj engellenmiyor |
+
+---
+
+## 3. Kanal gönderileri (forum benzeri akış)
+
+| Özellik | Yer | Durum | Kanıt |
+|---|---|---|---|
+| Gönderi ekleme | `Route_Post_Add`, `Add_Post` | Mevcut | Kodda; kanal izin kontrolü |
+| Gönderi listesi | `List_Post`, `Route_Post_List` | Mevcut | Kanal sayfası |
+| Tepkiler | `post_reaction`, `Attach_Post_Reactions` | Mevcut | Parametreli sorgu |
+| Post arama | `Route_Public_Search` | Mevcut | Kullanıcı arama ucu |
+
+---
+
+## 4. Topluluk / grup / kanal / üyelik
+
+| Özellik | Yer | Durum | Kanıt |
+|---|---|---|---|
+| Grup oluşturma | `Route_Group_Add` | Mevcut | UI ve API |
+| Gruba katılma/ayrılma | `Route_Group_Join`, `Route_Group_Leave` | Mevcut | Kodda |
+| Kanal oluşturma/yönetme | `Route_Channel_Add/Set/Del` | Mevcut | Kodda |
+| Üye listesi | `Member.Item.html`, `/!api/member/list` | Mevcut | Sağ menüde satırlar |
+| Rol/ekip/crew | `Route_Role_*`, `Route_Team_*`, `Route_Crew_*` | Mevcut | Kodda |
+| İzin kontrolü | `Func_Permission_*`, rol izinleri | Mevcut | Sunucu tarafı kontroller |
+| Özel/açık topluluk ayrımı | `discover_me`, katılma izinleri | Kısmi | Alanlar var; her akışta uçtan uca doğrulanmadı |
+
+---
+
+## 5. Moderasyon ve güvenlik
+
+| Özellik | Yer | Durum | Kanıt |
+|---|---|---|---|
+| Şikâyet oluşturma | `abuse` tablosu, `/!api/abuse/*` rotaları | Kısmi | Rotalar mevcut; inceleme kuyruğu UI'sı sınırlı |
+| Kullanıcı engelleme | `block` tablosu, `Route_User_Block` | Mevcut | Kodda |
+| Yasaklama/kısıtlama | `user.blocked`, roller | Kısmi | Alanlar var; merkezi yaptırım kaydı eksik |
+| Moderasyon geçmişi | `moderation_actions` benzeri tablo | Eksik | Brief'teki tablo yok |
+| Spam sinyalleri | `safety-engine` + `message.info` | Mevcut (bu dilim) | DB'de `sf1:` etiketi |
+
+---
+
+## 6. Güvenlik analizi uç noktası `POST /!api/safety/analyze`
+
+| Kontrol | Durum | Ayrıntı |
+|---|---|---|
+| Kimlik doğrulama | Mevcut | Oturum gerekli (`user not logined`) |
+| Rol denetimi | Kısmi | Ayrıntılı sinyaller yalnızca `@mod` (id 11) için; diğer kullanıcılar yalnızca `score`+`flags` alır |
+| İstek boyutu | Mevcut | 4000 rune üstü reddedilir; motor ayrıca 10 000 |
+| Hız sınırı | Mevcut | `Limiter("safety/analyze", user_id, 10, 10)` |
+| İç bilgi sızdırma | Mevcut | Hata yanıtı `safety engine unavailable` (ayrıntı yok) |
+| İçerik saklama | Mevcut | Uç nokta içerik saklamaz; yalnızca DM akışında kısa etiket |
+| Hassas loglama | Mevcut | Motor hataları içeriksiz loglanır |
+
+---
+
+## 7. Rust güvenlik motoru
+
+| Özellik | Yer | Durum | Kanıt |
+|---|---|---|---|
+| Kütüphane + CLI | `crates/safety-engine/src/{lib,main}.rs` | Mevcut | 10 birim testi |
+| Unicode normalizasyonu | `normalize_text` (NFKC + görünmez karakter temizliği) | Mevcut | Test: `normalizes_whitespace_and_invisible_chars` |
+| Spam sinyalleri | `link_spam`, `mention_spam`, `char_flood`, `repeated_text`, `zero_width`, `excessive_caps` | Mevcut | İlgili testler |
+| JSON protokolü | `docs/SAFETY-ENGINE.md` | Mevcut | CLI ile 4 senaryo denendi |
+| Go istemcisi | `sites/apis.topluyo.com/Build/safety_engine.go` | Mevcut | 6 Go testi |
+| Hata toleransı | 400 ms zaman aşımı; hata → mesaj devam | Mevcut | `TestSafetyAnalyzeTimeout`, `MissingBinary` |
+| Gerçek mesaj akışı | `Route_Message_Send` | Mevcut (bu dilim) | DB `info` alanı |
+
+---
+
+## 8. Testler
+
+| Test | Komut | Sonuç |
+|---|---|---|
+| Rust motoru | `cargo test -p safety-engine` | 10 geçti |
+| Go güvenlik istemcisi | `go test -run 'TestFormatSafetyInfo\|TestSafetyAnalyze' .` | 6 geçti |
+| Go derleme | `go build ./...` | geçti |
+| Rust API | `cargo test` (crates) | geçti (mevcut testler) |
+| Arayüz | headless Chrome, CDP | Konsol hatası yok (ana sayfa) |
+
+---
+
+## 9. Temel bulgular
+
+1. **Platform zaten çalışan bir ürün**: kimlik, topluluk, kanal, mesaj, DM, moderasyon iskeleti Go + MariaDB üzerinde mevcut. Brief'in PostgreSQL/html-template/Argon2id talepleri mevcut çalışan mimariyle çelişiyor; bu nedenle göç yapılmadı.
+2. **Rust motoru önceden yalnızca ayrı bir API ucundan çağrılabiliyordu.** Bu dilimde gerçek DM mesaj akışına bağlandı (mesaj başına bir çağrı, hata toleranslı, otomatik yaptırım yok).
+3. **E-posta teslimatı yok**: doğrulama kuyruğa yazılıyor, gönderici yapılandırılmamış.
+4. **Moderasyon yaptırım geçmişi** merkezi bir tabloya sahip değil.
+5. **`message.info` alanı** analiz etiketi için kullanıldı; şema değişmedi.
