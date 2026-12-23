@@ -142,9 +142,22 @@ Bu harita 22 Aralık 2026'daki çalışma ağacına aittir (dal: `tasarim-gecisi
 ---
 
 ## 9. Temel bulgular
-
 1. **Platform zaten çalışan bir ürün**: kimlik, topluluk, kanal, mesaj, DM, moderasyon iskeleti Go + MariaDB üzerinde mevcut. Brief'in PostgreSQL/html-template/Argon2id talepleri mevcut çalışan mimariyle çelişiyor; bu nedenle göç yapılmadı.
 2. **Rust motoru önceden yalnızca ayrı bir API ucundan çağrılabiliyordu.** Bu dilimde gerçek DM mesaj akışına bağlandı (mesaj başına bir çağrı, hata toleranslı, otomatik yaptırım yok).
 3. **E-posta teslimatı yok**: doğrulama kuyruğa yazılıyor, gönderici yapılandırılmamış.
 4. **Moderasyon yaptırım geçmişi** merkezi bir tabloya sahip değil.
 5. **`message.info` alanı** analiz etiketi için kullanıldı; şema değişmedi.
+
+## 10. Dilim 3 - Sikayet kuyrugu (bu dilim)
+
+| Ozellik | Yer | Durum | Kanit |
+|---|---|---|---|
+| abuse semasi | `abuse` tablosu | Mevcut | `status varchar(16) default 'open'`, `created_at`, `idx_abuse_queue` eklendi (minimal sema degisikligi) |
+| Mesaj sikayeti | `Route_Abuse_Message` (`Build/moderation.go`) | Mevcut | Oturum + mesaj tarafi kontrolu, 5/saat siniri, tekrar kontrolu |
+| Guvenlik etiketi | `ParseSafetyInfo` | Mevcut | `sf1:<puan>:<bayraklar>`; bilinmeyen bayrak atilir, bozuk veri guvenilmez |
+| Moderator listesi | `Route_Moderation_Abuse_List` | Mevcut | `Is_Moderator` (mevcut @mod = id 11), filtre, sayfalama, ust sinir 50 |
+| Durum guncelleme | `Route_Moderation_Abuse_Set` | Mevcut | open/reviewing/resolved/rejected |
+| Moderator arayuzu | `Main/Moderation/*` + User.Menu baglantisi | Mevcut | Modal, yukleme/hata/bos/dolu, sayfalama, durum dugmeleri |
+
+API yollari: `/!api/abuse/message`, `/!api/moderation/abuse/list`, `/!api/moderation/abuse/set` (hem tekil hem `/!apis` toplu).
+Testler: `TestParseSafetyInfo`, `TestIsModerator` (go test) + tarayici (mod menusu: 1 kayit listelendi; normal kullanicida Moderasyon ogesi yok).

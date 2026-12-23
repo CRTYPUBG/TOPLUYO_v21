@@ -160,6 +160,33 @@ func main() {
 		}
 		AnswerResponse(w, Route_Abuse_Post(r, request))
 	})
+	mux.HandleFunc("/!api/abuse/message", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Abuse_Message(r, request))
+	})
+	mux.HandleFunc("/!api/moderation/abuse/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Moderation_Abuse_List(r, request))
+	})
+	mux.HandleFunc("/!api/moderation/abuse/set", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Moderation_Abuse_Set(r, request))
+	})
 	mux.HandleFunc("/!api/badge/add", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
 		err := json.NewDecoder(r.Body).Decode(&request)
@@ -1404,6 +1431,12 @@ func main() {
 				response[index] = Route_Abuse_Market(r, req.Data)
 			} else if req.API == "/!api/abuse/post" {
 				response[index] = Route_Abuse_Post(r, req.Data)
+			} else if req.API == "/!api/abuse/message" {
+				response[index] = Route_Abuse_Message(r, req.Data)
+			} else if req.API == "/!api/moderation/abuse/list" {
+				response[index] = Route_Moderation_Abuse_List(r, req.Data)
+			} else if req.API == "/!api/moderation/abuse/set" {
+				response[index] = Route_Moderation_Abuse_Set(r, req.Data)
 			} else if req.API == "/!api/badge/add" {
 				response[index] = Route_Badge_Add(r, req.Data)
 			} else if req.API == "/!api/badge/all" {

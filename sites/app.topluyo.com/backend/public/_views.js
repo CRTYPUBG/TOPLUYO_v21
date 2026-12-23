@@ -6427,6 +6427,12 @@ _ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><
 _ += `  </div>\n`;
 _ += `  <div class="context-menu-submenu" hidden></div>\n`;
 }
+if ($Base.get('user.id') == 11) {
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Moderation.Open()">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>\n`;
+_ += `    Moderasyon\n`;
+_ += `  </div>\n`;
+}
 _ += `  <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">\n`;
 _ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
 _ += `    ${ Lang('copy user id') }\n`;
@@ -6818,3 +6824,96 @@ _ += `<div id="context-menu-member-card" class="context-menu" role="dialog" aria
 _ += `  style="padding:0;background:transparent;box-shadow:none;border:0;min-width:0;overflow:visible;">\n`;
 _ += `</div>\n`;
 ;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/Moderation/Moderation.html
+$Rendex["Moderation"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Moderation"];
+let _ = "";
+
+
+;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/Moderation/Moderation.html -> Moderation.Queue 
+$Rendex["Moderation.Queue"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Moderation.Queue"];
+let _ = "";
+_ += `  <div moderation-queue flex-y gap>\n`;
+_ += `    <div flex-x center gap wrap moderation-toolbar>\n`;
+_ += `      <label flex-x center gap style="font-size:.85em">\n`;
+_ += `        Durum\n`;
+_ += `        <select moderation-status onchange="App.Moderation.Load(1)">\n`;
+_ += `          <option value="open">Açık</option>\n`;
+_ += `          <option value="reviewing">İncelemede</option>\n`;
+_ += `          <option value="resolved">Çözüldü</option>\n`;
+_ += `          <option value="rejected">Reddedildi</option>\n`;
+_ += `          <option value="all">Tümü</option>\n`;
+_ += `        </select>\n`;
+_ += `      </label>\n`;
+_ += `      <label flex-x center gap style="font-size:.85em">\n`;
+_ += `        Tür\n`;
+_ += `        <select moderation-type onchange="App.Moderation.Load(1)">\n`;
+_ += `          <option value="">Tümü</option>\n`;
+_ += `          <option value="message">Mesaj</option>\n`;
+_ += `          <option value="post">Gönderi</option>\n`;
+_ += `          <option value="market">Market</option>\n`;
+_ += `        </select>\n`;
+_ += `      </label>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Load(App.Moderation.page)" moderation-refresh>Yenile</button>\n`;
+_ += `      <space></space>\n`;
+_ += `      <span muted moderation-count aria-live="polite"></span>\n`;
+_ += `    </div>\n`;
+_ += `    <div moderation-body flex-y gap>\n`;
+_ += `      <div class="loading-box" role="status">Yükleniyor…</div>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x center gap moderation-pager>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Prev()" moderation-prev>Önceki</button>\n`;
+_ += `      <span muted moderation-page></span>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Next()" moderation-next>Sonraki</button>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/Moderation/Moderation.html -> Moderation.Item 
+$Rendex["Moderation.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Moderation.Item"];
+let _ = "";
+ let item = $_ || {}
+ let safety = item.safety || null
+_ += `  <article class="em-panel moderation-item" moderation-item-id="${ item.id }" aria-label="${ 'Şikâyet #' + item.id }">\n`;
+_ += `    <div flex-x center gap wrap>\n`;
+_ += `      <span moderation-type>${ item.type }</span>\n`;
+_ += `      <span muted>#${ item.source_id }</span>\n`;
+_ += `      <span moderation-status-badge data-status="${ item.status }">${ item.status }</span>\n`;
+_ += `      <space></space>\n`;
+_ += `      <span muted style="font-size:.8em">${ TimeDiff(item.created_at) }</span>\n`;
+_ += `    </div>\n`;
+_ += `    <div moderation-reason>${ item.reporter_user_text }</div>\n`;
+_ += `    <div flex-x center gap wrap muted style="font-size:.85em">\n`;
+_ += `      <span>Bildiren: #${ item.reporter_user_id }</span>\n`;
+if (safety) {
+_ += `        <span moderation-safety data-ok="${ safety.ok ? '1' : '0' }">\n`;
+_ += `          Güvenlik:\n`;
+if (safety.ok) {
+_ += `            <b>${ safety.score }</b>\n`;
+for (let [$i , $flag] of Object.entries(safety.flags )) {
+_ += `              <span moderation-flag>${ $flag }</span>\n`;
+}
+if (safety.partial) {
+_ += `              <span moderation-flag>kısmi</span>\n`;
+}
+} else {
+_ += `            <b>analiz edilemedi</b>\n`;
+}
+_ += `        </span>\n`;
+} else {
+_ += `        <span moderation-safety data-ok="-1">Güvenlik: analiz yok</span>\n`;
+}
+if (!item.source_exists) {
+_ += `        <span moderation-missing>kaynak bulunamadı</span>\n`;
+}
+_ += `    </div>\n`;
+_ += `    <div flex-x gap wrap moderation-actions>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Set(${ item.id },'reviewing')">İncelemede</button>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Set(${ item.id },'resolved')">Çözüldü</button>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Set(${ item.id },'rejected')">Reddet</button>\n`;
+_ += `    </div>\n`;
+_ += `  </article>\n`;
+;return _; };
+

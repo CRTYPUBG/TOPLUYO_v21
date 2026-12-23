@@ -158,6 +158,13 @@
   <div class="context-menu-submenu" hidden></div>
   @end
 
+  @if($Base.get('user.id') == 11)
+  <div class="context-menu-item" onclick="Components.Book.hide();App.Moderation.Open()">
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>
+    Moderasyon
+  </div>
+  @end
+
   <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
     {{ Lang('copy user id') }}
