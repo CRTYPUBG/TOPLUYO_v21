@@ -1,17 +1,22 @@
 $> Route.api([{"api": "/!api/market/library/list","idfy":"$app_library"}]).then(e=>{
 $>   let box = $("#Apps")
 $>   if(!box) return
-$>   if(e && e.status=="error"){
-$>     box.innerHTML = $Rendex["Apps.Empty"](e.message || "")
-$>   }else{
-$>     box.innerHTML = $Rendex["Apps.List"]()
+$>   try{
+$>     if(e && e.status=="error"){
+$>       box.innerHTML = $Rendex["Apps.Empty"](e.message || "", "error")
+$>     }else{
+$>       box.innerHTML = $Rendex["Apps.List"]()
+$>     }
+$>   }catch(err){
+$>     console.warn(err)
+$>     box.innerHTML = $Rendex["Apps.Empty"]("", "error")
 $>   }
 $>   box.classList.remove('loading')
 $>   box.setAttribute('aria-busy','false')
 $> }).catch(e=>{
 $>   let box = $("#Apps")
 $>   if(!box) return
-$>   box.innerHTML = $Rendex["Apps.Empty"]("")
+$>   box.innerHTML = $Rendex["Apps.Empty"]("", "error")
 $>   box.classList.remove('loading')
 $>   box.setAttribute('aria-busy','false')
 $> })
@@ -21,23 +26,33 @@ $> })
 </section>
 
 <rendex Apps.List>
-  <div flex-x gap-1 style="flex-wrap: wrap;" padding-1>
-    @foreach($Base.get("$app_library") ; $i ; $app)
-      <button type="button" class="em-app-card" style="width:5em;" onclick="App.Market.show($Base.get('$app_library.{{$app.id}}'));Components.Modal.hide()">
-        <div class="em-app-card__icon" style="width:100%;height:auto;aspect-ratio:1;"><img src="{{$app['image']}}" alt=""></div>
-        <span class="em-app-card__meta" style="text-align:center;height:2em;overflow:hidden;width:100%;text-overflow:ellipsis;white-space:pre;">{{$app['name']}}</span>
-      </button>
-    @end
-  </div>
+  @if(Object.keys($Base.get("$app_library",{})).length==0)
+    {{ $Rendex["Apps.Empty"]() }}
+  @else
+    <div flex-x gap-1 style="flex-wrap: wrap;" padding-1>
+      @foreach($Base.get("$app_library",{}) ; $i ; $app)
+        <button type="button" class="em-app-card" style="width:5em;" onclick="App.Market.show($Base.get('$app_library.{{$app.id}}'));Components.Modal.hide()">
+          <div class="em-app-card__icon" style="width:100%;height:auto;aspect-ratio:1;"><img src="{{$app['image']}}" alt=""></div>
+          <span class="em-app-card__meta" style="text-align:center;height:2em;overflow:hidden;width:100%;text-overflow:ellipsis;white-space:pre;">{{$app['name']}}</span>
+        </button>
+      @end
+    </div>
+  @end
 </rendex>
 
 <rendex Apps.Empty>
   <div class="em-empty" role="status">
     <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-package"/></svg>
-    <h2>Kütüphane gösterilemiyor</h2>
-    <p>Kütüphaneni görmek için giriş yapman gerekebilir.</p>
-    @if($_)
-      <p muted style="font-size:var(--text-label-md)">{{ $_ }}</p>
+    @if($_1=="error")
+      <h2>Kütüphane gösterilemiyor</h2>
+      <p>Kütüphaneni görmek için giriş yapman gerekebilir.</p>
+      @if($_)
+        <p muted style="font-size:var(--text-label-md)">{{ $_ }}</p>
+      @end
+      <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()">Giriş yap</button>
+    @else
+      <h2>Henüz kütüphane uygulaman yok</h2>
+      <p>Market'ten uygulama ekleyince burada görünür.</p>
     @end
     <a class="em-btn em-btn--secondary" href="/~market">Market'e göz at</a>
   </div>

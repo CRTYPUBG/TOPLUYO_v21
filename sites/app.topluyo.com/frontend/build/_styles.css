@@ -489,7 +489,7 @@ body textarea, body select, body dropdown, body .input{
 body input:not([type=checkbox]):not([type=radio]):not([switch]):focus,
 body textarea:focus, body select:focus, body dropdown:focus, body .input:focus{
   background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--focus-ring), 0 0 0 3px var(--brand-soft);
+  box-shadow: inset 0 0 0 2px var(--focus-ring), 0 0 0 3px var(--brand-soft);
   opacity: 1;
 }
 
@@ -504,7 +504,7 @@ body #hidden-message-send-text-area{
 body textarea[text-area-channel-id]:focus,
 body #hidden-post-send-text-area:focus,
 body #hidden-message-send-text-area:focus{
-  box-shadow: inset 0 0 0 1px var(--focus-ring), 0 0 0 3px var(--brand-soft) !important;
+  box-shadow: inset 0 0 0 2px var(--focus-ring), 0 0 0 3px var(--brand-soft) !important;
 }
 
 /* ---- chrome: header & footer ---- */
@@ -1029,7 +1029,7 @@ body [input-placeholder] label:has(:not(input:placeholder-shown)):before{
   color: var(--accent-text);
 }
 body [input-placeholder] input:focus{
-  box-shadow: inset 0 0 0 1px var(--focus-ring), 0 0 0 3px var(--brand-soft) !important;
+  box-shadow: inset 0 0 0 2px var(--focus-ring), 0 0 0 3px var(--brand-soft) !important;
 }
 body input[type=checkbox]:not([switch]):checked:before{
   background: var(--brand-soft);
@@ -1849,6 +1849,7 @@ footer{
   overflow:auto; 
   position:relative;
   min-width:0;
+  flex:1 1 auto;
 }
 
 .right-menu{
@@ -4767,6 +4768,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
 
 
+
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group_EditHomePage.html <css>*/
 
 
@@ -5784,7 +5786,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     border-radius: 0 0 var(--border-radius,0) var(--border-radius,0) !important;
   }
   base-search[focus=true] input{
-    border: 2px solid var(--primary,#8882) !important;
+    border: 2px solid var(--accent-text) !important;
   }
   base-search[position=down] input{
     border-radius: var(--border-radius,0) var(--border-radius,0) 0 0 !important

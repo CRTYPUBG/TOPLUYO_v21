@@ -80,11 +80,22 @@
     </div>
   </div>
   -->
-  <div $$loading-box="group" 
+  <div $$loading-box="group" group-home-content
     on-call="{{$GROUP}}.home -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value)); this.querySelectorAll('h1').forEach(function(h){ let h2=document.createElement('h2'); h2.innerHTML=h.innerHTML; h.replaceWith(h2) })"
     style="padding-left:1em;padding-right:1em;padding-top:1em;"
   >{{MARKTOP(MARKTOP.unescapeHtml( $Base.get("group.home") ))}}</div>
 </div>
+
+<script>
+  // Topluluk anasayfa icerigi h1 uretirse sayfadaki tek h1 (topluluk adi) korunsun
+  documenter.when("[group-home-content]", function(el){
+    el.querySelectorAll("h1").forEach(function(h){
+      let h2 = document.createElement("h2")
+      h2.innerHTML = h.innerHTML
+      h.replaceWith(h2)
+    })
+  })
+</script>
 
 
 <rendex #GoGroup>

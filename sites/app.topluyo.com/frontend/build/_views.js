@@ -317,17 +317,22 @@ let _ = "";
  Route.api([{"api": "/!api/market/library/list","idfy":"$app_library"}]).then(e=>{
    let box = $("#Apps")
    if(!box) return
-   if(e && e.status=="error"){
-     box.innerHTML = $Rendex["Apps.Empty"](e.message || "")
-   }else{
-     box.innerHTML = $Rendex["Apps.List"]()
+   try{
+     if(e && e.status=="error"){
+       box.innerHTML = $Rendex["Apps.Empty"](e.message || "", "error")
+     }else{
+       box.innerHTML = $Rendex["Apps.List"]()
+     }
+   }catch(err){
+     console.warn(err)
+     box.innerHTML = $Rendex["Apps.Empty"]("", "error")
    }
    box.classList.remove('loading')
    box.setAttribute('aria-busy','false')
  }).catch(e=>{
    let box = $("#Apps")
    if(!box) return
-   box.innerHTML = $Rendex["Apps.Empty"]("")
+   box.innerHTML = $Rendex["Apps.Empty"]("", "error")
    box.classList.remove('loading')
    box.setAttribute('aria-busy','false')
  })
@@ -341,14 +346,18 @@ _ += `</section>\n`;
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html -> Apps.List 
 $Rendex["Apps.List"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Apps.List"];
 let _ = "";
-_ += `  <div flex-x gap-1 style="flex-wrap: wrap;" padding-1>\n`;
-for (let [$i , $app] of Object.entries($Base.get("$app_library") )) {
-_ += `      <button type="button" class="em-app-card" style="width:5em;" onclick="App.Market.show($Base.get('$app_library.${ $app.id }'));Components.Modal.hide()">\n`;
-_ += `        <div class="em-app-card__icon" style="width:100%;height:auto;aspect-ratio:1;"><img src="${ $app['image'] }" alt=""></div>\n`;
-_ += `        <span class="em-app-card__meta" style="text-align:center;height:2em;overflow:hidden;width:100%;text-overflow:ellipsis;white-space:pre;">${ $app['name'] }</span>\n`;
-_ += `      </button>\n`;
+if (Object.keys($Base.get("$app_library",{})).length==0) {
+_ += `    ${ $Rendex["Apps.Empty"]() }\n`;
+} else {
+_ += `    <div flex-x gap-1 style="flex-wrap: wrap;" padding-1>\n`;
+for (let [$i , $app] of Object.entries($Base.get("$app_library",{}) )) {
+_ += `        <button type="button" class="em-app-card" style="width:5em;" onclick="App.Market.show($Base.get('$app_library.${ $app.id }'));Components.Modal.hide()">\n`;
+_ += `          <div class="em-app-card__icon" style="width:100%;height:auto;aspect-ratio:1;"><img src="${ $app['image'] }" alt=""></div>\n`;
+_ += `          <span class="em-app-card__meta" style="text-align:center;height:2em;overflow:hidden;width:100%;text-overflow:ellipsis;white-space:pre;">${ $app['name'] }</span>\n`;
+_ += `        </button>\n`;
 }
-_ += `  </div>\n`;
+_ += `    </div>\n`;
+}
 ;return _; };
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html -> Apps.Empty 
@@ -356,10 +365,16 @@ $Rendex["Apps.Empty"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rende
 let _ = "";
 _ += `  <div class="em-empty" role="status">\n`;
 _ += `    <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-package"/></svg>\n`;
-_ += `    <h2>Kütüphane gösterilemiyor</h2>\n`;
-_ += `    <p>Kütüphaneni görmek için giriş yapman gerekebilir.</p>\n`;
+if ($_1=="error") {
+_ += `      <h2>Kütüphane gösterilemiyor</h2>\n`;
+_ += `      <p>Kütüphaneni görmek için giriş yapman gerekebilir.</p>\n`;
 if ($_) {
-_ += `      <p muted style="font-size:var(--text-label-md)">${ $_ }</p>\n`;
+_ += `        <p muted style="font-size:var(--text-label-md)">${ $_ }</p>\n`;
+}
+_ += `      <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()">Giriş yap</button>\n`;
+} else {
+_ += `      <h2>Henüz kütüphane uygulaman yok</h2>\n`;
+_ += `      <p>Market'ten uygulama ekleyince burada görünür.</p>\n`;
 }
 _ += `    <a class="em-btn em-btn--secondary" href="/~market">Market'e göz at</a>\n`;
 _ += `  </div>\n`;
@@ -1032,12 +1047,15 @@ _ += `      </a>\n`;
 _ += `  </nav>\n`;
 
 if (!$Base.get('$market')) {
-_ += `    <div class="loading" role="status" aria-busy="true" aria-label="Yükleniyor" style="width:100%;height:10em"></div>\n`;
+_ += `    <div class="loading" role="status" aria-busy="true" aria-label="Yükleniyor" style="width:100%;height:10em">Yükleniyor…</div>\n`;
 } else if (Object.keys($Base.get('$market',{})).length==0) {
 _ += `    <div class="em-empty" role="status" aria-busy="false">\n`;
 _ += `      <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>\n`;
 _ += `      <h2>Henüz uygulama yok</h2>\n`;
 _ += `      <p>Bu türde yayınlanmış uygulama bulunmuyor.</p>\n`;
+if (!$Base.get('user')) {
+_ += `        <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()">Giriş yap</button>\n`;
+}
 _ += `      <a class="em-btn em-btn--secondary" href="/~market">Tüm uygulamalar</a>\n`;
 _ += `    </div>\n`;
 } else {
@@ -4391,11 +4409,12 @@ _ += `      ">${ Lang('edit home page') }</div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
 _ += `  -->\n`;
-_ += `  <div $$loading-box="group" \n`;
+_ += `  <div $$loading-box="group" group-home-content\n`;
 _ += `    on-call="${ $GROUP }.home -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value)); this.querySelectorAll('h1').forEach(function(h){ let h2=document.createElement('h2'); h2.innerHTML=h.innerHTML; h.replaceWith(h2) })"\n`;
 _ += `    style="padding-left:1em;padding-right:1em;padding-top:1em;"\n`;
 _ += `  >${ MARKTOP(MARKTOP.unescapeHtml( $Base.get("group.home") )) }</div>\n`;
 _ += `</div>\n`;
+
 
 
 ;return _; };

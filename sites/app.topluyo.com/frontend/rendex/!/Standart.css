@@ -487,7 +487,7 @@ body textarea, body select, body dropdown, body .input{
 body input:not([type=checkbox]):not([type=radio]):not([switch]):focus,
 body textarea:focus, body select:focus, body dropdown:focus, body .input:focus{
   background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--focus-ring), 0 0 0 3px var(--brand-soft);
+  box-shadow: inset 0 0 0 2px var(--focus-ring), 0 0 0 3px var(--brand-soft);
   opacity: 1;
 }
 
@@ -502,7 +502,7 @@ body #hidden-message-send-text-area{
 body textarea[text-area-channel-id]:focus,
 body #hidden-post-send-text-area:focus,
 body #hidden-message-send-text-area:focus{
-  box-shadow: inset 0 0 0 1px var(--focus-ring), 0 0 0 3px var(--brand-soft) !important;
+  box-shadow: inset 0 0 0 2px var(--focus-ring), 0 0 0 3px var(--brand-soft) !important;
 }
 
 /* ---- chrome: header & footer ---- */
@@ -1027,7 +1027,7 @@ body [input-placeholder] label:has(:not(input:placeholder-shown)):before{
   color: var(--accent-text);
 }
 body [input-placeholder] input:focus{
-  box-shadow: inset 0 0 0 1px var(--focus-ring), 0 0 0 3px var(--brand-soft) !important;
+  box-shadow: inset 0 0 0 2px var(--focus-ring), 0 0 0 3px var(--brand-soft) !important;
 }
 body input[type=checkbox]:not([switch]):checked:before{
   background: var(--brand-soft);

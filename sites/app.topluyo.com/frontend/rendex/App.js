@@ -64,8 +64,9 @@ Route.sync = function(){
   .then(e=>{
     //console.log("RESPONSE:",e)
     let store = []
-    for(let index in Object.values(e.data) ){
-      let d = e.data[index]
+    let list = (e && e.data) ? Object.values(e.data) : []
+    for(let index in list){
+      let d = list[index]
       try{
         if(order.length==0){
           console.error("Route Order Length is ZERO")
@@ -114,6 +115,14 @@ Route.sync = function(){
         store = []
       }
       order.shift()
+    }
+    // Yanit eksik/bos geldiginde bekleyen istekler sonsuza kadar asili kalmasin
+    while(order.length){
+      let pending = order.shift()
+      if(pending && pending[1]!=null){
+        let result = {status:"error", message:"no response"}
+        pending[1](pending[2]=="array" ? [result] : result)
+      }
     }
   })
   .catch(console.error);
@@ -275,7 +284,7 @@ Route.route = function(url=location){
     }else if(group.startsWith("~")){
       if(group=="~market"){
         if(action==""){
-          Route.api({"api":"/!api/market/list",data:{limit:100,verified:1},"setify":"$market"}).then(e=>{ Route.view() }).catch(()=>{ $Base.set("$market",{}); Route.view() })
+          Route.api({"api":"/!api/market/list",data:{limit:100,verified:1},"setify":"$market"}).then(e=>{ if(!$Base.get("$market")) $Base.set("$market",{}); Route.view() }).catch(()=>{ $Base.set("$market",{}); Route.view() })
         }else if(action=="app"){
           let app_id = parseInt(value)
           Route.api({"api":"/!api/market/get",data:{app_id:app_id},"definify":"$market."+app_id}).then(e=>{ Route.view() })
@@ -287,7 +296,7 @@ Route.route = function(url=location){
           ]).then(e=>{ Route.view() })
         }else if(action=="type"){
           let type = value
-          Route.api({"api":"/!api/market/list",data:{limit:100,app_type_ids:type},"setify":"$market"}).then(e=>{ Route.view() }).catch(()=>{ $Base.set("$market",{}); Route.view() })
+          Route.api({"api":"/!api/market/list",data:{limit:100,app_type_ids:type},"setify":"$market"}).then(e=>{ if(!$Base.get("$market")) $Base.set("$market",{}); Route.view() }).catch(()=>{ $Base.set("$market",{}); Route.view() })
         }
       }
       Route.onlineWS.send("0,0")
