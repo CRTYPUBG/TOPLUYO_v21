@@ -140,7 +140,7 @@ documenter.when("[documenter-path]",function(el){
 */
 
 Components.Icon = function(code){
-  if(!code) return ""
+  if(!code || documenter.icons[code] == null) return ""
   return documenter.icons[code].split("<svg").join('<svg fill="currentColor" style="width:1.5em;height:1.5em" ');
 }
 
@@ -187,3 +187,44 @@ Components.Icons = function(){
     documenter.icons[ad] = '<svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-' + esleme[ad] + '"/></svg>'
   }
 })()
+
+// ---- Dinamik ikon eslemesi ----
+// Disaridan gelen ad (sosyal ag, tarayici, cihaz) yalnizca bu whitelist ile
+// sabit bir sprite id'sine cevrilir; bilinmeyen ad HTML olarak basilamaz.
+Components.IconAliases = {
+  social: {
+    instagram: "i-brand-instagram",
+    youtube: "i-brand-youtube",
+    x: "i-brand-x",
+    twitter: "i-brand-x",
+    kick: "i-brand-kick",
+    twitch: "i-brand-twitch",
+    linkedin: "i-brand-linkedin",
+    tiktok: "i-brand-tiktok",
+    steam: "i-brand-steam",
+    github: "i-brand-github",
+    website: "i-globe",
+    facebook: "i-globe"
+  },
+  device: {
+    // tarayicilar
+    chrome: "i-globe", chromium: "i-globe", edge: "i-globe", firefox: "i-globe",
+    opera: "i-globe", brave: "i-globe", vivaldi: "i-globe", safari: "i-compass",
+    // cihazlar
+    android: "i-smartphone", iphone: "i-smartphone", phone: "i-smartphone", mobile: "i-smartphone",
+    ipad: "i-tablet", tablet: "i-tablet",
+    desktop: "i-monitor", windows: "i-monitor", mac: "i-laptop", macos: "i-laptop",
+    linux: "i-terminal", electron: "i-app-window", tv: "i-tv", watch: "i-watch",
+    gamepad: "i-gamepad", console: "i-gamepad-2"
+  }
+}
+
+Components.IconId = function(kind, name){
+  var map = Components.IconAliases[kind] || {}
+  var key = String(name == null ? "" : name).trim().toLowerCase()
+  if (Object.prototype.hasOwnProperty.call(map, key)) return map[key]
+  return kind === "device" ? "i-monitor-smartphone" : "i-globe"
+}
+
+Components.SocialIcon = function(name){ return Components.IconId("social", name) }
+Components.DeviceIcon = function(name){ return Components.IconId("device", name) }

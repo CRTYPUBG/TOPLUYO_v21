@@ -141,7 +141,7 @@
     @foreach( socials ; $i ;$social )
       @if( $_[$social] )
         <a down user-social-account="{{$social.split('_')[1]}}" href="{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" rel="noopener noreferrer" flex-x center gap aria-label="{{$social.split('_')[1]}}">
-          <div documenter-icon="{{ $social.split('_')[1] }}" aria-hidden="true"></div>
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#{{ Components.SocialIcon($social.split('_')[1]) }}"/></svg>
         </a>
       @end
     @end
@@ -308,7 +308,7 @@
     @foreach( socials ; $i ;$social )
       @if( $_[$social] )
         <a down user-social-account="{{$social.split('_')[1]}}" href="{{ _socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" rel="noopener noreferrer" flex-x center gap aria-label="{{$social.split('_')[1]}}">
-          <div documenter-icon="{{ $social.split('_')[1] }}" aria-hidden="true"></div>
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#{{ Components.SocialIcon($social.split('_')[1]) }}"/></svg>
         </a>
       @end
     @end

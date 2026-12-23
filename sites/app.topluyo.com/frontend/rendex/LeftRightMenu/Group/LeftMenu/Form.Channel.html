@@ -128,7 +128,7 @@
     
     /* CUSTOM CSS */
     [topluyo-form-multiple-select]{
-      border:2px solid #8884;
+      border:2px solid var(--border);
       border-radius:1em;
       padding:.5em;
     }
@@ -444,7 +444,7 @@ customElements.define("base-search", BaseSearch);
     background: transparent!important;
     box-shadow: none!important;
     width:100%;
-    border: 2px solid #8882 !important;
+    border: 2px solid var(--border) !important;
     border-radius: 0 !important;
   }
   base-search input:focus-visible{
@@ -499,7 +499,7 @@ customElements.define("base-search", BaseSearch);
     user-select:none;
   }
   base-search-item[base-search-item-over]{
-    background:#8884;
+    background:var(--hover);
   }
   base-search img{
     width:2em;
@@ -512,7 +512,7 @@ customElements.define("base-search", BaseSearch);
     left:.25em;top:.25em;
   }
   base-search-item:hover{
-    background:#8881;
+    background:var(--hover);
   }
 </css>
 

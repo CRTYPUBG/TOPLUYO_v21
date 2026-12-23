@@ -42,13 +42,9 @@
     $> let deviceName = String(deviceInfo['device'] || '').toLowerCase()
     <div $del="#devices.{{$i}}" device-card flex-x gap current-device="{{ $device.current ? "true" : "false" }}">
       <div flex-y gap center>
-        @if( deviceBrowser && documenter.icons[deviceBrowser] )
-          <div documenter-icon="{{ deviceBrowser }}"></div>
-        @else
-          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor-smartphone"/></svg>
-        @end
-        @if( deviceName && documenter.icons[deviceName] )
-          <div documenter-icon="{{ deviceName }}"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#{{ Components.DeviceIcon(deviceBrowser) }}"/></svg>
+        @if( deviceName )
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#{{ Components.DeviceIcon(deviceName) }}"/></svg>
         @end
         <button type="button" class="icon-button device-action" aria-label="Çıkış" style="color:var(--danger-text)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'{{$device.id}}'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.{{$i}}')})) })">
           <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>

@@ -2212,7 +2212,7 @@ _ += `        <input type="number" name="group_id" value="${ Route.group_id }" s
  let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_steam","social_github","social_linkedin","social_website"]
 for (let [$i , $social ] of Object.entries(socials )) {
 _ += `          <div flex-x center gap>\n`;
-_ += `            <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.SocialIcon($social.split('_')[1]) }"/></svg>\n`;
 _ += `            <div muted>${ App.Header.socialLinkStarts[$social.split('_')[1]] }</div>\n`;
 _ += `            <input space type="text" aria-label="${ $social.split('_')[1] }" name="${ $social }" value="${ $Base.get($GROUP+'.'+$social) }" style="min-width: 100px;" placeholder="${ $social.split('_')[1] }">\n`;
 _ += `          </div>\n`;
@@ -2589,7 +2589,7 @@ _ += `      >\n`;
  let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_steam","social_github","social_linkedin","social_website"]
 for (let [$i , $social ] of Object.entries(socials )) {
 _ += `          <div flex-x center gap>\n`;
-_ += `            <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.SocialIcon($social.split('_')[1]) }"/></svg>\n`;
 _ += `            <div muted>${ App.Header.socialLinkStarts[$social.split('_')[1]] }</div>\n`;
 _ += `            <input space type="text" aria-label="${ $social.split('_')[1] }" name="${ $social }" value="${ $Base.get('user.'+$social) }" style="min-width: 100px;" placeholder="${ $social.split('_')[1] }">\n`;
 _ += `          </div>\n`;
@@ -2923,13 +2923,9 @@ for (let [$i , $device] of Object.entries($_ )) {
  let deviceName = String(deviceInfo['device'] || '').toLowerCase()
 _ += `    <div $del="#devices.${ $i }" device-card flex-x gap current-device="${ $device.current ? "true" : "false" }">\n`;
 _ += `      <div flex-y gap center>\n`;
-if ( deviceBrowser && documenter.icons[deviceBrowser] ) {
-_ += `          <div documenter-icon="${ deviceBrowser }"></div>\n`;
-} else {
-_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor-smartphone"/></svg>\n`;
-}
-if ( deviceName && documenter.icons[deviceName] ) {
-_ += `          <div documenter-icon="${ deviceName }"></div>\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.DeviceIcon(deviceBrowser) }"/></svg>\n`;
+if ( deviceName ) {
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.DeviceIcon(deviceName) }"/></svg>\n`;
 }
 _ += `        <button type="button" class="icon-button device-action" aria-label="Çıkış" style="color:var(--danger-text)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'${ $device.id }'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.${ $i }')})) })">\n`;
 _ += `          <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>\n`;
@@ -3322,7 +3318,7 @@ $Rendex["UserRightMenu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Re
 let _ = "";
 _ += `<div view="friends" $reload="friends" $rendex="UserRightMenu" style="height:100%;width:100%;overflow-y:auto;padding:0 .5em;">\n`;
 _ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("online")) } </div>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang("online") } </div>\n`;
 _ += `    <space></space>\n`;
 _ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `  </div>\n`;
@@ -3333,7 +3329,7 @@ _ += `      ${ $Rendex["Friend.Item"]($user) }\n`;
 _ += `  </div>\n`;
 
 _ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("offline")) } </div>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang("offline") } </div>\n`;
 _ += `    <space></space>\n`;
 _ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `  </div>\n`;
@@ -3344,7 +3340,7 @@ _ += `      ${ $Rendex["Friend.Item"]($user) }\n`;
 _ += `  </div>\n`;
 
 _ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("friend want list")) } </div>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang("friend want list") } </div>\n`;
 _ += `    <space></space>\n`;
 _ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `  </div>\n`;
@@ -4724,7 +4720,7 @@ _ += `  <div user-social-accounts>\n`;
 for (let [$i , $social ] of Object.entries(socials )) {
 if ( $_[$social] ) {
 _ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ App.Header.socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap aria-label="${ $social.split('_')[1] }">\n`;
-_ += `          <div documenter-icon="${ $social.split('_')[1] }" aria-hidden="true"></div>\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.SocialIcon($social.split('_')[1]) }"/></svg>\n`;
 _ += `        </a>\n`;
 }
 }
@@ -4945,7 +4941,7 @@ _ += `  <div user-social-accounts>\n`;
 for (let [$i , $social ] of Object.entries(socials )) {
 if ( $_[$social] ) {
 _ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ _socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap aria-label="${ $social.split('_')[1] }">\n`;
-_ += `          <div documenter-icon="${ $social.split('_')[1] }" aria-hidden="true"></div>\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.SocialIcon($social.split('_')[1]) }"/></svg>\n`;
 _ += `        </a>\n`;
 }
 }
@@ -5607,7 +5603,7 @@ _ += `    }\n`;
 
 _ += `    /* CUSTOM CSS */\n`;
 _ += `    [topluyo-form-multiple-select]{\n`;
-_ += `      border:2px solid #8884;\n`;
+_ += `      border:2px solid var(--border);\n`;
 _ += `      border-radius:1em;\n`;
 _ += `      padding:.5em;\n`;
 _ += `    }\n`;
@@ -6311,7 +6307,7 @@ let _ = "";
 if ($_==null) {
 for (let [i , text ] of Object.entries(["founder","online","roles","crews","offline"] )) {
 _ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang(text)) } </div>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang(text) } </div>\n`;
 _ += `  </div>\n`;
 _ += `  <div class="loading-box">\n`;
 _ += `    User\n`;
@@ -6321,7 +6317,7 @@ _ += `  </div>\n`;
 }
 
 _ += `<div flex-x center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("founder")) } </div>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("founder") } </div>\n`;
 _ += `  <space></space>\n`;
 _ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `</div>\n`;
@@ -6333,7 +6329,7 @@ _ += `    ${ $Rendex["Member.Item"]( $Base.get($$GROUP+".$member."+ $Base.get($$
 _ += `</div>\n`;
 
 _ += `<div flex-x center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("online")) } </div>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("online") } </div>\n`;
 _ += `  <space></space>\n`;
 _ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `</div>\n`;
@@ -6346,7 +6342,7 @@ _ += `    ${ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }\n`;
 _ += `</div>\n`;
 
 _ += `<div flex-x center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("roles")) } </div>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("roles") } </div>\n`;
 _ += `  <space></space>\n`;
 
 _ += `  <div hide-permission-role-0 down over menu-settings aria-label="Yeni rol" onclick="Components.Question({\n`;
@@ -6365,7 +6361,7 @@ _ += `  ${ $Rendex["Role.Item"]($role, source ) }\n`;
 _ += `</div>\n`;
 
 _ += `<div flex-x center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("crews")) } </div>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("crews") } </div>\n`;
 _ += `  <space></space>\n`;
 _ += `  <div hide-permission-role-0 down over menu-settings aria-label="Yeni ekip" onclick="Components.Question({\n`;
 _ += `    title: Lang('create new crew'),\n`;
@@ -6382,7 +6378,7 @@ _ += `  ${ $Rendex["Crew.Item"]($crew, source ) }\n`;
 _ += `</div>\n`;
 
 _ += `<div flex-x center menu-title hide-permission-member-0>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("group join list")) } </div>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("group join list") } </div>\n`;
 _ += `  <space></space>\n`;
 _ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `</div>\n`;
@@ -6393,7 +6389,7 @@ _ += `  ${ $Rendex["Waiter.Item"]($user, $$GROUP + ".$joinlist.") }\n`;
 _ += `</div>\n`;
 
 _ += `<div flex-x center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("offline")) } </div>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("offline") } </div>\n`;
 _ += `  <space></space>\n`;
 _ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `</div>\n`;

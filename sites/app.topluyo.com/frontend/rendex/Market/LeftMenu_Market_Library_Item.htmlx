@@ -3,5 +3,5 @@
   <a menu-link padding flex-x center space gap down over href="{{ base("~market/app/",$_.id) }}">
     {{ $_.name }}
   </a>
-  <div menu-settings documenter-icon="edit" over down></div>
+  <div menu-settings over down><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg></div>
 </div>

@@ -4,7 +4,7 @@ $> $_ = $Base.get($$GROUP)
 @if ($_==null)
 @foreach( ["founder","online","roles","crews","offline"] ; i ; text )
   <div flex-x center menu-title>
-    <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang(text)) }} </div>
+    <div style="opacity: .7;font-size: 0.8em;">{{ Lang(text) }} </div>
   </div>
   <div class="loading-box">
     User
@@ -14,7 +14,7 @@ $> return _
 @end
 
 <div flex-x center menu-title>
-  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("founder")) }} </div>
+  <div style="opacity: .7;font-size: 0.8em;">{{ Lang("founder") }} </div>
   <space></space>
   <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
@@ -26,7 +26,7 @@ $> return _
 </div>
 
 <div flex-x center menu-title>
-  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("online")) }} </div>
+  <div style="opacity: .7;font-size: 0.8em;">{{ Lang("online") }} </div>
   <space></space>
   <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
@@ -39,7 +39,7 @@ $> return _
 </div>
 
 <div flex-x center menu-title>
-  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("roles")) }} </div>
+  <div style="opacity: .7;font-size: 0.8em;">{{ Lang("roles") }} </div>
   <space></space>
   
   <div hide-permission-role-0 down over menu-settings aria-label="Yeni rol" onclick="Components.Question({
@@ -58,7 +58,7 @@ $> let source = $$GROUP + ".$role."
 </div>
 
 <div flex-x center menu-title>
-  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("crews")) }} </div>
+  <div style="opacity: .7;font-size: 0.8em;">{{ Lang("crews") }} </div>
   <space></space>
   <div hide-permission-role-0 down over menu-settings aria-label="Yeni ekip" onclick="Components.Question({
     title: Lang('create new crew'),
@@ -75,7 +75,7 @@ $> source = $$GROUP + ".$crew."
 </div>
 
 <div flex-x center menu-title hide-permission-member-0>
-  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("group join list")) }} </div>
+  <div style="opacity: .7;font-size: 0.8em;">{{ Lang("group join list") }} </div>
   <space></space>
   <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>
@@ -86,7 +86,7 @@ $> source = $$GROUP + ".$crew."
 </div>
 
 <div flex-x center menu-title>
-  <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("offline")) }} </div>
+  <div style="opacity: .7;font-size: 0.8em;">{{ Lang("offline") }} </div>
   <space></space>
   <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
 </div>

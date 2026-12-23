@@ -2034,7 +2034,6 @@ body:before{
   min-height: 2em;
   font-weight: 800;
   opacity: 0.95;
-  text-transform: uppercase;
 }
 [menu-icon]{
   font-size: 1em;
@@ -3508,7 +3507,7 @@ option::checkmark {
     display:none!important;
   }
   body.test *{
-    outline:1px solid #0F0;
+    outline:1px solid var(--success);
     outline-offset:-1px;
     border-radius:0!important;
   }
@@ -3770,7 +3769,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
   }
 
   [message-direction="me"]{
-    background:#8881;
+    background:var(--light);
   }
   [message-seen-text]{
     text-align:center;
@@ -5748,7 +5747,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     background: transparent!important;
     box-shadow: none!important;
     width:100%;
-    border: 2px solid #8882 !important;
+    border: 2px solid var(--border) !important;
     border-radius: 0 !important;
   }
   base-search input:focus-visible{
@@ -5803,7 +5802,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     user-select:none;
   }
   base-search-item[base-search-item-over]{
-    background:#8884;
+    background:var(--hover);
   }
   base-search img{
     width:2em;
@@ -5816,7 +5815,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     left:.25em;top:.25em;
   }
   base-search-item:hover{
-    background:#8881;
+    background:var(--hover);
   }
 
 

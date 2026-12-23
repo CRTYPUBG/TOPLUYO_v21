@@ -104,7 +104,7 @@
         $> let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_steam","social_github","social_linkedin","social_website"]
         @foreach( socials ; $i ;$social )
           <div flex-x center gap>
-            <div documenter-icon="{{ $social.split('_')[1] }}"></div>
+            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#{{ Components.SocialIcon($social.split('_')[1]) }}"/></svg>
             <div muted>{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}</div>
             <input space type="text" aria-label="{{ $social.split('_')[1] }}" name="{{$social}}" value="{{ $Base.get('user.'+$social) }}" style="min-width: 100px;" placeholder="{{ $social.split('_')[1] }}">
           </div>
