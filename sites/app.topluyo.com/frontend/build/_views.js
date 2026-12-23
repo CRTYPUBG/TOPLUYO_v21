@@ -1914,8 +1914,8 @@ _ += `  <div widget-panel="${ code }" style="display:none;padding:.5em;width:320
 _ += `    <div book bam flex-y style="overflow: hidden;padding: 0;width: 100%;height: 100%;">\n`;
 _ += `      <div style="padding: .25em;gap: .25em;" flex-x gap>\n`;
 _ += `        <div widget-title space></div> \n`;
-_ += `        <div over hover onclick="this.parent.parent.parent.style.display='none'"  documenter-icon="minimize"></div>\n`;
-_ += `        <div over hover onclick="this.parent.parent.parent.remove();$('[widget=${ code }]').remove();$Rendex.Widget.Remove('${ code }');" documenter-icon="close"></div>\n`;
+_ += `        <div over hover role="button" tabindex="0" aria-label="Widget'ı küçült" onclick="this.parent.parent.parent.style.display='none'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.parent.parent.parent.style.display='none'}"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-minus"/></svg></div>\n`;
+_ += `        <div over hover role="button" tabindex="0" aria-label="Widget'ı kapat" onclick="this.parent.parent.parent.remove();$('[widget=${ code }]').remove();$Rendex.Widget.Remove('${ code }');" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>\n`;
 _ += `      </div>\n`;
 _ += `      <div widget-container space flex-x>\n`;
 _ += `        <iframe widget-iframe="${ code }" src="${ $_.url }" \n`;
