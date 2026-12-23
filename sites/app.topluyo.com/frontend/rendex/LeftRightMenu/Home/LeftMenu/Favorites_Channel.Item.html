@@ -40,18 +40,16 @@ $> $$GROUP = "groups."+$_.group_id
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>
   </div>
 
-   <div hide-page-group over down menu-settings documenter-icon="favorite" onclick="
+   <div hide-page-group over down menu-settings aria-label="Favorilere ekle veya çıkar" onclick="
       Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:{{$_.id}}} , alert:1}))
     "
     $on="$favorite.{{$_.id}}"
     $call="
-      if($Base.get('$favorite.{{$_.id}}')){
-        this.attr('auto-color','#FF0000')
-      }else{
-        this.attr('auto-color','#000000')
-      }
+      let ic = this.querySelector('svg');
+      if(ic) ic.style.color = $Base.get('$favorite.{{$_.id}}') ? 'var(--danger-text)' : 'var(--text-muted)';
     "
   >
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>
   </div>
   
 
