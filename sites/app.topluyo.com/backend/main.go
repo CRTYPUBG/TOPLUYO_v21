@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"io"
 	"io/fs"
 	"log"
 	"mime"
@@ -140,18 +141,16 @@ func main() {
 
 	PORT := argument("port")
 
-	if PORT == "3000" {
-		RELASE = true
-	}
-
-	RELASE = false
-
+	// Onbellek basliklari bu kurulumda etkin degil. (Eski `PORT == "3000"`
+	// kontrolu hemen ardindan false atandigi icin olu kodddu; kaldirildi.)
 	table("STARTING:" + PORT)
 	write("RELASE:", RELASE)
 	var err error
+	// Veritabani baglantisi ortamdan gelir; kimlik bilgisi koda gomulmez.
+	// Ornek: kullanici:parola@tcp(127.0.0.1:3306)/db_crty
 	dsn := os.Getenv("MYSQL_DSN")
 	if dsn == "" {
-		dsn = "master:master@tcp(127.0.0.1:3306)/db_crty"
+		log.Fatal("MYSQL_DSN tanimli degil: veritabani baglantisini ortam degiskeniyle verin (orn. kullanici:parola@tcp(127.0.0.1:3306)/db_crty)")
 	}
 	db, err = sql.Open("mysql", dsn)
 	if err != nil {
@@ -171,7 +170,15 @@ func main() {
 	if err != nil {
 		log.Fatal("load endpoint configuration: ", err)
 	}
-	files, _ := filepath.Glob("../frontend/rendex/!Language/*.js")
+	// Dil dosyalari olmadan Lang() tanimsiz kalir ve tum gorunumler bozulur;
+	// bu yuzden hata sessizce yutulmaz.
+	files, err := filepath.Glob("../frontend/rendex/!Language/*.js")
+	if err != nil {
+		log.Fatal("find language files: ", err)
+	}
+	if len(files) == 0 {
+		log.Fatal("language files not found: ../frontend/rendex/!Language/*.js")
+	}
 	for _, f := range files {
 		lang = lang + ReadText(f)
 	}
@@ -228,6 +235,7 @@ func main() {
 	server := &http.Server{
 		Addr:              ":" + PORT,
 		ReadHeaderTimeout: 10 * time.Second,
+		WriteTimeout:      30 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
 
@@ -257,9 +265,51 @@ type Cache struct {
 	mu          sync.Mutex
 	CreatedTime time.Time
 	HTML        []byte
+
+	// flightMu: bayat onbellek icin ayni anda tek uretim (singleflight).
+	flightMu sync.Mutex
 }
 
+const pageCacheTTL = 2 * time.Minute
+
 var pageCache = &Cache{}
+
+// Get: gecerli onbellegi dondurur; bayatsa tek bir istek yeniden uretir.
+// Uretim (ag cagrisi + render) veri kilidinin altinda yapilmaz; yalnizca
+// singleflight kilidi tutulur, diger istekler uretim bitince taze degeri alir.
+func (c *Cache) Get(render func() []byte) []byte {
+	// Hizli yol: yalnizca kisa veri kilidi altinda oku.
+	c.mu.Lock()
+	page := c.HTML
+	fresh := len(page) > 0 && time.Since(c.CreatedTime) < pageCacheTTL
+	c.mu.Unlock()
+	if fresh {
+		return page
+	}
+
+	// Yavas yol: tek ucus.
+	c.flightMu.Lock()
+	defer c.flightMu.Unlock()
+
+	c.mu.Lock()
+	page = c.HTML
+	fresh = len(page) > 0 && time.Since(c.CreatedTime) < pageCacheTTL
+	c.mu.Unlock()
+	if fresh {
+		return page
+	}
+
+	rendered := render()
+	if len(rendered) == 0 {
+		// Uretim basarisiz: eski deger varsa onu koru.
+		return page
+	}
+	c.mu.Lock()
+	c.HTML = rendered
+	c.CreatedTime = time.Now()
+	c.mu.Unlock()
+	return rendered
+}
 
 // var main_template *template.Template
 // var basic_template = template.Must(template.ParseFiles("public/index.html"))
@@ -398,31 +448,23 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 
 	if path == "" || path == "~auth" || path == "@~member" || path == "~pass" {
 
-		pageCache.mu.Lock()
-		if time.Since(pageCache.CreatedTime) > 2*time.Minute {
+		page := pageCache.Get(func() []byte {
 			populars := GetJson("http://localhost:30301/!api/group/popular", "{}")
 			if populars == nil {
 				populars = map[string]interface{}{}
 			}
 			data["Content"] = Render("#GoExplore", populars)
-			rendered := []byte(rendex.Rendex["index"](data))
-			// Bos cikti (render hatasi) onbellege yazilmaz; sonraki istek yeniden dener.
-			if len(rendered) > 0 {
-				pageCache.HTML = rendered
-				pageCache.CreatedTime = time.Now()
-			}
-		}
-		cached := pageCache.HTML
-		pageCache.mu.Unlock()
+			return []byte(rendex.Rendex["index"](data))
+		})
 
-		if len(cached) == 0 {
+		if len(page) == 0 {
 			http.Error(w, "render error", http.StatusInternalServerError)
 			return
 		}
 		if RELASE {
 			w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=120, stale-if-error=86400")
 		}
-		w.Write(cached)
+		w.Write(page)
 		return
 
 	} else if len(parts) > 0 && (strings.HasPrefix(parts[0], "~") || strings.HasPrefix(parts[0], "@~")) {
@@ -760,6 +802,9 @@ func Last[T any](list []T) *T {
 
 var apiClient = &http.Client{Timeout: 5 * time.Second}
 
+// apiMaxBody: yerel API yanitlari icin ust sinir; bozuk/asiri buyuk govde bellegi sismesin.
+const apiMaxBody = 8 << 20
+
 func GetJson(url string, params string) interface{} {
 	resp, err := apiClient.Post(
 		url,
@@ -772,17 +817,23 @@ func GetJson(url string, params string) interface{} {
 	}
 	defer resp.Body.Close()
 
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		write("API ERROR:", url, "http", resp.StatusCode)
+		return nil
+	}
+
 	var result map[string]interface{}
-	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+	if err := json.NewDecoder(io.LimitReader(resp.Body, apiMaxBody)).Decode(&result); err != nil {
 		write("API ERROR:", url, err)
 		return nil
 	}
 
-	if data, ok := result["data"].(interface{}); ok {
-		return data
+	if status, _ := result["status"].(string); status == "error" {
+		write("API ERROR:", url, result["message"])
+		return nil
 	}
 
-	return nil
+	return result["data"]
 }
 
 // ================= STRUCTS =================
