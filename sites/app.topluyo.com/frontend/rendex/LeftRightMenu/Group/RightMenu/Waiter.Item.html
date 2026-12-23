@@ -10,11 +10,11 @@ $> $$PATH = $_1
   <img menu-icon $src="=member.{{$_.id}}.image" src="{{ $_.image }}" style="border-radius:1em;" />
   <div menu-link $html="=member.{{$_.id}}.name">{{ $_.name }}</div>
 
-  <div menu-settings documenter-icon="times" over down 
-    auto-color="#FF0000" style="color:var(--color);"
-    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/reject',data:{ group_id: Route.group_id ,user_id: {{$_.id}} }}).then(documenter.alert.status))"></div>
+  <div menu-settings over down aria-label="Katılım isteğini reddet"
+    style="color:var(--danger-text);"
+    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/reject',data:{ group_id: Route.group_id ,user_id: {{$_.id}} }}).then(documenter.alert.status))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>
 
-  <div menu-settings documenter-icon="check" over down 
-    auto-color="#00FF00" style="color:var(--color);"
-    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/accept',data:{ group_id: Route.group_id ,user_id: {{$_.id}} }}).then(documenter.alert.status))"></div>
+  <div menu-settings over down aria-label="Katılım isteğini kabul et"
+    style="color:var(--success-text);"
+    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/accept',data:{ group_id: Route.group_id ,user_id: {{$_.id}} }}).then(documenter.alert.status))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>
 </div>

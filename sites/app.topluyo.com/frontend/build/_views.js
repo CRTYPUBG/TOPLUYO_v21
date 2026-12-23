@@ -6460,13 +6460,13 @@ _ += `>\n`;
 _ += `  <img menu-icon $src="=member.${ $_.id }.image" src="${ $_.image }" style="border-radius:1em;" />\n`;
 _ += `  <div menu-link $html="=member.${ $_.id }.name">${ $_.name }</div>\n`;
 
-_ += `  <div menu-settings documenter-icon="times" over down \n`;
-_ += `    auto-color="#FF0000" style="color:var(--color);"\n`;
-_ += `    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/reject',data:{ group_id: Route.group_id ,user_id: ${ $_.id } }}).then(documenter.alert.status))"></div>\n`;
+_ += `  <div menu-settings over down aria-label="Katılım isteğini reddet"\n`;
+_ += `    style="color:var(--danger-text);"\n`;
+_ += `    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/reject',data:{ group_id: Route.group_id ,user_id: ${ $_.id } }}).then(documenter.alert.status))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>\n`;
 
-_ += `  <div menu-settings documenter-icon="check" over down \n`;
-_ += `    auto-color="#00FF00" style="color:var(--color);"\n`;
-_ += `    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/accept',data:{ group_id: Route.group_id ,user_id: ${ $_.id } }}).then(documenter.alert.status))"></div>\n`;
+_ += `  <div menu-settings over down aria-label="Katılım isteğini kabul et"\n`;
+_ += `    style="color:var(--success-text);"\n`;
+_ += `    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/accept',data:{ group_id: Route.group_id ,user_id: ${ $_.id } }}).then(documenter.alert.status))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>\n`;
 _ += `</div>\n`;;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites.html
 $Rendex["Favorites"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Favorites"];
