@@ -142,6 +142,7 @@
 #context-menu-member-card [member-card-actions] {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 6px;
   margin-top: 4px;
 }
@@ -150,12 +151,21 @@
   min-height: 32px;
   padding: 0 10px;
   font-size: 12px;
+  white-space: nowrap;
 }
 
-#context-menu-member-card [member-card-actions] [member-card-action="menu"] {
-  margin-left: auto;
-  font-size: 16px;
-  line-height: 1;
+#context-menu-member-card [member-card-actions] [member-card-action="message"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#context-menu-member-card [member-card-actions] .member-card-icon-btn {
+  flex: 0 0 32px;
+  width: 32px;
+  min-width: 32px;
+  padding: 0;
 }
 
 #context-menu-member-card [member-card-action]:focus-visible {
