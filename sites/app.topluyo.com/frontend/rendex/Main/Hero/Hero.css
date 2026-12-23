@@ -1,17 +1,14 @@
+/* Hero yalnizca kendi duzenini tanimlar; buton ve renk sozlesmesi
+   !\Standart.css icindeki global tasarim sisteminden gelir. */
 .em-hero {
-  --em-amber: var(--primary, #F3B335);
-  --em-ink: var(--bg, #131210);
-  --em-text: var(--text, #F4F1EA);
-  --em-muted: var(--text-muted, rgba(244,241,234,.6));
-
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--gutter-xl, 24px);
   padding: clamp(2em, 6vw, 4em) 1em;
   text-align: center;
-  color: var(--em-text);
-  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--text);
+  font-family: var(--font-body, "Nunito", system-ui, sans-serif);
 }
 
 .em-hero__badge {
@@ -20,17 +17,17 @@
   gap: var(--gutter-sm, 8px);
   min-height: 32px;
   padding: 0 14px;
-  border: 1px solid var(--border, #2C2924);
+  border: 1px solid var(--border);
   border-radius: var(--radius-pill, 999px);
-  background: var(--surface-2, #211E1A);
+  background: var(--surface-2);
   font-size: var(--text-label-md, 12px);
   font-weight: 600;
 }
 
 .em-hero__title {
   margin: 0;
-  max-width: 20ch;
-  font-family: "Space Grotesk", sans-serif;
+  max-width: 24ch;
+  font-family: var(--font-display, "Space Grotesk", sans-serif);
   font-size: clamp(2rem, 5.5vw, var(--text-display-lg, 56px));
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -39,12 +36,12 @@
   text-wrap: balance;
 }
 
-/* Dönen kelime: aynı ızgarada üst üste durur, yüksekliği en uzun kelime belirler */
+/* Donen kelime: ayni izgarada ust uste durur, yuksekligi en uzun kelime belirler */
 .em-hero__rotator {
   display: inline-grid;
   vertical-align: bottom;
   overflow: hidden;
-  color: var(--em-amber);
+  color: var(--accent-text);
   text-align: center;
 }
 
@@ -54,8 +51,8 @@
   opacity: 0;
   transform: translateY(60%);
   transition:
-    transform var(--dur-slow, 320ms) var(--ease, cubic-bezier(.2, .7, .3, 1)),
-    opacity var(--dur-slow, 320ms) var(--ease, ease);
+    transform var(--dur-slow, 320ms) var(--ease),
+    opacity var(--dur-slow, 320ms) var(--ease);
   will-change: transform, opacity;
 }
 
@@ -74,7 +71,7 @@
   max-width: 42rem;
   font-size: var(--text-body-lg, 16px);
   line-height: 1.5;
-  color: var(--em-muted);
+  color: var(--text-muted);
   text-wrap: pretty;
 }
 
@@ -86,48 +83,8 @@
   padding-top: var(--gutter-sm, 8px);
 }
 
-.em-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gutter-sm, 8px);
-  min-height: 48px;
-  padding: 0 var(--gutter-xl, 24px);
-  border-radius: var(--radius-sm, 8px);
-  font: inherit;
-  font-weight: 600;
-  font-size: var(--text-label-lg, 14px);
-  text-decoration: none;
-  cursor: pointer;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  transition: background var(--dur-state, 120ms) var(--ease, ease), opacity var(--dur-state, 120ms) var(--ease, ease);
-}
-
-.em-btn--primary {
-  background: var(--em-amber);
-  color: var(--ink, #131210);
-  border: 1px solid var(--em-amber);
-}
-
-.em-btn--primary:hover {
-  opacity: .9;
-}
-
-.em-btn--ghost {
-  background: var(--surface-2, #211E1A);
-  color: var(--em-text);
-  border: 1px solid var(--border-strong, #413D36);
-}
-
-.em-btn--ghost:hover {
-  background: var(--surface-3, #2A2621);
-}
-
-.em-btn:focus-visible,
 .em-hero__badge:focus-visible {
-  outline: 2px solid var(--em-amber);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -155,7 +112,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .em-btn,
   .em-hero__word {
     transition: none;
   }

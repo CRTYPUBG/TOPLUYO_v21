@@ -4544,146 +4544,6 @@ body [user-page-header]:hover{
 }
 
 
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Deal.css */
-/* Altın Sarısı Card Deal - yalnızca #ozellikler bölümünde çalışır.
-   Renkler tek yerden: bu bloktaki değişkenler. */
-
-#ozellikler[data-deal] {
-  --deal-gold: #F3B335;
-  --deal-ink: #19130A;
-  --deal-bg: #0c0b0a;
-  --deal-surface: #19130A;
-  --deal-surface-2: #211B10;
-  --deal-cream: #fff8e8;
-  --deal-yellow: #ffe6a3;
-  --deal-text: #f7f2e8;
-  --deal-muted: #b9b2a4;
-
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  padding: 3em 0 4em;
-  isolation: isolate;
-}
-
-/* Kartların arkasındaki ışık: kartlar yerleştikçe büyür, imleci yumuşakça takip eder */
-#ozellikler[data-deal] .deal-light {
-  position: absolute;
-  inset: -10% -8%;
-  z-index: 0;
-  pointer-events: none;
-  opacity: calc(var(--form, 0) * 0.95);
-  background:
-    radial-gradient(circle 34vmax at var(--gx, 50%) var(--gy, 50%),
-      rgba(255, 248, 232, 0.80) 0%,
-      rgba(255, 230, 163, 0.55) 20%,
-      rgba(243, 179, 53, 0.38) 40%,
-      rgba(25, 19, 10, 0.18) 62%,
-      transparent 78%);
-  transition: opacity 0.3s linear;
-}
-
-/* Alt ışık gradyanı: krem -> açık sarı -> altın -> koyu kahve -> şeffaf */
-#ozellikler[data-deal] .deal-light::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 52%;
-  background: linear-gradient(0deg,
-    rgba(255, 248, 232, 0.85) 0%,
-    rgba(255, 230, 163, 0.55) 22%,
-    rgba(243, 179, 53, 0.35) 45%,
-    rgba(25, 19, 10, 0.22) 68%,
-    transparent 100%);
-  opacity: calc(var(--form, 0) * 0.85);
-}
-
-#ozellikler[data-deal] .em-card {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid rgba(243, 179, 53, 0.18);
-  background: linear-gradient(150deg, var(--deal-surface), var(--deal-surface-2));
-  color: var(--deal-text);
-  transform-style: preserve-3d;
-  will-change: transform;
-  box-shadow: 0 18px 40px -24px rgba(25, 19, 10, 0.9);
-}
-
-#ozellikler[data-deal] .em-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.06);
-}
-
-#ozellikler[data-deal] .em-card__title { color: var(--deal-text); }
-#ozellikler[data-deal] .em-card__sub,
-#ozellikler[data-deal] .em-card__text { color: var(--deal-muted); }
-#ozellikler[data-deal] .em-icon--amber { color: var(--deal-gold); }
-
-/* Dolu kopya: aynı içerik, altın ışıkla maskelenmiş. Yazılar koyu kahve. */
-#ozellikler[data-deal] .deal-fill {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
-  overflow: hidden;
-  border-radius: inherit;
-  padding: inherit;
-  pointer-events: none;
-  background: var(--deal-gold);
-  color: var(--deal-ink);
-  -webkit-mask-image: radial-gradient(circle at 100% 0%,
-    #000 calc(var(--fill, 0) * 150% - 40%),
-    transparent calc(var(--fill, 0) * 150%));
-  mask-image: radial-gradient(circle at 100% 0%,
-    #000 calc(var(--fill, 0) * 150% - 40%),
-    transparent calc(var(--fill, 0) * 150%));
-}
-
-#ozellikler[data-deal] .deal-fill,
-#ozellikler[data-deal] .deal-fill * {
-  color: var(--deal-ink) !important;
-}
-
-#ozellikler[data-deal] .deal-fill .em-card__sub,
-#ozellikler[data-deal] .deal-fill .em-card__text {
-  color: var(--deal-ink) !important;
-}
-
-@media (max-width: 640px) {
-  #ozellikler[data-deal] {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 2em 0 3em;
-  }
-  #ozellikler[data-deal] .em-card {
-    padding: 18px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #ozellikler[data-deal] .em-card {
-    transform: none !important;
-    will-change: auto;
-  }
-  #ozellikler[data-deal] .deal-fill,
-  #ozellikler[data-deal] .deal-light {
-    display: none;
-  }
-}
-
-
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.css */
 [explore-index-group]{
   border-radius: .5em;
@@ -4866,15 +4726,6 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
 
 
-
-
-
-
-
-
-
-
-
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html <css>*/
 
 
@@ -4938,20 +4789,17 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Hero/Hero.css */
+/* Hero yalnizca kendi duzenini tanimlar; buton ve renk sozlesmesi
+   !\Standart.css icindeki global tasarim sisteminden gelir. */
 .em-hero {
-  --em-amber: var(--primary, #F3B335);
-  --em-ink: var(--bg, #131210);
-  --em-text: var(--text, #F4F1EA);
-  --em-muted: var(--text-muted, rgba(244,241,234,.6));
-
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--gutter-xl, 24px);
   padding: clamp(2em, 6vw, 4em) 1em;
   text-align: center;
-  color: var(--em-text);
-  font-family: "Nunito", system-ui, sans-serif;
+  color: var(--text);
+  font-family: var(--font-body, "Nunito", system-ui, sans-serif);
 }
 
 .em-hero__badge {
@@ -4960,17 +4808,17 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   gap: var(--gutter-sm, 8px);
   min-height: 32px;
   padding: 0 14px;
-  border: 1px solid var(--border, #2C2924);
+  border: 1px solid var(--border);
   border-radius: var(--radius-pill, 999px);
-  background: var(--surface-2, #211E1A);
+  background: var(--surface-2);
   font-size: var(--text-label-md, 12px);
   font-weight: 600;
 }
 
 .em-hero__title {
   margin: 0;
-  max-width: 20ch;
-  font-family: "Space Grotesk", sans-serif;
+  max-width: 24ch;
+  font-family: var(--font-display, "Space Grotesk", sans-serif);
   font-size: clamp(2rem, 5.5vw, var(--text-display-lg, 56px));
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -4979,12 +4827,12 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   text-wrap: balance;
 }
 
-/* Dönen kelime: aynı ızgarada üst üste durur, yüksekliği en uzun kelime belirler */
+/* Donen kelime: ayni izgarada ust uste durur, yuksekligi en uzun kelime belirler */
 .em-hero__rotator {
   display: inline-grid;
   vertical-align: bottom;
   overflow: hidden;
-  color: var(--em-amber);
+  color: var(--accent-text);
   text-align: center;
 }
 
@@ -4994,8 +4842,8 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   opacity: 0;
   transform: translateY(60%);
   transition:
-    transform var(--dur-slow, 320ms) var(--ease, cubic-bezier(.2, .7, .3, 1)),
-    opacity var(--dur-slow, 320ms) var(--ease, ease);
+    transform var(--dur-slow, 320ms) var(--ease),
+    opacity var(--dur-slow, 320ms) var(--ease);
   will-change: transform, opacity;
 }
 
@@ -5014,7 +4862,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   max-width: 42rem;
   font-size: var(--text-body-lg, 16px);
   line-height: 1.5;
-  color: var(--em-muted);
+  color: var(--text-muted);
   text-wrap: pretty;
 }
 
@@ -5026,48 +4874,8 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   padding-top: var(--gutter-sm, 8px);
 }
 
-.em-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--gutter-sm, 8px);
-  min-height: 48px;
-  padding: 0 var(--gutter-xl, 24px);
-  border-radius: var(--radius-sm, 8px);
-  font: inherit;
-  font-weight: 600;
-  font-size: var(--text-label-lg, 14px);
-  text-decoration: none;
-  cursor: pointer;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  transition: background var(--dur-state, 120ms) var(--ease, ease), opacity var(--dur-state, 120ms) var(--ease, ease);
-}
-
-.em-btn--primary {
-  background: var(--em-amber);
-  color: var(--ink, #131210);
-  border: 1px solid var(--em-amber);
-}
-
-.em-btn--primary:hover {
-  opacity: .9;
-}
-
-.em-btn--ghost {
-  background: var(--surface-2, #211E1A);
-  color: var(--em-text);
-  border: 1px solid var(--border-strong, #413D36);
-}
-
-.em-btn--ghost:hover {
-  background: var(--surface-3, #2A2621);
-}
-
-.em-btn:focus-visible,
 .em-hero__badge:focus-visible {
-  outline: 2px solid var(--em-amber);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -5095,7 +4903,6 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .em-btn,
   .em-hero__word {
     transition: none;
   }
@@ -5320,10 +5127,10 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     padding: 2em 1em;
   }
   .em-404__kod{
-    font-family: "Space Grotesk", sans-serif;
-    font-size: clamp(64px, 12vw, 104px);
+    font-family: var(--font-display);
+    font-size: clamp(40px, 8vw, var(--text-display-lg, 56px));
     font-weight: 700;
-    color: var(--primary);
+    color: var(--accent-text);
     line-height: 1;
     letter-spacing: -0.03em;
   }
@@ -5335,7 +5142,8 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   }
   .em-404__baslik{
     margin: 0;
-    font-size: var(--text-headline-md, 24px);
+    font-family: var(--font-display);
+    font-size: var(--text-headline-lg, 32px);
     text-transform: none;
     letter-spacing: 0;
   }

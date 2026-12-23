@@ -3755,147 +3755,22 @@ _ += `<div id="landing-page" style="display:none" $on="#logined" $call="Componen
 
 _ += `  <style>\n`;
 _ += `    #landing-page{\n`;
-_ += `      --lp-bg:#131210;\n`;
-_ += `      --lp-text:#f7f2e8;\n`;
-_ += `      --lp-muted:#b9b2a4;\n`;
-_ += `      --lp-amber:#F3B335;\n`;
-_ += `      --lp-rose:#f0708d;\n`;
-_ += `      --lp-card:#1d1a15;\n`;
-_ += `      color:var(--lp-text);\n`;
+_ += `      color:var(--text);\n`;
+_ += `      background:var(--bg);\n`;
 _ += `      padding:1.5em 1em 3em;\n`;
 _ += `      line-height:1.5;\n`;
 _ += `    }\n`;
-_ += `    #landing-page .lp-shell{ max-width:1100px; margin:0 auto; }\n`;
+_ += `    #landing-page .lp-shell{ max-width:var(--landing-max, 1120px); margin:0 auto; }\n`;
 _ += `    #landing-page h1,#landing-page h2{\n`;
-_ += `      font-family:"Space Grotesk",sans-serif;\n`;
-_ += `      text-transform:uppercase;\n`;
-_ += `      line-height:1.05;\n`;
+_ += `      font-family:var(--font-display);\n`;
+_ += `      text-transform:none;\n`;
+_ += `      line-height:1.1;\n`;
 _ += `      margin:0 0 .5em;\n`;
 _ += `    }\n`;
-_ += `    #landing-page h1{ font-size:clamp(2em,5vw,4.2em); }\n`;
-_ += `    #landing-page h2{ font-size:clamp(1.4em,2.6vw,2.2em); }\n`;
-_ += `    #landing-page p{ color:var(--lp-muted); margin:0 0 1.2em; font-size:1em; }\n`;
+_ += `    #landing-page h1{ font-size:clamp(2em,5vw,3.5em); }\n`;
+_ += `    #landing-page h2{ font-size:clamp(1.4em,2.6vw,2em); }\n`;
+_ += `    #landing-page p{ color:var(--text-muted); margin:0 0 1.2em; font-size:var(--text-body-lg); }\n`;
 
-_ += `    /* hero */\n`;
-_ += `    #landing-page .lp-hero{\n`;
-_ += `      display:flex; align-items:center; gap:2em; flex-wrap:wrap;\n`;
-_ += `      padding:2em 0 3em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-hero-text{ flex:1 1 320px; min-width:0; }\n`;
-_ += `    #landing-page .lp-hero-art{ flex:1 1 380px; min-width:0; }\n`;
-_ += `    #landing-page .lp-hero h1 b{ color:var(--lp-amber); font-weight:700; }\n`;
-
-_ += `    #landing-page .lp-buttons{ display:flex; gap:.7em; flex-wrap:wrap; }\n`;
-_ += `    #landing-page .lp-btn{ border:0; border-radius:.6em; padding:.9em 1.4em; font-size:1em; font-weight:700; cursor:pointer; font-family:inherit; }\n`;
-_ += `    #landing-page .lp-btn-primary{ background:var(--lp-amber); color:#241a04; }\n`;
-_ += `    #landing-page .lp-btn-primary:hover{ filter:brightness(1.08); }\n`;
-_ += `    #landing-page .lp-btn-ghost{ background:#ffffff14; color:var(--lp-text); }\n`;
-_ += `    #landing-page .lp-btn-ghost:hover{ background:#ffffff22; }\n`;
-
-_ += `    /* pencere mockları */\n`;
-_ += `    #landing-page .lp-window{\n`;
-_ += `      border-radius:1em; overflow:hidden; box-shadow:0 18px 60px #0008;\n`;
-_ += `      background:var(--lp-card); border:1px solid #ffffff12;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-window-bar{\n`;
-_ += `      display:flex; align-items:center; gap:.45em; padding:.7em .9em;\n`;
-_ += `      background:#ffffff08; border-bottom:1px solid #ffffff10;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-dot{ width:.7em; height:.7em; border-radius:50%; background:#ffffff2a; }\n`;
-_ += `    #landing-page .lp-dot.amber{ background:var(--lp-amber); }\n`;
-_ += `    #landing-page .lp-dot.rose{ background:var(--lp-rose); }\n`;
-
-_ += `    #landing-page .lp-chat{ padding:1em; display:flex; flex-direction:column; gap:.9em; }\n`;
-_ += `    #landing-page .lp-msg{ display:flex; gap:.6em; align-items:flex-start; }\n`;
-_ += `    #landing-page .lp-avatar{\n`;
-_ += `      width:2em; height:2em; border-radius:50%; flex:none;\n`;
-_ += `      background:linear-gradient(135deg,var(--lp-amber),var(--lp-rose));\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-avatar.g2{ background:linear-gradient(135deg,#7dc4a5,#4d8fd1); }\n`;
-_ += `    #landing-page .lp-avatar.g3{ background:linear-gradient(135deg,#b48ce0,#e0708d); }\n`;
-_ += `    #landing-page .lp-msg-body{ min-width:0; }\n`;
-_ += `    #landing-page .lp-msg-name{ font-weight:700; font-size:.8em; }\n`;
-_ += `    #landing-page .lp-msg-name span{ color:var(--lp-muted); font-weight:400; font-size:.85em; margin-left:.4em; }\n`;
-_ += `    #landing-page .lp-bubble{ background:#ffffff0f; border-radius:.3em .8em .8em .8em; padding:.5em .8em; font-size:.85em; margin-top:.2em; }\n`;
-_ += `    #landing-page .lp-reactions{ display:flex; gap:.35em; margin-top:.35em; }\n`;
-_ += `    #landing-page .lp-reaction{ background:#ffffff10; border:1px solid #ffffff18; border-radius:1em; padding:.1em .55em; font-size:.75em; }\n`;
-_ += `    #landing-page .lp-reaction.mine{ border-color:var(--lp-amber); background:#F3B33522; }\n`;
-_ += `    #landing-page .lp-reply-line{ border-left:3px solid var(--lp-amber); padding-left:.5em; margin-bottom:.2em; font-size:.75em; color:var(--lp-muted); }\n`;
-_ += `    #landing-page .lp-composer{\n`;
-_ += `      margin:0 1em 1em; background:#ffffff0c; border:1px solid #ffffff14; border-radius:.7em;\n`;
-_ += `      padding:.6em .8em; font-size:.8em; color:var(--lp-muted); display:flex; justify-content:space-between; align-items:center;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-send{ background:var(--lp-amber); color:#241a04; border-radius:.5em; padding:.2em .7em; font-weight:700; }\n`;
-
-_ += `    /* özellik kartları */\n`;
-_ += `    #landing-page .lp-feature{\n`;
-_ += `      border-radius:1.4em; margin:1.5em 0; padding:clamp(1.2em,4vw,3em);\n`;
-_ += `      display:flex; gap:2em; align-items:center; flex-wrap:wrap;\n`;
-_ += `      background:linear-gradient(120deg,#221d15,#2a1f1a);\n`;
-_ += `      border:1px solid #ffffff0d;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-feature.alt{ background:linear-gradient(120deg,#1f1a22,#241a1d); }\n`;
-_ += `    #landing-page .lp-feature.amber{ background:linear-gradient(120deg,#2a2114,#33270f); }\n`;
-_ += `    #landing-page .lp-feature-text{ flex:1 1 300px; min-width:0; }\n`;
-_ += `    #landing-page .lp-feature-art{ flex:1 1 320px; min-width:0; }\n`;
-_ += `    #landing-page .lp-feature.rev{ flex-direction:row-reverse; }\n`;
-_ += `    @media (max-width:900px){\n`;
-_ += `      #landing-page .lp-feature.rev{ flex-direction:row; }\n`;
-_ += `      #landing-page .lp-hero{ padding-top:.5em; }\n`;
-_ += `    }\n`;
-
-_ += `    /* sesli oda mocku */\n`;
-_ += `    #landing-page .lp-voice{ padding:1em; }\n`;
-_ += `    #landing-page .lp-voice-channel{ font-weight:700; font-size:.9em; margin-bottom:.7em; display:flex; align-items:center; gap:.5em; }\n`;
-_ += `    #landing-page .lp-voice-user{ display:flex; align-items:center; gap:.6em; padding:.35em 0; font-size:.85em; }\n`;
-_ += `    #landing-page .lp-status{ width:.6em; height:.6em; border-radius:50%; background:#4fd18b; flex:none; }\n`;
-_ += `    #landing-page .lp-status.off{ background:#ffffff2a; }\n`;
-_ += `    #landing-page .lp-voice-user span{ color:var(--lp-muted); }\n`;
-
-_ += `    /* erişilebilirlik mocku */\n`;
-_ += `    #landing-page .lp-a11y{ padding:1em; display:flex; flex-direction:column; gap:.6em; }\n`;
-_ += `    #landing-page .lp-a11y-row{\n`;
-_ += `      display:flex; justify-content:space-between; align-items:center; gap:1em;\n`;
-_ += `      background:#ffffff0a; border-radius:.6em; padding:.6em .8em; font-size:.85em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-a11y-row.focus{ outline:2px solid var(--lp-amber); outline-offset:2px; }\n`;
-_ += `    #landing-page .lp-toggle{ width:2.4em; height:1.3em; border-radius:1em; background:var(--lp-amber); position:relative; flex:none; }\n`;
-_ += `    #landing-page .lp-toggle:after{ content:""; position:absolute; right:.15em; top:.15em; width:1em; height:1em; border-radius:50%; background:#241a04; }\n`;
-_ += `    #landing-page .lp-toggle.off{ background:#ffffff22; }\n`;
-_ += `    #landing-page .lp-toggle.off:after{ right:auto; left:.15em; background:#ffffff66; }\n`;
-_ += `    #landing-page .lp-key{ border:1px solid #ffffff2a; border-bottom-width:3px; border-radius:.35em; padding:.05em .45em; font-size:.8em; }\n`;
-
-_ += `    /* grup keşif mocku */\n`;
-_ += `    #landing-page .lp-groups{ padding:1em; display:flex; flex-direction:column; gap:.6em; }\n`;
-_ += `    #landing-page .lp-group-card{ display:flex; gap:.7em; align-items:center; background:#ffffff0a; border-radius:.7em; padding:.6em .8em; }\n`;
-_ += `    #landing-page .lp-group-icon{ width:2.4em; height:2.4em; border-radius:.6em; flex:none; background:linear-gradient(135deg,var(--lp-amber),#c98a1e); }\n`;
-_ += `    #landing-page .lp-group-icon.b{ background:linear-gradient(135deg,var(--lp-rose),#b84d68); }\n`;
-_ += `    #landing-page .lp-group-icon.c{ background:linear-gradient(135deg,#7dc4a5,#3f7d63); }\n`;
-_ += `    #landing-page .lp-group-info b{ font-size:.85em; display:block; }\n`;
-_ += `    #landing-page .lp-group-info span{ font-size:.75em; color:var(--lp-muted); }\n`;
-_ += `    #landing-page .lp-online-pill{ margin-left:auto; font-size:.7em; color:#4fd18b; }\n`;
-
-_ += `    /* platform satırı */\n`;
-_ += `    #landing-page .lp-platforms{ display:flex; gap:.6em; flex-wrap:wrap; margin-top:.5em; }\n`;
-_ += `    #landing-page .lp-platform{ background:#ffffff10; border:1px solid #ffffff14; border-radius:.6em; padding:.4em .8em; font-size:.8em; }\n`;
-
-_ += `    /* alt CTA */\n`;
-_ += `    #landing-page .lp-cta{\n`;
-_ += `      text-align:center; padding:4em 0 3em; display:flex; flex-direction:column; align-items:center; gap:.5em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-cta h2{ font-size:clamp(1.6em,3.4vw,2.6em); margin-bottom:.3em; }\n`;
-_ += `    #landing-page .lp-cta .lp-btn{ margin-top:.5em; }\n`;
-
-_ += `    /* alt bilgi */\n`;
-_ += `    #landing-page .lp-footer{\n`;
-_ += `      border-top:1px solid #ffffff12; margin-top:2em; padding-top:2em;\n`;
-_ += `      display:flex; flex-wrap:wrap; gap:2em; justify-content:space-between; font-size:.85em;\n`;
-_ += `    }\n`;
-_ += `    #landing-page .lp-footer-col b{ display:block; color:var(--lp-amber); margin-bottom:.5em; font-size:.8em; text-transform:uppercase; letter-spacing:.06em; }\n`;
-_ += `    #landing-page .lp-footer-col a{ display:block; color:var(--lp-muted); text-decoration:none; padding:.15em 0; }\n`;
-_ += `    #landing-page .lp-footer-col a:hover{ color:var(--lp-text); }\n`;
-_ += `    #landing-page .lp-footer-brand{ display:flex; align-items:center; gap:.6em; font-family:"Space Grotesk",sans-serif; font-weight:700; }\n`;
-_ += `    #landing-page .lp-footer-brand img{ width:2em; height:2em; }\n`;
 
 _ += `    /* Stitch tasarim sistemi: ozellik kartlari, CTA ve footer */\n`;
 _ += `    #landing-page .em-features{\n`;
@@ -3958,7 +3833,7 @@ _ += `      background:var(--surface-2, #211E1A);\n`;
 _ += `      border:1px solid var(--border-strong, #413D36);\n`;
 _ += `      color:var(--text); font-family:inherit; font-size:var(--text-body-md, 14px);\n`;
 _ += `    }\n`;
-_ += `    .em-field input:focus{ border-color:var(--primary); outline:1px solid var(--primary); }\n`;
+_ += `    .em-field input:focus{ border-color:var(--focus-ring); outline:1px solid var(--focus-ring); }\n`;
 _ += `    .em-popular__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:var(--gutter-md, 12px); }\n`;
 _ += `    .em-popular__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); text-transform:none; letter-spacing:0; }\n`;
 _ += `    .em-server-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--gutter-lg, 12px); }\n`;
@@ -3993,7 +3868,7 @@ _ += `    <!-- HERO -->\n`;
 _ += `    ${ $Rendex['Hero']() }\n`;
 
 _ += `    <!-- ÖZELLİK KARTLARI -->\n`;
-_ += `    <section class="em-features" id="ozellikler" data-deal>\n`;
+_ += `    <section class="em-features" id="ozellikler">\n`;
 _ += `      <article class="em-card">\n`;
 _ += `        <header class="em-card__head">\n`;
 _ += `          <div>\n`;
@@ -4035,7 +3910,7 @@ _ += `            <p class="em-card__sub">Topluluk eklentileri ve özel temalar<
 _ += `          </div>\n`;
 _ += `          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>\n`;
 _ += `        </header>\n`;
-_ += `        <p class="em-card__text">Kendi sunucunuzu kurun, kanalları düzenleyin ve Engelsiz Meydan Market üzerinden erişilebilir araçlar ile temalar ekleyin.</p>\n`;
+_ += `        <p class="em-card__text">Kendi topluluğunuzu kurun, kanalları düzenleyin ve Engelsiz Meydan Market üzerinden erişilebilir araçlar ile temalar ekleyin.</p>\n`;
 _ += `      </article>\n`;
 _ += `    </section>\n`;
 
@@ -4069,54 +3944,58 @@ _ += `  <div id="landing-auth" style="display:none">\n`;
 _ += `    <style>\n`;
 _ += `      #landing-auth{ min-height:70vh; display:flex; align-items:center; justify-content:center; padding:2em 1em; }\n`;
 _ += `      #landing-auth .la-card{\n`;
-_ += `        width:100%; max-width:440px;\n`;
-_ += `        background:#1d1a15; border:1px solid #ffffff12; border-radius:16px;\n`;
-_ += `        padding:24px; box-shadow:0 18px 60px #0008;\n`;
+_ += `        width:100%; max-width:var(--auth-max, 440px);\n`;
+_ += `        background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-lg);\n`;
+_ += `        padding:24px; box-shadow:var(--shadow-lg);\n`;
 _ += `      }\n`;
-_ += `      #landing-auth .la-brand{ display:flex; align-items:center; justify-content:center; gap:.6em; margin-bottom:1.2em; font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:1.05em; }\n`;
+_ += `      #landing-auth .la-brand{ display:flex; align-items:center; justify-content:center; gap:.6em; margin-bottom:1.2em; font-family:var(--font-display); font-weight:700; font-size:1.05em; }\n`;
 _ += `      #landing-auth .la-brand img{ width:2em; height:2em; }\n`;
-_ += `      #landing-auth h2{ font-family:"Space Grotesk",sans-serif; font-size:1.6em; margin:0 0 .2em; text-transform:none; text-align:center; }\n`;
-_ += `      #landing-auth .la-sub{ color:#b9b2a4; font-size:.9em; margin:0 0 1.2em; text-align:center; }\n`;
+_ += `      #landing-auth h2{ font-family:var(--font-display); font-size:var(--text-headline-md); margin:0 0 .2em; text-transform:none; text-align:center; }\n`;
+_ += `      #landing-auth .la-sub{ color:var(--text-muted); font-size:var(--text-body-md); margin:0 0 1.2em; text-align:center; }\n`;
 _ += `      #landing-auth .la-providers{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }\n`;
 _ += `      #landing-auth .la-providers > a:last-child{ grid-column:1 / -1; }\n`;
 _ += `      #landing-auth .la-provider{\n`;
 _ += `        display:flex; align-items:center; justify-content:center; gap:.4em;\n`;
-_ += `        background:#EEE; color:#222; border-radius:.5em; padding:.6em .5em;\n`;
-_ += `        font-size:.8em; font-weight:700; cursor:pointer; text-decoration:none; width:100%;\n`;
+_ += `        background:var(--surface-2); color:var(--text); border-radius:var(--radius-sm); padding:.6em .5em;\n`;
+_ += `        box-shadow:inset 0 0 0 1px var(--border-strong);\n`;
+_ += `        font-size:var(--text-label-md); font-weight:700; cursor:pointer; text-decoration:none; width:100%;\n`;
 _ += `        min-height:44px;\n`;
 _ += `      }\n`;
-_ += `      #landing-auth .la-provider:hover{ background:#fff; }\n`;
+_ += `      #landing-auth .la-provider:hover{ background:var(--surface-3); }\n`;
 _ += `      #landing-auth .la-divider{\n`;
 _ += `        display:flex; align-items:center; gap:.7em; margin:1em 0 .9em;\n`;
-_ += `        color:#b9b2a4; font-size:.75em; text-transform:uppercase; letter-spacing:.06em;\n`;
+_ += `        color:var(--text-muted); font-size:var(--text-label-md); letter-spacing:0;\n`;
 _ += `      }\n`;
 _ += `      #landing-auth .la-divider:before,\n`;
-_ += `      #landing-auth .la-divider:after{ content:""; flex:1; height:1px; background:#ffffff1a; }\n`;
+_ += `      #landing-auth .la-divider:after{ content:""; flex:1; height:1px; background:var(--border); }\n`;
 _ += `      #landing-auth .la-field{ display:flex; flex-direction:column; gap:.3em; margin-bottom:.8em; }\n`;
-_ += `      #landing-auth .la-field > label{ font-size:.72em; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#b9b2a4; }\n`;
-_ += `      #landing-auth .la-field > label b{ color:#f0708d; }\n`;
-_ += `      #landing-auth .la-hint{ font-size:.72em; color:#b9b2a4; }\n`;
+_ += `      #landing-auth .la-field > label{ font-size:var(--text-label-md); font-weight:800; letter-spacing:0; color:var(--text); }\n`;
+_ += `      #landing-auth .la-field > label b{ color:var(--danger-text); }\n`;
+_ += `      #landing-auth .la-hint{ font-size:var(--text-label-sm); color:var(--text-muted); }\n`;
 _ += `      #landing-auth .la-field input{\n`;
-_ += `        background:#131210; border:1px solid #ffffff1a; color:#f7f2e8; border-radius:.5em;\n`;
-_ += `        padding:.8em .9em; font-size:.95em; font-family:inherit; width:100%; margin:0; box-sizing:border-box;\n`;
+_ += `        background:var(--surface-2); border:1px solid var(--border-input); color:var(--text); border-radius:var(--radius-sm);\n`;
+_ += `        padding:.8em .9em; font-size:var(--text-body-md); font-family:inherit; width:100%; margin:0; box-sizing:border-box;\n`;
+_ += `        min-height:44px;\n`;
 _ += `      }\n`;
-_ += `      #landing-auth .la-field input:focus{ outline:2px solid #F3B335; border-color:transparent; }\n`;
+_ += `      #landing-auth .la-field input:focus{ outline:2px solid var(--focus-ring); outline-offset:2px; border-color:var(--focus-ring); }\n`;
 _ += `      #landing-auth .la-pass-wrap{ position:relative; }\n`;
 _ += `      #landing-auth .la-pass-wrap input{ padding-right:2.8em; }\n`;
-_ += `      #landing-auth .la-eye{ position:absolute; right:.6em; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.7; }\n`;
+_ += `      #landing-auth .la-eye{ position:absolute; right:.6em; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.8; background:transparent; border:0; color:inherit; min-width:32px; min-height:32px; }\n`;
 _ += `      #landing-auth .la-eye:hover{ opacity:1; }\n`;
+_ += `      #landing-auth .la-eye:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }\n`;
 _ += `      #landing-auth .la-submit{\n`;
-_ += `        width:100%; background:#F3B335; color:#241a04; border:0; border-radius:.5em;\n`;
-_ += `        padding:.9em; font-size:1em; font-weight:800; cursor:pointer; font-family:inherit; margin-top:.4em;\n`;
+_ += `        width:100%; background:var(--brand); color:var(--brand-contrast); border:0; border-radius:var(--radius-sm);\n`;
+_ += `        padding:.9em; font-size:var(--text-label-lg); font-weight:800; cursor:pointer; font-family:inherit; margin-top:.4em;\n`;
+_ += `        min-height:44px;\n`;
 _ += `      }\n`;
-_ += `      #landing-auth .la-submit:hover{ filter:brightness(1.08); }\n`;
-_ += `      #landing-auth .la-switch{ margin-top:.9em; font-size:.9em; color:#b9b2a4; }\n`;
-_ += `      #landing-auth .la-switch a{ color:#F3B335; cursor:pointer; font-weight:700; }\n`;
-_ += `      #landing-auth .la-back{ margin-top:1.4em; font-size:.85em; text-align:center; }\n`;
-_ += `      #landing-auth .la-back a{ color:#b9b2a4; cursor:pointer; }\n`;
-_ += `      #landing-auth .la-back a:hover{ color:#f7f2e8; }\n`;
+_ += `      #landing-auth .la-submit:hover{ background:var(--brand-deep); }\n`;
+_ += `      #landing-auth .la-switch{ margin-top:.9em; font-size:var(--text-body-md); color:var(--text-muted); }\n`;
+_ += `      #landing-auth .la-switch a{ color:var(--accent-text); cursor:pointer; font-weight:700; }\n`;
+_ += `      #landing-auth .la-back{ margin-top:1.4em; font-size:var(--text-body-md); text-align:center; }\n`;
+_ += `      #landing-auth .la-back a{ color:var(--text-muted); cursor:pointer; }\n`;
+_ += `      #landing-auth .la-back a:hover{ color:var(--text); }\n`;
 _ += `      #landing-auth [login-verify-box]{\n`;
-_ += `        background:#131210; border:1px solid #ffffff12; border-radius:.6em;\n`;
+_ += `        background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);\n`;
 _ += `        padding:.8em; margin-top:.6em;\n`;
 _ += `      }\n`;
 _ += `    </style>\n`;
@@ -4192,13 +4071,13 @@ _ += `        <div class="la-field">\n`;
 _ += `          <label for="la-pass">Şifre <b>*</b></label>\n`;
 _ += `          <div class="la-pass-wrap">\n`;
 _ += `            <input id="la-pass" name="pass" type="password" autocomplete="current-password" placeholder="En az 8 karakter, bir özel karakter">\n`;
-_ += `            <span class="la-eye" title="Şifreyi göster/gizle" onclick="let i=this.previousElementSibling; i.type = i.type=='password' ? 'text' : 'password'">👁</span>\n`;
+_ += `            <button type="button" class="la-eye" title="Şifreyi göster/gizle" aria-label="Şifreyi göster" aria-pressed="false" onclick="let i=this.previousElementSibling; i.type = i.type=='password' ? 'text' : 'password'; this.setAttribute('aria-pressed', i.type=='text'); this.setAttribute('aria-label', i.type=='text' ? 'Şifreyi gizle' : 'Şifreyi göster')">👁</button>\n`;
 _ += `          </div>\n`;
 _ += `        </div>\n`;
 
 _ += `        <button class="la-submit" login-submit topluyo-form-confirm-button type="button">Giriş Yap</button>\n`;
 
-_ += `        <div class="la-switch" id="la-switch">Bir hesaba mı ihtiyacın var? <a onclick="Components.Landing.AuthMode('register')">Kaydol</a></div>\n`;
+_ += `        <div class="la-switch" id="la-switch">Bir hesaba mı ihtiyacın var? <button type="button" class="em-btn--link" onclick="Components.Landing.AuthMode('register')">Kaydol</button></div>\n`;
 
 _ += `        <div login-verify-box flex-y gap style="display:none">\n`;
 _ += `          <div muted>E-posta doğrulama kodu</div>\n`;
@@ -4219,7 +4098,7 @@ _ += `          </div>\n`;
 _ += `        </div>\n`;
 _ += `      </form>\n`;
 
-_ += `      <div class="la-back"><a onclick="Components.Landing.ShowMarketing()">← Tanıtıma dön</a></div>\n`;
+_ += `      <div class="la-back"><button type="button" class="em-btn--link" onclick="Components.Landing.ShowMarketing()">Tanıtıma dön</button></div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
 _ += `</div>\n`;
@@ -4280,7 +4159,7 @@ _ += `    -->  \n`;
 _ += `  <!-- <h1 style="font-size:2em;padding:1em 0;text-align: center;">${ Lang("popular groups") }</h1> -->\n`;
 _ += `  <section class="em-popular" aria-labelledby="populer-baslik">\n`;
 _ += `    <div class="em-popular__head">\n`;
-_ += `      <h2 id="populer-baslik" class="em-popular__title">Popüler Sunucular</h2>\n`;
+_ += `      <h2 id="populer-baslik" class="em-popular__title">Popüler Topluluklar</h2>\n`;
 _ += `    </div>\n`;
 _ += `    <div class="em-server-grid">\n`;
 for (let [$i  , $group] of Object.entries($Base.get("populars",{}) )) {
@@ -4289,6 +4168,7 @@ _ += `        ${ $Rendex["Explore.Item"]($group) }\n`;
 _ += `    </div>\n`;
 _ += `  </section>\n`;
 _ += `</div>\n`;
+
 
 
 
@@ -4544,7 +4424,7 @@ _ += `    alanı\n`;
 _ += `  </h1>\n`;
 
 _ += `  <p class="em-hero__text">\n`;
-_ += `    Engelsiz Meydan; engelli bireyler dahil herkesin sesli odalarda buluşabildiği,\n`;
+_ += `    Engelsiz Meydan; herkesin sesli odalarda buluşabildiği,\n`;
 _ += `    metin kanallarında özgürce paylaşım yapabildiği sıcak ve erişilebilir bir\n`;
 _ += `    Türkçe sohbet platformudur.\n`;
 _ += `  </p>\n`;
@@ -4556,7 +4436,7 @@ _ += `      Ücretsiz Hesap Oluştur\n`;
 _ += `    </button>\n`;
 _ += `    <button type="button" class="em-btn em-btn--ghost" onclick="Components.ServersPanel.Open(this)">\n`;
 _ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-compass"/></svg>\n`;
-_ += `      Sunucuları Keşfet\n`;
+_ += `      Toplulukları Keşfet\n`;
 _ += `    </button>\n`;
 _ += `  </div>\n`;
 _ += `</section>\n`;
