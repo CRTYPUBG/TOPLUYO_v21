@@ -5726,9 +5726,9 @@ let _ = "";
 _ += `    <div user-id="${ $_.id }" flex-x center gap>\n`;
 _ += `      <img src="${ $_.image }" style="width: 1.5em;height: 1.5em;border-radius: 10%;object-fit: cover;">\n`;
 _ += `      <space>${ $_.nick }</space>\n`;
-_ += `      <div round over documenter-icon="close" muted padding\n`;
+_ += `      <div round over muted padding aria-label="Kullanıcıyı listeden çıkar"\n`;
 _ += `        onclick="let parent=this.parent.parent; this.parent.remove();Components.UserList.Update(parent)"\n`;
-_ += `      ></div>\n`;
+_ += `      ><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>\n`;
 _ += `    </div>\n`;
 ;return _; };
 

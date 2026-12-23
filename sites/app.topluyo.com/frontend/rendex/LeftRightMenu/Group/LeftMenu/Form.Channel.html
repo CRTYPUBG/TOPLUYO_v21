@@ -206,9 +206,9 @@
     <div user-id="{{$_.id}}" flex-x center gap>
       <img src="{{$_.image}}" style="width: 1.5em;height: 1.5em;border-radius: 10%;object-fit: cover;">
       <space>{{$_.nick}}</space>
-      <div round over documenter-icon="close" muted padding
+      <div round over muted padding aria-label="Kullanıcıyı listeden çıkar"
         onclick="let parent=this.parent.parent; this.parent.remove();Components.UserList.Update(parent)"
-      ></div>
+      ><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>
     </div>
   </rendex>
   
