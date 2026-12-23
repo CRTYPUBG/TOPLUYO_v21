@@ -161,8 +161,6 @@
         } else if (action === "copy-id") {
           if (typeof Copier === "function") Copier(String(user.id));
           if (typeof documenter !== "undefined" && documenter.alert) documenter.alert(Lang("copied"));
-        } else if (action === "menu") {
-          App.Menu.ShowUser(actionEl, user);
         }
         return;
       }

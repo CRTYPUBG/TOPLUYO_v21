@@ -6651,199 +6651,21 @@ _ += `    </a>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html
-$Rendex["MemberCard"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MemberCard"];
-let _ = "";
 
 
-;return _; };
-
-;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html -> Member.Card 
-$Rendex["Member.Card"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Member.Card"];
-let _ = "";
- let u = $_ || {}
- let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
- let about = String(u.about_me || '').trim()
- let roles = Array.isArray(u.roles)
-_ += `    ? u.roles.map(e => (e && typeof e === 'object') ? (e.name || e.title || e.id) : e).filter(e => e != null)\n`;
-_ += `    : String(u.roles || '').split(',').map(e => e.trim()).filter(Boolean)\n`;
- let isOnline = !!u.online
-_ += `  <div member-card flex-y>\n`;
-_ += `    <div member-card-banner style="${ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:600,h:212,q:80}) + ')' : '' }"></div>\n`;
-_ += `    <div member-card-avatar-wrap>\n`;
-_ += `      <img member-card-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
-_ += `      <span member-card-status data-online="${ isOnline ? '1' : '0' }" aria-label="${ isOnline ? Lang('online') : Lang('offline') }" title="${ isOnline ? Lang('online') : Lang('offline') }"></span>\n`;
-_ += `    </div>\n`;
-_ += `    <div member-card-body flex-y gap>\n`;
-_ += `      <div>\n`;
-_ += `        <b member-card-name>${ u.name }</b>\n`;
-_ += `        <div muted member-card-nick>@${ u.nick }</div>\n`;
-_ += `      </div>\n`;
-if (badges.length) {
-_ += `        <div flex-x gap wrap member-card-badges>\n`;
-for (let [$i , $badge] of Object.entries(badges )) {
-_ += `            <span member-card-badge>${ $badge }</span>\n`;
-}
-_ += `        </div>\n`;
-}
-if (about) {
-_ += `        <div member-card-section>\n`;
-_ += `          <div member-card-label>Hakkında</div>\n`;
-_ += `          <div member-card-about>${ about }</div>\n`;
-_ += `        </div>\n`;
-}
-if (roles.length) {
-_ += `        <div member-card-section>\n`;
-_ += `          <div member-card-label>${ Lang('roles') }</div>\n`;
-_ += `          <div flex-x gap wrap member-card-roles>\n`;
-for (let [$i , $role] of Object.entries(roles )) {
-_ += `              <span member-card-role>${ $role }</span>\n`;
-}
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-}
-_ += `      <div member-card-actions flex-x gap>\n`;
-_ += `        <button type="button" class="em-btn em-btn--primary em-btn--sm" member-card-action="message">${ Lang('send message') }</button>\n`;
-_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="profile">${ Lang('profile') }</button>\n`;
-_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="menu" aria-label="İşlem menüsü">⋯</button>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html
-$Rendex["MemberCard"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MemberCard"];
-let _ = "";
 
 
-;return _; };
-
-;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html -> Member.Card 
-$Rendex["Member.Card"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Member.Card"];
-let _ = "";
- let u = $_ || {}
- let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
- let about = String(u.about_me || '').trim()
- let roles = Array.isArray(u.roles) ? u.roles.map(e => (e && typeof e === 'object') ? (e.name || e.title || e.id) : e).filter(e => e != null) : String(u.roles || '').split(',').map(e => e.trim()).filter(Boolean)
- let isOnline = !!u.online
-_ += `  <div member-card flex-y>\n`;
-_ += `    <div member-card-banner style="${ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:600,h:212,q:80}) + ')' : '' }"></div>\n`;
-_ += `    <div member-card-avatar-wrap>\n`;
-_ += `      <img member-card-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
-_ += `      <span member-card-status data-online="${ isOnline ? '1' : '0' }" aria-label="${ isOnline ? Lang('online') : Lang('offline') }" title="${ isOnline ? Lang('online') : Lang('offline') }"></span>\n`;
-_ += `    </div>\n`;
-_ += `    <div member-card-body flex-y gap>\n`;
-_ += `      <div>\n`;
-_ += `        <b member-card-name>${ u.name }</b>\n`;
-_ += `        <div muted member-card-nick>@${ u.nick }</div>\n`;
-_ += `      </div>\n`;
-if (badges.length) {
-_ += `        <div flex-x gap wrap member-card-badges>\n`;
-for (let [$i , $badge] of Object.entries(badges )) {
-_ += `            <span member-card-badge>${ $badge }</span>\n`;
-}
-_ += `        </div>\n`;
-}
-if (about) {
-_ += `        <div member-card-section>\n`;
-_ += `          <div member-card-label>Hakkında</div>\n`;
-_ += `          <div member-card-about>${ about }</div>\n`;
-_ += `        </div>\n`;
-}
-if (roles.length) {
-_ += `        <div member-card-section>\n`;
-_ += `          <div member-card-label>${ Lang('roles') }</div>\n`;
-_ += `          <div flex-x gap wrap member-card-roles>\n`;
-for (let [$i , $role] of Object.entries(roles )) {
-_ += `              <span member-card-role>${ $role }</span>\n`;
-}
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-}
-_ += `      <div member-card-actions flex-x gap>\n`;
-_ += `        <button type="button" class="em-btn em-btn--primary em-btn--sm" member-card-action="message">${ Lang('send message') }</button>\n`;
-_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="profile">${ Lang('profile') }</button>\n`;
-_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="menu" aria-label="İşlem menüsü">⋯</button>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html
-$Rendex["MemberCard"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MemberCard"];
-let _ = "";
 
 
-;return _; };
 
-;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html -> Member.Card 
-$Rendex["Member.Card"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Member.Card"];
-let _ = "";
- let u = $_ || {}
- let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
- let about = String(u.about_me || '').trim()
- let group_id = Route.group_id
- let role_ids = String($Base.get('groups.'+group_id+'.$member.'+u.id+'.role_ids','')).split(',')
- let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r => role_ids.includes(String(r.id)))
- let apps = Object.values($Base.get('$app_library',{}))
- let isOnline = !!u.online
-_ += `  <div member-card flex-y>\n`;
-_ += `    <div member-card-banner style="${ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:600,h:212,q:80}) + ')' : '' }"></div>\n`;
-_ += `    <div member-card-avatar-wrap>\n`;
-_ += `      <img member-card-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
-_ += `      <span member-card-status data-online="${ isOnline ? '1' : '0' }" aria-label="${ isOnline ? Lang('online') : Lang('offline') }" title="${ isOnline ? Lang('online') : Lang('offline') }"></span>\n`;
-_ += `    </div>\n`;
-_ += `    <div member-card-body flex-y gap>\n`;
-_ += `      <div>\n`;
-_ += `        <b member-card-name>${ u.name }</b>\n`;
-_ += `        <div muted member-card-nick>@${ u.nick }</div>\n`;
-_ += `      </div>\n`;
-if (badges.length) {
-_ += `        <div flex-x gap wrap member-card-badges>\n`;
-for (let [$i , $badge] of Object.entries(badges )) {
-_ += `            <span member-card-badge>${ $badge }</span>\n`;
-}
-_ += `        </div>\n`;
-}
-if (about) {
-_ += `        <div member-card-section>\n`;
-_ += `          <div member-card-label>Hakkında</div>\n`;
-_ += `          <div member-card-about>${ about }</div>\n`;
-_ += `        </div>\n`;
-}
-_ += `      <div member-card-section>\n`;
-_ += `        <div member-card-label>${ Lang('roles') }</div>\n`;
-if (roles.length) {
-_ += `          <div flex-x gap wrap member-card-roles>\n`;
-for (let [$i , $role] of Object.entries(roles )) {
-_ += `              <span member-card-role style="color:${ $role.color };border-color:${ $role.color }">${ $role.name }</span>\n`;
-}
-_ += `          </div>\n`;
-} else {
-_ += `          <div muted style="font-size:.85em">${ Lang('no role') }</div>\n`;
-}
-_ += `      </div>\n`;
-_ += `      <div member-card-section>\n`;
-_ += `        <div member-card-label>${ Lang('apps') }</div>\n`;
-for (let [$i , $app] of Object.entries(apps )) {
-_ += `          <div member-card-app flex-x center gap onclick="App.Market.show($Base.get('$app_library.${ $app['id'] }'));Components.Book.hide();">\n`;
-_ += `            <img src="${ $app['image'] }" alt=""/>\n`;
-_ += `            <span>${ $app['name'] }</span>\n`;
-_ += `          </div>\n`;
-}
-if (apps.length == 0) {
-_ += `          <div muted style="font-size:.85em">${ Lang('no app installed') }</div>\n`;
-}
-_ += `      </div>\n`;
-_ += `      <div member-card-actions flex-x gap>\n`;
-_ += `        <button type="button" class="em-btn em-btn--primary em-btn--sm" member-card-action="message">${ Lang('send message') }</button>\n`;
-_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="profile">${ Lang('profile') }</button>\n`;
-_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="copy-id">${ Lang('copy user id') }</button>\n`;
-_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="menu" aria-label="İşlem menüsü">⋯</button>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
+
+
+
+
+
+
+
+
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html
 $Rendex["MemberCard"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MemberCard"];
@@ -6921,9 +6743,6 @@ _ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/spr
 _ += `        </button>\n`;
 _ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm member-card-icon-btn" member-card-action="copy-id" aria-label="${ Lang('copy user id') }" title="${ Lang('copy user id') }">\n`;
 _ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
-_ += `        </button>\n`;
-_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm member-card-icon-btn" member-card-action="menu" aria-label="İşlem menüsü" title="İşlem menüsü">\n`;
-_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg>\n`;
 _ += `        </button>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
