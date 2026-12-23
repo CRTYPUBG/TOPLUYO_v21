@@ -394,8 +394,7 @@ hr{
   font-size:0.75em;
   opacity:0.9;
   color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: .09em;
+  letter-spacing: .02em;
   font-weight: 800;
 }
 
@@ -539,15 +538,13 @@ body .groups .group:active{
 
 /* ---- floating surfaces ---- */
 body [backdrop]{
-  -webkit-backdrop-filter: blur(14px) saturate(1.1);
-  backdrop-filter: blur(14px) saturate(1.1);
-  background: var(--back-opacity);
-  box-shadow: 0 0 0 1px var(--border), var(--shadow-lg);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  background: var(--scrim);
+  box-shadow: none;
 }
 body [book]{
-  background: color-mix(in srgb, var(--surface-1) 90%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.1);
-  backdrop-filter: blur(18px) saturate(1.1);
+  background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
@@ -796,9 +793,7 @@ body [ui="textarea-inside-image-selector"]:hover{
 
 /* ---- mention helper ---- */
 body [post-mention-helper]{
-  background: color-mix(in srgb, var(--surface-1) 94%, transparent);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
@@ -1036,15 +1031,14 @@ body [input-placeholder] label:before{
   padding: 0 .4em;
   font-weight: 700;
   letter-spacing: .02em;
-  text-transform: uppercase;
   font-size: .7em;
 }
 body [input-placeholder] label:has(input:focus):before,
 body [input-placeholder] label:has(:not(input:placeholder-shown)):before{
-  color: var(--brand);
+  color: var(--accent-text);
 }
 body [input-placeholder] input:focus{
-  box-shadow: inset 0 0 0 1px var(--brand), 0 0 0 3px var(--brand-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--focus-ring), 0 0 0 3px var(--brand-soft) !important;
 }
 body input[type=checkbox]:not([switch]):checked:before{
   background: var(--brand-soft);
@@ -1131,15 +1125,13 @@ body div[flex-cx][padding][onclick*="Login_With"]:hover{
 }
 body a[flex-cx][padding][href*="/!auth/"]:active,
 body div[flex-cx][padding][onclick*="Login_With"]:active{
-  transform: scale(.98);
+  transform: translateY(1px);
 }
 
 /* ---- mobile menus ---- */
-@media only screen and (max-width: 900px){
+@media only screen and (max-width: 1023px){
   body .left-menu, body .right-menu{
-    background: color-mix(in srgb, var(--back) 90%, transparent) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(1.1);
-    backdrop-filter: blur(16px) saturate(1.1);
+    background: var(--surface-1) !important;
   }
 }
 
@@ -1221,12 +1213,12 @@ body [menu-channel]{
   padding: .1em .25em;
 }
 
-/* ---- groups rail: softer tiles ---- */
+/* ---- groups rail: soft tiles ---- */
 body .groups .group{
-  border-radius: 30%;
+  border-radius: var(--radius-md);
 }
 body .groups .group:hover{
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
 }
 
 /* ---- badges: tighter ---- */

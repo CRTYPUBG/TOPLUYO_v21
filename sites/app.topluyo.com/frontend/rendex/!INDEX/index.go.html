@@ -76,8 +76,8 @@ $> PROPS := DATA.(map[string]string)
   dropdown[list]{
     height:auto;
     padding:0;
-    background: #8882;
-    box-shadow: inset 0px 0px 0px 2px #8882;
+    background: var(--hover);
+    box-shadow: inset 0px 0px 0px 2px var(--hover);
     opacity:1;
   }
   dropdown[list] .dropdown-value{
@@ -99,14 +99,14 @@ $> PROPS := DATA.(map[string]string)
     cursor:pointer;
   }
   dropdown[list] .dropdown-list div [type=checkbox]{ margin-right:0.5em!important; }
-  dropdown[name][multiple][list] .dropdown-list>div{ background:#0001;color:inherit;}
-  dropdown[name][multiple][list] .dropdown-list>div:hover{background:#8882;}
+  dropdown[name][multiple][list] .dropdown-list>div{ background:transparent;color:inherit;}
+  dropdown[name][multiple][list] .dropdown-list>div:hover{background:var(--hover);}
   dropdown[name][multiple][list] .dropdown-list>div:hover input[type=checkbox]:before,
   dropdown[name][multiple][list] .dropdown-list>div:hover input[type=checkbox]:after,
   dropdown[name][multiple][list] .dropdown-list>div input[type=checkbox]:before,
   dropdown[name][multiple][list] .dropdown-list>div input[type=checkbox]:after{
-    color:var(--primary)!important;
-    border-color:var(--primary)!important;
+    color:var(--accent-text)!important;
+    border-color:var(--accent-text)!important;
   }
 </style>
 
@@ -137,7 +137,7 @@ $> PROPS := DATA.(map[string]string)
 
 <header body-class="show-menu theme-dark tab-system disable-error">
   
-  <div icon-button down aria-label="Menü" onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-left-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-right-menu');document.body.classList.add('open-left-menu'); }else{ document.body.classList.remove('open-left-menu'); }" desktop-style="x-display:none">
+  <div icon-button down aria-label="Menü" onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-left-menu')){ if(window.innerWidth<1024) document.body.classList.remove('open-right-menu');document.body.classList.add('open-left-menu'); }else{ document.body.classList.remove('open-left-menu'); }" desktop-style="x-display:none">
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-menu"/></svg>
   </div>
   
@@ -249,31 +249,20 @@ $> PROPS := DATA.(map[string]string)
 
     /* ---- Ana icerige gec (klavye) ---- */
     .skip-link{
-      position:fixed; left:8px; top:-4em; z-index:100;
-      padding:.6em 1em; border-radius:.5em;
-      background:var(--primary); color:var(--back);
+      position:fixed; left:8px; top:-4em; z-index:var(--z-skip, 110);
+      padding:.6em 1em; border-radius:var(--radius-sm);
+      background:var(--brand); color:var(--brand-contrast);
       font-weight:700; text-decoration:none;
-      transition:top .15s;
+      transition:top var(--dur-state) var(--ease);
     }
     .skip-link:focus{ top:8px; }
 
-    /* ---- Stitch kabuk olculeri (masaustu) ---- */
-    @media (min-width: 991px){
-      body > header{ height: 56px; padding: 0 16px; gap: 8px; }
-      .top-area{ top: 56px !important; height: 56px !important; }
-      body .main{ top: 56px !important; bottom: 64px !important; height: auto !important; }
-      .main .groups{ width: 64px; }
-      .main .groups .group{ width: 44px; height: 44px; min-width: 44px; border-radius: 12px; }
-      .main .left-menu, .main .right-menu{ width: 240px; min-width: 240px; }
-      footer{ height: 56px; }
-    }
-
     /* ---- DM (ana mesaj) giris butonu ---- */
     .main .groups .rail-message{ cursor:pointer; }
-    .main .groups .rail-message:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+    .main .groups .rail-message:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
     body:has([message-home]) .main .groups .rail-message{
-      box-shadow: inset 0 0 0 2px var(--primary);
-      background: color-mix(in srgb, var(--primary) 16%, var(--surface-2));
+      box-shadow: inset 0 0 0 2px var(--accent-text);
+      background: var(--brand-soft);
     }
     /* DM acikken uye paneli dugmesi alt dock'ta (sag alttaki ikonlarin solunda) */
     #footer-button-members{ display:none; }
@@ -306,70 +295,26 @@ $> PROPS := DATA.(map[string]string)
       align-items:center; gap:.6em; min-height:2.2em; color:inherit; text-decoration:none;
     }
     #servers-panel .context-menu-item:focus-visible{
-      outline:2px solid var(--primary); outline-offset:-2px;
+      outline:2px solid var(--focus-ring); outline-offset:-2px;
     }
     #servers-panel [server-search-results] a{ color:inherit; text-decoration:none; }
     #servers-panel [server-search-results] a:focus-visible{
-      outline:2px solid var(--primary); outline-offset:-2px;
+      outline:2px solid var(--focus-ring); outline-offset:-2px;
     }
 
-    /* ---- Yuzen kart footer (Discord tarzi) ----
-       footer gorunmez katman; sadece sol profil karti ve sag buton karti gorunur */
-    footer{
-      background: transparent !important;
-      border-top: 0 !important;
-      box-shadow: none !important;
-      -webkit-backdrop-filter: none !important;
-      backdrop-filter: none !important;
-      pointer-events: none;
-      justify-content: space-between !important;
-      align-items: flex-end !important;
-      padding: 0 !important;
-      gap: 0 !important;
-      height: auto !important;
-      z-index: 50 !important;
-    }
-    footer > *{ pointer-events: auto; }
-    #user-profile-dock *, #footer-actions *{ pointer-events: auto; }
-
-    #user-profile-dock{
-      position: static !important;
-      height: auto !important;
-      min-height: 3.2em;
-      width: calc(var(--sol-panel-genislik, 240px) + 1em);
-      max-width: 40%;
-      margin: 0 0 .5em .5em;
-      padding: .4em .5em;
-      background: var(--surface-1, #1A1815);
-      border: 1px solid var(--border, rgba(255,255,255,.06));
-      border-radius: .75em;
-      display: flex;
-      align-items: center;
-      z-index: 2;
-    }
-    #footer-actions{
-      display: flex;
-      align-items: center;
-      gap: .25em;
-      background: var(--surface-1, #1A1815);
-      border: 1px solid var(--border, rgba(255,255,255,.06));
-      border-radius: .75em;
-      padding: .4em .6em;
-      margin: 0 .5em .5em 0;
-      margin-left: auto;
-    }
-    #footer-actions .widgets{ flex: 0 1 auto !important; height: auto !important; }
-
-    /* Icerik en alta kadar uzansin; paneller kartlarin altinda kalmasin */
-    body .main{ bottom: 0 !important; }
-    .main .left-menu, .main .right-menu{
-      padding-bottom: calc(3.2em + .5em) !important;
-      box-sizing: border-box;
-    }
+    /* ---- Footer: tek parca cubuk ---- */
+    #user-profile-dock{ position:static; height:100%; max-width:none; margin:0; padding:0 8px; display:flex; align-items:center; z-index:2; }
+    #user-profile-dock #user-profile{ height:36px; padding:0 8px; border-radius: var(--radius-sm); overflow:hidden; cursor:pointer; }
+    #user-profile-dock #user-profile:hover{ background: var(--hover); }
+    #user-profile-dock #user-profile:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
+    #user-profile-dock #user-profile favicon{ width:32px; height:32px; min-width:32px; }
+    #user-profile-dock #user-profile favicon img{ width:100%; height:100%; object-fit:cover; }
+    #footer-actions{ display:flex; align-items:center; gap:4px; margin-left:auto; height:100%; padding:0; background:transparent; border:0; }
+    #footer-actions .widgets{ flex:0 1 auto !important; height:auto !important; }
   </style>
 
 
-  <div down icon-button id="button-members" aria-label="Üyeler" onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }" desktop-style="x-display:none">
+  <div down icon-button id="button-members" aria-label="Üyeler" onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<1024) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }" desktop-style="x-display:none">
     <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z"/></svg>
   </div>
   
@@ -421,19 +366,6 @@ $> PROPS := DATA.(map[string]string)
         <div style="font-size:.7em;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@<b $html="user.nick">•••</b></div>
       </div>
     </div>
-    <style>
-      #user-profile-dock{
-        position:absolute; left:.5em; top:0; height:100%;
-        display:flex; align-items:center; z-index:2; max-width:40%;
-      }
-      #user-profile-dock #user-profile{
-        height:2.4em; padding:0 .4em; border-radius:.5em; overflow:hidden; cursor:pointer;
-      }
-      #user-profile-dock #user-profile:hover{ background:var(--hover); }
-    #user-profile-dock #user-profile:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; }
-      #user-profile-dock #user-profile favicon{ width:1.9em; height:1.9em; min-width:1.9em; }
-      #user-profile-dock #user-profile favicon img{ width:100%; height:100%; object-fit:cover; }
-    </style>
   </div>
 
   <div id="footer-actions" flex-x center gap>
@@ -468,7 +400,7 @@ $> PROPS := DATA.(map[string]string)
   <space class="widgets" flex-x center style="height:100%"></space>
 
 
-  <div icon-button id="footer-button-members" aria-label="Üyeler" onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }">
+  <div icon-button id="footer-button-members" aria-label="Üyeler" onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<1024) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }">
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-users"/></svg>
   </div>
 
