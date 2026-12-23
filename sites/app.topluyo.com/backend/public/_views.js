@@ -6415,9 +6415,9 @@ _ += `      auto-color="${ Color.nearest($_['color']) }" \n`;
 _ += `      $html="${ $$ROLE }${ $_['id'] }.name"\n`;
 _ += `    >${ $_['name'] }</div>\n`;
 
-_ += `    <div hide-permission-role-0 documenter-icon="more" role-id="${ $_['id'] }" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Role)"></div>\n`;
+_ += `    <div hide-permission-role-0 role-id="${ $_['id'] }" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Role)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
 
-_ += `    <div toggle-next-button flex-cx over menu-settings documenter-icon="double_arrow_down" documenter-icon="double_arrow_down"></div>\n`;
+_ += `    <div toggle-next-button flex-cx over menu-settings aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `  </div>\n`;
 _ += `  <div flex-y $add="${ $$ROLE }${ $_.id }.$member." $rendex="Member.Item">\n`;
  $list = $Base.get($$ROLE+$_['id'] +".$member",{})

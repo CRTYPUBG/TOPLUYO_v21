@@ -8,9 +8,9 @@ $> $$ROLE = $_1
       $html="{{$$ROLE}}{{ $_['id'] }}.name"
     >{{ $_['name'] }}</div>
     
-    <div hide-permission-role-0 documenter-icon="more" role-id="{{ $_['id'] }}" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Role)"></div>
+    <div hide-permission-role-0 role-id="{{ $_['id'] }}" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Role)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>
     
-    <div toggle-next-button flex-cx over menu-settings documenter-icon="double_arrow_down" documenter-icon="double_arrow_down"></div>
+    <div toggle-next-button flex-cx over menu-settings aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
   </div>
   <div flex-y $add="{{$$ROLE}}{{$_.id}}.$member." $rendex="Member.Item">
     $> $list = $Base.get($$ROLE+$_['id'] +".$member",{})
