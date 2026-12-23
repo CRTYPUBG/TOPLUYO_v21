@@ -153,6 +153,23 @@ CREATE TABLE IF NOT EXISTS `channel` (
   KEY `group_id` (`group_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `channel_role_permission` (
+  `channel_id` int(11) NOT NULL,
+  `permission` enum('read','write','control') NOT NULL,
+  `role_id` int(11) NOT NULL,
+  PRIMARY KEY (`channel_id`,`permission`,`role_id`),
+  KEY `idx_channel_role_permission_role` (`role_id`,`permission`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `channel_user_permission` (
+  `channel_id` int(11) NOT NULL,
+  `permission` enum('read','write','control') NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `is_allow` tinyint(1) NOT NULL COMMENT '1=plus (izin), 0=minus (yasak)',
+  PRIMARY KEY (`channel_id`,`permission`,`user_id`,`is_allow`),
+  KEY `idx_channel_user_permission_user` (`user_id`,`permission`,`channel_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `crew` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `group_id` int(11) NOT NULL,
@@ -291,6 +308,20 @@ CREATE TABLE IF NOT EXISTS `member` (
   KEY `group_id` (`group_id`),
   KEY `user_id` (`user_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `member_crew` (
+  `member_id` int(11) NOT NULL,
+  `crew_id` int(11) NOT NULL,
+  PRIMARY KEY (`member_id`,`crew_id`),
+  KEY `idx_member_crew_crew_id` (`crew_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `member_role` (
+  `member_id` int(11) NOT NULL,
+  `role_id` int(11) NOT NULL,
+  PRIMARY KEY (`member_id`,`role_id`),
+  KEY `idx_member_role_role_id` (`role_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `mention` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -510,6 +541,13 @@ CREATE TABLE IF NOT EXISTS `team` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `team_member` (
+  `team_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  PRIMARY KEY (`team_id`,`user_id`),
+  KEY `idx_team_member_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `title` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `group_id` int(11) NOT NULL,
@@ -599,3 +637,10 @@ CREATE TABLE IF NOT EXISTS `user` (
   UNIQUE KEY `nick` (`nick`),
   UNIQUE KEY `hash` (`hash`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `user_badge` (
+  `user_id` int(11) NOT NULL,
+  `badge_id` int(11) NOT NULL,
+  PRIMARY KEY (`user_id`,`badge_id`),
+  KEY `idx_user_badge_badge_id` (`badge_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
