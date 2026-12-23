@@ -57,11 +57,20 @@ Components.Post.searchDebounce = documenter.debounce(function(){
     Components.Post.searchHintElement.innerHTML = ""
   }else{
     Route.api({api:"/!api/public/search",data:{ text : search}}).then(e=>{   
-      if(e.status=="success"){
-        Components.Post.searchHintElement.innerHTML = $Rendex['Post.MentionHelper'](e.data)
-      }else{
-        Components.Post.searchHintElement.innerHTML = "<div padding>"+Lang("user not found")+"</div>"
+      let html = ""
+      // @millet: Discord'daki @everyone gibi tum sunucu uyelerine bildirim
+      if("millet".startsWith(search.trim().toLowerCase())){
+        html += '<div padding in-content flex-x center gap hover>'
+          + '<div documenter-icon="users-round" style="font-size:1.4em;"></div>'
+          + '<div flex-y><b post-helper-replace>@millet</b><div muted>'+Lang("mention everyone helper")+'</div></div>'
+          + '</div>'
       }
+      if(e.status=="success"){
+        html += $Rendex['Post.MentionHelper'](e.data)
+      }else if(!html){
+        html = "<div padding>"+Lang("user not found")+"</div>"
+      }
+      Components.Post.searchHintElement.innerHTML = html
     })
   }
 },1000)

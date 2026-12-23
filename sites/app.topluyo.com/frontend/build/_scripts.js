@@ -4011,6 +4011,7 @@ if(Lang.lang=="null") Lang.lang = "tr";
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Language/az.js
 Lang.az = {
+  "mention everyone helper":"Bütün server üzvlərinə bildiriş göndərir",
   "group not found": "Server tapılmadı.",
   "api not found": "API tapılmadı!",
   "rate limit error": "Sürət limiti xətası, bu IP ünvanından çox sayda əməliyyat aparılır.",
@@ -4682,6 +4683,7 @@ Lang.tr = {
   "room accept kick":"Odaya Alma/Çıkarma",
   "team create manage":"Takım Oluşturma/Yönetme",
   "mention permission role":"Herkesi etiketleme yetkisi (@millet)",
+  "mention everyone helper":"Tüm sunucu üyelerine bildirim gönderir",
   "are you sure delete $0 role?": "$0 rolünü silmek istediğinizden emin misiniz?",
   "role deleted": "Rol silindi",
   "role name length must be at least 3 characters":"Rol adı uzunluğu en az 3 karakter olmalıdır",
@@ -5079,6 +5081,14 @@ return d})
   }
   .marktop-bumote:hover{
     background:#8884;
+  }
+  .marktop-mention--everyone{
+    background: color-mix(in srgb, var(--primary, #F3B335) 22%, transparent);
+    color: var(--primary, #F3B335);
+    border-radius: .35em;
+    padding: 0 .3em;
+    font-weight: 700;
+    cursor: default;
   }
   .marktop-bumote:active{
     transform:scale(.9);
@@ -5952,6 +5962,15 @@ MARKTOP.RULES = {
   "@":{
     pattern: /(^|\s)@([a-zA-Z0-9_\-]+)/gm,
     replacement: function(matched, before, username) {
+
+      // Discord'daki @everyone gibi sistem etiketleri: profil baglantisi degil
+      if(["millet","everyone","here","herkes"].includes(username.toLowerCase())){
+        let mark = document.createElement("mark")
+        mark.className = "marktop-mention marktop-mention--everyone"
+        mark.textContent = "@" + username
+        mark.title = "Herkesi etiketler"
+        return before + mark.outerHTML
+      }
 
       let element = "a"
       let attribute = "href"
@@ -8496,11 +8515,20 @@ Components.Post.searchDebounce = documenter.debounce(function(){
     Components.Post.searchHintElement.innerHTML = ""
   }else{
     Route.api({api:"/!api/public/search",data:{ text : search}}).then(e=>{   
-      if(e.status=="success"){
-        Components.Post.searchHintElement.innerHTML = $Rendex['Post.MentionHelper'](e.data)
-      }else{
-        Components.Post.searchHintElement.innerHTML = "<div padding>"+Lang("user not found")+"</div>"
+      let html = ""
+      // @millet: Discord'daki @everyone gibi tum sunucu uyelerine bildirim
+      if("millet".startsWith(search.trim().toLowerCase())){
+        html += '<div padding in-content flex-x center gap hover>'
+          + '<div documenter-icon="users-round" style="font-size:1.4em;"></div>'
+          + '<div flex-y><b post-helper-replace>@millet</b><div muted>'+Lang("mention everyone helper")+'</div></div>'
+          + '</div>'
       }
+      if(e.status=="success"){
+        html += $Rendex['Post.MentionHelper'](e.data)
+      }else if(!html){
+        html = "<div padding>"+Lang("user not found")+"</div>"
+      }
+      Components.Post.searchHintElement.innerHTML = html
     })
   }
 },1000)

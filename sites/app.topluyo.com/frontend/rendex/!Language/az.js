@@ -1,4 +1,5 @@
 Lang.az = {
+  "mention everyone helper":"Bütün server üzvlərinə bildiriş göndərir",
   "group not found": "Server tapılmadı.",
   "api not found": "API tapılmadı!",
   "rate limit error": "Sürət limiti xətası, bu IP ünvanından çox sayda əməliyyat aparılır.",

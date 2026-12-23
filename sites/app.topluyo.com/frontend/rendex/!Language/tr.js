@@ -222,6 +222,7 @@ Lang.tr = {
   "room accept kick":"Odaya Alma/Çıkarma",
   "team create manage":"Takım Oluşturma/Yönetme",
   "mention permission role":"Herkesi etiketleme yetkisi (@millet)",
+  "mention everyone helper":"Tüm sunucu üyelerine bildirim gönderir",
   "are you sure delete $0 role?": "$0 rolünü silmek istediğinizden emin misiniz?",
   "role deleted": "Rol silindi",
   "role name length must be at least 3 characters":"Rol adı uzunluğu en az 3 karakter olmalıdır",

@@ -38,6 +38,14 @@
   .marktop-bumote:hover{
     background:#8884;
   }
+  .marktop-mention--everyone{
+    background: color-mix(in srgb, var(--primary, #F3B335) 22%, transparent);
+    color: var(--primary, #F3B335);
+    border-radius: .35em;
+    padding: 0 .3em;
+    font-weight: 700;
+    cursor: default;
+  }
   .marktop-bumote:active{
     transform:scale(.9);
   }
@@ -910,6 +918,15 @@ MARKTOP.RULES = {
   "@":{
     pattern: /(^|\s)@([a-zA-Z0-9_\-]+)/gm,
     replacement: function(matched, before, username) {
+
+      // Discord'daki @everyone gibi sistem etiketleri: profil baglantisi degil
+      if(["millet","everyone","here","herkes"].includes(username.toLowerCase())){
+        let mark = document.createElement("mark")
+        mark.className = "marktop-mention marktop-mention--everyone"
+        mark.textContent = "@" + username
+        mark.title = "Herkesi etiketler"
+        return before + mark.outerHTML
+      }
 
       let element = "a"
       let attribute = "href"
