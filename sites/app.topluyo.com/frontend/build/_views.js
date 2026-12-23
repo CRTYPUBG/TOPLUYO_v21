@@ -2913,9 +2913,6 @@ _ += `  <div menu-link flex-x center gap>\n`;
 _ += `    <div $html="=member.${ $_.id }.name">${ $_.name }</div>\n`;
 _ += `    <div tp-badge="${ $_.badges }"></div>\n`;
 _ += `  </div>\n`;
-_ += `  <div documenter-icon="more" over down menu-settings onclick="\n`;
-_ += `    App.Menu.ShowUser(this, $Base.get('${ $$GROUP }.$member.${ $_.id }'));\n`;
-_ += `  "></div>\n`;
 _ += `</div>\n`;;return _; };
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/Role.Item.html
 $Rendex["Role.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Role.Item"];
