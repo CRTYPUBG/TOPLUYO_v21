@@ -586,7 +586,10 @@ Route.sync = function(){
     },
     body: JSON.stringify( body ),
   })
-  .then(res => res.json())
+  .then(res => {
+    if(!res.ok) throw new Error("HTTP " + res.status)
+    return res.json()
+  })
   .then(e=>{
     //console.log("RESPONSE:",e)
     let store = []
@@ -651,7 +654,17 @@ Route.sync = function(){
       }
     }
   })
-  .catch(console.error);
+  .catch(err=>{
+    // Gecersiz JSON ("bad gateway") veya ag hatasi: bekleyenleri hata ile sonuclandir
+    console.error(err)
+    while(order.length){
+      let pending = order.shift()
+      if(pending && pending[1]!=null){
+        let result = {status:"error", message:"connection", reason:String(err && err.message || err)}
+        pending[1](pending[2]=="array" ? [result] : result)
+      }
+    }
+  });
 }
 
 
@@ -790,6 +803,11 @@ Route.route = function(url=location){
     Route.api([
       {"api": "/!api/group/popular"}
     ]).then(response=>{
+      let failed = !response || !response[0] || response[0].status=="error"
+      if(failed && $Base.get("populars")==null){
+        Route.apiErrorView("Ana sayfa içeriği yüklenemedi. Bağlantını kontrol edip yeniden dene.", ()=>Route.route())
+        return
+      }
       Route.view()
     })
 
@@ -799,13 +817,21 @@ Route.route = function(url=location){
     Route.onlineWS.send("0,0")
   }else{
     if(group.startsWith("@")){
-      Route.api({"api":"/!api/user/info",data:{nick:group.substring(1)},setify:"#user"}).then(e=>{
+      let nick = group.substring(1)
+      let cached = Route.userByNick(nick)
+      if(cached){
+        $Base.set("#user",cached)
+      }
+      Route.api({"api":"/!api/user/info",data:{nick:nick},setify:"#user"}).then(e=>{
+        if(!e || e.status=="error"){
+          if(cached) $Base.set("#user",cached)
+          if($Base.get("#user")==null){
+            Route.apiErrorView("Kullanıcı bilgisi yüklenemedi. Bağlantını kontrol edip yeniden dene.", ()=>Route.route())
+            return
+          }
+        }
         Route.view()
       })
-      let _user = Route.userByNick(group.substring(1))
-      if(_user){
-        $Base.set("#user",_user)
-      }
       Route.onlineWS.send("0,0")
     }else if(group.startsWith("~")){
       if(group=="~market"){
@@ -916,14 +942,23 @@ Route.view = function(hardReset=false){
       $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
       console.log("Drawing:favorites")
       $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
+    }else if(!$(".content [data-api-error]")){
+      $(".content").innerHTML = '<div class="loading" role="status" aria-label="Yükleniyor" style="width:100%;height:10em"></div>'
     }
     document.body.attr("page","main")
     Route.header()
   }else if(group.startsWith("@")){  //@ @user
-    $(".content").innerHTML = $Rendex['User.Home']( $Base.get('#user') )
-    if(Route.firstParameters.group==null){ 
-      $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
-      $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
+    let user = $Base.get('#user')
+    if(user==null){
+      if(!$(".content [data-api-error]")){
+        $(".content").innerHTML = '<div class="loading" role="status" aria-label="Yükleniyor" style="width:100%;height:10em"></div>'
+      }
+    }else{
+      $(".content").innerHTML = $Rendex['User.Home']( user )
+      if(Route.firstParameters.group==null){ 
+        $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
+        $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
+      }
     }
 
     document.body.attr("page","user")
@@ -1000,6 +1035,44 @@ Route.header = function(group){
 }
 
 
+// API/ag hatasinda icerik alaninda gorunur hata + "Tekrar dene" eylemi
+Route.apiErrorView = function(message, retry){
+  let content = $(".content")
+  if(!content) return
+  let box = document.createElement("div")
+  box.className = "em-empty"
+  box.setAttribute("role","alert")
+  box.setAttribute("data-api-error","")
+
+  let icon = document.createElementNS("http://www.w3.org/2000/svg","svg")
+  icon.setAttribute("class","em-icon em-icon--xl")
+  icon.setAttribute("aria-hidden","true")
+  let use = document.createElementNS("http://www.w3.org/2000/svg","use")
+  use.setAttribute("href","/icons/ui/sprite.svg#i-cloud-off")
+  icon.appendChild(use)
+
+  let title = document.createElement("h2")
+  title.textContent = "Bağlantı kurulamadı"
+  let text = document.createElement("p")
+  text.textContent = message || "İnternet bağlantını kontrol edip yeniden dene."
+  let button = document.createElement("button")
+  button.type = "button"
+  button.className = "em-btn em-btn--primary"
+  button.textContent = "Tekrar dene"
+  if(retry){
+    button.addEventListener("click", ()=>{
+      button.disabled = true
+      button.textContent = "Deneniyor…"
+      retry()
+    })
+  }
+
+  box.append(icon, title, text, button)
+  content.textContent = ""
+  content.appendChild(box)
+}
+
+
 function Fit(element, html, callback) {
   
   let toggle = Object.fromEntries($$("[save-class]",element).map(e=>([e.getAttribute("save-class"),e.className])))
@@ -1014,6 +1087,19 @@ function Fit(element, html, callback) {
 }
 
 
+
+// Sunucu tarafinda Lang() yok; statik etiketleri istemci tarafinda yerellestir.
+App.LocalizeLabels = function(){
+  $$('[data-lang-aria-label]').forEach(function(element){
+    let label = Lang(element.getAttribute('data-lang-aria-label'))
+    if(label) element.setAttribute('aria-label', label)
+  })
+  // Dile gore yol ureten baglantilar (or. ray Market)
+  $$('[data-lang-href]').forEach(function(element){
+    let path = element.getAttribute('data-lang-href')
+    element.setAttribute('href', "/" + (Lang.lang || "tr") + "/" + String(path).replace(/^\/+/, ""))
+  })
+}
 
 documenter.on("ready",function(e){
   Route.firstParameters = Route.parameters()
@@ -1703,10 +1789,7 @@ documenter.on("ready", function(){
   documenter.when('#button-message, [event="group/new"]', Components.KeyActivatable)
 
   // Sunucu tarafinda Lang() yok; statik etiketleri istemci tarafinda yerellestir.
-  $$('[data-lang-aria-label]').forEach(function(element){
-    let label = Lang(element.getAttribute('data-lang-aria-label'))
-    if(label) element.setAttribute('aria-label', label)
-  })
+  App.LocalizeLabels()
 })
 
 
@@ -4198,6 +4281,7 @@ function ParseMyCSV(text){
 
   documenter.on("click","[data-set-lang]",function(){
     Lang.lang = this.attr("data-set-lang")
+    if(typeof App !== "undefined" && App.LocalizeLabels) App.LocalizeLabels()
     Route.api({api:"/!api/user/lang/set",data:{lang:Lang.lang}}).then(e=>{documenter.alert.status(e)})
     Components.Modal.hide()
   })
@@ -4205,6 +4289,7 @@ function ParseMyCSV(text){
   $Base.on("user.lang",function(){
     Lang.lang = $Base.get("user.lang")
     document.documentElement.attr("lang",Lang.lang)
+    if(typeof App !== "undefined" && App.LocalizeLabels) App.LocalizeLabels()
     Route.refresh()
     ContextMenu["#Refresh"]()
     $Rendex['Footer.Notification.Panel']["#Refresh"]()
@@ -8040,7 +8125,6 @@ documenter.on("keyup","[footer-search-panel-search-input]",function(){
 
 
 
-
   $Rendex.Widget.Random = function(){ return "w_" + parseInt(Math.random()*2**32).toString(16); }
 
 
@@ -8144,7 +8228,10 @@ documenter.on("keyup","[footer-search-panel-search-input]",function(){
   })
 
 
-  window.widgets = JSON.parse( localStorage.getItem("widgets") || "{}" )
+  window.widgets = (function(){
+    try{ return JSON.parse( localStorage.getItem("widgets") || "{}" ) || {} }
+    catch(e){ console.warn("widgets verisi okunamadi", e); return {} }
+  })()
 
 
 
@@ -9988,6 +10075,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html <script>
  (function(){ let that=$Rendex['User.Home'];
+
 
 
 

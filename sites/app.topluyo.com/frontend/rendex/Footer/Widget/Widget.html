@@ -22,16 +22,15 @@ $> let code = $_.code
 </div>
 
 <rendex AddWidgetMenu>
-  <div>
-    <div class="context-menu">
-      <div class="context-menu-item" onclick="$Rendex.Widget.Add()"> Link </div>
-      <div class="context-menu-item" onclick="$Rendex.Widget.Add('https://rapor.topluyo.com/')"> Rapor </div>
-      <div class="context-menu-item" onclick="$Rendex.Widget.Add('https://app.kodluyo.com/85aee418366eea141af9d922cf741e51/chat/')"> Kick Chat </div>
-    </div>
+  <div class="context-menu" id="widget-add-menu" role="menu" aria-label="Widgetlar">
+    <div class="context-menu-item" role="menuitem" tabindex="0" onclick="$Rendex.Widget.Add()">Bağlantı ekle</div>
+    <div class="context-menu-item" role="menuitem" tabindex="0" onclick="$Rendex.Widget.Add('https://rapor.topluyo.com/')">Rapor</div>
+    <div class="context-menu-item" role="menuitem" tabindex="0" onclick="$Rendex.Widget.Add('https://app.kodluyo.com/85aee418366eea141af9d922cf741e51/chat/')">Kick Chat</div>
+    @if(Object.keys(window.widgets || {}).length==0)
+      <div class="context-menu-separator"></div>
+      <div class="context-menu-item" aria-disabled="true" style="color:var(--text-muted)">Henüz widget yok</div>
+    @end
   </div>
-</div>
-
-</div>
 </rendex>
 
 <css>
@@ -178,7 +177,10 @@ $> let code = $_.code
   })
 
   
-  window.widgets = JSON.parse( localStorage.getItem("widgets") || "{}" )
+  window.widgets = (function(){
+    try{ return JSON.parse( localStorage.getItem("widgets") || "{}" ) || {} }
+    catch(e){ console.warn("widgets verisi okunamadi", e); return {} }
+  })()
 
 
 

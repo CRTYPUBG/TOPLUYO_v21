@@ -417,7 +417,7 @@ $> PROPS := DATA.(map[string]string)
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-globe"/></svg>
   </button>
 
-  <button type="button" icon-button id="button-widget" aria-label="Widgetlar">
+  <button type="button" icon-button id="button-widget" aria-label="Widgetlar" aria-haspopup="menu" aria-expanded="false" aria-controls="widget-add-menu">
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg>
     <div badge="widget"></div>
   </button>
@@ -449,7 +449,7 @@ $> PROPS := DATA.(map[string]string)
       </div>
       <div class="groups-separator"></div>
       <!-- Market -->
-      <a down over class="group" href="/-tr/~market/" aria-label="Market" data-lang-aria-label="market" style="background:transparent;"><img src="/_market.svg" alt=""></a>
+      <a down over class="group" href="/-{{ PROPS["AppLanguage"] }}/~market/" data-lang-href="~market/" aria-label="Market" data-lang-aria-label="market"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg></a>
       <!-- Sunucu Oluştur -->
       <div down over class="group" event="group/new" aria-label="Topluluk oluştur"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>
       <!-- Sunucular -->

@@ -15,6 +15,7 @@
 
   documenter.on("click","[data-set-lang]",function(){
     Lang.lang = this.attr("data-set-lang")
+    if(typeof App !== "undefined" && App.LocalizeLabels) App.LocalizeLabels()
     Route.api({api:"/!api/user/lang/set",data:{lang:Lang.lang}}).then(e=>{documenter.alert.status(e)})
     Components.Modal.hide()
   })
@@ -22,6 +23,7 @@
   $Base.on("user.lang",function(){
     Lang.lang = $Base.get("user.lang")
     document.documentElement.attr("lang",Lang.lang)
+    if(typeof App !== "undefined" && App.LocalizeLabels) App.LocalizeLabels()
     Route.refresh()
     ContextMenu["#Refresh"]()
     $Rendex['Footer.Notification.Panel']["#Refresh"]()

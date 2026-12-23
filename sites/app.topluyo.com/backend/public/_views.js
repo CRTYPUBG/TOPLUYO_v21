@@ -1047,7 +1047,10 @@ _ += `      </a>\n`;
 _ += `  </nav>\n`;
 
 if (!$Base.get('$market')) {
-_ += `    <div class="loading" role="status" aria-busy="true" aria-label="Yükleniyor" style="width:100%;height:10em">Yükleniyor…</div>\n`;
+_ += `    <div role="status" aria-busy="true">\n`;
+_ += `      <span class="em-sr-only">Yükleniyor…</span>\n`;
+_ += `      <div class="loading" aria-hidden="true" style="width:100%;height:10em"></div>\n`;
+_ += `    </div>\n`;
 } else if (Object.keys($Base.get('$market',{})).length==0) {
 _ += `    <div class="em-empty" role="status" aria-busy="false">\n`;
 _ += `      <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>\n`;
@@ -2044,20 +2047,19 @@ _ += `</div>\n`;
 
 
 
-
 ;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Widget/Widget.html -> AddWidgetMenu 
 $Rendex["AddWidgetMenu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["AddWidgetMenu"];
 let _ = "";
-_ += `  <div>\n`;
-_ += `    <div class="context-menu">\n`;
-_ += `      <div class="context-menu-item" onclick="$Rendex.Widget.Add()"> Link </div>\n`;
-_ += `      <div class="context-menu-item" onclick="$Rendex.Widget.Add('https://rapor.topluyo.com/')"> Rapor </div>\n`;
-_ += `      <div class="context-menu-item" onclick="$Rendex.Widget.Add('https://app.kodluyo.com/85aee418366eea141af9d922cf741e51/chat/')"> Kick Chat </div>\n`;
-_ += `    </div>\n`;
+_ += `  <div class="context-menu" id="widget-add-menu" role="menu" aria-label="Widgetlar">\n`;
+_ += `    <div class="context-menu-item" role="menuitem" tabindex="0" onclick="$Rendex.Widget.Add()">Bağlantı ekle</div>\n`;
+_ += `    <div class="context-menu-item" role="menuitem" tabindex="0" onclick="$Rendex.Widget.Add('https://rapor.topluyo.com/')">Rapor</div>\n`;
+_ += `    <div class="context-menu-item" role="menuitem" tabindex="0" onclick="$Rendex.Widget.Add('https://app.kodluyo.com/85aee418366eea141af9d922cf741e51/chat/')">Kick Chat</div>\n`;
+if (Object.keys(window.widgets || {}).length==0) {
+_ += `      <div class="context-menu-separator"></div>\n`;
+_ += `      <div class="context-menu-item" aria-disabled="true" style="color:var(--text-muted)">Henüz widget yok</div>\n`;
+}
 _ += `  </div>\n`;
-_ += `</div>\n`;
-_ += `</div>\n`;
 ;return _; };
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/ContextMenuGroupProfile.html
@@ -4608,17 +4610,24 @@ _ += `  border-color: var(--border-strong);\n`;
 _ += `}\n`;
 
 _ += `/* Ucuncu taraf marka renkleri yalnizca kucuk logo/ikon tonunda */\n`;
-_ += `[user-social-account="instagram"] {color: #E1306C;}\n`;
+_ += `[user-social-account="instagram"] {--social-color: #E1306C;}\n`;
 _ += `[user-social-account="x"],\n`;
-_ += `[user-social-account="social_x"] {color: var(--text);}\n`;
-_ += `[user-social-account="youtube"] {color: #FF0000;}\n`;
-_ += `[user-social-account="tiktok"] {color: #FF0050;}\n`;
-_ += `[user-social-account="kick"] {color: #53FC18;}\n`;
-_ += `[user-social-account="twitch"] {color: #9146FF;}\n`;
-_ += `[user-social-account="steam"] {color: #1B2838;}\n`;
-_ += `[user-social-account="github"] {color: #333333;}\n`;
-_ += `[user-social-account="linkedin"] {color: #0077B5;}\n`;
-_ += `[user-social-account="website"] {color: #06BEB6;}\n`;
+_ += `[user-social-account="social_x"] {--social-color: var(--text);}\n`;
+_ += `[user-social-account="youtube"] {--social-color: #FF0000;}\n`;
+_ += `[user-social-account="tiktok"] {--social-color: #FF0050;}\n`;
+_ += `[user-social-account="kick"] {--social-color: #53FC18;}\n`;
+_ += `[user-social-account="twitch"] {--social-color: #9146FF;}\n`;
+_ += `[user-social-account="steam"] {--social-color: #1B2838;}\n`;
+_ += `[user-social-account="github"] {--social-color: #333333;}\n`;
+_ += `[user-social-account="linkedin"] {--social-color: #0077B5;}\n`;
+_ += `[user-social-account="website"] {--social-color: #06BEB6;}\n`;
+
+_ += `/* Marka tonu zemine karsi 3:1 altinda kalirsa ayni tonun okunur varyanti kullanilir */\n`;
+_ += `[user-social-account]{ color: var(--social-color, var(--text)); }\n`;
+_ += `:root.theme-dark [user-social-account="steam"]{ --social-color: #8FB3D9; }\n`;
+_ += `:root.theme-dark [user-social-account="github"]{ --social-color: #C9C9C9; }\n`;
+_ += `:root.theme-light [user-social-account="kick"]{ --social-color: #2E7D0F; }\n`;
+_ += `:root.theme-light [user-social-account="website"]{ --social-color: #06716C; }\n`;
 
 
 _ += `</style>\n`;

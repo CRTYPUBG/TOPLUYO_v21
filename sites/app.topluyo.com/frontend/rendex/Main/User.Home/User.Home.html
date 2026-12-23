@@ -29,17 +29,24 @@
 }
 
 /* Ucuncu taraf marka renkleri yalnizca kucuk logo/ikon tonunda */
-[user-social-account="instagram"] {color: #E1306C;}
+[user-social-account="instagram"] {--social-color: #E1306C;}
 [user-social-account="x"],
-[user-social-account="social_x"] {color: var(--text);}
-[user-social-account="youtube"] {color: #FF0000;}
-[user-social-account="tiktok"] {color: #FF0050;}
-[user-social-account="kick"] {color: #53FC18;}
-[user-social-account="twitch"] {color: #9146FF;}
-[user-social-account="steam"] {color: #1B2838;}
-[user-social-account="github"] {color: #333333;}
-[user-social-account="linkedin"] {color: #0077B5;}
-[user-social-account="website"] {color: #06BEB6;}
+[user-social-account="social_x"] {--social-color: var(--text);}
+[user-social-account="youtube"] {--social-color: #FF0000;}
+[user-social-account="tiktok"] {--social-color: #FF0050;}
+[user-social-account="kick"] {--social-color: #53FC18;}
+[user-social-account="twitch"] {--social-color: #9146FF;}
+[user-social-account="steam"] {--social-color: #1B2838;}
+[user-social-account="github"] {--social-color: #333333;}
+[user-social-account="linkedin"] {--social-color: #0077B5;}
+[user-social-account="website"] {--social-color: #06BEB6;}
+
+/* Marka tonu zemine karsi 3:1 altinda kalirsa ayni tonun okunur varyanti kullanilir */
+[user-social-account]{ color: var(--social-color, var(--text)); }
+:root.theme-dark [user-social-account="steam"]{ --social-color: #8FB3D9; }
+:root.theme-dark [user-social-account="github"]{ --social-color: #C9C9C9; }
+:root.theme-light [user-social-account="kick"]{ --social-color: #2E7D0F; }
+:root.theme-light [user-social-account="website"]{ --social-color: #06716C; }
 
 
 </style>
