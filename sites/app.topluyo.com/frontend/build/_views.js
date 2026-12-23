@@ -5412,15 +5412,15 @@ _ += `    "\n`;
 _ += `    $on="#channel"\n`;
 _ += `    $call="\n`;
 _ += `      if($Base.get('$favorite.'+$Base.get('#channel.id'))){\n`;
-_ += `        this.attr('auto-color','#FF0000')\n`;
+_ += `        this.attr('auto-color','var(--danger-text)')\n`;
 _ += `        this.attr('text',Lang('remove my favorite'))\n`;
 _ += `      }else{\n`;
-_ += `        this.attr('auto-color','#000000')\n`;
+_ += `        this.attr('auto-color','var(--text-muted)')\n`;
 _ += `        this.attr('text',Lang('add my favorite'))\n`;
 _ += `      }\n`;
 _ += `    "\n`;
 _ += `  >\n`;
-_ += `    <div documenter-icon="favorite"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
 _ += `    <div text>${ Lang('add my favorite') }</div>\n`;
 _ += `  </div>\n`;
 
@@ -5431,12 +5431,12 @@ _ += `    Components.Book.hide()\n`;
 _ += `    Components.Modal({title:Lang('edit channel'),text:$Rendex['Form.Channel']( $Base.get('#channel') ),button:false})\n`;
 _ += `    Route.api({'api':'/!api/channel/detail', data:{channel_id:$Base.get('#channel').id}, setify:'#channel-details' })\n`;
 _ += `  ">\n`;
-_ += `    <div documenter-icon="edit"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
 _ += `    ${ Lang('edit channel') }\n`;
 _ += `  </div>\n`;
 
 
-_ += `  <div hide-permission-channel-0 class="context-menu-item" auto-color="#FF0000" style="color:var(--color);" onclick="\n`;
+_ += `  <div hide-permission-channel-0 class="context-menu-item" style="color:var(--danger-text);" onclick="\n`;
 _ += `    Components.Question.alert.action({\n`;
 _ += `      title: Lang('are you sure?'),\n`;
 _ += `      text : Lang('are you sure remove $0 channel',$Base.get('#channel.nick')),\n`;
@@ -5446,7 +5446,7 @@ _ += `      data:{channel_id:$Base.get('#channel.id')}\n`;
 _ += `    });\n`;
 _ += `    Components.Book.hide();\n`;
 _ += `  ">\n`;
-_ += `    <div documenter-icon="remove"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
 _ += `    ${ Lang('remove channel') }\n`;
 _ += `  </div>\n`;
 
