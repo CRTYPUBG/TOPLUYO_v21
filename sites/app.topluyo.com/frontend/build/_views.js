@@ -4679,10 +4679,10 @@ _ += `          </div>\n`;
 _ += `        </div>\n`;
 _ += `      </div>\n`;
 _ += `      <div flex-cy>\n`;
-_ += `        <div icon-button down documenter-icon="more" aria-label="Kullanıcı işlemleri"\n`;
+_ += `        <div icon-button down aria-label="Kullanıcı işlemleri"\n`;
 _ += `          hide-user-0\n`;
 _ += `          onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"\n`;
-_ += `        ></div>\n`;
+_ += `        ><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
