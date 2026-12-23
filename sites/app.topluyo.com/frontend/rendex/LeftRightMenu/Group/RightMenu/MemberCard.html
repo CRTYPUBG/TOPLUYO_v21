@@ -1,0 +1,136 @@
+<rendex Member.Card>
+  $> let u = $_ || {}
+  $> let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
+  $> let about = String(u.about_me || '').trim()
+  $> let group_id = Route.group_id
+  $> let role_ids = String($Base.get('groups.'+group_id+'.$member.'+u.id+'.role_ids','')).split(',')
+  $> let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r => role_ids.includes(String(r.id)))
+  $> let apps = Object.values($Base.get('$app_library',{}))
+  $> let isOnline = !!u.online
+  <div member-card flex-y>
+    <div member-card-banner style="{{ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:600,h:212,q:80}) + ')' : '' }}"></div>
+    <div member-card-avatar-wrap>
+      <img member-card-avatar src="{{ Components.DefaultAvatar(u.id, u.image) }}" onerror="this.src='/_logo.svg'" alt=""/>
+      <span member-card-status data-online="{{ isOnline ? '1' : '0' }}" aria-label="{{ isOnline ? Lang('online') : Lang('offline') }}" title="{{ isOnline ? Lang('online') : Lang('offline') }}"></span>
+    </div>
+    <div member-card-body flex-y gap>
+      <div>
+        <b member-card-name>{{ u.name }}</b>
+        <div muted member-card-nick>@{{ u.nick }}</div>
+      </div>
+      @if(badges.length)
+        <div flex-x gap wrap member-card-badges>
+          @foreach(badges ; $i ; $badge)
+            <span member-card-badge>{{ $badge }}</span>
+          @end
+        </div>
+      @end
+      @if(about)
+        <div member-card-section>
+          <div member-card-label>Hakkında</div>
+          <div member-card-about>{{ about }}</div>
+        </div>
+      @end
+      <div member-card-section>
+        <div member-card-label>{{ Lang('roles') }}</div>
+        @if(roles.length)
+          <div flex-x gap wrap member-card-roles>
+            @foreach(roles ; $i ; $role)
+              <span member-card-role style="color:{{ $role.color }};border-color:{{ $role.color }}">{{ $role.name }}</span>
+            @end
+          </div>
+        @else
+          <div muted style="font-size:.85em">{{ Lang('no role') }}</div>
+        @end
+      </div>
+      <div member-card-section>
+        <div member-card-label>{{ Lang('apps') }}</div>
+        @foreach(apps ; $i ; $app)
+          <div member-card-app flex-x center gap onclick="App.Market.show($Base.get('$app_library.{{ $app['id'] }}'));Components.Book.hide();">
+            <img src="{{ $app['image'] }}" alt=""/>
+            <span>{{ $app['name'] }}</span>
+          </div>
+        @end
+        @if(apps.length == 0)
+          <div muted style="font-size:.85em">{{ Lang('no app installed') }}</div>
+        @end
+      </div>
+      <div member-card-actions flex-x gap>
+        <button type="button" class="em-btn em-btn--primary em-btn--sm" member-card-action="message">
+          <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send"/></svg>
+          {{ Lang('send message') }}
+        </button>
+        <button type="button" class="em-btn em-btn--ghost em-btn--sm member-card-icon-btn" member-card-action="profile" aria-label="{{ Lang('profile') }}" title="{{ Lang('profile') }}">
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>
+        </button>
+        <button type="button" class="em-btn em-btn--ghost em-btn--sm member-card-icon-btn" member-card-action="copy-id" aria-label="{{ Lang('copy user id') }}" title="{{ Lang('copy user id') }}">
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</rendex>
+
+
+<rendex Member.Profile>
+  $> let u = $_ || {}
+  $> let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
+  $> let about = String(u.about_me || '').trim()
+  $> let group_id = Route.group_id
+  $> let role_ids = String($Base.get('groups.'+group_id+'.$member.'+u.id+'.role_ids','')).split(',')
+  $> let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r => role_ids.includes(String(r.id)))
+  $> let apps = Object.values($Base.get('$app_library',{}))
+  <div member-profile flex-y>
+    <div member-card-banner style="{{ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:960,h:339,q:80}) + ')' : '' }}"></div>
+    <div member-card-avatar-wrap>
+      <img member-card-avatar src="{{ Components.DefaultAvatar(u.id, u.image) }}" onerror="this.src='/_logo.svg'" alt=""/>
+    </div>
+    <div member-card-body flex-y gap>
+      <div>
+        <b member-card-name>{{ u.name }}</b>
+        <div muted member-card-nick>@{{ u.nick }} · #{{ u.id }}</div>
+      </div>
+      @if(badges.length)
+        <div flex-x gap wrap member-card-badges>
+          @foreach(badges ; $i ; $badge)
+            <span member-card-badge>{{ $badge }}</span>
+          @end
+        </div>
+      @end
+      @if(about)
+        <div member-card-section>
+          <div member-card-label>Hakkında</div>
+          <div member-card-about>{{ about }}</div>
+        </div>
+      @end
+      <div member-card-section>
+        <div member-card-label>{{ Lang('roles') }}</div>
+        @if(roles.length)
+          <div flex-x gap wrap member-card-roles>
+            @foreach(roles ; $i ; $role)
+              <span member-card-role style="color:{{ $role.color }};border-color:{{ $role.color }}">{{ $role.name }}</span>
+            @end
+          </div>
+        @else
+          <div muted style="font-size:.85em">{{ Lang('no role') }}</div>
+        @end
+      </div>
+      <div member-card-section>
+        <div member-card-label>{{ Lang('apps') }}</div>
+        @foreach(apps ; $i ; $app)
+          <div member-card-app flex-x center gap onclick="App.Market.show($Base.get('$app_library.{{ $app['id'] }}'));Components.Modal.hide();">
+            <img src="{{ $app['image'] }}" alt=""/>
+            <span>{{ $app['name'] }}</span>
+          </div>
+        @end
+        @if(apps.length == 0)
+          <div muted style="font-size:.85em">{{ Lang('no app installed') }}</div>
+        @end
+      </div>
+      <div class="context-menu-item" onclick="Copier(String({{ u.id }}));documenter.alert(Lang('copied'))">
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
+        {{ Lang('copy user id') }}
+      </div>
+    </div>
+  </div>
+</rendex>

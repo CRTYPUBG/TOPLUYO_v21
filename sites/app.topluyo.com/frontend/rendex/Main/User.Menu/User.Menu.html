@@ -244,8 +244,9 @@ App.Menu.Target = null
 App.Menu.ShowUser = function(button, user){
   let box = (typeof ContextMenu != 'undefined') ? ContextMenu.Member : null
   if(!box || !user) return
-  box.innerHTML = $Rendex['User.Menu.Header'](user) + $Rendex['User.Menu'](user)
-  Components.Book.show(button, box)
+  box.classList.add('context-menu-member-box')
+  box.innerHTML = '<div class="context-menu" role="menu">' + $Rendex['User.Menu.Header'](user) + $Rendex['User.Menu'](user) + '</div>'
+  Components.Book.show(button, box, "left")
 }
 
 App.Menu.ShowUserCard = function(button, user){

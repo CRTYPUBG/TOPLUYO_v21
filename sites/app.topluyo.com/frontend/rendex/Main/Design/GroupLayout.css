@@ -1,0 +1,37 @@
+/* Üye satırı vurgusu: hover / klavye / kart açık */
+.right-menu [menu-item][user][one] {
+  position: relative;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background .15s ease;
+}
+
+.right-menu [menu-item][user][one]:hover,
+.right-menu [menu-item][user][one]:focus-visible,
+.right-menu [menu-item][user][one][aria-expanded="true"] {
+  background: var(--surface-2, #211E1A);
+}
+
+.right-menu [menu-item][user][one]:hover::before,
+.right-menu [menu-item][user][one]:focus-visible::before,
+.right-menu [menu-item][user][one][aria-expanded="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--primary);
+}
+
+.right-menu [menu-item][user][one]:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .right-menu [menu-item][user][one] {
+    transition: none;
+  }
+}
