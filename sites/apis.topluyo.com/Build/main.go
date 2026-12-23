@@ -122,6 +122,12 @@ func main() {
 	}
 	defer db.Close()
 
+	// CLI: ilk admini guvenli sekilde ata (HTTP uzerinden cagrilamaz).
+	if len(os.Args) > 1 && os.Args[1] == "--bootstrap-admin" {
+		RunBootstrapAdmin(os.Args[2:])
+		return
+	}
+
 	// Eski MD5 parola ozetlerini bcrypt ile sar (arka planda)
 	go Wrap_Legacy_Passwords()
 
@@ -189,6 +195,60 @@ func main() {
 			return
 		}
 		AnswerResponse(w, Route_Moderation_Abuse_Set(r, request))
+	})
+	mux.HandleFunc("/!api/admin/summary", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Summary(r, request))
+	})
+	mux.HandleFunc("/!api/admin/users/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Users_List(r, request))
+	})
+	mux.HandleFunc("/!api/admin/roles/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Roles_List(r, request))
+	})
+	mux.HandleFunc("/!api/admin/roles/assign", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Roles_Assign(r, request))
+	})
+	mux.HandleFunc("/!api/admin/roles/revoke", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Roles_Revoke(r, request))
+	})
+	mux.HandleFunc("/!api/admin/roles/audit", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Roles_Audit(r, request))
 	})
 	mux.HandleFunc("/!api/badge/add", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1440,6 +1500,18 @@ func main() {
 				response[index] = Route_Moderation_Abuse_List(r, req.Data)
 			} else if req.API == "/!api/moderation/abuse/set" {
 				response[index] = Route_Moderation_Abuse_Set(r, req.Data)
+			} else if req.API == "/!api/admin/summary" {
+				response[index] = Route_Admin_Summary(r, req.Data)
+			} else if req.API == "/!api/admin/users/list" {
+				response[index] = Route_Admin_Users_List(r, req.Data)
+			} else if req.API == "/!api/admin/roles/list" {
+				response[index] = Route_Admin_Roles_List(r, req.Data)
+			} else if req.API == "/!api/admin/roles/assign" {
+				response[index] = Route_Admin_Roles_Assign(r, req.Data)
+			} else if req.API == "/!api/admin/roles/revoke" {
+				response[index] = Route_Admin_Roles_Revoke(r, req.Data)
+			} else if req.API == "/!api/admin/roles/audit" {
+				response[index] = Route_Admin_Roles_Audit(r, req.Data)
 			} else if req.API == "/!api/badge/add" {
 				response[index] = Route_Badge_Add(r, req.Data)
 			} else if req.API == "/!api/badge/all" {
@@ -9568,6 +9640,7 @@ type Struct_Model_Private_User struct {
 	CreatedAt                    string  `db:"created_at" json:"created_at"`
 	// Hesaplanan alan: yalnizca arayuz kosullari icin; yetki kaniti degildir.
 	IsModerator bool `json:"is_moderator"`
+	IsAdmin     bool `json:"is_admin"`
 }
 
 func Model_Private_User(user_id int) *Struct_Model_Private_User {
@@ -9628,7 +9701,7 @@ func Model_Private_User(user_id int) *Struct_Model_Private_User {
 		}
 		return nil
 	}
-	s.IsModerator = Is_Moderator(s.ID)
+	s.IsModerator, s.IsAdmin = Platform_Permissions(s.ID)
 	return &s
 }
 

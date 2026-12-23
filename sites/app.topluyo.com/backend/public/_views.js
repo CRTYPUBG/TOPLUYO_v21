@@ -6433,6 +6433,12 @@ _ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.sv
 _ += `    Moderasyon\n`;
 _ += `  </div>\n`;
 }
+if ($Base.get('user.is_admin')) {
+_ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Admin.Open()">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg>\n`;
+_ += `    Yönetim\n`;
+_ += `  </div>\n`;
+}
 _ += `  <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">\n`;
 _ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
 _ += `    ${ Lang('copy user id') }\n`;
@@ -6915,5 +6921,100 @@ _ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclic
 _ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Set(${ item.id },'rejected')">Reddet</button>\n`;
 _ += `    </div>\n`;
 _ += `  </article>\n`;
+;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/Admin/Admin.html
+$Rendex["Admin"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Admin"];
+let _ = "";
+
+
+
+
+
+
+;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/Admin/Admin.html -> Admin.Panel 
+$Rendex["Admin.Panel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Admin.Panel"];
+let _ = "";
+_ += `  <div admin-panel flex-y gap>\n`;
+_ += `    <div admin-tabs flex-x gap wrap role="tablist" aria-label="Yönetim bölümleri">\n`;
+_ += `      <button type="button" role="tab" aria-selected="true" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Tab('summary')">Genel</button>\n`;
+_ += `      <button type="button" role="tab" aria-selected="false" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Tab('users')">Kullanıcılar</button>\n`;
+_ += `      <button type="button" role="tab" aria-selected="false" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Tab('audit')">Denetim</button>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Open()">Moderasyon</button>\n`;
+_ += `    </div>\n`;
+_ += `    <div admin-body flex-y gap>\n`;
+_ += `      <div class="loading-box" role="status">Yükleniyor…</div>\n`;
+_ += `    </div>\n`;
+_ += `    <div admin-pager flex-x center gap>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Prev()" admin-prev>Önceki</button>\n`;
+_ += `      <span muted admin-page></span>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Next()" admin-next>Sonraki</button>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/Admin/Admin.html -> Admin.Summary 
+$Rendex["Admin.Summary"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Admin.Summary"];
+let _ = "";
+ let s = $_ || {}
+_ += `  <div admin-summary flex-x gap wrap>\n`;
+_ += `    <div admin-stat><b>${ s.users ?? '?' }</b><span>Kullanıcı</span></div>\n`;
+_ += `    <div admin-stat><b>${ s.groups ?? '?' }</b><span>Topluluk</span></div>\n`;
+_ += `    <div admin-stat><b>${ s.moderators ?? '?' }</b><span>Moderatör</span></div>\n`;
+_ += `    <div admin-stat><b>${ s.admins ?? '?' }</b><span>Admin</span></div>\n`;
+_ += `    <div admin-stat><b>${ s.open_reports ?? '?' }</b><span>Açık şikâyet</span></div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/Admin/Admin.html -> Admin.User 
+$Rendex["Admin.User"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Admin.User"];
+let _ = "";
+ let u = $_ || {}
+ let roles = u.roles || []
+_ += `  <div admin-user flex-x center gap wrap>\n`;
+_ += `    <img admin-user-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
+_ += `    <div flex-y style="min-width:0">\n`;
+_ += `      <b admin-user-name>${ u.name }</b>\n`;
+_ += `      <span muted>@${ u.nick } · #${ u.id }</span>\n`;
+_ += `    </div>\n`;
+_ += `    <div admin-user-roles flex-x gap wrap>\n`;
+for (let [$i , $role] of Object.entries(roles )) {
+_ += `        <span admin-role>${ $role }</span>\n`;
+}
+if (roles.length == 0) {
+_ += `        <span muted>rol yok</span>\n`;
+}
+_ += `    </div>\n`;
+_ += `    <space></space>\n`;
+_ += `    <div admin-user-actions flex-x gap wrap>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role(${ u.id },'moderator',true)">Moderatör ata</button>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role(${ u.id },'moderator',false)">Moderatör kaldır</button>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role(${ u.id },'admin',true)">Admin ata</button>\n`;
+_ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role(${ u.id },'admin',false)">Admin kaldır</button>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// /web/sites/app.topluyo.com/frontend/rendex/Main/Admin/Admin.html -> Admin.Audit 
+$Rendex["Admin.Audit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Admin.Audit"];
+let _ = "";
+ let a = $_ || {}
+_ += `  <div admin-audit-row flex-y gap>\n`;
+_ += `    <div flex-x center gap wrap>\n`;
+_ += `      <span admin-audit-action>${ a.action }</span>\n`;
+_ += `      <span admin-role>${ a.role }</span>\n`;
+_ += `      <span muted>${ (a.old_role || '-') + ' → ' + (a.new_role || '-') }</span>\n`;
+_ += `      <space></space>\n`;
+_ += `      <span muted>${ TimeDiff(a.created_at) }</span>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x center gap wrap muted style="font-size:.85em">\n`;
+_ += `      <span>İşlem: #${ a.actor_user_id } → Hedef: #${ a.target_user_id }</span>\n`;
+if (a.reason) {
+_ += `        <span admin-audit-reason>${ a.reason }</span>\n`;
+}
+_ += `    </div>\n`;
+_ += `  </div>\n`;
 ;return _; };
 

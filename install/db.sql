@@ -394,6 +394,23 @@ CREATE TABLE IF NOT EXISTS `platform_user_roles` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
+CREATE TABLE IF NOT EXISTS `platform_role_audit` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `actor_user_id` int(11) NOT NULL DEFAULT 0,
+  `target_user_id` int(11) NOT NULL,
+  `action` varchar(16) NOT NULL,
+  `role` varchar(32) NOT NULL,
+  `old_role` varchar(32) NOT NULL DEFAULT '',
+  `new_role` varchar(32) NOT NULL DEFAULT '',
+  `reason` varchar(255) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_audit_created` (`created_at`),
+  KEY `idx_audit_target` (`target_user_id`),
+  KEY `idx_audit_actor` (`actor_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 CREATE TABLE IF NOT EXISTS `post` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `code` varchar(128) NOT NULL DEFAULT '',

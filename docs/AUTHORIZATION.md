@@ -98,8 +98,14 @@ grup yetkisi (`Func_Permission_Power`).
 4. `platform_roles_test.go`'ya kabul/ret senaryoları ekle.
 5. Veritabanına rol adını eklemek için migration yaz (mevcut kullanıcılara toplu rol verme).
 
+## Rol yönetimi ve audit (5. dilim)
+
+- İlk admin yalnızca CLI ile atanır: `.bin\apis.exe --bootstrap-admin <USER_ID>` (onay ister, idempotent, audit yazar). HTTP ucu yoktur. Ayrıntı: [`ADMIN-PANEL.md`](ADMIN-PANEL.md).
+- Admin API'leri: `/!api/admin/summary`, `/!api/admin/users/list`, `/!api/admin/roles/{list,assign,revoke,audit}`; hepsi `Is_Admin()` + hız sınırı ister.
+- Rol değişikliği ve audit kaydı aynı transaction'dadır; audit yazılamazsa işlem geri alınır.
+- `platform_role_audit` tablosu salt okunur API'ye sahiptir; kullanıcı silinse de kayıt korunur (FK yok).
+
 ## Bilinen sınırlar
 
-- Rol yönetimi için genel API/arayüz yoktur; rol atama şimdilik veritabanı üzerinden yapılır.
-- Denetim kaydı tablosu henüz yok (`assigned_by` ve `created_at` temel izi tutar).
+- Audit tablosunun değişmezliği uygulama düzeyindedir; veritabanı yetkileri gerçek sınırdır.
 - Topluluk bazlı roller bu kapsam dışıdır.

@@ -174,3 +174,15 @@ Testler: `TestParseSafetyInfo`, `TestIsModerator` (go test) + tarayici (mod menu
 | Arayuz kosulu | `User.Menu.html` + `is_moderator` alani | Mevcut | Istemci alani yalnizca gorunurluk; sunucu karar verir |
 | Rol degistirme altyapisi | `Can_Change_Platform_Role`, `Set_Platform_Role` | Mevcut (API yok) | Kendini yukseltme ve son admin korumasi |
 | Testler | `platform_roles_test.go` | Mevcut | Saf kurallar + gecici MariaDB veritabaninda migration testi |
+## 12. Dilim 5 - Admin paneli, rol yonetimi ve audit
+
+| Ozellik | Yer | Durum | Kanit |
+|---|---|---|---|
+| Ilk admin CLI bootstrap | `RunBootstrapAdmin` (`admin.go`) | Mevcut | Konsol onayi, idempotent, audit kaydi; HTTP ucu yok |
+| Rol yonetimi API | `/!api/admin/{summary,users/list,roles/list,roles/assign,roles/revoke,roles/audit}` | Mevcut | `Is_Admin` + hiz siniri + parametreli SQL |
+| Audit tablosu | `platform_role_audit` | Mevcut | Rol degisikligiyle ayni transaction; API salt okunur |
+| Son admin korumasi | `Change_Platform_Role` (`SELECT ... FOR UPDATE`) | Mevcut | Es zamanli iki islemde tam 1 basarili |
+| Kendini yukseltme engeli | `Can_Change_Platform_Role` | Mevcut | Kendine rol atama reddedilir |
+| Admin arayuzu | `Main/Admin/Admin.{html,js,css}` + User.Menu "Yonetim" | Mevcut | Tarayici: ozet 5/2/0/1/1, kullanici arama, rol ata, audit listesi |
+| Moderasyon baglantisi | Admin panelindeki dugme | Mevcut | Mevcut modal yeniden kullaniliyor |
+| Yetkisiz erisim | Uye/moderator API ve arayuz | Mevcut | Uye: "permission denied"; menude Yonetim yok |

@@ -1,0 +1,78 @@
+<rendex Admin.Panel>
+  <div admin-panel flex-y gap>
+    <div admin-tabs flex-x gap wrap role="tablist" aria-label="Yönetim bölümleri">
+      <button type="button" role="tab" aria-selected="true" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Tab('summary')">Genel</button>
+      <button type="button" role="tab" aria-selected="false" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Tab('users')">Kullanıcılar</button>
+      <button type="button" role="tab" aria-selected="false" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Tab('audit')">Denetim</button>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Open()">Moderasyon</button>
+    </div>
+    <div admin-body flex-y gap>
+      <div class="loading-box" role="status">Yükleniyor…</div>
+    </div>
+    <div admin-pager flex-x center gap>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Prev()" admin-prev>Önceki</button>
+      <span muted admin-page></span>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Next()" admin-next>Sonraki</button>
+    </div>
+  </div>
+</rendex>
+
+
+<rendex Admin.Summary>
+  $> let s = $_ || {}
+  <div admin-summary flex-x gap wrap>
+    <div admin-stat><b>{{ s.users ?? '?' }}</b><span>Kullanıcı</span></div>
+    <div admin-stat><b>{{ s.groups ?? '?' }}</b><span>Topluluk</span></div>
+    <div admin-stat><b>{{ s.moderators ?? '?' }}</b><span>Moderatör</span></div>
+    <div admin-stat><b>{{ s.admins ?? '?' }}</b><span>Admin</span></div>
+    <div admin-stat><b>{{ s.open_reports ?? '?' }}</b><span>Açık şikâyet</span></div>
+  </div>
+</rendex>
+
+
+<rendex Admin.User>
+  $> let u = $_ || {}
+  $> let roles = u.roles || []
+  <div admin-user flex-x center gap wrap>
+    <img admin-user-avatar src="{{ Components.DefaultAvatar(u.id, u.image) }}" onerror="this.src='/_logo.svg'" alt=""/>
+    <div flex-y style="min-width:0">
+      <b admin-user-name>{{ u.name }}</b>
+      <span muted>@{{ u.nick }} · #{{ u.id }}</span>
+    </div>
+    <div admin-user-roles flex-x gap wrap>
+      @foreach(roles ; $i ; $role)
+        <span admin-role>{{ $role }}</span>
+      @end
+      @if(roles.length == 0)
+        <span muted>rol yok</span>
+      @end
+    </div>
+    <space></space>
+    <div admin-user-actions flex-x gap wrap>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role({{ u.id }},'moderator',true)">Moderatör ata</button>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role({{ u.id }},'moderator',false)">Moderatör kaldır</button>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role({{ u.id }},'admin',true)">Admin ata</button>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role({{ u.id }},'admin',false)">Admin kaldır</button>
+    </div>
+  </div>
+</rendex>
+
+
+<rendex Admin.Audit>
+  $> let a = $_ || {}
+  <div admin-audit-row flex-y gap>
+    <div flex-x center gap wrap>
+      <span admin-audit-action>{{ a.action }}</span>
+      <span admin-role>{{ a.role }}</span>
+      <span muted>{{ (a.old_role || '-') + ' → ' + (a.new_role || '-') }}</span>
+      <space></space>
+      <span muted>{{ TimeDiff(a.created_at) }}</span>
+    </div>
+    <div flex-x center gap wrap muted style="font-size:.85em">
+      <span>İşlem: #{{ a.actor_user_id }} → Hedef: #{{ a.target_user_id }}</span>
+      @if(a.reason)
+        <span admin-audit-reason>{{ a.reason }}</span>
+      @end
+    </div>
+  </div>
+</rendex>
