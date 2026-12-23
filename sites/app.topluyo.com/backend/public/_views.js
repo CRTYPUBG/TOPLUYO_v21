@@ -6555,7 +6555,7 @@ _ += `</style>\n`;
 _ += `<div flex-x gap center menu-title>\n`;
 _ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('application channels') }</div>\n`;
 _ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>\n`;
+_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over down><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `</div>\n`;
 _ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>\n`;
 for (let [$key , $channel] of Object.entries($_)) {
@@ -6569,7 +6569,7 @@ _ += `</div>\n`;
 _ += `<div flex-x gap center menu-title>\n`;
 _ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('text channels') }</div>\n`;
 _ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
+_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over down><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `</div>\n`;
 _ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-1 visible-channel-0>\n`;
 for (let [$key , $channel] of Object.entries($_)) {
@@ -6582,7 +6582,7 @@ _ += `</div>\n`;
 _ += `<div flex-x gap center menu-title>\n`;
 _ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('voice channels') }</div>\n`;
 _ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
+_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over down><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `</div>\n`;
 _ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-2>\n`;
 for (let [$key , $channel] of Object.entries($_)) {
