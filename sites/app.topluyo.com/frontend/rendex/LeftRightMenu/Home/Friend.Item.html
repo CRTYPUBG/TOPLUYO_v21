@@ -7,10 +7,10 @@
   <div menu-link>{{ $_.name }}</div>
   <!--<div documenter-icon="more" over down menu-settings onclick="Components.Book.show(this,ContextMenuFriend)"></div>-->
   @if($_.direction==-1)
-    <div menu-settings documenter-icon="check" over down 
-      auto-color="#00FF00" style="color:var(--color);"
-      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$_.id}} }}))"></div>
+    <div menu-settings over down aria-label="Arkadaşlık isteğini kabul et"
+      style="color:var(--success-text);"
+      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$_.id}} }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>
   @elseif( $_.accept==0 )
-    <div menu-settings documenter-icon="waiting"></div>
+    <div menu-settings aria-label="İstek bekliyor"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-clock"/></svg></div>
   @end
 </div>

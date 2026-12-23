@@ -3262,11 +3262,11 @@ _ += `  <img menu-icon src="${ $_.image }"  style="border-radius:1em;" />\n`;
 _ += `  <div menu-link>${ $_.name }</div>\n`;
 _ += `  <!--<div documenter-icon="more" over down menu-settings onclick="Components.Book.show(this,ContextMenuFriend)"></div>-->\n`;
 if ($_.direction==-1) {
-_ += `    <div menu-settings documenter-icon="check" over down \n`;
-_ += `      auto-color="#00FF00" style="color:var(--color);"\n`;
-_ += `      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $_.id } }}))"></div>\n`;
+_ += `    <div menu-settings over down aria-label="Arkadaşlık isteğini kabul et"\n`;
+_ += `      style="color:var(--success-text);"\n`;
+_ += `      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $_.id } }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>\n`;
 } else if ( $_.accept==0 ) {
-_ += `    <div menu-settings documenter-icon="waiting"></div>\n`;
+_ += `    <div menu-settings aria-label="İstek bekliyor"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-clock"/></svg></div>\n`;
 }
 _ += `</div>\n`;;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/UserRightMenu.html
