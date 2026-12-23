@@ -19,6 +19,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
@@ -71,11 +72,12 @@ const (
 
 	// Icerik Guvenligi Politikasi: uygulama inline script/stil ve dis kaynak
 	// (font, youtube, ucuncu taraf widget/uygulama iframe) kullaniyor.
-	// script-src'de 'unsafe-inline' zorunlu: index sablonunda inline script ve
-	// onclick nitelikleri var (sablon frontend kapsaminda).
+	// script-src'de 'unsafe-inline' (inline script/onclick) ve 'unsafe-eval'
+	// (documenter ve $Base.tidySet new Function kullanir) zorunlu;
+	// nonce'lu siki politika sablon tarafinda yapilacak is.
 	contentSecurityPolicy = "default-src 'self'; " +
-		"script-src 'self' 'unsafe-inline' https://www.youtube.com https://app.dynamic.crty-dev.com; " +
-		"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+		"script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.youtube.com https://app.dynamic.crty-dev.com https://cdnjs.cloudflare.com; " +
+		"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; " +
 		"font-src 'self' data: https://fonts.gstatic.com; " +
 		"img-src 'self' data: blob: https: http:; " +
 		"media-src 'self' blob: https:; " +
@@ -506,7 +508,21 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 	}
 	w.WriteHeader(status)
 	response := rendex.Rendex["index"](data)
+	if status == http.StatusNotFound {
+		response = notFoundPage(response)
+	}
 	w.Write([]byte(response))
+}
+
+var appBootScript = regexp.MustCompile(`<script src="/_scripts-[^"]*"></script>`)
+
+// notFoundPage: 404 yanitinda istemci uygulamasini baslatma. Aksi halde
+// Route.view ilk yol parcasini grup sanip bos topluluk iskeleti cizer ve
+// sunucunun NotFound gorunumunu siler. Birincil eyleme odak verilir.
+func notFoundPage(page string) string {
+	page = appBootScript.ReplaceAllString(page, "")
+	focus := `<script>document.querySelector('.em-404 .em-btn--primary')?.focus()</script>`
+	return strings.Replace(page, "</body>", focus+"</body>", 1)
 }
 
 func NotFoundContent(data map[string]string) {
