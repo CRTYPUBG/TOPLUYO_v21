@@ -1,19 +1,29 @@
+let questionReturnFocus = null
 Components.Question = function(data={},onConfirm= ()=>{},onClose=()=>{}){
   if (!data.button) data.button = Lang("confirm");
   if (!data.title) data.title = Lang("info");
   if (!data.text) data.text = Lang("info");
   if (!data.id) data.id = "topluyo-modal";
-  if (!data.front) data.front = "var(--primary-text)";
-  if (!data.back) data.back = "var(--primary)";
   if (data.footer===undefined) data.footer=true
   
   Components.Question.hide()
+  questionReturnFocus = document.activeElement
   modal = documenter.render( $Rendex["Question"](data) )
-  $(".topluyo-modal-content",modal).innerHTML = data.text
+  $(".topluyo-modal-content",modal).innerHTML = $Base.sanitizeHTML(data.text)
   confirm_button = $("[topluyo-modal-confirm-button]",modal)
   if(confirm_button) confirm_button.onclick = onConfirm
   $$("[topluyo-modal-close-button]",modal).map(e=>e.onclick=onClose)
   document.body.appendChild(modal);
+  let first = $("[topluyo-modal-confirm-button]",modal) || $("button",modal)
+  if(first) first.focus()
+  modal.addEventListener("keydown", function(e){
+    if(e.key !== "Tab") return
+    let items = $$("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])", modal).filter(el=>!el.disabled && el.offsetParent!==null)
+    if(!items.length) return
+    let ilk = items[0], son = items[items.length-1]
+    if(e.shiftKey && document.activeElement === ilk){ e.preventDefault(); son.focus() }
+    else if(!e.shiftKey && document.activeElement === son){ e.preventDefault(); ilk.focus() }
+  })
 }
 
 Components.Question.info = function(data={},onConfirm=()=>{}){
@@ -28,13 +38,17 @@ Components.Question.alert = function(data={},onConfirm=()=>{}){
   if (!data.title) data.title = Lang("warning");
   if (!data.text) data.text = Lang("warning");
   if (!data.id) data.id = "topluyo-modal";
-  if (!data.front) data.front = "#FFF";
-  if (!data.back) data.back = "#D22";
+  if (!data.tone) data.tone = "danger";
   Components.Question(data,onConfirm)
 }
 
 Components.Question.hide = function(){
-  $$(".topluyo-question").map(e=>e.remove()) 
+  let open = $$(".topluyo-question")
+  open.map(e=>e.remove())
+  if(open.length && questionReturnFocus && document.contains(questionReturnFocus)){
+    questionReturnFocus.focus()
+  }
+  questionReturnFocus = null
 }
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {

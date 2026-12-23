@@ -16,7 +16,7 @@
   <br>
   <div input-placeholder style="width:100%;font-size:1.5em;">
     <label aria-label="{{ Lang('code') }}">
-      <input space type="number" value="" onkeyup="if(this.value.length==6){
+      <input aria-label="{{ Lang('code') }}" inputmode="numeric" autocomplete="one-time-code" space type="number" value="" onkeyup="if(this.value.length==6){
         Route.api({api:'/!api/user/2fa/verify',data:{code:this.value}}).then(e=>{
           if(e.status=='success'){
             Components.Question.hide()

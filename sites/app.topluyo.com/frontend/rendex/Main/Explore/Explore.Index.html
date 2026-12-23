@@ -29,12 +29,12 @@
     #landing-page .em-card{
       display:flex; flex-direction:column; gap:var(--gutter-md, 12px);
       padding:var(--gutter-xl, 24px);
-      background:var(--surface-1, #1A1815);
-      border:1px solid var(--border, #2C2924);
+      background:var(--surface-1);
+      border:1px solid var(--border);
       border-radius:var(--radius-md, 12px);
     }
     #landing-page .em-card__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    #landing-page .em-card__title{ font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); margin:0; text-transform:none; letter-spacing:0; line-height:1.3; }
+    #landing-page .em-card__title{ font-family:var(--font-display); font-size:var(--text-title-lg, 20px); margin:0; text-transform:none; letter-spacing:0; line-height:1.3; }
     #landing-page .em-card__sub{ font-size:var(--text-label-md, 12px); font-weight:600; color:var(--text-muted); margin:.2em 0 0; }
     #landing-page .em-card__text{ font-size:var(--text-body-md, 14px); color:var(--text-muted); margin:0; line-height:1.5; }
     #landing-page .em-cta{ text-align:center; padding:3em 0; display:flex; flex-direction:column; align-items:center; gap:1em; }
@@ -45,7 +45,7 @@
       font-size:.85em;
     }
     #landing-page .em-footer__brand{ display:flex; gap:.6em; align-items:center; }
-    #landing-page .em-footer__brand b{ font-family:"Space Grotesk",sans-serif; display:block; }
+    #landing-page .em-footer__brand b{ font-family:var(--font-display); display:block; }
     #landing-page .em-footer__brand span{ color:var(--text-muted); font-size:.85em; }
     #landing-page .em-footer__links{ display:flex; gap:1.2em; flex-wrap:wrap; }
     #landing-page .em-footer__links a{ color:var(--text-muted); text-decoration:none; }
@@ -66,48 +66,48 @@
     .em-panel{
       padding:var(--gutter-lg, 16px);
       border-radius:var(--radius-md, 12px);
-      background:var(--surface-1, #1A1815);
-      border:1px solid var(--border, #2C2924);
+      background:var(--surface-1);
+      border:1px solid var(--border);
       display:flex; flex-direction:column; gap:var(--gutter-md, 12px);
       margin:0 0 1.5em;
     }
-    .em-panel__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-headline-md, 24px); line-height:1.25; text-transform:none; letter-spacing:0; }
+    .em-panel__title{ margin:0; font-family:var(--font-display); font-size:var(--text-headline-md, 24px); line-height:1.25; text-transform:none; letter-spacing:0; }
     .em-panel__sub{ margin:.2em 0 0; font-size:var(--text-body-md, 14px); color:var(--text-muted); }
     .em-field{ flex:1; min-width:220px; display:flex; flex-direction:column; gap:var(--gutter-xs, 4px); }
     .em-field > span{ font-size:var(--text-label-md, 12px); font-weight:600; }
     .em-field input{
-      width:100%; min-height:40px; padding:8px 12px; margin:0;
+      width:100%; min-height:var(--target-min); padding:8px 12px; margin:0;
       border-radius:var(--radius-sm, 8px);
-      background:var(--surface-2, #211E1A);
-      border:1px solid var(--border-strong, #413D36);
+      background:var(--surface-2);
+      border:1px solid var(--border-strong);
       color:var(--text); font-family:inherit; font-size:var(--text-body-md, 14px);
     }
     .em-field input:focus{ border-color:var(--focus-ring); outline:1px solid var(--focus-ring); }
     .em-popular__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:var(--gutter-md, 12px); }
-    .em-popular__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); text-transform:none; letter-spacing:0; }
+    .em-popular__title{ margin:0; font-family:var(--font-display); font-size:var(--text-title-lg, 20px); text-transform:none; letter-spacing:0; }
     .em-server-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--gutter-lg, 12px); }
     .em-server-card{
       display:flex; flex-direction:column; justify-content:space-between; gap:var(--gutter-md, 12px);
       padding:var(--gutter-lg, 16px);
       border-radius:var(--radius-md, 12px);
-      background:var(--surface-1, #1A1815);
-      border:1px solid var(--border, #2C2924);
+      background:var(--surface-1);
+      border:1px solid var(--border);
       color:inherit; text-decoration:none;
     }
-    .em-server-card:hover{ border-color:var(--border-strong, #413D36); }
+    .em-server-card:hover{ border-color:var(--border-strong); }
     .em-server-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md, 12px); }
     .em-server-card__icon{
       width:48px; height:48px; flex:none; border-radius:var(--radius-sm, 8px);
-      background:var(--surface-3, #2A2621); overflow:hidden;
+      background:var(--surface-3); overflow:hidden;
       display:flex; align-items:center; justify-content:center;
     }
     .em-server-card__icon img{ width:100%; height:100%; object-fit:cover; }
-    .em-server-card__name{ margin:0; font-size:var(--text-title-md, 16px); font-weight:700; font-family:"Nunito",sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .em-server-card__name{ margin:0; font-size:var(--text-title-md, 16px); font-weight:700; font-family:var(--font-body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .em-server-card__meta{ margin:.15em 0 0; font-size:var(--text-label-md, 12px); color:var(--text-muted); font-variant-numeric:tabular-nums; }
     .em-server-card__desc{ margin:0; font-size:var(--text-body-md, 14px); color:var(--text-muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
     .em-server-card__foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border); }
     .em-server-card__tag{ font-size:var(--text-label-md, 12px); color:var(--text-muted); }
-    .em-server-card__tag.canli{ color:var(--success, #4CAF7D); }
+    .em-server-card__tag.canli{ color:var(--success-text); }
     .em-btn--sm{ min-height:36px; padding:0 12px; font-size:var(--text-label-lg, 14px); }
 </style>
 
@@ -201,7 +201,7 @@
       #landing-auth .la-brand img{ width:2em; height:2em; }
       #landing-auth h2{ font-family:var(--font-display); font-size:var(--text-headline-md); margin:0 0 .2em; text-transform:none; text-align:center; }
       #landing-auth .la-sub{ color:var(--text-muted); font-size:var(--text-body-md); margin:0 0 1.2em; text-align:center; }
-      #landing-auth .la-providers{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+      #landing-auth .la-providers{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; }
       #landing-auth .la-providers > a:last-child{ grid-column:1 / -1; }
       #landing-auth .la-provider{
         display:flex; align-items:center; justify-content:center; gap:.4em;
@@ -229,7 +229,7 @@
       #landing-auth .la-field input:focus{ outline:2px solid var(--focus-ring); outline-offset:2px; border-color:var(--focus-ring); }
       #landing-auth .la-pass-wrap{ position:relative; }
       #landing-auth .la-pass-wrap input{ padding-right:2.8em; }
-      #landing-auth .la-eye{ position:absolute; right:.6em; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.8; background:transparent; border:0; color:inherit; min-width:32px; min-height:32px; }
+      #landing-auth .la-eye{ position:absolute; right:.3em; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.8; background:transparent; border:0; color:inherit; min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
       #landing-auth .la-eye:hover{ opacity:1; }
       #landing-auth .la-eye:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
       #landing-auth .la-submit{
@@ -264,7 +264,7 @@
           Kick
         </a>
         <div down over class="la-provider" onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})">
-          <div documenter-icon="qr"></div>
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-qr-code"/></svg>
           QR
         </div>
         <a onclick="Button.loader(this)" hide-not-electron down href="https://{{ location.host }}" target="_blank" rel="noopener noreferrer" class="la-provider">
@@ -313,13 +313,13 @@
 
         <div class="la-field">
           <label for="la-email">E-posta <b>*</b></label>
-          <input id="la-email" name="email" autocomplete="username" placeholder="ornek@eposta.com">
+          <input id="la-email" name="email" aria-label="E-posta" autocomplete="username" placeholder="ornek@eposta.com">
         </div>
 
         <div class="la-field">
           <label for="la-pass">Şifre <b>*</b></label>
           <div class="la-pass-wrap">
-            <input id="la-pass" name="pass" type="password" autocomplete="current-password" placeholder="En az 8 karakter, bir özel karakter">
+            <input id="la-pass" name="pass" aria-label="Şifre" type="password" autocomplete="current-password" placeholder="En az 8 karakter, bir özel karakter">
             <button type="button" class="la-eye" title="Şifreyi göster/gizle" aria-label="Şifreyi göster" aria-pressed="false" onclick="let i=this.previousElementSibling; i.type = i.type=='password' ? 'text' : 'password'; this.setAttribute('aria-pressed', i.type=='text'); this.setAttribute('aria-label', i.type=='text' ? 'Şifreyi gizle' : 'Şifreyi göster')">👁</button>
           </div>
         </div>
@@ -366,12 +366,12 @@
         <span>Toplantı Kodu</span>
         <input connect-with-meet-code-input aria-label="Toplantı kodu" type="text" placeholder="Örn: MEYDAN-2026" random-input-value="">
       </label>
-      <button connect-with-meet-code-button class="em-btn em-btn--primary" style="min-height:40px;">Odaya Başla</button>
+      <button connect-with-meet-code-button class="em-btn em-btn--primary" >Odaya Başla</button>
     </div>
   </section>
 
     <!--
-  <div padding="" flex-cy="" style="background: #8881;margin: 1em 0.5em;border-radius: 1em;">
+  <div padding="" flex-cy="" style="background: var(--surface-2);margin: 1em 0.5em;border-radius: var(--radius-md);">
   
     <div>
       <h2 flex-cx gap padding>
@@ -483,7 +483,7 @@
           <p class="em-server-card__desc">{{$group['description']}}</p>
           <footer class="em-server-card__foot">
             <span class="em-server-card__tag">{{ $group['actives'] != 0 ? Lang('online') : Lang('member') }}</span>
-            <span class="em-btn em-btn--primary em-btn--sm">Katıl</span>
+            <span class="em-btn em-btn--secondary em-btn--sm">Katıl</span>
           </footer>
         </a>
 
@@ -532,7 +532,7 @@
       @if(uye)
         <span class="em-btn em-btn--ghost em-btn--sm">Aç</span>
       @else
-        <span class="em-btn em-btn--primary em-btn--sm">Katıl</span>
+        <span class="em-btn em-btn--secondary em-btn--sm">Katıl</span>
       @end
     </footer>
   </a>
@@ -588,6 +588,8 @@
       m.style.display = "none"
       a.style.display = null
       if(mode && Components.Landing.AuthMode) Components.Landing.AuthMode(mode)
+      let first = $("#la-email")
+      if(first) first.focus()
       window.scrollTo(0,0)
     }
     if(!auth || !marketing){

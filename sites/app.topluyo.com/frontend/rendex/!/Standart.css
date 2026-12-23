@@ -376,8 +376,8 @@ hr{
   x-display:none!important;
 }
 [documenter-modal]{
-  backdrop-filter: blur(6px)!important;
-  background: rgba(10,9,7,.5)!important;
+  backdrop-filter: blur(4px)!important;
+  background: var(--scrim)!important;
 }
 [documenter-modal-content]{
   box-shadow: var(--shadow-lg),0 0 0 1px var(--border)!important;
@@ -530,7 +530,6 @@ body .groups .group{
 }
 body .groups .group:hover{
   box-shadow: inset 0 0 0 1px var(--border-strong);
-  transform: translateY(-1px);
 }
 body .groups .group:active{
   transform: translateY(1px);
@@ -550,9 +549,7 @@ body [book]{
   box-shadow: var(--shadow-lg);
 }
 body .context-menu{
-  background: color-mix(in srgb, var(--surface-1) 90%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.1);
-  backdrop-filter: blur(18px) saturate(1.1);
+  background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
@@ -571,9 +568,7 @@ body .context-menu-item:hover{
 
 /* ---- tooltips ---- */
 body [tooltip-ui-up]{
-  background-color: color-mix(in srgb, var(--surface-3) 94%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background-color: var(--surface-3);
   color: var(--text);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-md), inset 0 0 0 1px var(--border);
@@ -587,14 +582,12 @@ body [tooltip-ui-up]:before{
 
 /* ---- modal ---- */
 body .topluyo-modal{
-  background: rgba(10,9,7,.55);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 body .topluyo-modal-container{
-  background: color-mix(in srgb, var(--surface-1) 94%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(1.1);
-  backdrop-filter: blur(20px) saturate(1.1);
+  background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
@@ -662,12 +655,13 @@ body [tab-menu]:hover{
   background: var(--hover);
 }
 body [tab-menu].active{
-  background: var(--brand);
-  color: var(--brand-contrast);
-  box-shadow: var(--shadow-sm);
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: inset 3px 0 0 var(--brand);
+  font-weight: 700;
 }
 body [tab-menu].active:hover{
-  background: var(--brand-deep);
+  background: var(--surface-3);
 }
 
 /* ---- loading skeleton ---- */
@@ -681,9 +675,7 @@ body [\$\$loading-box]:not([loading-box=loading-box]){
 
 /* ---- alerts ---- */
 body [documenter-alert]{
-  background: color-mix(in srgb, var(--surface-2) 94%, transparent);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  background: var(--surface-2);
   box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--border);
   border-radius: var(--radius-md);
 }
@@ -691,9 +683,7 @@ body [documenter-alert]{
 /* ---- title bar ---- */
 body .title-bar{
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--back) 60%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: var(--surface-1);
   font-weight: 700;
 }
 
@@ -705,7 +695,7 @@ body [explore-index-group]{
   transition: transform .2s var(--ease), box-shadow .2s var(--ease);
 }
 body [explore-index-group]:hover{
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-md);
 }
 
@@ -778,11 +768,13 @@ body [post-text]{
 /* ---- composer ---- */
 body #post-send-text-area,
 body #hidden-post-send-text-area,
+body #message-panel-text-area,
 body #message-send-text-area,
 body #hidden-message-send-text-area{
   border-radius: var(--radius-md) !important;
 }
 body #post-send-button,
+body [message-panel-send-button],
 body [button-channel-id]{
   border-radius: var(--radius-md);
   box-shadow: none;
@@ -882,12 +874,12 @@ body [markdown]{
   line-height: 1.6;
 }
 body [markdown] a{
-  color: var(--brand);
+  color: var(--accent-text);
   text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--brand) 40%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-text) 40%, transparent);
 }
 body [markdown] a:hover{
-  border-bottom-color: var(--brand);
+  border-bottom-color: var(--accent-text);
 }
 body [markdown] code{
   background: var(--surface-2);
@@ -912,14 +904,14 @@ body [markdown] blockquote{
   margin: .5em 0;
   padding: .25em 0 .25em 1em;
   border-left: 3px solid var(--brand);
-  opacity: .9;
+  color: var(--text-muted);
 }
 body [markdown] img, body [markdown] video{
   border-radius: var(--radius-sm);
   max-width: 100%;
 }
 body [markdown] strong{
-  color: var(--brand);
+  color: var(--text);
 }
 body [markdown] table{
   width: 100%;
@@ -990,14 +982,11 @@ body [book=user]{
   box-shadow: var(--shadow-md);
   padding: .75em;
 }
-body [book=user]:after{
-  background: linear-gradient(135deg, color-mix(in srgb, var(--back) 92%, transparent), transparent 70%);
-}
 body [user-social-account]{
-  transition: transform .15s var(--ease);
+  transition: background var(--dur-state) var(--ease), border-color var(--dur-state) var(--ease);
 }
 body [user-social-account]:hover{
-  transform: translateY(-2px) scale(1.04);
+  border-color: var(--border-strong);
 }
 body [user-social-account]:not(.loading-box):before{
   opacity: .14;
@@ -1459,6 +1448,40 @@ body .groups .groups-separator{
 .em-app-card{ padding:16px; min-width:0; }
 .em-server-card{ padding:16px; min-width:0; }
 .em-grup-karti{ padding:24px; }
+.em-grup-karti .em-grup-ikon{
+  width:64px; height:64px; flex:none;
+  border-radius:var(--radius-md);
+  overflow:hidden;
+  background:var(--surface-3);
+  border:1px solid var(--border-strong);
+  display:flex; align-items:center; justify-content:center;
+}
+.em-grup-karti .em-grup-ikon img{ width:100%; height:100%; object-fit:cover; }
+.em-grup-ust{ align-items:flex-start; flex-wrap:wrap; gap:16px; }
+.em-grup-ad{
+  margin:0;
+  font-size:var(--text-headline-md);
+  font-family:var(--font-display);
+  line-height:1.25;
+}
+.em-grup-id{
+  font-size:var(--text-label-sm);
+  font-weight:600;
+  padding:2px 8px;
+  border-radius:var(--radius-pill);
+  background:var(--surface-3);
+  color:var(--text-muted);
+}
+.em-grup-aciklama{ margin:.2em 0 0; color:var(--text-muted); font-size:var(--text-body-md); }
+.em-grup-butonlar{ margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.em-grup-metrikler{
+  border-top:1px solid var(--border);
+  padding-top:12px;
+  margin-top:4px;
+  flex-wrap:wrap;
+  gap:24px;
+}
+.em-grup-metrik{ font-size:var(--text-label-lg); font-weight:600; }
 .em-sunucu-satiri{
   display:flex;
   align-items:center;
@@ -1468,6 +1491,74 @@ body .groups .groups-separator{
   border-radius:var(--radius-sm);
 }
 .em-sunucu-satiri:hover{ transform:none; box-shadow:none; background:var(--hover); }
+.em-sunucu-satiri__ikon{
+  width:44px; height:44px; flex:none;
+  border-radius:var(--radius-sm);
+  background:var(--surface-3);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+.em-sunucu-satiri__ikon img{ width:100%; height:100%; object-fit:cover; }
+.em-sunucu-satiri__ad{ font-weight:600; font-size:var(--text-body-md); }
+
+/* ---- market ---- */
+.em-app-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));
+  gap:var(--gutter-lg);
+}
+.em-app-card{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:var(--gutter-md);
+  color:inherit;
+  text-decoration:none;
+}
+.em-app-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md); }
+.em-app-card__icon{
+  width:48px; height:48px; flex:none;
+  border-radius:var(--radius-sm);
+  background:var(--surface-3);
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.em-app-card__icon img{ width:100%; height:100%; object-fit:cover; }
+.em-app-card__name{
+  margin:0;
+  font-size:var(--text-title-md);
+  font-weight:700;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.em-app-card__meta{ margin:.15em 0 0; font-size:var(--text-label-sm); color:var(--text-muted); }
+.em-app-card__desc{
+  margin:0;
+  font-size:var(--text-body-md);
+  color:var(--text-muted);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.em-app-card__foot{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding-top:8px;
+  border-top:1px solid var(--border);
+}
+.em-app-card__verified{ display:flex; align-items:center; gap:4px; color:var(--accent-text); font-size:var(--text-label-md); }
+.em-app-card__tag{ font-size:var(--text-label-md); color:var(--text-muted); }
+.em-uygulama-ikon{
+  font-size:5.8em;
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  background:var(--surface-3);
+  border:1px solid var(--border-strong);
+}
+.em-uygulama-ikon img{ width:100%; height:100%; object-fit:cover; display:block; }
+.em-uygulama-ad{
+  font-family:var(--font-display);
+  font-size:var(--text-headline-md);
+  font-weight:700;
+  margin:0;
+  line-height:1.25;
+}
 
 /* ---- avatars ---- */
 .em-avatar{
@@ -1585,6 +1676,40 @@ body .groups .groups-separator{
   min-height:var(--target-min);
   min-width:0;
 }
+
+/* ---- footer ---- */
+.em-footer{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:var(--gutter-xl);
+  padding:var(--gutter-lg) 0;
+  color:var(--text-muted);
+  font-size:var(--text-body-md);
+}
+.em-footer__col{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  min-width:0;
+}
+.em-footer__title{
+  display:block;
+  font-size:var(--text-label-md);
+  font-weight:700;
+  color:var(--text-muted);
+  margin:12px 0 var(--gutter-xs);
+}
+.em-footer__col > :first-child.em-footer__title{ margin-top:0; }
+.em-footer a,.em-footer .em-btn--link{
+  color:var(--text);
+  font-size:var(--text-body-md);
+  min-height:32px;
+  display:inline-flex;
+  align-items:center;
+  text-align:left;
+}
+.em-footer a:hover,.em-footer .em-btn--link:hover{ text-decoration:underline; }
 
 /* ---- floating layers keep consistent elevation ---- */
 [book],.context-menu,.topluyo-modal-container{

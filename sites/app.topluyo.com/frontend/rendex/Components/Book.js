@@ -144,12 +144,15 @@ Components.Book.hide = function(){
   if(Components.Book.book){
     //Components.Book.book.remove()
     let button = Components.Book.book.button
+    let bookEl = Components.Book.book.el || Components.Book.book
+    let hadFocus = !!(bookEl && bookEl.contains && bookEl.contains(document.activeElement))
     Components.Book.lastHide = { button: button, time: Date.now() }
     if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
       button.setAttribute("aria-expanded","false")
     }
     Components.Book.book.style.display="none"
     Components.Book.book = null
+    if(hadFocus && button && document.contains(button)) button.focus()
   }
 }
 

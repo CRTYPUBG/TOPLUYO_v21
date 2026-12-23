@@ -129,12 +129,31 @@ $Base.ondel = function(patterns,func){
 }
 
 
+// Guvenilmeyen HTML parcalarini icerik akisi icin temizler:
+// script/object/embed/link/meta ogeleri ve javascript: URL'leri kaldirilir.
+$Base.sanitizeHTML = function(html){
+  let tpl = document.createElement("template")
+  tpl.innerHTML = String(html == null ? "" : html)
+  tpl.content.querySelectorAll("script,object,embed,link,meta,base").forEach(e=>e.remove())
+  tpl.content.querySelectorAll("*").forEach(el=>{
+    for(let attr of Array.from(el.attributes)){
+      let name = attr.name.toLowerCase()
+      let value = String(attr.value || "").trim().toLowerCase()
+      if((name=="href"||name=="src"||name=="action"||name=="formaction") && value.startsWith("javascript:")){
+        el.removeAttribute(attr.name)
+      }
+    }
+  })
+  return tpl.innerHTML
+}
+
 $Base.tidySet = function(e){
   var el = e.el, key = e.attr, val = e.val
   if(key=="on-call"){
     (new Function("value", e.call )).call(e.el,$Base.get(val))
   }else if(key=="html"){
-    el.innerHTML = $Base.get( el.attr("set-"+key) )
+    // set-html metin dugumu icin kullanilir; kullanici verisi asla innerHTML'e girmez.
+    el.textContent = $Base.get( el.attr("set-"+key) )
   }else{
     el.setAttribute(key,$Base.get( el.attr("set-"+key) ))
   }
@@ -143,7 +162,12 @@ $Base.tidySet = function(e){
 $Base.tidyUse = function(e){
   var el = e.el, key = e.attr, val = e.val
   if(key=="use-rendex"){
-    e.el.innerHTML = $Rendex[e.call]($Base.get(e.val))
+    // Not: ciktinin tamami kendi rendex sablonlarimizdan gelir (guvenilir kaynak).
+    // Sablonlar kullanici verisini kacissiz basmamali; burada yalnizca <script> temizlenir.
+    let tpl = document.createElement("template")
+    tpl.innerHTML = $Rendex[e.call]($Base.get(e.val))
+    tpl.content.querySelectorAll("script").forEach(s=>s.remove())
+    e.el.replaceChildren(tpl.content.cloneNode(true))
     if(e.order){
       Orderify(e.el,e.order)
     }
@@ -265,7 +289,9 @@ $Base.set = function(data,value,skip=false){
       let parameter = e.el.getAttribute("$parameter") || e.val
       e.el.innerHTML = $Rendex[rendex].bind(e.el)($Base.get(e.val),parameter)
     }else if(e.attr=="html"){
-      e.el.innerHTML = $Base.get(e.val)
+      // $html yalnizca metin icerigi icin: kullanici verisi innerHTML'e girmez.
+      let deger = $Base.get(e.val)
+      e.el.textContent = deger == null ? "" : deger
     }else if(e.attr=="visible"){
       e.el.attr("visible", $Base.get(e.val) ? 'true' : 'false')
     }else if(e.attr=="unvisible"){
@@ -445,13 +471,15 @@ documenter.when("*",function(){
   }
 })
 
+// Bagli olmayan ogeleri periyodik olarak temizle (dusuk maliyet: 2 sn, bos listede erken cikis)
 setInterval(e=>{
+  if($Base.$.length==0) return
   for(let i=$Base.$.length-1; i>-1; i--){
     if($Base.$[i].el.isConnected==false){
       $Base.$.splice(i,1)
     }
   }
-},100)
+},2000)
 
 
 
@@ -1110,6 +1138,10 @@ $Base.on("=groups._.socials",function(source,parameters,oldValue,newValue){
 
 //@ Route.set @//
 Route.messages = ""
+Route.parse = function(text){
+  try{ return JSON.parse(text) }
+  catch(e){ console.warn("Route.set: gecersiz JSON", e); return undefined }
+}
 Route.set = function(message){
 
   Route.messages += message + "\n"
@@ -1120,7 +1152,8 @@ Route.set = function(message){
   if(message.startsWith(">signal/broadcast")){
     let channel_id = message.split(' ',2)[1]
     let parameters = message.substring(">signal/broadcast".length+2+channel_id.length)
-    let income = JSON.parse(parameters);
+    let income = Route.parse(parameters);
+    if(!Array.isArray(income)) return
     //income.map(e=>e.user.is_friend=$Base.get('friends.'+e.user.id,false)?true:( $Base.get('user.id',0)==e.user.id ? true: false))
     App.Channel.Iframe.contentWindow.postMessage({action:">signal/broadcast",parameters: income},App.Channel.Iframe.src)
     return
@@ -1130,7 +1163,8 @@ Route.set = function(message){
   if(message.startsWith(">signal/room")){
     let channel_id = message.split(' ',2)[1]  
     let parameters = message.substring(">signal/room".length+2+channel_id.length)
-    let income = JSON.parse(parameters);
+    let income = Route.parse(parameters);
+    if(!Array.isArray(income)) return
     income.map(e=>e.user.is_friend=$Base.get('friends.'+e.user.id,false)?true:( $Base.get('user.id',0)==e.user.id ? true: false))
     App.Channel.Iframe.contentWindow.postMessage({action:">signal/room",parameters: income},App.Channel.Iframe.src)
     return
@@ -1140,13 +1174,16 @@ Route.set = function(message){
   if(message.startsWith(">signal/hash")){
     let parameters = message.substring(">signal/hash".length).trim()
     Route.signalWS.hash = parameters
-    App.Channel.Iframe.contentWindow.postMessage({action:">signal/hash",parameters: JSON.parse(parameters)},App.Channel.Iframe.src)
+    let parsed = Route.parse(parameters)
+    if(parsed===undefined) return
+    App.Channel.Iframe.contentWindow.postMessage({action:">signal/hash",parameters: parsed},App.Channel.Iframe.src)
     return
   }
 
   // direct set >user.nick "Delibas"
   if( message.startsWith(">") ){
-    $Base.set(message.substring(1).split(" ")[0],JSON.parse(json))
+    let value = Route.parse(json)
+    if(value!==undefined) $Base.set(message.substring(1).split(" ")[0],value)
   }
 
   // direct set >user.nick "Delibas"
@@ -1156,15 +1193,19 @@ Route.set = function(message){
     if($Base.get(key,s)===s){
       console.log("Message Error::", key, "is not defined" )
     }else{
+      let value = Route.parse(json)
+      if(value===undefined) return
       let len = $Base.get( key , [] ).length
-      $Base.set(key+"."+len,JSON.parse(json))
+      $Base.set(key+"."+len,value)
     }
   }
 
   // define set =user.nick "Delibas"
   if( message.startsWith("=") ){
-    $Base.define(message.substring(1).split(" ")[0],JSON.parse(json))
-    $Base.set(message.substring(1).split(" ")[0],JSON.parse(json))
+    let value = Route.parse(json)
+    if(value===undefined) return
+    $Base.define(message.substring(1).split(" ")[0],value)
+    $Base.set(message.substring(1).split(" ")[0],value)
   }
 
 
@@ -1175,7 +1216,7 @@ Route.set = function(message){
 
   // direct update ?blocked /!api/user/blocked/users {} idfy
   if( message.startsWith("?") ){
-    json = JSON.parse( message.split(" ")[2] || "{}" )
+    json = Route.parse( message.split(" ")[2] || "{}" ) || {}
     let api = message.split(" ")[1]
     let type = message.split(" ")[3] || "setify"
     let source = message.split(" ")[0].substring(1)
@@ -1188,7 +1229,8 @@ Route.set = function(message){
   //!will change from backend
   // #temp set
   if( message.startsWith("#") ){
-    $Base.set(message.split(" ")[0],JSON.parse(json))
+    let value = Route.parse(json)
+    if(value!==undefined) $Base.set(message.split(" ")[0],value)
   }
   
 }
@@ -1424,28 +1466,73 @@ Components.ServersPanel.List = function(query){
   return list.slice(0, 3)
 }
 
+Components.SafeUrl = function(value, fallback){
+  let url = String(value || "").trim()
+  if(url.startsWith("/") && !url.startsWith("//")) return url
+  if(/^https?:\/\//i.test(url)) return url
+  return fallback || ""
+}
+
+Components.ServersPanel.SafeImage = function(value){
+  return Components.SafeUrl(value, "/_logo.svg")
+}
+
 Components.ServersPanel.Filter = function(query){
   let box = $("[server-search-results]")
   if(!box || Components.ServersPanel.loading) return
+  box.textContent = ""
   if(Components.ServersPanel.lastError){
-    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">Sunucular yüklenemedi</div>'
+    let err = document.createElement("div")
+    err.className = "muted"
+    err.setAttribute("padding","")
+    err.style.fontSize = ".85em"
+    err.setAttribute("role","status")
+    err.textContent = "Sunucular yüklenemedi"
+    box.appendChild(err)
     return
   }
   query = String(query || "").trim()
   let list = Components.ServersPanel.List(query)
-  box.innerHTML = list.map(g => {
-    let img = g.image || "/_logo.svg"
-    return '<a class="context-menu-item" role="menuitem" href="/' + g.nick + '" onclick="Components.Book.hide()">'
-      + '<img src="' + img + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
-      + '<div flex-y style="min-width:0;line-height:1.2">'
-      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (g.name || "") + '</b>'
-      + '<span muted style="font-size:.75em">● ' + (g.actives || 0) + ' çevrimiçi · ' + (g.readonly_member_count || 0) + ' üye</span>'
-      + '</div></a>'
-  }).join("")
+  for(let g of list){
+    let a = document.createElement("a")
+    a.className = "context-menu-item"
+    a.setAttribute("role","menuitem")
+    a.href = "/" + encodeURIComponent(String(g.nick || ""))
+    a.addEventListener("click", ()=> Components.Book.hide())
+
+    let img = document.createElement("img")
+    img.src = Components.ServersPanel.SafeImage(g.image)
+    img.alt = ""
+    img.style.cssText = "width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none"
+    img.addEventListener("error", ()=>{ img.src = "/_logo.svg" })
+
+    let texts = document.createElement("div")
+    texts.setAttribute("flex-y","")
+    texts.style.cssText = "min-width:0;line-height:1.2"
+
+    let name = document.createElement("b")
+    name.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
+    name.textContent = String(g.name || "")
+
+    let meta = document.createElement("span")
+    meta.setAttribute("muted","")
+    meta.style.fontSize = ".75em"
+    meta.textContent = "● " + (g.actives || 0) + " çevrimiçi · " + (g.readonly_member_count || 0) + " üye"
+
+    texts.append(name, meta)
+    a.append(img, texts)
+    box.appendChild(a)
+  }
   if(list.length == 0){
     // Bos arama ile "sonuc yok" durumunu ayir
     let message = query ? "Sunucu bulunamadı" : "Aramak için yazmaya başla"
-    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">' + message + '</div>'
+    let empty = document.createElement("div")
+    empty.className = "muted"
+    empty.setAttribute("padding","")
+    empty.style.fontSize = ".85em"
+    empty.setAttribute("role","status")
+    empty.textContent = message
+    box.appendChild(empty)
   }
 }
 
@@ -1455,10 +1542,10 @@ Components.ServersPanel.AuthUpdate = function(){
   if(!area) return
   if($Base.get("#logined")){
     area.innerHTML =
-      '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();App.Menu.ShowOwnProfile($(\'#user-profile\'))"><div documenter-icon="profile"></div>Profil</div>'
-      + '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();User.logout()"><div documenter-icon="power"></div>Çıkış Yap</div>'
+      '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();App.Menu.ShowOwnProfile($(\'#user-profile\'))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>Profil</div>'
+      + '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();User.logout()"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>Çıkış Yap</div>'
   } else {
-    area.innerHTML = '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()"><div documenter-icon="user"></div>Giriş Yap / Kayıt Ol</div>'
+    area.innerHTML = '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>Giriş Yap / Kayıt Ol</div>'
   }
 }
 
@@ -1634,7 +1721,7 @@ Route.xsignalOnlineWS = function(){
     console.log("Disconnected signalWS, retrying in 3s...", event.code, event.reason);
     setTimeout(()=>{
       if(Route.signalWS) Route.signalWS.close()
-      Route.signalOnlineWS()
+      Route.xsignalOnlineWS()
     }, 3000);
   };
 
@@ -2206,6 +2293,8 @@ Baser.ondel = function(patterns,func){
 
 Baser.set = function(data,value,skip=false){
   let keys = data.split(".").filter(e=>e.trim()!="");
+  // Prototype kirletmeyi engelle ($Data.js ile ayni kural)
+  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
   data = keys.join(".")
   let oldValue = Baser.get(data)
   let is_new = true
@@ -3319,7 +3408,8 @@ documenter.when("[documenter-icon]",function(el){
   if(documenter.icons[el.getAttribute("documenter-icon")]!=null){
     el.innerHTML = documenter.icons[el.getAttribute("documenter-icon")].split("<svg").join('<svg fill="currentColor" style="width:1.5em;height:1.5em" ');
   }else{
-    el.innerHTML = el.attr("documenter-icon")
+    // Bilinmeyen ikon adi HTML olarak yorumlanmaz.
+    el.textContent = el.getAttribute("documenter-icon")
   }
 })
 /*
@@ -3984,30 +4074,7 @@ function ParseMyCSV(text){
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Language/LanguageSelector.html <script>
  (function(){ let that=$Rendex['LanguageSelector'];
-
-
-  documenter.on("click","[button-language-selector]",function(){
-    Components.Modal({
-      title:Lang("select language"),
-      text:$Rendex['LanguageSelector'](),
-      button:false
-    })
-  })
-
-  documenter.on("click","[data-set-lang]",function(){
-    Lang.lang = this.attr("data-set-lang")
-    Route.api({api:"/!api/user/lang/set",data:{lang:Lang.lang}}).then(e=>{documenter.alert.status(e)})
-    Components.Modal.hide()
-  })
-
-  $Base.on("user.lang",function(){
-    Lang.lang = $Base.get("user.lang")
-    document.documentElement.attr("lang",Lang.lang)
-    Route.refresh()
-    ContextMenu["#Refresh"]()
-    $Rendex['Footer.Notification.Panel']["#Refresh"]()
-    Cookie.set("lang",Lang.lang)
-  })}).bind($Rendex['LanguageSelector'])()
+}).bind($Rendex['LanguageSelector'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Language/_.js
 const Lang = function (data, ...args) {
@@ -4015,19 +4082,31 @@ const Lang = function (data, ...args) {
   for(let key of data.split(";;").filter(e=>e.trim())){
     let text = Lang[Lang.lang]?.[key];
     if (!text) {
-      responses.push(`{{Lang(${key})}}`);
+      responses.push(`{{Lang(${Lang.escape(key)})}}`);
       continue
     }
     text = text.replace(/\$(\d+)/g, (match, index) => {
-      return typeof args[parseInt(index)] !== "undefined" ? args[parseInt(index)] : match;
+      let arg = args[parseInt(index)]
+      return typeof arg !== "undefined" ? Lang.escape(arg) : match;
     });
     responses.push(text);
   }
   return responses.join("\n")
 };
 
+// Kullanici/API verisi ceviri metnine gomulurken kacislanir.
+Lang.escape = function(value){
+  return String(value==null ? "" : value)
+    .split("&").join("&amp;")
+    .split("<").join("&lt;")
+    .split(">").join("&gt;")
+    .split('"').join("&quot;")
+    .split("'").join("&#39;")
+}
+
 Lang.lang = (typeof Cookie !== "undefined" && Cookie.get) ? Cookie.get("lang") || "tr" : "tr";
 if(Lang.lang=="null") Lang.lang = "tr";
+
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Language/az.js
 Lang.az = {
@@ -5173,7 +5252,7 @@ return d})
     top:0;
     height:100%;
     width:var(--progress-percent);
-    background:var(--progress-background,var(--primary));
+    background:var(--progress-background,var(--brand));
     border-radius:.5em;
   }
   .marktop-progress > * {
@@ -5287,12 +5366,12 @@ return d})
     border-radius:.2em;
   }
   li[marktop-list="+"]:before{
-    color: var(--primary);
-    background: var(--primary);
+    color: var(--brand);
+    background: var(--brand);
   }
   li[marktop-list="+"]:after{
     content: "";
-    color: var(--primary-text);
+    color: var(--brand-contrast);
     border-right: .15em solid;
     border-bottom: .15em solid;
     display: inline-block;
@@ -5369,7 +5448,7 @@ return d})
 
   .marktop-code-multiline{
     background: #8882;
-    border-left: .4em solid var(--primary);
+    border-left: .4em solid var(--brand);
     padding: .5em;
     border-radius: .5em;
     font-size:.85em;
@@ -5411,7 +5490,7 @@ return d})
   }
 
   .markdown-strong{
-    color:var(--primary);
+    color:var(--text);
   }
 
   /* BR OPTIMIZATION */
@@ -5487,8 +5566,18 @@ MARKTOP.escapeHtml = function(code) {
     //.split("`").join("&#96;");
 }
 
-MARKTOP.unescapeHtml = function(code) {
-  if(!code) code = ""
+// Yalnizca guvenli CSS degerleri: token, hex, rgb/hsl, basit renk adi.
+MARKTOP.safeCssValue = function(value){
+  if(value==null) return ""
+  value = String(value).trim()
+  if(/^var\(--[a-zA-Z0-9_-]+(, ?(#[0-9a-fA-F]{3,8}|[a-zA-Z]+))?\)$/.test(value)) return value
+  if(/^#[0-9a-fA-F]{3,8}$/.test(value)) return value
+  if(/^(rgb|rgba|hsl|hsla)\([0-9.,%\s/]+\)$/.test(value)) return value
+  if(/^[a-zA-Z]{3,20}$/.test(value)) return value
+  return ""
+}
+
+MARKTOP.unescapeHtml = function(code) {  if(!code) code = ""
   const map = {
     "&lt;": "<",
     "&gt;": ">",
@@ -5712,11 +5801,13 @@ MARKTOP.JTML = function (node) {
   }
 
   if(node.color){
-    element.style.color = node.color
+    let color = MARKTOP.safeCssValue(node.color)
+    if(color) element.style.color = color
   }
 
   if(node.background){
-    element.style.background = node.background
+    let background = MARKTOP.safeCssValue(node.background)
+    if(background) element.style.background = background
   }
 
   if(node.gap){
@@ -5737,10 +5828,12 @@ MARKTOP.JTML = function (node) {
   if(node.progress){
     element.classList.add("marktop-progress")
     let val = node.progress.split(";")
-    let percent = val[0]
-    let background   = val.length>1 ? val[1] : ""
-    
-    element.style.setProperty("--progress-percent",percent)
+    let percent = String(val[0] || "").trim()
+    let background = MARKTOP.safeCssValue(val.length>1 ? val[1] : "")
+
+    if(/^\d{1,3}(\.\d+)?%$/.test(percent)){
+      element.style.setProperty("--progress-percent",percent)
+    }
     if(background){
       element.style.setProperty("--progress-background",background)
     }
@@ -6290,12 +6383,15 @@ Components.Book.hide = function(){
   if(Components.Book.book){
     //Components.Book.book.remove()
     let button = Components.Book.book.button
+    let bookEl = Components.Book.book.el || Components.Book.book
+    let hadFocus = !!(bookEl && bookEl.contains && bookEl.contains(document.activeElement))
     Components.Book.lastHide = { button: button, time: Date.now() }
     if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
       button.setAttribute("aria-expanded","false")
     }
     Components.Book.book.style.display="none"
     Components.Book.book = null
+    if(hadFocus && button && document.contains(button)) button.focus()
   }
 }
 
@@ -6328,28 +6424,42 @@ documenter.on("ready",function(){
 })
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Components/DocumenterAlert.js
-documenter.alert = function(text){
-  let div = documenter.alert.element 
-  if(!div) div = documenter.alert.element = documenter.render("<div documenter-alert flex-x gap center></div>")
+documenter.alert = function(text, options){
+  options = options || {}
+  let div = documenter.alert.element
+  if(!div) div = documenter.alert.element = documenter.render("<div documenter-alert flex-x gap center role='status'></div>")
   div.remove()
 
-  div.innerHTML = text
+  div.textContent = ""
+  if(options.icon){
+    let svg = document.createElementNS("http://www.w3.org/2000/svg","svg")
+    svg.setAttribute("class","em-icon " + (options.iconClass || ""))
+    svg.setAttribute("aria-hidden","true")
+    let use = document.createElementNS("http://www.w3.org/2000/svg","use")
+    use.setAttribute("href","/icons/ui/sprite.svg#i-" + options.icon)
+    svg.appendChild(use)
+    div.appendChild(svg)
+  }
+  let span = document.createElement("span")
+  span.textContent = String(text == null ? "" : text)
+  div.appendChild(span)
+
   div.style.opacity = 1
   if(documenter.alert.timeout){ clearTimeout(documenter.alert.timeout) }
   documenter.alert.timeout = setTimeout(e=>{
     documenter.alert.timeout = setTimeout(e=>div.remove(),1000)
     div.style.opacity = "0";
-  },6000) 
+  },6000)
   document.body.appendChild(div)
   return div;
 }
 
 documenter.alert.success = function(text){
-  documenter.alert("<div documenter-icon='success' style='color:#2C2'></div>" + text)
+  documenter.alert(text, {icon:"circle-check", iconClass:"em-icon--success"})
 }
 
 documenter.alert.error = function(text){
-  documenter.alert("<div documenter-icon='close' style='color:#C22'></div>" + text)
+  documenter.alert(text, {icon:"circle-x", iconClass:"em-icon--danger"})
 }
 
 documenter.alert.status = function(data){
@@ -6362,6 +6472,7 @@ documenter.alert.status = function(data){
   }
 }
 
+
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Components/tab-panel.js
 documenter.on("click","[tab-menu]",function(){
   $$("[tab-menu]", this.parent.parent).map(e=>{
@@ -6371,9 +6482,9 @@ documenter.on("click","[tab-menu]",function(){
     e.style.display = this.index==e.index ? "block" : "none";
   })
   this.parent.parent.setAttribute("tab-panel-position","right")
-  $("[tab-title]",this.parent.parent).innerHTML = "<div icon-button documenter-icon='arrow-left'></div> " + this.innerHTML
+  $("[tab-title]",this.parent.parent).innerHTML = "<button type='button' class='em-icon-btn' aria-label='Geri' tab-back><svg class='em-icon' aria-hidden='true'><use href='/icons/ui/sprite.svg#i-arrow-left'/></svg></button> " + this.innerHTML
 })
-documenter.on("click","[tab-title] [documenter-icon='arrow-left']",function(){
+documenter.on("click","[tab-title] [tab-back]",function(){
   this.parent.parent.setAttribute("tab-panel-position","left")
 })
 
@@ -6394,7 +6505,8 @@ documenter.when("[tab-panel]",function(el){
       if(number>9) number = "9+";  
     }
     return number
-  }}).bind($Rendex['Badge'])()
+  }
+}).bind($Rendex['Badge'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Main.Footer.html <script>
  (function(){ let that=$Rendex['Main.Footer'];
@@ -6405,6 +6517,8 @@ documenter.when("[tab-panel]",function(el){
 }).bind($Rendex['Modal'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Modal.js
+let modalReturnFocus = null
+
 Components.Modal = function(data={}, onConfirm = () => {}) {
   if (data.button==null) data.button = "Kapat";
   if (data.title==null) data.title = "Bilgi";
@@ -6416,36 +6530,66 @@ Components.Modal = function(data={}, onConfirm = () => {}) {
 
   const modalHTML = $Rendex["Modal"](data)
   const modal = documenter.render(modalHTML);
+  modalReturnFocus = document.activeElement
   document.body.appendChild(modal)
-  $(".topluyo-modal-content",modal).innerHTML = data.text
+  $(".topluyo-modal-content",modal).innerHTML = $Base.sanitizeHTML(data.text)
+
+  const container = $(".topluyo-modal-container",modal)
+  const confirm = $(".topluyo-modal-confirm-button",modal)
+  if(confirm) confirm.onclick = onConfirm
+  const first = $("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])", container)
+  if(first) first.focus()
+
+  container.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ Components.Modal.hide(); return }
+    if(e.key !== "Tab") return
+    let items = $$("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])", container).filter(el=>!el.disabled && el.offsetParent!==null)
+    if(!items.length) return
+    let ilk = items[0], son = items[items.length-1]
+    if(e.shiftKey && document.activeElement === ilk){ e.preventDefault(); son.focus() }
+    else if(!e.shiftKey && document.activeElement === son){ e.preventDefault(); ilk.focus() }
+  })
 };
 
 
 Components.Modal.hide = function(){
-  $$(".topluyo-window").map(e=>e.remove()) 
+  $$(".topluyo-window").map(e=>e.remove())
+  if(modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus()
+  modalReturnFocus = null
 }
+
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Question.html <script>
  (function(){ let that=$Rendex['Question'];
 }).bind($Rendex['Question'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Forms/Question.js
+let questionReturnFocus = null
 Components.Question = function(data={},onConfirm= ()=>{},onClose=()=>{}){
   if (!data.button) data.button = Lang("confirm");
   if (!data.title) data.title = Lang("info");
   if (!data.text) data.text = Lang("info");
   if (!data.id) data.id = "topluyo-modal";
-  if (!data.front) data.front = "var(--primary-text)";
-  if (!data.back) data.back = "var(--primary)";
   if (data.footer===undefined) data.footer=true
   
   Components.Question.hide()
+  questionReturnFocus = document.activeElement
   modal = documenter.render( $Rendex["Question"](data) )
-  $(".topluyo-modal-content",modal).innerHTML = data.text
+  $(".topluyo-modal-content",modal).innerHTML = $Base.sanitizeHTML(data.text)
   confirm_button = $("[topluyo-modal-confirm-button]",modal)
   if(confirm_button) confirm_button.onclick = onConfirm
   $$("[topluyo-modal-close-button]",modal).map(e=>e.onclick=onClose)
   document.body.appendChild(modal);
+  let first = $("[topluyo-modal-confirm-button]",modal) || $("button",modal)
+  if(first) first.focus()
+  modal.addEventListener("keydown", function(e){
+    if(e.key !== "Tab") return
+    let items = $$("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])", modal).filter(el=>!el.disabled && el.offsetParent!==null)
+    if(!items.length) return
+    let ilk = items[0], son = items[items.length-1]
+    if(e.shiftKey && document.activeElement === ilk){ e.preventDefault(); son.focus() }
+    else if(!e.shiftKey && document.activeElement === son){ e.preventDefault(); ilk.focus() }
+  })
 }
 
 Components.Question.info = function(data={},onConfirm=()=>{}){
@@ -6460,13 +6604,17 @@ Components.Question.alert = function(data={},onConfirm=()=>{}){
   if (!data.title) data.title = Lang("warning");
   if (!data.text) data.text = Lang("warning");
   if (!data.id) data.id = "topluyo-modal";
-  if (!data.front) data.front = "#FFF";
-  if (!data.back) data.back = "#D22";
+  if (!data.tone) data.tone = "danger";
   Components.Question(data,onConfirm)
 }
 
 Components.Question.hide = function(){
-  $$(".topluyo-question").map(e=>e.remove()) 
+  let open = $$(".topluyo-question")
+  open.map(e=>e.remove())
+  if(open.length && questionReturnFocus && document.contains(questionReturnFocus)){
+    questionReturnFocus.focus()
+  }
+  questionReturnFocus = null
 }
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
@@ -6599,7 +6747,7 @@ documenter.on("click",".topluyo-modal [topluyo-modal-confirm-button], [topluyo-f
     //Route.api({'api':'/!api/role/list','data':{}})
     
     if(e.status=="error"){
-      documenter.alert("<div documenter-icon='close' style='color:#D22;'></div>"+Lang(e.message))
+      documenter.alert.error(Lang(e.message))
     }else{
       let message = Lang(e.message)
       if(!message) message = topluyo_form.attr("success-message")
@@ -6866,6 +7014,22 @@ documenter.when("[toggle-next-button]",function(){
 
   App.Market = App.Market || {}
   App.Market.Types = ["all apps","theme","education","service","game","business","friendship","tools","tuition","application","demo","bot","turbostore","profile slide"]
+  App.Market.TypeIcons = {
+    "all apps":"layout-grid",
+    "theme":"palette",
+    "education":"graduation-cap",
+    "service":"headset",
+    "game":"gamepad-2",
+    "business":"briefcase",
+    "friendship":"users",
+    "tools":"wrench",
+    "tuition":"school",
+    "application":"app-window",
+    "demo":"flask-conical",
+    "bot":"bot",
+    "turbostore":"zap",
+    "profile slide":"id-card"
+  }
 }).bind($Rendex['Market'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html <script>
@@ -6918,8 +7082,6 @@ documenter.when("[toggle-next-button]",function(){
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html <script>
  (function(){ let that=$Rendex['Market_Item'];
-
-
 
 }).bind($Rendex['Market_Item'])()
 
@@ -7440,7 +7602,11 @@ function Tooltip(text,element){
 
 $Rendex['Footer.Message.Panel.Preview'].Update = function(){
   $("[footer-message-panel-container]").innerHTML = $Rendex['Footer.Message.Panel.Preview']($Base.get('$messages'))
-  $("#footer-messages-right-menu").innerHTML = "<input placeholder='"+Lang("search")+"' style='font-size:.8em;'/>"
+  let search = document.createElement("input")
+  search.setAttribute("aria-label", Lang("search"))
+  search.placeholder = Lang("search")
+  search.style.fontSize = ".8em"
+  $("#footer-messages-right-menu").replaceChildren(search)
   Orderify( $("[Footer-Message-Panel-Preview]"), "message-created-at")
 }
 
@@ -7501,7 +7667,7 @@ $Base.on("messages._.messages._",function(source,params,oldValue,newValue){
 /*
 
 $Rendex["Posts"].send = function(channel_id,textarea,imageInput,button){
-    textarea = $("#post-send-text-area")
+    textarea = $("#message-panel-text-area")
     imageInput = $("#post-send-image-input")
     let text = textarea.value
     if(text.trim().length==0 && imageInput.value.trim()=="") return
@@ -8231,7 +8397,6 @@ let user_nick_name_debounce = documenter.debounce(function(){
 
 
 
-
 }).bind($Rendex['Login'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithEmail.html <script>
@@ -8268,7 +8433,6 @@ let user_nick_name_debounce = documenter.debounce(function(){
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithQR.html <script>
  (function(){ let that=$Rendex['Login_WithQR'];
-
 
 
 
@@ -8558,7 +8722,7 @@ Components.Post.searchDebounce = documenter.debounce(function(){
       // @millet: Discord'daki @everyone gibi tum sunucu uyelerine bildirim
       if("millet".startsWith(search.trim().toLowerCase())){
         html += '<div padding in-content flex-x center gap hover>'
-          + '<div documenter-icon="users-round" style="font-size:1.4em;"></div>'
+          + '<svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-users-round"/></svg>'
           + '<div flex-y><b post-helper-replace>@millet</b><div muted>'+Lang("mention everyone helper")+'</div></div>'
           + '</div>'
       }
@@ -8732,31 +8896,37 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     $(".posts").scrollTop = $(".posts").scrollHeight;
   })
 
-  setInterval(function(){
-    $$(".posts").map(posts=>{
-      if(!$(".post",posts)) return
-      if(posts.scrollTop<10){
-        let before = Math.min(99999999999, ...$$(".post",posts).map(e=>parseInt(e.getAttribute("post-id"))) )
-
-        if(posts.hasAttribute("process")) return 
-        posts.setAttribute("process","pending")
-        Route.api({api:"/!api/post/list",data:{
-          "group_nick": Route.parameters().group,
-          "channel_nick":Route.parameters().action,
-          before:before
-        }}).then(e=>{
-          let scrollHeight = posts.scrollHeight
-          for(let p of (e.data||[])){
-            $Base.set("$post."+posts.getAttribute("channel-id")+"."+p.id, p )
-          }
-          $Rendex["Posts"].SameUserFix();
-          posts.style.scrollBehavior= "unset";
-          posts.scrollTop += posts.scrollHeight - scrollHeight;
-          (e.data||[]).length!=0 ? posts.removeAttribute("process") : posts.setAttribute("process","finish")
-        })
+  // Eski gonderileri yalnizca kaydirma olayinda yukle (surekli zamanlayici yok)
+  $Rendex["Posts"].LoadOlder = function(posts){
+    if(!posts) return
+    if(!$(".post",posts)) return
+    if(posts.scrollTop>=10) return
+    if(posts.hasAttribute("process")) return
+    let ids = $$(".post",posts).map(e=>parseInt(e.getAttribute("post-id"))).filter(e=>!isNaN(e))
+    let before = ids.length ? Math.min(99999999999, ...ids) : 99999999999
+    posts.setAttribute("process","pending")
+    Route.api({api:"/!api/post/list",data:{
+      "group_nick": Route.parameters().group,
+      "channel_nick":Route.parameters().action,
+      before:before
+    }}).then(e=>{
+      let scrollHeight = posts.scrollHeight
+      for(let p of (e.data||[])){
+        $Base.set("$post."+posts.getAttribute("channel-id")+"."+p.id, p )
       }
-    })
-  },250)
+      $Rendex["Posts"].SameUserFix();
+      posts.style.scrollBehavior= "unset";
+      posts.scrollTop += posts.scrollHeight - scrollHeight;
+      (e.data||[]).length!=0 ? posts.removeAttribute("process") : posts.setAttribute("process","finish")
+    }).catch(()=>posts.removeAttribute("process"))
+  }
+  $Rendex["Posts"].LoadOlderDebounce = documenter.debounce($Rendex["Posts"].LoadOlder, 250)
+  documenter.when(".posts", function(posts){
+    if(posts.hasAttribute("load-older-bound")) return
+    posts.setAttribute("load-older-bound","1")
+    posts.addEventListener("scroll", ()=>$Rendex["Posts"].LoadOlderDebounce(posts))
+    $Rendex["Posts"].LoadOlderDebounce(posts)
+  })
 
   $Rendex["Posts"].send = function(channel_id,textarea,imageInput,button){
     textarea = $("#post-send-text-area")
@@ -9197,6 +9367,8 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
       m.style.display = "none"
       a.style.display = null
       if(mode && Components.Landing.AuthMode) Components.Landing.AuthMode(mode)
+      let first = $("#la-email")
+      if(first) first.focus()
       window.scrollTo(0,0)
     }
     if(!auth || !marketing){
@@ -9579,12 +9751,25 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     let image = user.user_image || user.image || ""
     let name  = user.user_name  || user.name  || ""
     let nick  = user.user_nick  || user.nick  || ""
-    header.innerHTML =
-      "<a href='/@"+nick+"' flex-x center gap style='min-width:0;'>"+
-        "<img src='"+image+"'>"+
-        "<b style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'>"+name+"</b>"+
-        "<span muted style='font-size:.8em;'>@"+nick+"</span>"+
-      "</a>"
+    header.textContent = ""
+    let a = document.createElement("a")
+    a.href = "/@" + encodeURIComponent(String(nick))
+    a.setAttribute("flex-x","")
+    a.setAttribute("center","")
+    a.setAttribute("gap","")
+    a.style.minWidth = "0"
+    let img = document.createElement("img")
+    img.src = Components.SafeUrl(image, "/_logo.svg")
+    img.alt = ""
+    let b = document.createElement("b")
+    b.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+    b.textContent = String(name)
+    let span = document.createElement("span")
+    span.setAttribute("muted","")
+    span.style.fontSize = ".8em"
+    span.textContent = "@" + String(nick)
+    a.append(img, b, span)
+    header.appendChild(a)
   }
 
   App.Message.Open = function(id){
@@ -10519,10 +10704,12 @@ documenter.on("ready",function(){
 
 
 
+
 }).bind($Rendex['Form.Role.Edit'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.New.html <script>
  (function(){ let that=$Rendex['Form.Role.New'];
+
 
 
 

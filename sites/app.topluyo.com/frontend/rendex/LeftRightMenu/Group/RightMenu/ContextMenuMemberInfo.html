@@ -1,4 +1,4 @@
-<div book="user" style="max-width:19em;min-width:19em;margin:.5em;" 
+<div book="user" style="max-width:19em;min-width:0;margin:.5em;" 
   on-call="#member.background -> this.style.setProperty('--slide-background', value ? 'url(' + Components.CdnUrl(value, {w:960,h:339,q:80}) + ')' : 'none')"
 >
   <div flex-x center gap>
@@ -16,7 +16,7 @@
       <div flex-x muted style="text-overflow: ellipsis;width: 100%;overflow: hidden;">@<div (on)="#member.nick -> this.innerText=value"></div></div>
       <div context-menu-member-crews style="display: flex;flex-wrap: wrap;gap: .4em;font-size: .8em;white-space: normal;" $set="#member" $rendex="ContextMenuMemberInfo_Crews"></div>
     </div>
-    <div icon-button documenter-icon="email" aria-label="Mesaj Gönder" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#member.id'))"></div>
+    <button type="button" icon-button aria-label="Mesaj Gönder" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#member.id'))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg></button>
   </div>
 
   <style>
@@ -44,7 +44,7 @@
   
   <div flex-x style="display:none;" $on="#member" $call="this.style.display='none'">
     <space></space>
-    <div button style="font-size: .8em;" onclick="ContextMenuMemberInfo.SetRole(this)">{{Lang('save')}}</div>
+    <button type="button" button style="font-size: .8em;" onclick="ContextMenuMemberInfo.SetRole(this)">{{Lang('save')}}</button>
   </div>
 </div>
 

@@ -4,8 +4,6 @@
   position: relative;
   transition: transform .2s;
   align-items: center;
-  x-background: #8882;
-  x-box-shadow: 0 0 6px #0008;
 }
 [explore-index-group]:hover{
   x-transform: scale(0.98);
@@ -36,8 +34,8 @@
   top: .5em;
   border-radius: .25em;
   padding: .1em .5em;
-  background: #F33;
-  color: white;
+  background: var(--danger);
+  color: var(--on-danger);
   display: flex;
   align-items: center;
   gap: .4em;
@@ -46,8 +44,8 @@
 
 
 [explore-index-group-status]{
-  background: var(--primary);
-  color: var(--primary-text);
+  background: var(--brand);
+  color: var(--brand-contrast);
   position: absolute;
   left: .5em;
   top: calc(140px - 2em);
@@ -84,7 +82,7 @@
   background: var(--back);
   width: 100%;
   border-radius: .5em;
-  box-shadow: inset 0 0 0 2px #8882;
+  box-shadow: inset 0 0 0 2px var(--border);
   top: calc(100% - 2px);
 }
 

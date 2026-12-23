@@ -33,9 +33,6 @@
   " 
 >
   <style>
-    .topluyo-modal-footer{
-      display:none;
-    }
     .topluyo-modal-title{
       padding-left:2em;
     }
@@ -44,34 +41,34 @@
       gap:.35em;
       margin-bottom:.75em;
       padding:.25em;
-      background: var(--surface-2, #181B28);
-      border: 1px solid var(--border, rgba(255,255,255,.08));
-      border-radius: var(--radius-sm, 10px);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
     }
     [login-tab]{
       flex:1;
       text-align:center;
       padding:.45em .5em;
-      border-radius: var(--radius-xs, 6px);
+      border-radius: var(--radius-xs);
       font-weight:700;
       font-size:.9em;
       cursor:pointer;
       opacity:.65;
-      transition: background .18s, opacity .18s, color .18s;
+      transition: background var(--dur-state), opacity var(--dur-state), color var(--dur-state);
     }
     [login-tab]:hover{
       opacity:1;
-      background: var(--hover, rgba(255,255,255,.07));
+      background: var(--hover);
     }
     [login-tab].active{
       opacity:1;
-      background: var(--primary, #F3B335);
-      color: var(--primary-text, #1A1508);
+      background: var(--brand);
+      color: var(--brand-contrast);
     }
     [login-verify-box]{
-      background: var(--surface-2, #181B28);
-      border: 1px solid var(--border, rgba(255,255,255,.08));
-      border-radius: var(--radius-sm, 10px);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
       padding: .8em;
     }
     .auth-field{
@@ -83,8 +80,7 @@
       font-size:.72em;
       font-weight:800;
       letter-spacing:.06em;
-      text-transform:uppercase;
-      color: var(--text-muted, rgba(244,241,234,.6));
+      color: var(--text-muted);
       padding-left:.15em;
     }
     .auth-field > input{
@@ -94,23 +90,29 @@
   </style>
 
   <div login-tabs>
-    <div login-tab="login" class="active" onclick="
+    <button type="button" login-tab="login" class="active" aria-pressed="true" onclick="
       this.classList.add('active');
-      document.querySelector('[login-tab=register]').classList.remove('active');
+      this.setAttribute('aria-pressed','true');
+      var register = document.querySelector('[login-tab=register]');
+      register.classList.remove('active');
+      register.setAttribute('aria-pressed','false');
       document.querySelector('[login-form]').setAttribute('api','/!api/user/login');
       document.querySelector('[login-submit]').textContent = 'Giriş Yap';
       document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='none' });
-    ">Giriş</div>
-    <div login-tab="register" onclick="
+    ">Giriş</button>
+    <button type="button" login-tab="register" aria-pressed="false" onclick="
       this.classList.add('active');
-      document.querySelector('[login-tab=login]').classList.remove('active');
+      this.setAttribute('aria-pressed','true');
+      var login = document.querySelector('[login-tab=login]');
+      login.classList.remove('active');
+      login.setAttribute('aria-pressed','false');
       document.querySelector('[login-form]').setAttribute('api','/!api/user/register');
       document.querySelector('[login-submit]').textContent = 'Kayıt Ol';
       document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='flex' });
-    ">Kayıt</div>
+    ">Kayıt</button>
   </div>
 
-  <input type="number" name="ref" aria-label="Davet referansı" value="{{ parseInt(localStorage.getItem('ref')) || '' }}" style="display:none">
+  <input type="hidden" name="ref" value="{{ parseInt(localStorage.getItem('ref')) || '' }}">
 
   <div class="auth-field" login-register-only style="display:none;">
     <label for="login-name">Görünen Ad</label>

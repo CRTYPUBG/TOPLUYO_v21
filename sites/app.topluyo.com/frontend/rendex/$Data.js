@@ -127,12 +127,31 @@ $Base.ondel = function(patterns,func){
 }
 
 
+// Guvenilmeyen HTML parcalarini icerik akisi icin temizler:
+// script/object/embed/link/meta ogeleri ve javascript: URL'leri kaldirilir.
+$Base.sanitizeHTML = function(html){
+  let tpl = document.createElement("template")
+  tpl.innerHTML = String(html == null ? "" : html)
+  tpl.content.querySelectorAll("script,object,embed,link,meta,base").forEach(e=>e.remove())
+  tpl.content.querySelectorAll("*").forEach(el=>{
+    for(let attr of Array.from(el.attributes)){
+      let name = attr.name.toLowerCase()
+      let value = String(attr.value || "").trim().toLowerCase()
+      if((name=="href"||name=="src"||name=="action"||name=="formaction") && value.startsWith("javascript:")){
+        el.removeAttribute(attr.name)
+      }
+    }
+  })
+  return tpl.innerHTML
+}
+
 $Base.tidySet = function(e){
   var el = e.el, key = e.attr, val = e.val
   if(key=="on-call"){
     (new Function("value", e.call )).call(e.el,$Base.get(val))
   }else if(key=="html"){
-    el.innerHTML = $Base.get( el.attr("set-"+key) )
+    // set-html metin dugumu icin kullanilir; kullanici verisi asla innerHTML'e girmez.
+    el.textContent = $Base.get( el.attr("set-"+key) )
   }else{
     el.setAttribute(key,$Base.get( el.attr("set-"+key) ))
   }
@@ -141,7 +160,12 @@ $Base.tidySet = function(e){
 $Base.tidyUse = function(e){
   var el = e.el, key = e.attr, val = e.val
   if(key=="use-rendex"){
-    e.el.innerHTML = $Rendex[e.call]($Base.get(e.val))
+    // Not: ciktinin tamami kendi rendex sablonlarimizdan gelir (guvenilir kaynak).
+    // Sablonlar kullanici verisini kacissiz basmamali; burada yalnizca <script> temizlenir.
+    let tpl = document.createElement("template")
+    tpl.innerHTML = $Rendex[e.call]($Base.get(e.val))
+    tpl.content.querySelectorAll("script").forEach(s=>s.remove())
+    e.el.replaceChildren(tpl.content.cloneNode(true))
     if(e.order){
       Orderify(e.el,e.order)
     }
@@ -263,7 +287,9 @@ $Base.set = function(data,value,skip=false){
       let parameter = e.el.getAttribute("$parameter") || e.val
       e.el.innerHTML = $Rendex[rendex].bind(e.el)($Base.get(e.val),parameter)
     }else if(e.attr=="html"){
-      e.el.innerHTML = $Base.get(e.val)
+      // $html yalnizca metin icerigi icin: kullanici verisi innerHTML'e girmez.
+      let deger = $Base.get(e.val)
+      e.el.textContent = deger == null ? "" : deger
     }else if(e.attr=="visible"){
       e.el.attr("visible", $Base.get(e.val) ? 'true' : 'false')
     }else if(e.attr=="unvisible"){
@@ -443,13 +469,15 @@ documenter.when("*",function(){
   }
 })
 
+// Bagli olmayan ogeleri periyodik olarak temizle (dusuk maliyet: 2 sn, bos listede erken cikis)
 setInterval(e=>{
+  if($Base.$.length==0) return
   for(let i=$Base.$.length-1; i>-1; i--){
     if($Base.$[i].el.isConnected==false){
       $Base.$.splice(i,1)
     }
   }
-},100)
+},2000)
 
 
 

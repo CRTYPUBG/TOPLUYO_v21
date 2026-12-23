@@ -28,7 +28,7 @@
     </div>
     <div flex-y space gap>
       <input name="title" slugify="[name=nick]" placeholder="{{ Lang('channel name...') }}" value="{{$_?$_['title']:''}}">
-      <input name="nick" disabled value="#{{$_?$_['nick']:''}}" style="font-size:.7em;">
+      <input name="nick" aria-label="{{ Lang('channel nick') }}" disabled value="#{{$_?$_['nick']:''}}" style="font-size:.7em;">
       <div flex-sx gap topluyo-form-color value="{{$_?$_['color']:''}}">
         <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>
         <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>

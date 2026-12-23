@@ -6,9 +6,9 @@ documenter.on("click","[tab-menu]",function(){
     e.style.display = this.index==e.index ? "block" : "none";
   })
   this.parent.parent.setAttribute("tab-panel-position","right")
-  $("[tab-title]",this.parent.parent).innerHTML = "<div icon-button documenter-icon='arrow-left'></div> " + this.innerHTML
+  $("[tab-title]",this.parent.parent).innerHTML = "<button type='button' class='em-icon-btn' aria-label='Geri' tab-back><svg class='em-icon' aria-hidden='true'><use href='/icons/ui/sprite.svg#i-arrow-left'/></svg></button> " + this.innerHTML
 })
-documenter.on("click","[tab-title] [documenter-icon='arrow-left']",function(){
+documenter.on("click","[tab-title] [tab-back]",function(){
   this.parent.parent.setAttribute("tab-panel-position","left")
 })
 

@@ -6,7 +6,7 @@ $> PROPS := DATA.(map[string]string)
 <head>
 
   <meta charset="utf8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark" />
   <title>{{ PROPS["PageTitle"] }}</title>
   <meta name="description" content="{{ PROPS["PageDescription"] }}"></meta>
@@ -117,14 +117,12 @@ $> PROPS := DATA.(map[string]string)
   spellcheck="false" 
   class="allow-animation theme-dark disable-error opening" 
   onload='
+    if (typeof Theme !== "undefined") Theme.apply(Theme.get());
     document.body.classList.remove("theme-dark");
     document.body.classList.remove("theme-light");
-    let _theme = localStorage._theme || "theme-dark";
     document.body.classList.remove("theme-contrast");
-    if (_theme == "theme-contrast") document.body.classList.add("theme-contrast");
-    document.documentElement.classList.add(_theme=="theme-light"?"theme-light":"theme-dark");
-    document.documentElement.setAttribute("data-theme", _theme=="theme-light" ? "light" : (_theme=="theme-contrast" ? "contrast" : "dark"));
-    setTimeout(()=>document.body.classList.remove("opening"),5000);
+    if ((localStorage._theme || "theme-dark") == "theme-contrast") document.body.classList.add("theme-contrast");
+    setTimeout(()=>document.body.classList.remove("opening"),220);
   '
 >
 
@@ -174,15 +172,15 @@ $> PROPS := DATA.(map[string]string)
   </div>
 
   <div flex-cx gap style="overflow:hidden;display:none;">
-    <a down $data-source="group.instagram" documenter-icon="instagram" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.youtube" documenter-icon="youtube" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.x" documenter-icon="x" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.kick" documenter-icon="kick" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.twitch" documenter-icon="twitch" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.linkedin" documenter-icon="linkedin" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.tiktok" documenter-icon="tiktok" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
-    <a down $data-source="group.steam" style="display:none" documenter-icon="steam" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="/"></a>
-    <a down $data-source="group.github" style="display:none" documenter-icon="github" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="/"></a>
+    <a down $data-source="group.instagram" aria-label="Instagram" documenter-icon="instagram" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.youtube" aria-label="YouTube" documenter-icon="youtube" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.x" aria-label="X" documenter-icon="x" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.kick" aria-label="Kick" documenter-icon="kick" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.twitch" aria-label="Twitch" documenter-icon="twitch" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.linkedin" aria-label="LinkedIn" documenter-icon="linkedin" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.tiktok" aria-label="TikTok" documenter-icon="tiktok" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com/"></a>
+    <a down $data-source="group.steam" style="display:none" aria-label="Steam" documenter-icon="steam" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="/"></a>
+    <a down $data-source="group.github" style="display:none" aria-label="GitHub" documenter-icon="github" flex-cx mobile-tablet-style="display:none;" target="_blank" rel="noopener noreferrer" href="/"></a>
   </div>
 
   
@@ -221,13 +219,13 @@ $> PROPS := DATA.(map[string]string)
   <style> #header-join-button:empty{ display:none; } </style>
 
   <!-- Katil: sunucular paneli (populer 3 sunucu + arama) -->
-  <div id="servers-panel" class="context-menu" role="menu" aria-label="Sunucular" style="display:none;min-width:17em;max-width:min(21em, calc(100vw - 2em));background:var(--surface-1,#1d1a15);backdrop-filter:none;-webkit-backdrop-filter:none;">
+  <div id="servers-panel" class="context-menu" role="menu" aria-label="Sunucular" style="display:none;min-width:17em;max-width:min(21em, calc(100vw - 2em));background:var(--surface-1);backdrop-filter:none;-webkit-backdrop-filter:none;">
     <div flex-y gap padding>
       <div style="position:relative;">
         <svg class="em-icon" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>
         <input server-search-input type="search" aria-label="Sunucu ara" placeholder="Sunucu ara..."
           oninput="Components.ServersPanel.Search(this.value)"
-          style="margin:0;padding-left:2.2em;background:#ffffff0f;border:1px solid #ffffff22;color:inherit;">
+          style="margin:0;padding-left:2.2em;background:var(--surface-2);border:1px solid var(--border);color:inherit;">
       </div>
       <div server-search-results flex-y aria-live="polite"></div>
       <div class="context-menu-separator"></div>
@@ -384,7 +382,7 @@ $> PROPS := DATA.(map[string]string)
       button:false
     })
   ">
-    <div documenter-icon="help"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-circle-help"/></svg>
   </div>
 
   <div enable-on-debug icon-button onclick="
@@ -393,7 +391,7 @@ $> PROPS := DATA.(map[string]string)
       button:false
     })
   ">
-    <div documenter-icon="help"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-circle-help"/></svg>
   </div>
 
 

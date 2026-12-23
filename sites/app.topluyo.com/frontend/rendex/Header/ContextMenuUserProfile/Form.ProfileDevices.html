@@ -4,16 +4,16 @@
       order:-1;
     }
     [device-card]{
-      border:1px solid var(--border, #8884);
+      border:1px solid var(--border);
       border-radius:12px;
       padding:.6em .7em;
       margin-top:.8em;
-      background:var(--surface-2, #211E1A);
+      background:var(--surface-2);
       min-width:0;
     }
     [device-card][current-device=true]{
-      border-color:var(--primary);
-      box-shadow:inset 0 0 0 1px var(--primary);
+      border-color:var(--accent-text);
+      box-shadow:inset 0 0 0 1px var(--accent-text);
     }
     [device-card] [device-head]{
       flex-wrap:wrap;
@@ -28,22 +28,11 @@
       min-width:0;
     }
     [device-card] .device-action{
-      flex:0 0 40px;
-      width:40px;
-      height:40px;
-      min-width:40px;
-      min-height:40px;
-    }
-    .em-sr{
-      position:absolute;
-      width:1px;
-      height:1px;
-      padding:0;
-      margin:-1px;
-      overflow:hidden;
-      clip:rect(0,0,0,0);
-      white-space:nowrap;
-      border:0;
+      flex:0 0 var(--target-min);
+      width:var(--target-min);
+      height:var(--target-min);
+      min-width:var(--target-min);
+      min-height:var(--target-min);
     }
   </style>
   @foreach($_ ; $i ; $device)
@@ -61,7 +50,7 @@
         @if( deviceName && documenter.icons[deviceName] )
           <div documenter-icon="{{ deviceName }}"></div>
         @end
-        <button type="button" class="icon-button device-action" aria-label="Çıkış" style="color:var(--danger, #E05D4B)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'{{$device.id}}'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.{{$i}}')})) })">
+        <button type="button" class="icon-button device-action" aria-label="Çıkış" style="color:var(--danger-text)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'{{$device.id}}'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.{{$i}}')})) })">
           <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>
           <span class="em-sr">Çıkış</span>
         </button>
@@ -71,19 +60,19 @@
           <div style="padding-left:.8em;opacity:.8">{{ deviceInfo['os'] || '' }}</div>
           <div muted>{{ TimeDiff($device.expire) }}</div>
           @if( $device.current )
-            <div auto-color="#00FF00" style="font-weight:bold;color:var(--color)">{{Lang('this device')}}</div>
-            <div button onclick="
+            <div style="font-weight:bold;color:var(--success-text)">{{Lang('this device')}}</div>
+            <button type="button" button onclick="
               Button.loader(this,Route.api([
                 {api:'/!api/user/logout',data:{other_id:'{{$device.id}}' },
                 {api:'/!api/user/devices',idfy:'#devices'}
               ]))
-            ">{{ Lang('logout other devices') }}</div>
+            ">{{ Lang('logout other devices') }}</button>
           @end
         </div>
         <div device-fields flex-x center gap>
           <div input-placeholder space>
             <label aria-label="{{ Lang('ip address') }}">
-              <input type="password" style="padding: .5em 1em;" disabled placeholder="{{ Lang('ip address') }}" value="{{ $device.ip }}">
+              <input type="password" aria-label="{{ Lang('ip address') }}" style="padding: .5em 1em;" disabled placeholder="{{ Lang('ip address') }}" value="{{ $device.ip }}">
             </label>
           </div>
           <button type="button" class="icon-button device-action" aria-label="Göster/Gizle" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">

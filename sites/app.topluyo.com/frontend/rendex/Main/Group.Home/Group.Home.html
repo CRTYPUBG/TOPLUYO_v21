@@ -19,18 +19,18 @@
         <p single space class="em-grup-aciklama" $html="{{ $$GROUP }}.description">{{ $Group.description }}</p>
       </div>
       <div class="em-grup-butonlar">
-        <div button down hide-permission-is-member-1 class="em-btn em-btn--primary" event="group/join">
+        <button type="button" hide-permission-is-member-1 class="em-btn em-btn--primary" event="group/join">
           <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>
           {{ Lang('join') }}
-        </div>
-        <div $$loading-box="group" button down hide-permission-group-0 class="em-btn em-btn--secondary em-btn--sm" onclick="
+        </button>
+        <button type="button" $$loading-box="group" hide-permission-group-0 class="em-btn em-btn--secondary em-btn--sm" onclick="
           Components.Modal({
             title:Lang('edit home page'),
             text:$Rendex['Group_EditHomePage'](),
             button:Lang('save')
           })
 
-        ">{{ Lang('edit home page') }}</div>
+        ">{{ Lang('edit home page') }}</button>
       </div>
     </div>
     <div class="em-grup-metrikler" flex-x gap>
@@ -44,18 +44,19 @@
   
   <div
     flex-y gap class="loading-box"
-    style="border-radius: var(--radius-md);overflow: hidden;background: var(--light);transition:background .2s;padding: .5em;margin:0 1em;margin-top:0;"
+    aria-hidden="true"
+    style="overflow: hidden;padding: .5em;margin:0 1em;margin-top:0;"
     mobile-style="margin-top:.5em!important;"
     >
     <div flex-x center gap>
-      <img favicon style="font-size: 3.6em;box-shadow: none;background:none;">
-      <h1 single space style="margin: 0;padding: 0;font-size: 1.2em;">......</h1>  
+      <img favicon alt="" style="font-size: 3.6em;box-shadow: none;background:none;">
+      <h1 single space style="margin: 0;padding: 0;font-size: 1.2em;"></h1>  
     </div>
-    <p single space muted style="margin:0;font-size:1em;">.....</p>
+    <p single space muted style="margin:0;font-size:1em;"></p>
     <div flex-x gap>
-      <div muted># ...</div>
+      <div muted>#</div>
       <div space></div>
-      <div mute>.....</div>
+      <div mute></div>
     </div>
   </div>
 
@@ -98,43 +99,3 @@
     <div style="padding-left:1em;padding-right:1em;padding-top:1em;">{{ $_["home"]  }}</div>
   </div>
 </rendex>
-
-<css>
-  /* Stitch tasarim sistemi: grup baslik karti */
-  .em-grup-karti .em-grup-ikon{
-    width: 64px; height: 64px; flex: none;
-    border-radius: var(--radius-md, 12px);
-    overflow: hidden;
-    background: var(--surface-3, #2A2621);
-    border: 1px solid var(--border-strong, #413D36);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .em-grup-karti .em-grup-ikon img{ width: 100%; height: 100%; object-fit: cover; }
-  .em-grup-ust{ align-items: flex-start; flex-wrap: wrap; gap: 16px; }
-  .em-grup-ad{
-    margin: 0;
-    font-size: var(--text-headline-md, 24px);
-    font-family: "Space Grotesk", sans-serif;
-    text-transform: none;
-    letter-spacing: 0;
-    line-height: 1.25;
-  }
-  .em-grup-id{
-    font-size: var(--text-label-sm, 12px);
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: var(--radius-pill, 999px);
-    background: var(--surface-3, #2A2621);
-    color: var(--text-muted);
-  }
-  .em-grup-aciklama{ margin: .2em 0 0; color: var(--text-muted); font-size: var(--text-body-md, 14px); }
-  .em-grup-butonlar{ margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .em-grup-metrikler{
-    border-top: 1px solid var(--border, #2C2924);
-    padding-top: 12px;
-    margin-top: 4px;
-    flex-wrap: wrap;
-    gap: 24px;
-  }
-  .em-grup-metrik{ font-size: var(--text-label-lg, 14px); font-weight: 600; }
-</css>

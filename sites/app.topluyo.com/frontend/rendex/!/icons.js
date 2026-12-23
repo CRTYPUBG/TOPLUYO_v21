@@ -125,7 +125,8 @@ documenter.when("[documenter-icon]",function(el){
   if(documenter.icons[el.getAttribute("documenter-icon")]!=null){
     el.innerHTML = documenter.icons[el.getAttribute("documenter-icon")].split("<svg").join('<svg fill="currentColor" style="width:1.5em;height:1.5em" ');
   }else{
-    el.innerHTML = el.attr("documenter-icon")
+    // Bilinmeyen ikon adi HTML olarak yorumlanmaz.
+    el.textContent = el.getAttribute("documenter-icon")
   }
 })
 /*

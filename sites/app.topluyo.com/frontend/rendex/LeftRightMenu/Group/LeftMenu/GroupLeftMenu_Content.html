@@ -3,23 +3,22 @@ $> $_ = $Base.get($$GROUP)
 
 @if ($_==null)
 
-<div class="loading-box" style="border-radius: .7em;overflow: hidden;">
+<div class="loading-box" style="border-radius: var(--radius-sm);overflow: hidden;">
   <div flex-x center gap>
     <a href="/" class="group-header-link" aria-label="{{ Lang('home') }}" flex-x center gap space down over>
       <img src="" alt="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">
       <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>
     </a>
-    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>
+    <div hide-permission-group-0 icon-button aria-hidden="true"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>
   </div>
 </div>
 
 
 @foreach( ["application channels","text channels","voice channels"] ; i ; text )
   <div flex-x center menu-title>
-    <div single style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang(text)) }} </div>
+    <div single style="opacity: .7;font-size: 0.8em;">{{ Lang(text) }} </div>
   </div>
-  <div class="loading-box">
-    User
+  <div class="loading-box" aria-hidden="true">
   </div>
 @end
 $> return _
@@ -65,15 +64,15 @@ $> $_['$channel'] = $_['$channel'] || {}
       <img src="{{ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }}" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">
       <h1 single space style="margin: 0;padding: 0;font-size: 1em;" $html="{{ $$GROUP }}.name">{{ $_.name }}</h1>
     </a>
-    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları" onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Group'](),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>
+    <button type="button" hide-permission-group-0 icon-button aria-label="Grup Ayarları" onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Group'](),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></button>
   </div>
 </div>
 
 <div flex-x gap center menu-title>
   <div single style="opacity: .7;font-size: 0.8em;">{{Lang('application channels')}}</div>
   <space></space>
-  <div hide-permission-channel-0 new-channel-button="20" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,10),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>
-  <div toggle-next-button menu-settings over down aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
+  <button type="button" hide-permission-channel-0 new-channel-button="20" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,10),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></button>
+  <button type="button" toggle-next-button menu-settings over down aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></button>
 </div>
 <div $add="{{ $GROUP }}.$channel." $rendex="Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>
 @foreach( order(Object.values($_['$channel'])); $key ;$channel)
@@ -87,8 +86,8 @@ $> $_['$channel'] = $_['$channel'] || {}
 <div flex-x gap center menu-title>
   <div single style="opacity: .7;font-size: 0.8em;">{{Lang('text channels')}}</div>
   <space></space>
-  <div hide-permission-channel-0 new-channel-button="1" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,1),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>
-  <div toggle-next-button menu-settings over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>
+  <button type="button" hide-permission-channel-0 new-channel-button="1" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,1),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></button>
+  <button type="button" toggle-next-button menu-settings over down aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></button>
 </div>
 <div $add="{{ $GROUP }}.$channel." $rendex="Channel.Item" channels visible-channel-1 visible-channel-0>
 @foreach( order(Object.values($_['$channel'])); $key ;$channel)
@@ -101,8 +100,8 @@ $> $_['$channel'] = $_['$channel'] || {}
 <div flex-x gap center menu-title>
   <div single style="opacity: .7;font-size: 0.8em;">{{Lang("voice channels")}}</div>
   <space></space>
-  <div hide-permission-channel-0 new-channel-button="2" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,2),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>
-  <div toggle-next-button menu-settings over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>
+  <button type="button" hide-permission-channel-0 new-channel-button="2" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,2),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></button>
+  <button type="button" toggle-next-button menu-settings over down aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></button>
 </div>
 <div $add="{{ $GROUP }}.$channel." $rendex="Channel.Item" channels visible-channel-2>
 @foreach( order(Object.values($_['$channel'])); $key ;$channel)

@@ -53,7 +53,7 @@
 .right-menu,
 .right-menu *{
   scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.18) transparent;
+  scrollbar-color: color-mix(in srgb, var(--text) 20%, transparent) transparent;
 }
 .right-menu ::-webkit-scrollbar{
   width: 6px;
@@ -63,11 +63,11 @@
   background: transparent;
 }
 .right-menu ::-webkit-scrollbar-thumb{
-  background: rgba(255,255,255,.18);
+  background: color-mix(in srgb, var(--text) 20%, transparent);
   border-radius: 3px;
 }
 .right-menu ::-webkit-scrollbar-thumb:hover{
-  background: rgba(255,255,255,.3);
+  background: color-mix(in srgb, var(--text) 30%, transparent);
 }
 
 /* Boş çevrimiçi/çevrimdışı/katılma isteği bölümlerini gizle */

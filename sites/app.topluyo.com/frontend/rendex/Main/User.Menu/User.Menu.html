@@ -136,12 +136,12 @@
 
   @if(!isMe)
     @if(!blocked)
-    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">
+    <div class="context-menu-item context-menu-item--danger" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">
       <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>
       {{ Lang('block this user') }}
     </div>
     @else
-    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">
+    <div class="context-menu-item context-menu-item--danger" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">
       <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>
       {{ Lang('unblock this user') }}
     </div>
@@ -397,7 +397,7 @@ documenter.on("ready", function(){
 <css>
   [user-menu-header]{
     padding:.5em .8em .4em;
-    border-bottom:1px solid var(--border, #8884);
+    border-bottom:1px solid var(--border);
     margin-bottom:.4em;
     text-align:left;
   }
@@ -417,7 +417,7 @@ documenter.on("ready", function(){
   }
   .context-menu-separator{
     height:1px;
-    background:var(--border, #8884);
+    background:var(--border);
     margin:.35em .5em;
   }
   [menu-arrow]{
@@ -431,7 +431,7 @@ documenter.on("ready", function(){
     width:.5em;
     height:.5em;
     border-radius:50%;
-    background:var(--primary);
+    background:var(--accent-text);
     display:none;
   }
   [menu-dot][user-menu-note-dot="1"]{
@@ -442,7 +442,7 @@ documenter.on("ready", function(){
   }
   [user-profile-banner]{
     height:4.2em;
-    background:linear-gradient(120deg, var(--primary, #F3B335), #c98a1e);
+    background:var(--surface-2);
     cursor:pointer;
     overflow:hidden;
   }
@@ -465,9 +465,9 @@ documenter.on("ready", function(){
     height:4em;
     border-radius:25%;
     object-fit:cover;
-    border:3px solid var(--background, #131210);
+    border:3px solid var(--surface-1);
     flex:0 0 auto;
-    background:#131210;
+    background:var(--surface-1);
   }
   [user-profile-name]{
     display:block;
@@ -495,7 +495,7 @@ documenter.on("ready", function(){
     padding:0;
     overflow:hidden;
     border-radius:var(--radius-md, 12px);
-    background:var(--surface-1, #1d1a15);
+    background:var(--surface-1);
     -webkit-backdrop-filter:none;
     backdrop-filter:none;
   }
@@ -514,7 +514,7 @@ documenter.on("ready", function(){
     aspect-ratio:17 / 6;
     max-height:120px;
     margin:0;
-    background:linear-gradient(120deg, var(--primary, #F3B335), color-mix(in srgb, var(--primary, #F3B335) 60%, #000));
+    background:var(--surface-2);
     background-size:cover;
     background-repeat:no-repeat;
     background-position:center;
@@ -545,11 +545,11 @@ documenter.on("ready", function(){
     margin-top:0;
     border-radius:25%;
     object-fit:cover;
-    border:4px solid var(--surface-1, #1d1a15);
+    border:4px solid var(--surface-1);
     flex:none;
     z-index:1;
     position:relative;
-    background:var(--surface-1, #1d1a15);
+    background:var(--surface-1);
   }
   [user-profile-edit]{
     margin-left:auto;
@@ -612,17 +612,10 @@ documenter.on("ready", function(){
   #user-profile-book [user-profile-box] > div:not([user-profile-actions]):hover{
     background:var(--hover);
   }
-  #user-profile-book [documenter-icon]{
+  #user-profile-book .em-icon{
     width:1.4em;
     height:1.4em;
     flex:0 0 auto;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
-  #user-profile-book [documenter-icon] svg{
-    width:1.2em;
-    height:1.2em;
   }
   #user-profile-book .context-menu-item [menu-arrow]{
     margin-left:auto;
@@ -632,15 +625,15 @@ documenter.on("ready", function(){
   }
   [user-profile-badge]{
     font-size:.7em;
-    background:#ffffff14;
-    border:1px solid #ffffff1a;
-    border-radius:1em;
+    background:var(--hover);
+    border:1px solid var(--border);
+    border-radius:var(--radius-pill);
     padding:.1em .6em;
     white-space:nowrap;
   }
   #user-profile-book [user-profile-box]{
-    background:#ffffff0d;
-    border-radius:.8em;
+    background:var(--surface-2);
+    border-radius:var(--radius-sm);
     margin:.35em .5em;
     padding:.2em;
     overflow:hidden;
@@ -649,14 +642,14 @@ documenter.on("ready", function(){
     border-radius:.6em;
   }
   #user-profile-book [user-profile-box-danger]{
-    color:#e5484d;
+    color:var(--danger-text);
   }
   #user-profile-book .context-menu-separator{
     display:none;
   }
   .context-menu-submenu:not([hidden]){
     margin-left:.6em;
-    border-left:1px solid var(--border, #8884);
+    border-left:1px solid var(--border);
     max-height: 40vh;
     overflow-y: auto;
   }
@@ -674,13 +667,13 @@ documenter.on("ready", function(){
   }
   [user-profile-banner] .em-popup-kapat{
     position:absolute; top:8px; right:8px;
-    width:30px; height:30px; border-radius:50%;
-    background:var(--surface-1, #1A1815);
-    border:1px solid var(--border, #2C2924);
+    width:var(--target-min); height:var(--target-min); border-radius:var(--radius-pill);
+    background:var(--surface-1);
+    border:1px solid var(--border);
     color:inherit; display:flex; align-items:center; justify-content:center;
     cursor:pointer; padding:0;
   }
-  [user-profile-banner] .em-popup-kapat:hover{ border-color:var(--primary); }
+  [user-profile-banner] .em-popup-kapat:hover{ border-color:var(--border-strong); }
   [user-profile-card-body]{ padding:0 16px 16px; }
   [user-profile-card-id]{
     display:flex; align-items:flex-end; justify-content:space-between; gap:8px;
@@ -688,7 +681,7 @@ documenter.on("ready", function(){
   }
   [user-profile-avatar]{
     width:72px; height:72px; margin-top:0;
-    border:4px solid var(--surface-1, #1A1815);
+    border:4px solid var(--surface-1);
     border-radius:25%; object-fit:cover; flex:none; position:relative; z-index:1;
   }
   [user-profile-edit]{
@@ -698,7 +691,7 @@ documenter.on("ready", function(){
   }
   [user-profile-name-block]{ cursor:pointer; line-height:1.25; }
   [user-profile-name]{
-    display:block; font-size:16px; font-weight:700; font-family:"Space Grotesk",sans-serif;
+    display:block; font-size:16px; font-weight:700; font-family:var(--font-display);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   [user-profile-nick]{
@@ -706,8 +699,8 @@ documenter.on("ready", function(){
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   #user-profile-book [user-profile-box]{
-    background:var(--surface-2, #211E1A);
-    border:1px solid var(--border, #2C2924);
+    background:var(--surface-2);
+    border:1px solid var(--border);
     border-radius:12px;
     margin:6px 8px;
     padding:4px;
@@ -719,9 +712,9 @@ documenter.on("ready", function(){
     font-size:14px;
   }
   #user-profile-book [user-profile-box-danger]{
-    background:var(--danger, #E05D4B);
-    color:var(--em-ink, #131210);
-    border-color:var(--danger, #E05D4B);
+    background:var(--danger);
+    color:var(--on-danger);
+    border-color:var(--danger);
   }
   #user-profile-book [user-profile-box-danger] > div{ color:inherit; }
 </css>

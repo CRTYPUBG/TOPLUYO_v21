@@ -34,17 +34,23 @@
   <rendex Posts.Single>
     <div class="post" $del="{{$_1}}{{$_.id}}" user-nick="{{$_.nick}}" post-id="{{$_.id}}" style="order:{{$_.id}};">
       <div flex-x center gap posts-user-view style="margin-top:1em">
-        <img src="{{$_.image}}" icon style="font-size:1.5em;border-radius:25%;">
-        <b style="opacity:.8;font-weight:bold;">{{$_.nick}}</b>
+        <img src="{{$_.image}}" icon alt="" style="font-size:1.5em;border-radius:25%;">
+        <b style="color:var(--text);font-weight:700;">{{$_.nick}}</b>
         <div tp-badge="{{$_.badges}}"></div>
-        <b style="opacity:.5;font-size:.8em;" time-diff="{{$_.created_at}}"> {{  TimeDiff($_.created_at)  }} </b>
+        <b style="color:var(--text-muted);font-size:.8em;" time-diff="{{$_.created_at}}"> {{  TimeDiff($_.created_at)  }} </b>
         <!-- – -->
-        <b style="opacity:.5;font-size:.8em;">{{ ($_.editor_user_id!=0 && $_.editor_user_id!=null && Route.userByID($_.editor_user_id)!=null ) ? Lang("post edited by $0 user",Route.userByID($_.editor_user_id).nick) : '' }}</b>
+        <b style="color:var(--text-muted);font-size:.8em;">{{ ($_.editor_user_id!=0 && $_.editor_user_id!=null && Route.userByID($_.editor_user_id)!=null ) ? Lang("post edited by $0 user",Route.userByID($_.editor_user_id).nick) : '' }}</b>
         <div space></div>
+        <button type="button" icon-button post-menu-trigger aria-label="Gönderi işlemleri" aria-haspopup="menu" aria-expanded="false"
+          onclick="App.PostMenu.Open(this, '{{$_1}}{{$_.id}}');this.setAttribute('aria-expanded','true')">
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg>
+        </button>
       </div>
       @if($_['reply_to'])
         $> let repliedPost = $Base.get($_1 + $_['reply_to']) || {}
-        <div post-reply-line flex-x center gap onclick="App.PostReply.Scroll({{ $_['reply_to'] }})">
+        <div post-reply-line flex-x center gap role="button" tabindex="0" aria-label="Yanıtlanan gönderiye git"
+          onclick="App.PostReply.Scroll({{ $_['reply_to'] }})"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();App.PostReply.Scroll({{ $_['reply_to'] }})}">
           <div post-reply-stick></div>
           <div flex-y style="min-width:0;overflow:hidden;">
             <b style="font-size:.85em;">{{ repliedPost.nick || ('#' + $_['reply_to']) }}</b>
@@ -78,14 +84,14 @@
   </div>
   <textarea id="post-send-text-area" space aria-label="Mesaj yaz"
       oninput="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');"
-      onkeyup="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
-  <textarea id="hidden-post-send-text-area" aria-hidden="true" aria-label="Mesaj önizleme" tabindex="-1" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
+      onkeyup="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: var(--radius-md);resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: var(--surface-2);padding-right:4em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
+  <textarea id="hidden-post-send-text-area" aria-hidden="true" aria-label="Mesaj önizleme" tabindex="-1" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: var(--radius-md);resize: none;box-shadow: none;background: var(--surface-2);padding-right: 4em;height: 2.5em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
   <img ui="textarea-inside-image-selector" over hover id="post-image-selector" image-selector="posts,1080,100" favicon down src="" alt="">
-  <input id="post-send-image-input" aria-hidden="true" aria-label="Gönderi görseli" style="display:none" type="text" name="image" value="">
+  <input id="post-send-image-input" type="hidden" name="image" value="">
   <button id="post-send-button" button-channel-id="{{$_.channel.id}}" down aria-label="Gönder" onclick="$Rendex['Posts'].send({{$_.channel.id}}, this.parent.prev,this.prev.children[1],this)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send-horizontal"/></svg></button>
 </div>
 @else
-<div muted style="text-align:center;border-top:1px solid #8884;padding: .5em;">
+<div muted style="text-align:center;border-top:1px solid var(--border);padding: .5em;">
   {{ Lang('you have not permission for write this channel') }}
 </div>
 @end
@@ -159,31 +165,37 @@
     $(".posts").scrollTop = $(".posts").scrollHeight;
   })
   
-  setInterval(function(){
-    $$(".posts").map(posts=>{
-      if(!$(".post",posts)) return
-      if(posts.scrollTop<10){
-        let before = Math.min(99999999999, ...$$(".post",posts).map(e=>parseInt(e.getAttribute("post-id"))) )
-        
-        if(posts.hasAttribute("process")) return 
-        posts.setAttribute("process","pending")
-        Route.api({api:"/!api/post/list",data:{
-          "group_nick": Route.parameters().group,
-          "channel_nick":Route.parameters().action,
-          before:before
-        }}).then(e=>{
-          let scrollHeight = posts.scrollHeight
-          for(let p of (e.data||[])){
-            $Base.set("$post."+posts.getAttribute("channel-id")+"."+p.id, p )
-          }
-          $Rendex["Posts"].SameUserFix();
-          posts.style.scrollBehavior= "unset";
-          posts.scrollTop += posts.scrollHeight - scrollHeight;
-          (e.data||[]).length!=0 ? posts.removeAttribute("process") : posts.setAttribute("process","finish")
-        })
+  // Eski gonderileri yalnizca kaydirma olayinda yukle (surekli zamanlayici yok)
+  $Rendex["Posts"].LoadOlder = function(posts){
+    if(!posts) return
+    if(!$(".post",posts)) return
+    if(posts.scrollTop>=10) return
+    if(posts.hasAttribute("process")) return
+    let ids = $$(".post",posts).map(e=>parseInt(e.getAttribute("post-id"))).filter(e=>!isNaN(e))
+    let before = ids.length ? Math.min(99999999999, ...ids) : 99999999999
+    posts.setAttribute("process","pending")
+    Route.api({api:"/!api/post/list",data:{
+      "group_nick": Route.parameters().group,
+      "channel_nick":Route.parameters().action,
+      before:before
+    }}).then(e=>{
+      let scrollHeight = posts.scrollHeight
+      for(let p of (e.data||[])){
+        $Base.set("$post."+posts.getAttribute("channel-id")+"."+p.id, p )
       }
-    })
-  },250)
+      $Rendex["Posts"].SameUserFix();
+      posts.style.scrollBehavior= "unset";
+      posts.scrollTop += posts.scrollHeight - scrollHeight;
+      (e.data||[]).length!=0 ? posts.removeAttribute("process") : posts.setAttribute("process","finish")
+    }).catch(()=>posts.removeAttribute("process"))
+  }
+  $Rendex["Posts"].LoadOlderDebounce = documenter.debounce($Rendex["Posts"].LoadOlder, 250)
+  documenter.when(".posts", function(posts){
+    if(posts.hasAttribute("load-older-bound")) return
+    posts.setAttribute("load-older-bound","1")
+    posts.addEventListener("scroll", ()=>$Rendex["Posts"].LoadOlderDebounce(posts))
+    $Rendex["Posts"].LoadOlderDebounce(posts)
+  })
 
   $Rendex["Posts"].send = function(channel_id,textarea,imageInput,button){
     textarea = $("#post-send-text-area")
@@ -315,8 +327,7 @@
   [post-text]{
     position:relative;
     padding-left:2em;
-    overflow-wrap:anywhere;
-    word-break:break-word;
+    overflow-wrap:anywhere;    word-break:break-word;
     min-width:0;
     max-width:100%;
   }
@@ -538,12 +549,12 @@
         {{ Lang('share link') }}
       </div>
 
-      <div $visible="#post_is_other" class="context-menu-item" style="color:#D22" onclick="App.PostMenu.Report();Components.Book.hide();">
+      <div $visible="#post_is_other" class="context-menu-item context-menu-item--danger" onclick="App.PostMenu.Report();Components.Book.hide();">
         <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-flag"/></svg>
         {{ Lang('report message') }}
       </div>
 
-      <div $visible="#post_can_delete" class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({
+      <div $visible="#post_can_delete" class="context-menu-item context-menu-item--danger" onclick="Components.Question.alert.action({
         title:Lang('delete post'),
         text:Lang('are you sure remove this post?'),
         button:Lang('delete'),
@@ -606,7 +617,7 @@
     cursor: pointer;
   }
   [post-menu-reaction]:hover{
-    background: #8883;
+    background: var(--hover);
   }
   [post-menu-emoji-grid]{
     display: flex;
@@ -622,7 +633,7 @@
     cursor: pointer;
   }
   [post-menu-emoji-grid] > div:hover{
-    background: #8883;
+    background: var(--hover);
   }
   [post-reactions]{
     display: flex;
@@ -638,24 +649,25 @@
     align-items: center;
     gap: .25em;
     padding: .05em .45em;
-    border-radius: 1em;
-    background: #8882;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
     font-size: .85em;
     cursor: pointer;
     line-height: 1.5;
   }
   [post-reaction]:hover{
-    background: #8884;
+    background: var(--surface-3);
   }
   [post-reaction][reaction-active="1"]{
-    background: color-mix(in srgb, var(--primary) 30%, transparent);
-    box-shadow: inset 0 0 0 1px var(--primary);
+    background: var(--brand-soft);
+    box-shadow: inset 0 0 0 1px var(--accent-text);
   }
   [post-reply-line]{
     margin: .15em 0 .15em 2em;
     padding: .15em .5em;
-    border-radius: .4em;
-    background: #8881;
+    border-radius: var(--radius-xs);
+    background: var(--surface-2);
     cursor: pointer;
     max-width: calc(100% - 2em);
   }
@@ -663,7 +675,7 @@
     width: 3px;
     align-self: stretch;
     border-radius: 3px;
-    background: #8886;
+    background: var(--brand);
     flex: 0 0 auto;
   }
   [post-reply-preview]{
@@ -671,18 +683,30 @@
     left: .5em;
     right: .5em;
     bottom: calc(100% - .2em);
-    background: var(--surface-1, var(--back));
-    border: 1px solid #8884;
-    border-radius: .5em;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     padding: .25em .6em;
     font-size: .85em;
-    z-index: 3;
+    z-index: var(--z-menu);
   }
   [post-reply-preview][visible=false]{
     display: none;
   }
   .post[post-target]{
-    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    background: var(--brand-soft);
+  }
+  [post-menu-trigger]{
+    opacity: 0;
+    transition: opacity var(--dur-state) var(--ease);
+  }
+  .post:hover [post-menu-trigger],
+  .post:focus-within [post-menu-trigger],
+  [post-menu-trigger]:focus-visible{
+    opacity: 1;
+  }
+  @media (hover:none){
+    [post-menu-trigger]{ opacity: 1; }
   }
 </css>
 
@@ -733,46 +757,32 @@
         </div>
       </div>
     </div>
-    <div style="user-select: text;padding: 1em;background: #8881;border-radius: 1em;margin-top: 1em;cursor: text;">{{MARKTOP(MARKTOP.unescapeHtml($_.text))}}</div>
+    <div style="user-select: text;padding: 1em;background: var(--surface-2);border-radius: var(--radius-sm);margin-top: 1em;cursor: text;">{{MARKTOP(MARKTOP.unescapeHtml($_.text))}}</div>
   </div>
 </rendex>
 
 <css>
   /* Stitch tasarim sistemi: gonderi ve yazma alani */
-  .post{
-    padding: var(--gutter-sm, 8px) var(--gutter-lg, 16px);
-    border-radius: var(--radius-md, 12px);
-    transition: background var(--dur-state, 120ms) var(--ease, ease);
-  }
-  .post:hover{ background: var(--surface-1, #1A1815); }
   .post [posts-user-view]{ margin-top: .4em !important; gap: var(--gutter-md, 12px); }
   .post [posts-user-view] img[icon]{
     width: 40px; height: 40px; border-radius: 25%; object-fit: cover;
-    background: var(--surface-3, #2A2621);
+    background: var(--surface-3);
   }
-  .post [posts-user-view] > b:first-of-type{ font-size: var(--text-title-md, 16px); opacity: 1; }
-  .post [post-text]{ font-size: var(--text-body-md, 14px); line-height: 1.5; padding: 2px 0; }
+  .post [posts-user-view] > b:first-of-type{ font-size: var(--text-title-md); opacity: 1; }
+  .post [post-text]{ font-size: var(--text-body-lg); line-height: 1.6; padding: 2px 0; overflow-wrap: anywhere; }
   .post [post-reply-line]{
-    border-left: 2px solid var(--primary);
-    background: var(--surface-2, #211E1A);
-    border-radius: var(--radius-xs, 4px);
+    border-left: 2px solid var(--brand);
+    background: var(--surface-2);
+    border-radius: var(--radius-xs);
     padding: 2px 8px;
   }
-  [post-reactions]{ display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
-  [post-reactions] > *{
-    border-radius: var(--radius-pill, 999px) !important;
-    background: var(--surface-2, #211E1A);
-    border: 1px solid var(--border-strong, #413D36);
-    padding: 1px 10px;
-    font-size: var(--text-label-sm, 12px);
-  }
   #post-send-text-area{
-    background: var(--surface-2, #211E1A) !important;
-    border: 1px solid var(--border-strong, #413D36) !important;
+    background: var(--surface-2) !important;
+    border: 1px solid var(--border-input) !important;
   }
-  #post-send-text-area:focus{ border-color: var(--primary) !important; }
+  #post-send-text-area:focus{ border-color: var(--focus-ring) !important; }
   #post-send-button{
-    background: var(--primary);
-    color: var(--ink, #131210);
+    background: var(--brand);
+    color: var(--brand-contrast);
   }
 </css>

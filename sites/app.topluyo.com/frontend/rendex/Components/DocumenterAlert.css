@@ -2,31 +2,26 @@
 [documenter-alert] {
   position: fixed;
   left: 50%;
-  max-width: calc(100% - 40px);
+  max-width: min(360px, calc(100% - 40px));
   bottom: 20px;
 
-  z-index: 9999;
-  background: #222;
-  color: #fff;
-  border-radius: 1em;
-  box-shadow: 0 0 1em #000;
+  z-index: var(--z-toast);
+  background: var(--surface-1);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
   padding: 1em;
   transform: translateX(-50%);
-  transition: opacity .4s;
-  animation: documenter-alert .4s forwards;
+  transition: opacity var(--dur-enter) var(--ease);
+  animation: documenter-alert var(--dur-enter) var(--ease) forwards;
 }
 
 @keyframes documenter-alert{
   0%{ 
-    transform:translate(-50%,100%) scale(0.9);
-  }
-  33%{ 
-    transform:translate(-50%,-10%) scale(0.9);
-  }
-  66%{ 
-    transform:translate(-50%, 0%) scale(0.9);
+    transform:translate(-50%,100%);
   }
   100%{ 
-    transform:translate(-50%, 0%) scale(1);
+    transform:translate(-50%, 0);
   }
 }

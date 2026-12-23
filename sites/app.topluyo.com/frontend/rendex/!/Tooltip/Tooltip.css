@@ -7,7 +7,7 @@
   z-index:1000;
   white-space:nowrap;
   text-align:center;
-  box-shadow: 0 0 0 1px #888;
+  box-shadow: 0 0 0 1px var(--border-strong);
 }
 
 [tooltip-ui-up]:before{
@@ -22,5 +22,5 @@
   z-index: 1000;
   clip-path: polygon(-10% -10%, 110% -10%, 110% 110%);
   background: var(--back);
-  box-shadow: 0 0 0 1px #888;
+  box-shadow: 0 0 0 1px var(--border-strong);
 }

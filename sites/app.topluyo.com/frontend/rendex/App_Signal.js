@@ -43,7 +43,7 @@ Route.xsignalOnlineWS = function(){
     console.log("Disconnected signalWS, retrying in 3s...", event.code, event.reason);
     setTimeout(()=>{
       if(Route.signalWS) Route.signalWS.close()
-      Route.signalOnlineWS()
+      Route.xsignalOnlineWS()
     }, 3000);
   };
 

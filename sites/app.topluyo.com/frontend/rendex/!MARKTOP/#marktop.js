@@ -109,7 +109,7 @@
     top:0;
     height:100%;
     width:var(--progress-percent);
-    background:var(--progress-background,var(--primary));
+    background:var(--progress-background,var(--brand));
     border-radius:.5em;
   }
   .marktop-progress > * {
@@ -223,12 +223,12 @@
     border-radius:.2em;
   }
   li[marktop-list="+"]:before{
-    color: var(--primary);
-    background: var(--primary);
+    color: var(--brand);
+    background: var(--brand);
   }
   li[marktop-list="+"]:after{
     content: "";
-    color: var(--primary-text);
+    color: var(--brand-contrast);
     border-right: .15em solid;
     border-bottom: .15em solid;
     display: inline-block;
@@ -305,7 +305,7 @@
 
   .marktop-code-multiline{
     background: #8882;
-    border-left: .4em solid var(--primary);
+    border-left: .4em solid var(--brand);
     padding: .5em;
     border-radius: .5em;
     font-size:.85em;
@@ -347,7 +347,7 @@
   }
 
   .markdown-strong{
-    color:var(--primary);
+    color:var(--text);
   }
 
   /* BR OPTIMIZATION */
@@ -423,8 +423,18 @@ MARKTOP.escapeHtml = function(code) {
     //.split("`").join("&#96;");
 }
 
-MARKTOP.unescapeHtml = function(code) {
-  if(!code) code = ""
+// Yalnizca guvenli CSS degerleri: token, hex, rgb/hsl, basit renk adi.
+MARKTOP.safeCssValue = function(value){
+  if(value==null) return ""
+  value = String(value).trim()
+  if(/^var\(--[a-zA-Z0-9_-]+(, ?(#[0-9a-fA-F]{3,8}|[a-zA-Z]+))?\)$/.test(value)) return value
+  if(/^#[0-9a-fA-F]{3,8}$/.test(value)) return value
+  if(/^(rgb|rgba|hsl|hsla)\([0-9.,%\s/]+\)$/.test(value)) return value
+  if(/^[a-zA-Z]{3,20}$/.test(value)) return value
+  return ""
+}
+
+MARKTOP.unescapeHtml = function(code) {  if(!code) code = ""
   const map = {
     "&lt;": "<",
     "&gt;": ">",
@@ -648,11 +658,13 @@ MARKTOP.JTML = function (node) {
   }
 
   if(node.color){
-    element.style.color = node.color
+    let color = MARKTOP.safeCssValue(node.color)
+    if(color) element.style.color = color
   }
 
   if(node.background){
-    element.style.background = node.background
+    let background = MARKTOP.safeCssValue(node.background)
+    if(background) element.style.background = background
   }
 
   if(node.gap){
@@ -673,10 +685,12 @@ MARKTOP.JTML = function (node) {
   if(node.progress){
     element.classList.add("marktop-progress")
     let val = node.progress.split(";")
-    let percent = val[0]
-    let background   = val.length>1 ? val[1] : ""
-    
-    element.style.setProperty("--progress-percent",percent)
+    let percent = String(val[0] || "").trim()
+    let background = MARKTOP.safeCssValue(val.length>1 ? val[1] : "")
+
+    if(/^\d{1,3}(\.\d+)?%$/.test(percent)){
+      element.style.setProperty("--progress-percent",percent)
+    }
     if(background){
       element.style.setProperty("--progress-background",background)
     }

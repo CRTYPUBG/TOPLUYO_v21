@@ -9,7 +9,7 @@
   <div flex-y>
     @foreach( App.Market.Types ; $i ; $type )
       <div item flex-x gap center menu menu-channel user-count="0">
-        <div menu-icon documenter-icon="{{$type}}"></div>
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-{{ App.Market.TypeIcons[$type] || "package" }}"/></svg>
         <a menu-link padding flex-x center space gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}">
           {{Lang($type)}}
         </a>
@@ -23,11 +23,11 @@
   <div flex-x gap center menu-title save-class="myapps">
     <div style="opacity: .7;font-size: 0.8em;">{{ Lang('my apps') }}</div>
     <space></space>
-    <div menu-settings documenter-icon="plus" over down onclick="Components.Modal({
+    <button type="button" menu-settings over down aria-label="{{ Lang('upload application') }}" onclick="Components.Modal({
       title:Lang('upload application'),
       text:$Rendex['Form.Publish'](),
       button:false
-    })"></div>
+    })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></button>
     <div toggle-next-button menu-settings over down></div>
   </div>
   <div flex-y $add="$myapps." $rendex>
@@ -40,12 +40,12 @@
         <a $html="$myapps.{{$_.id}}.name" menu-link padding flex-x center space gap down over href="{{ base("~market/app/",$_.id) }}">
           {{ $_.name }}
         </a>
-        <div menu-settings documenter-icon="edit" over down
+        <button type="button" menu-settings over down aria-label="{{ Lang('edit') }}"
         onclick="Components.Modal({
           title:Lang('update application'),
           text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+{{$_.id}})),
           button:false
-        })"></div>
+        })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg></button>
       </div>
     </rendex>
   </div>
@@ -91,8 +91,7 @@
 <rendex ContextMenuLibraryItem>
   <div id="context-menu-market-member" class="context-menu">
     
-    <div hide-permission-channel-0 class="context-menu-item" 
-      auto-color="#FF0000" style="color:var(--color)"
+    <div hide-permission-channel-0 class="context-menu-item context-menu-item--danger"
       onclick="Components.Question.alert.action({
         text : Lang('are you sure delete application from library'),
         api  : '/!api/market/library/del',

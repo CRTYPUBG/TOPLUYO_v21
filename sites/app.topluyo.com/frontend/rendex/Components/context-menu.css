@@ -1,13 +1,13 @@
 .context-menu {
-  background: var(--back);
-  border: 1px solid #8888;
-  border-radius: 8px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   padding: 8px 0;
   margin: 0 8px;
   min-width: 180px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-  z-index: 1000;
-  animation: bam .2s forwards;
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-menu);
+  animation: bam var(--dur-enter) var(--ease);
 }
 
 .context-menu-item {
@@ -16,14 +16,18 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--front);
-  font-size: 12px;
-  transition: all 0.2s ease;
+  color: var(--text);
+  font-size: var(--text-label-lg);
+  min-height: var(--target-min);
+  transition: background var(--dur-state) var(--ease);
 }
 
 .context-menu-item:hover {
-  background: var(--light);
-  opacity: 0.9;
+  background: var(--hover);
+}
+
+.context-menu-item--danger {
+  color: var(--danger-text);
 }
 
 .context-menu-item svg {

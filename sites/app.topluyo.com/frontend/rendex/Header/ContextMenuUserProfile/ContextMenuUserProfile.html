@@ -7,40 +7,40 @@
     </div>
 
     <div user-profile-box>
-      <div out-content flex-x center gap hover padding onclick="
+      <button type="button" out-content flex-x center gap hover padding onclick="
         Components.Book.hide()
         Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR_Camera'](),button:false})
       ">
         <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-scan-qr-code"/></svg>
         {{Lang('connect a device with qr')}}
-      </div>
+      </button>
 
       <div user-profile-box flex-y>
-        <div role="menuitemradio" theme-choice="theme-dark" aria-checked="{{ Theme.get() == 'theme-dark' ? 'true' : 'false' }}" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-dark')">
+        <button type="button" role="menuitemradio" theme-choice="theme-dark" aria-checked="{{ Theme.get() == 'theme-dark' ? 'true' : 'false' }}" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-dark')">
           <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-moon"/></svg>
           Koyu tema
-        </div>
-        <div role="menuitemradio" theme-choice="theme-light" aria-checked="{{ Theme.get() == 'theme-light' ? 'true' : 'false' }}" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-light')">
+        </button>
+        <button type="button" role="menuitemradio" theme-choice="theme-light" aria-checked="{{ Theme.get() == 'theme-light' ? 'true' : 'false' }}" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-light')">
           <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-sun"/></svg>
           Açık tema
-        </div>
-        <div role="menuitemradio" theme-choice="theme-contrast" aria-checked="{{ Theme.get() == 'theme-contrast' ? 'true' : 'false' }}" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-contrast')">
+        </button>
+        <button type="button" role="menuitemradio" theme-choice="theme-contrast" aria-checked="{{ Theme.get() == 'theme-contrast' ? 'true' : 'false' }}" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-contrast')">
           <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-contrast"/></svg>
           Yüksek kontrast
-        </div>
+        </button>
       </div>
 
-      <div flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">
+      <button type="button" flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">
         <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg>
         {{Lang('settings')}}
-      </div>
+      </button>
     </div>
 
     <div user-profile-box user-profile-box-danger>
-      <div flex-x center gap hover padding onclick='User.logout()'>
+      <button type="button" flex-x center gap hover padding onclick='User.logout()'>
         <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>
         {{ Lang('logout') }}
-      </div>
+      </button>
     </div>
   </div>
 </div>

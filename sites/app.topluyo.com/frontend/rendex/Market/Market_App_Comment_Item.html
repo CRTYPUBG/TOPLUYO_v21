@@ -7,9 +7,9 @@ $> $comment = $_
         <b muted>{{$comment['name']}}</b>
         <b muted>@{{$comment['nick']}}</b>
       </div>
-      <div flex-x center style="color:var(--primary);font-size:.8em;gap:0.1em;">
+      <div flex-x center style="color:var(--accent-text);font-size:.8em;gap:0.1em;">
         @foreach( new Array($comment['rate']).fill(1) ; $i ; $star )
-          <div documenter-icon="star"></div>
+          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg>
         @end
       </div>
     </div>

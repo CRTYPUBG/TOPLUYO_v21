@@ -8,17 +8,15 @@
 
 <div view="Market.Index" page="market" padding>
 
-  <div class="em-tabs" role="tablist" aria-label="Uygulama türleri">
+  <nav class="em-tabs" aria-label="Uygulama türleri">
     
     @foreach( App.Market.Types ; $i ; $type )
       <a class="em-tab" flex-x center gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}">
-        @if(documenter.icons[$type])
-          <div documenter-icon="{{$type}}"></div>
-        @end
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-{{ App.Market.TypeIcons[$type] || "package" }}"/></svg>
         <b>{{Lang($type)}}</b>
       </a>
     @end
-  </div>
+  </nav>
 
   <div class="em-app-grid">
     @foreach($Base.get("$market",{}) ; $i  ; $app)
@@ -31,5 +29,21 @@
 
   App.Market = App.Market || {}
   App.Market.Types = ["all apps","theme","education","service","game","business","friendship","tools","tuition","application","demo","bot","turbostore","profile slide"]
+  App.Market.TypeIcons = {
+    "all apps":"layout-grid",
+    "theme":"palette",
+    "education":"graduation-cap",
+    "service":"headset",
+    "game":"gamepad-2",
+    "business":"briefcase",
+    "friendship":"users",
+    "tools":"wrench",
+    "tuition":"school",
+    "application":"app-window",
+    "demo":"flask-conical",
+    "bot":"bot",
+    "turbostore":"zap",
+    "profile slide":"id-card"
+  }
 
 </script>

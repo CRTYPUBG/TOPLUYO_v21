@@ -45,24 +45,23 @@ $> let code = $_.code
     position: absolute;
     right: 0;
     bottom: 0;
-    border-radius: .5em;
-    background: var(--primary);
-    color: var(--primary-text);
-    font-size: .6em;
-    font-weight: 500;
-    min-width: 1.4em;
-    min-height: 1.4em;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-label-md);
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0 4px;
     display: flex;
     align-items: center;
     justify-content: center;
-    line-height: 0;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
   }
   [widget-badge]:empty{
-    opacity:0
+    display: none;
   }
   [widget-panel]{
     position: fixed;
-    z-index: 100;
+    z-index: var(--z-menu);
   }
   [widget-title]{
     font-weight: bold;

@@ -5,9 +5,9 @@
       <div>{{$blocked.name}}</div>
       <div muted>@{{$blocked.nick}}</div>
     </div>
-    <div over down padding auto-color="#FF0000" style="color:var(--color)"
-      documenter-icon="person-cancel"
+    <button type="button" over down padding style="color:var(--danger-text);background:none;box-shadow:none;border:none;"
+      aria-label="{{Lang('unblock')}}"
       onclick="Button.loader(this,Route.api({api:'/!api/user/unblock',data:{user_id:{{$blocked.id}} }}))"
-    ></div>
+    ><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round-x"/></svg></button>
   </div>
 @end

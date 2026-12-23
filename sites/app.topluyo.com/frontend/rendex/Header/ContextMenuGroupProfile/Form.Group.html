@@ -1,4 +1,4 @@
-<div tab-panel style="border-top: 1.5px solid var(--light);">
+<div tab-panel style="border-top: 1.5px solid var(--border);">
   <div tab-title></div>
   <div tab-menus>
     <div tab-menu>
@@ -144,7 +144,7 @@
     <div tab-area>
       <css>
         topluyo-group{
-          border: 1px solid #8882;
+          border: 1px solid var(--border);
           display: block;
           padding: .5em;
           padding-top: 1em;
@@ -257,7 +257,7 @@
   <div muted style="margin-bottom:1em;">Partner sunucular rozet ve öne çıkma avantajı kazanır. Başvuru için aşağıdaki şartların tamamı gerekir.</div>
 
   @if(partnerStatus==2)
-    <div padding flex-x center gap style="color:var(--primary);"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge"/></svg><b>Bu sunucu partner!</b></div>
+    <div padding flex-x center gap style="color:var(--accent-text);"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge"/></svg><b>Bu sunucu partner!</b></div>
   @elseif(partnerStatus==1)
     <div padding flex-x center gap><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-hourglass"/></svg><b>Başvurun inceleniyor.</b></div>
   @else

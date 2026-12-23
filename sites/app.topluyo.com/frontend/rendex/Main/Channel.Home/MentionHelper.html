@@ -37,8 +37,8 @@
 
 
 [post-mention-helper] [focus]{
-  background: var(--primary);
-  color: var(--primary-text);
+  background: var(--brand);
+  color: var(--brand-contrast);
 }
 </css>
 <script>
@@ -61,7 +61,7 @@ Components.Post.searchDebounce = documenter.debounce(function(){
       // @millet: Discord'daki @everyone gibi tum sunucu uyelerine bildirim
       if("millet".startsWith(search.trim().toLowerCase())){
         html += '<div padding in-content flex-x center gap hover>'
-          + '<div documenter-icon="users-round" style="font-size:1.4em;"></div>'
+          + '<svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-users-round"/></svg>'
           + '<div flex-y><b post-helper-replace>@millet</b><div muted>'+Lang("mention everyone helper")+'</div></div>'
           + '</div>'
       }

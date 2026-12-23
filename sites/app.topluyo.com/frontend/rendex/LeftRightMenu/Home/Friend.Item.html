@@ -9,8 +9,8 @@
   @if($_.direction==-1)
     <div menu-settings over down aria-label="Arkadaşlık isteğini kabul et"
       style="color:var(--success-text);"
-      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$_.id}} }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>
+      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$_.id}} }}))"><svg class="em-icon friend-accept" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>
   @elseif( $_.accept==0 )
-    <div menu-settings aria-label="İstek bekliyor"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-clock"/></svg></div>
+    <div menu-settings aria-label="İstek bekliyor"><svg class="em-icon friend-waiting" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-clock"/></svg></div>
   @end
 </div>

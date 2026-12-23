@@ -25,14 +25,14 @@ $> $Base.set("#current_app",$_)
 <div flex-y gap style="width:100%;" padding-1>
 
   <div flex-x center gap>
-    <div padding flex-x center gap down over href="{{ base("~market/type/",$_.app_type_id) }}">
-      <div documenter-icon="{{ App.Market.Types[$_.app_type_id] }}"></div>
+    <a padding flex-x center gap down over href="{{ base("~market/type/",$_.app_type_id) }}">
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-{{ App.Market.TypeIcons[App.Market.Types[+$_.app_type_id]] || 'package' }}"/></svg>
       {{Lang(App.Market.Types[+$_.app_type_id])}}
-    </div>
-    <div padding flex-x center gap down over href="{{ base("~market/publisher/",$_.publisher_id) }}">
-      <img favicon style="font-size:1em;" src="{{$_.publisher_image}}" />
+    </a>
+    <a padding flex-x center gap down over href="{{ base("~market/publisher/",$_.publisher_id) }}">
+      <img favicon style="font-size:1em;" src="{{$_.publisher_image}}" alt="" />
       <b>{{ $_.publisher_nick }}</b>
-    </div>
+    </a>
   </div>
 
   <div flex-x center gap>
@@ -42,14 +42,14 @@ $> $Base.set("#current_app",$_)
     <div flex-y gap space>
       <div flex-x center gap>
         @if($_.verify)
-        <div style="color:var(--primary)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg></div>
+        <div style="color:var(--accent-text)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg></div>
         @end
         <h1 class="em-uygulama-ad">{{$_['name']}}</h1>
       </div>
       <div flex-x center gap style="font-size: .75em;line-height:0">
         @if($_.rate!=-1)
-        <div style="color:var(--primary)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>
-        <b style="color:var(--primary);font-weight:bold;"> {{ ($_.rate).toFixed(1) }} </b>
+        <div style="color:var(--accent-text)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>
+        <b style="color:var(--accent-text);font-weight:bold;"> {{ ($_.rate).toFixed(1) }} </b>
         @end
         <img favicon style="font-size:1em;" src="{{$_.publisher_image}}" />
         <b underline href="{{ base("/@"+$_.publisher_nick) }}">{{ $_.publisher_nick }}</b>
@@ -98,11 +98,11 @@ $> $Base.set("#current_app",$_)
             <rendex Market_Theme_Install>
               <div flex-x gap style="padding-bottom:1em;">
                 <space></space>
-                <div button down onclick="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();">
+                <button type="button" button down onclick="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();">
                   {{ Lang('cancel') }} 
-                  (<div on-countdown-second="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();" countdown-second="10"></div>s)
-                </div>
-                <div button down onclick="localStorage.setItem('my_topluyo_theme',Decoder.HTML($Data['#current_app'].css));Components.Question.hide();">{{ Lang('accept') }}</div>
+                  (<span on-countdown-second="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();" countdown-second="10"></span>s)
+                </button>
+                <button type="button" button down onclick="localStorage.setItem('my_topluyo_theme',Decoder.HTML($Data['#current_app'].css));Components.Question.hide();">{{ Lang('accept') }}</button>
               </div>
             </rendex>
 
@@ -132,9 +132,9 @@ $> $Base.set("#current_app",$_)
             </button>
             
             <rendex Market_Bot_Install>
-              <div input-placehoder="select">
-                <label name="install_app_group_id">{{Lang('group name')}}</label>
-                <select id="install_app_group_id" name="install_app_group_id" type="number" style="background: var(--back);width:100%">
+              <div class="em-field">
+                <label class="em-field__label" for="install_app_group_id">{{Lang('group name')}}</label>
+                <select id="install_app_group_id" name="install_app_group_id">
                   @foreach($Base.get('mygroups',{}) ; $i ; $item)
                     <option value="{{$item.id}}">{{ $item.name }}</option>
                   @end
@@ -160,9 +160,9 @@ $> $Base.set("#current_app",$_)
 
               
             <rendex Market_App_Install>
-              <div input-placehoder="select">
-                <label name="install_app_group_id">{{Lang('group name')}}</label>
-                <select id="install_app_group_id" name="install_app_group_id" type="number" style="background: var(--back);width:100%">
+              <div class="em-field">
+                <label class="em-field__label" for="install_app_group_id">{{Lang('group name')}}</label>
+                <select id="install_app_group_id" name="install_app_group_id">
                   @foreach($Base.get('$mygroups',{}) ; $i ; $item)
                     <option value="{{$item.id}}">{{ $item.name }}</option>
                   @end
@@ -191,16 +191,16 @@ $> $Base.set("#current_app",$_)
 
   @if($_.app_type_id!=13)
     <div header>{{Lang('app about')}}</div>
-    <a href="{{$_.link}}" underline style="color:#4AF">{{$_.link}}</a>
+    <a href="{{$_.link}}" underline style="color:var(--accent-text)">{{$_.link}}</a>
     <div style="line-break: auto;white-space: pre-line;" markdown>{{$_['description']}}</div>
   @end
 
   @if($_.app_type_id==13)
     <div header>{{Lang('background show ground')}}</div>
-    <div page="user" style="width: 36em;max-width: 100%;" flex-y gap>
+    <div page="user" class="em-slide-preview" flex-y gap>
       <div flex-x center gap style="--slide-background:{{ $_.css }}" slide-position="right" book="user">
         <div favicon style="font-size:4.5em;">
-          <img src="{{ $Base.get('user.image', '/_logo.svg') }}">
+          <img src="{{ $Base.get('user.image', '/_logo.svg') }}" alt="">
         </div>
         <div flex-y space style="font-size:1.25em">
           <div flex-x center gap-1>
@@ -223,7 +223,7 @@ $> $Base.set("#current_app",$_)
 <style>
 
 [star]{
-  color:var(--front);
+  color:var(--text-muted);
   opacity:.5;
 }
 [rate="1"] [star="1"],
@@ -231,9 +231,19 @@ $> $Base.set("#current_app",$_)
 [rate="3"] [star="1"],[rate="3"] [star="2"],[rate="3"] [star="3"],
 [rate="4"] [star="1"],[rate="4"] [star="2"],[rate="4"] [star="3"],[rate="4"] [star="4"],
 [rate="5"] [star="1"],[rate="5"] [star="2"],[rate="5"] [star="3"],[rate="5"] [star="4"],[rate="5"] [star="5"]{
-  color:var(--primary);
+  color:var(--accent-text);
   opacity:1;
 }
+.em-slide-preview{ width:min(36em,100%); }
+.em-star-field{ border:0; margin:0; padding:0; }
+.em-star-rating{ display:flex; gap:4px; }
+.em-star{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:var(--target-min); height:var(--target-min);
+  cursor:pointer; color:var(--text-muted);
+}
+.em-star input:checked ~ svg{ color:var(--accent-text); fill:currentColor; }
+.em-star input:focus-visible ~ svg{ outline:2px solid var(--focus-ring); outline-offset:2px; border-radius:var(--radius-xs); }
 
 </style>
 
@@ -244,35 +254,45 @@ $> $Base.set("#current_app",$_)
         api="/!api/market/comment/add"
         ondone="if(response.status=='success'){ topluyo_form.remove() }"
       >
-        <div muted style="text-transform:uppercase;font-weight:bold;">{{ Lang('comment') }}</div>
+        <div muted bold>{{ Lang('comment') }}</div>
         <div flex-x gap>
-          <input type="number" name="app_id" value="{{$_.id}}" style="display:none;">
-          <img favicon style="font-size:4em;" src="{{ $Base.get('user.image') }}">
+          <input type="hidden" name="app_id" value="{{$_.id}}">
+          <img favicon style="font-size:4em;" src="{{ $Base.get('user.image') }}" alt="">
           <div flex-y style="gap:0.2em;">
-            <input type="number" name="rate" value="5" style="display:none;">
-            <div flex-x center style="font-size:1.2em;" rate="5">
-              @foreach( [1,2,3,4,5] ; $i ; $star )
-                <div star="{{$star}}" style="cursor:pointer;" 
-                    onclick="this.parent.attr('rate',{{$star}});this.parent.prev.value={{$star}}"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>
-              @end
-            </div>
+            <fieldset class="em-star-field">
+              <legend class="em-sr-only">{{ Lang('rate') }}</legend>
+              <div class="em-star-rating">
+                @foreach( [1,2,3,4,5] ; $i ; $star )
+                  <label class="em-star">
+                    @if($star==5)
+                    <input class="em-sr-only" type="radio" name="rate" value="{{$star}}" checked>
+                    @else
+                    <input class="em-sr-only" type="radio" name="rate" value="{{$star}}">
+                    @end
+                    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg>
+                    <span class="em-sr-only">{{$star}} / 5</span>
+                  </label>
+                @end
+              </div>
+            </fieldset>
             <div flex-x gap center space>
-              <input  style="font-size:0.8em;" space name="text" type="text" value="">
-              <button style="font-size:0.8em;" topluyo-form-confirm-button>{{Lang('comment')}}</button>
+              <label class="em-sr-only" for="market-comment-text">{{ Lang('comment') }}</label>
+              <input id="market-comment-text" space name="text" type="text" value="" placeholder="{{ Lang('comment') }}">
+              <button topluyo-form-confirm-button>{{Lang('comment')}}</button>
             </div>
           </div>
         </div>
       </topluyo-form>
     @end
 
-    <div padding muted style="text-transform:uppercase;font-weight:bold;">{{ Lang('comments') }}</div>
+    <div padding muted bold>{{ Lang('comments') }}</div>
     $> $Base.define("$market_comment."+$_.id)
     $> Route.api({api:'/!api/market/comment/list', data:{app_id:$_.id }, "idfy": "$market_comment."+$_.id })
     <div $set="$market_comment.{{$_.id}}" $rendex="Market_App_Comment" flex-y gap>
       @if( Object.values($Base.get("$market_comment."+$_.id,{}))!=0)
         {{ $Rendex["Market_App_Comment"]($Base.get("$market_comment."+$_.id)) }}
       @else
-        <div loading-box>Comment</div>
+        <div loading-box aria-hidden="true"></div>
       @end
     </div>
   </div>

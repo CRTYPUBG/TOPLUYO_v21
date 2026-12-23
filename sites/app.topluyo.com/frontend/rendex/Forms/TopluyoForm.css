@@ -15,7 +15,7 @@
 
 
 input[switch]:before{
-  background: #8883;
+  background: var(--border);
 }
 
 [auto-color-background][value="#000000"]{

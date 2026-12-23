@@ -1,46 +1,40 @@
 <style css>
 
 [user-social-accounts]{
-  x-border-top: 1px solid #8882;
-  x-border-bottom: 1px solid #8882;
   padding-top: .5em;
   padding-bottom: .5em;
   display: flex;
-  gap: .32em;
+  gap: 8px;
   flex-wrap: wrap;
 }
 [user-social-accounts]:empty{
   display:none;
 }
 [user-social-account]{
-  border-radius: .5em;
-  border-radius: 5em;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.25em;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
   overflow: hidden;
-  font-size: 2em;
-  margin-right:.05em;
-  position:relative;
-  --color:white;
-  color: var(--color);
 }
-[user-social-account]:not(.loading-box):before{
-  content: "";
-  background: var(--color);
-  width: 96%;
-  height: 96%;
-  position: absolute;
-  z-index: -1;
-  border-radius: 100%;
-  left: 2%;
-  top: 2%;
+[user-social-account]:hover{
+  background: var(--surface-3);
+  border-color: var(--border-strong);
 }
 
+/* Ucuncu taraf marka renkleri yalnizca kucuk logo/ikon tonunda */
 [user-social-account="instagram"] {color: #E1306C;}
 [user-social-account="x"],
-[user-social-account="social_x"] {color: var(--front);}
+[user-social-account="social_x"] {color: var(--text);}
 [user-social-account="youtube"] {color: #FF0000;}
 [user-social-account="tiktok"] {color: #FF0050;}
-[user-social-account="kick"] {color: #53FC18;  --color:black;}
+[user-social-account="kick"] {color: #53FC18;}
 [user-social-account="twitch"] {color: #9146FF;}
 [user-social-account="steam"] {color: #1B2838;}
 [user-social-account="github"] {color: #333333;}
@@ -51,23 +45,30 @@
 </style>
 
 <style>
+  .user-home-page{
+    width: 100%;
+    max-width: var(--profile-max);
+    margin: 0 auto;
+    align-self: center;
+    padding: 2em 1em;
+  }
   [user-page-header]{
     overflow: hidden;
-    border-radius: .8em;
-    background: #ffffff08;
-    outline: 1px solid #8882;
+    border-radius: var(--radius-lg);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
   }
   [user-page-banner]{
     width: 100%;
     aspect-ratio: 17 / 6;
     max-height: 260px;
-    background: linear-gradient(120deg, var(--primary, #F3B335), color-mix(in srgb, var(--primary, #F3B335) 55%, #000));
+    background: var(--surface-2);
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center;
   }
   [user-page-user-row]{
-    padding: 0 1em 1em;
+    padding: 0 var(--gutter-lg) var(--gutter-lg);
     flex-wrap: wrap;
     align-items: flex-end;
   }
@@ -78,53 +79,28 @@
     width: 100%;
     height: 100%;
     box-sizing: border-box;
-    border: 4px solid var(--back, #131210);
+    border: 4px solid var(--surface-1);
     border-radius: 25%;
-    background: var(--back, #131210);
+    background: var(--surface-1);
     object-fit: cover;
   }
 
-  /* Stitch tasarim sistemi: profil bolumleri */
-  .em-bolum-satir{ gap: 12px; }
+  /* Profil bolumleri */
+  .em-bolum-satir{ gap: var(--gutter-md); }
   .em-bolum-baslik{
-    font-family: "Space Grotesk", sans-serif;
-    font-size: var(--text-title-lg, 20px);
+    font-family: var(--font-display);
+    font-size: var(--text-title-lg);
     font-weight: 600;
   }
-  .em-sunucu-satiri{
-    display: flex; align-items: center; gap: 12px;
-    padding: 12px;
-    border-radius: var(--radius-md, 12px);
-    background: var(--surface-1, #1A1815);
-    border: 1px solid var(--border, #2C2924);
-    color: inherit; text-decoration: none;
-  }
-  .em-sunucu-satiri:hover{ border-color: var(--border-strong, #413D36); }
-  .em-sunucu-satiri__ikon{
-    width: 44px; height: 44px; flex: none;
-    border-radius: var(--radius-sm, 8px);
-    background: var(--surface-3, #2A2621);
-    display: flex; align-items: center; justify-content: center;
-    overflow: hidden;
-  }
-  .em-sunucu-satiri__ikon img{ width: 100%; height: 100%; object-fit: cover; }
-  .em-sunucu-satiri__ad{ font-weight: 600; font-size: var(--text-body-md, 14px); }
 
   [user-social-accounts]{
-    border-top: 1px solid var(--border, #2C2924);
+    border-top: 1px solid var(--border);
     padding-top: 12px;
-  }
-  [user-social-account]{
-    width: 40px; height: 40px;
-    font-size: 1.4em;
-    background: var(--surface-2, #211E1A);
-    border: 1px solid var(--border, #2C2924);
-    border-radius: var(--radius-sm, 8px);
   }
 </style>
 
 
-<div page="user" style="padding-top:2em;padding-left: 1em;padding-right: 1em;padding-bottom:2em;width:100%;max-width:36em;margin:0 auto;align-self:center;" flex-y gap>
+<div page="user" class="user-home-page" flex-y gap>
   <div book="user" flex-y user-page-header>
     <div user-page-banner
       (on)="#user.background -> this.style.backgroundImage = value ? 'url(' + Components.CdnUrl(value, {w:960,h:339,q:80}) + ')' : '';"
@@ -164,24 +140,16 @@
     $> let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
     @foreach( socials ; $i ;$social )
       @if( $_[$social] )
-        <a down user-social-account="{{$social.split('_')[1]}}" href="{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" rel="noopener noreferrer" flex-x center gap>
-          <div documenter-icon="{{ $social.split('_')[1] }}"></div>
+        <a down user-social-account="{{$social.split('_')[1]}}" href="{{ App.Header.socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" rel="noopener noreferrer" flex-x center gap aria-label="{{$social.split('_')[1]}}">
+          <div documenter-icon="{{ $social.split('_')[1] }}" aria-hidden="true"></div>
         </a>
       @end
     @end
     @if( $_["social_instagram"]==null )
-      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">
-        <div documenter-icon="instagram"></div>
-      </div>
-      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">
-        <div documenter-icon="instagram"></div>
-      </div>
-      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">
-        <div documenter-icon="instagram"></div>
-      </div>
-      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">
-        <div documenter-icon="instagram"></div>
-      </div>
+      <div class="loading-box" user-social-account aria-hidden="true"></div>
+      <div class="loading-box" user-social-account aria-hidden="true"></div>
+      <div class="loading-box" user-social-account aria-hidden="true"></div>
+      <div class="loading-box" user-social-account aria-hidden="true"></div>
     @end
   </div>
 
@@ -195,10 +163,10 @@
     <div muted flex-x center gap>
       {{ Lang('user groups') }}
     </div>
-    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>
-    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>
-    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>
-    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>
+    <div over class="loading-box" padding aria-hidden="true" style="margin-bottom:.25em;"></div>
+    <div over class="loading-box" padding aria-hidden="true" style="margin-bottom:.25em;"></div>
+    <div over class="loading-box" padding aria-hidden="true" style="margin-bottom:.25em;"></div>
+    <div over class="loading-box" padding aria-hidden="true" style="margin-bottom:.25em;"></div>
   </div>
   
 </div>
@@ -273,11 +241,13 @@
   <topluyo-form api="/!api/turbo/transfer" flex-y gap>
     <input type="number" name="user_id" value="{{$Base.get('#user.id')}}" style="display:none;">
     <div flex-x gap center>
-      <input name="quantity" type="number" min="0.01" step="0.01" value="0.01">
+      <label class="em-sr-only" for="turbo-quantity">TURBO</label>
+      <input id="turbo-quantity" name="quantity" type="number" min="0.01" step="0.01" value="0.01">
       TURBO
     </div>
-    <input type="text" name="message" placeholder="{{Lang('write your message')}}">
-    <div button topluyo-modal-confirm-button>{{ Lang('send turbo') }}</div>    
+    <label class="em-sr-only" for="turbo-message">{{Lang('write your message')}}</label>
+    <input id="turbo-message" type="text" name="message" placeholder="{{Lang('write your message')}}">
+    <button type="button" button topluyo-modal-confirm-button>{{ Lang('send turbo') }}</button>    
   </topluyo-form>
   <br>
   
@@ -337,8 +307,8 @@
     $> let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
     @foreach( socials ; $i ;$social )
       @if( $_[$social] )
-        <a down user-social-account="{{$social.split('_')[1]}}" href="{{ _socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" rel="noopener noreferrer" flex-x center gap>
-          <div documenter-icon="{{ $social.split('_')[1] }}"></div>
+        <a down user-social-account="{{$social.split('_')[1]}}" href="{{ _socialLinkStarts[$social.split('_')[1]] }}{{ $_[$social] }}" target="_blank" rel="noopener noreferrer" flex-x center gap aria-label="{{$social.split('_')[1]}}">
+          <div documenter-icon="{{ $social.split('_')[1] }}" aria-hidden="true"></div>
         </a>
       @end
     @end

@@ -1,5 +1,5 @@
 [image-selector]{
-  outline: 2px dashed var(--light);
+  outline: 2px dashed var(--border-strong);
   outline-offset: -2px;
   width: 4.5em;
   min-width:4.5em;

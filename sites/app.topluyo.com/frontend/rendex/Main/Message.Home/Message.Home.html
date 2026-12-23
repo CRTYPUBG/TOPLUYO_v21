@@ -25,9 +25,9 @@
       </div>
       <div message-home-chat-body flex-y>
         <div message-home-chat-head flex-x center gap>
-          <div message-home-back icon-button down aria-label="Geri" onclick="App.Message.Back()">
+          <button type="button" message-home-back icon-button down aria-label="Geri" onclick="App.Message.Back()">
             <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-arrow-left"/></svg>
-          </div>
+          </button>
           <div message-home-chat-user space flex-x center gap></div>
         </div>
         <div space message-home-conversation></div>
@@ -203,12 +203,25 @@
     let image = user.user_image || user.image || ""
     let name  = user.user_name  || user.name  || ""
     let nick  = user.user_nick  || user.nick  || ""
-    header.innerHTML =
-      "<a href='/@"+nick+"' flex-x center gap style='min-width:0;'>"+
-        "<img src='"+image+"'>"+
-        "<b style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'>"+name+"</b>"+
-        "<span muted style='font-size:.8em;'>@"+nick+"</span>"+
-      "</a>"
+    header.textContent = ""
+    let a = document.createElement("a")
+    a.href = "/@" + encodeURIComponent(String(nick))
+    a.setAttribute("flex-x","")
+    a.setAttribute("center","")
+    a.setAttribute("gap","")
+    a.style.minWidth = "0"
+    let img = document.createElement("img")
+    img.src = Components.SafeUrl(image, "/_logo.svg")
+    img.alt = ""
+    let b = document.createElement("b")
+    b.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
+    b.textContent = String(name)
+    let span = document.createElement("span")
+    span.setAttribute("muted","")
+    span.style.fontSize = ".8em"
+    span.textContent = "@" + String(nick)
+    a.append(img, b, span)
+    header.appendChild(a)
   }
 
   App.Message.Open = function(id){

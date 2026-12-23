@@ -52,21 +52,31 @@
 }
 
 [menu-link]{
-  color: var(--color);
+  color: var(--text);
 }
 
 /* FOR DESKTOP */
-[menu-item]:not(:hover) [menu-settings]{
+[menu-item]:not(:hover):not(:focus-within) [menu-settings]{
   display: none;
 }
 [menu-item] {
   padding-left: 1em;
 }
-[menu-title]:not(:hover) [menu-settings]{
+[menu-title]:not(:hover):not(:focus-within) [menu-settings]{
   display: none;
 }
-[menu-channel]:not(:hover) [menu-settings]{
+[menu-channel]:not(:hover):not(:focus-within) [menu-settings]{
   display: none;
+}
+
+/* Dokunmatik cihazlarda ayar dugmeleri her zaman gorunur kalsin */
+@media (hover:none){
+  [menu-item] [menu-settings],
+  [menu-title] [menu-settings],
+  [menu-channel] [menu-settings]{
+    display: inline-flex;
+    opacity: 1;
+  }
 }
 
 

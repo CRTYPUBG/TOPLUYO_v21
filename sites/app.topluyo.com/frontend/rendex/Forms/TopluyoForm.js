@@ -72,7 +72,7 @@ documenter.on("click",".topluyo-modal [topluyo-modal-confirm-button], [topluyo-f
     //Route.api({'api':'/!api/role/list','data':{}})
     
     if(e.status=="error"){
-      documenter.alert("<div documenter-icon='close' style='color:#D22;'></div>"+Lang(e.message))
+      documenter.alert.error(Lang(e.message))
     }else{
       let message = Lang(e.message)
       if(!message) message = topluyo_form.attr("success-message")

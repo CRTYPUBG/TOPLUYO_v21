@@ -15,7 +15,7 @@
   position:relative;
   margin-bottom:.5rem;
   border-radius:.5rem;
-  background: var(--light, #ffffff);
+  background: var(--surface-2);
 }
 
 .groups .group svg{

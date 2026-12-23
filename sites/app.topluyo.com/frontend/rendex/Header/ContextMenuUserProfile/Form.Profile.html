@@ -1,4 +1,4 @@
-<div tab-panel style="border-top: 1.5px solid var(--light);">
+<div tab-panel style="border-top: 1.5px solid var(--border);">
   <div tab-title></div>
   <div tab-menus>
     <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>
@@ -43,13 +43,13 @@
           <div flex-y space gap-1 style="width:100%;">
             <div input-placeholder>
               <label aria-label="{{ Lang('user name') }}">
-                <input name="name" placeholder="{{ Lang('user name') }}" value="{{ $Base.get('user.name') }}">
+                <input name="name" aria-label="{{ Lang('user name') }}" placeholder="{{ Lang('user name') }}" value="{{ $Base.get('user.name') }}">
               </label>
             </div>
 
             <div input-placeholder>
               <label name="nick" aria-label="{{ Lang('user nick') }}">
-                <input name="nick" placeholder="{{ Lang('user nick') }}" value="{{ $Base.get('user.nick') }}" oninput="user_nick_name_debounce();this.parent.removeAttribute('status')">
+                <input name="nick" aria-label="{{ Lang('user nick') }}" placeholder="{{ Lang('user nick') }}" value="{{ $Base.get('user.nick') }}" oninput="user_nick_name_debounce();this.parent.removeAttribute('status')">
               </label>
             </div>
             
@@ -76,7 +76,7 @@
         <br>
         <div flex-y gap-1 style="width:100%;margin:.4em 0 1.4em;">
           <div muted style="font-size:.8em;">Afiş (banner)</div>
-          <div flex-cx down style="width:100%;border-radius:.6em;overflow:hidden;background:linear-gradient(120deg,var(--primary),#c98a1e);">
+          <div flex-cx down style="width:100%;border-radius:var(--radius-sm);overflow:hidden;background:var(--surface-2);">
             <img image-selector="banner,1360,110" src="{{ Components.CdnUrl($Base.get('user.background') || '', {w:960,h:339,q:80}) }}" onerror="this.removeAttribute('src')" style="width:100%;display:block;aspect-ratio:17/6;max-height:12em;object-fit:cover;min-width:unset;">
             <input style="display:none" type="text" aria-label="Afiş görseli" name="background" value="{{ $Base.get('user.background') }}">
           </div>
@@ -84,12 +84,12 @@
         </div>
         <div input-placeholder>
           <label aria-label="{{ Lang('user about') }}">
-            <textarea name="about_me" placeholder="{{ Lang('user about') }}" style="padding-top:1em;height: 7em;">{{ $Base.get('user.about_me') }}</textarea>
+            <textarea name="about_me" aria-label="{{ Lang('user about') }}" placeholder="{{ Lang('user about') }}" style="padding-top:1em;height: 7em;">{{ $Base.get('user.about_me') }}</textarea>
           </label>
         </div>
         <div flex-x style="font-size:.9em">
           <space></space>
-          <div button down topluyo-modal-confirm-button>{{ Lang('save') }}</div>
+          <button type="button" button down topluyo-modal-confirm-button>{{ Lang('save') }}</button>
         </div>
       </topluyo-form>    
     </div>
@@ -111,7 +111,7 @@
         @end
         <div flex-x style="font-size:.9em">
           <space></space>
-          <div button down topluyo-modal-confirm-button>{{ Lang('save') }}</div>
+          <button type="button" button down topluyo-modal-confirm-button>{{ Lang('save') }}</button>
         </div>
       </topluyo-form>
     </div>
@@ -123,10 +123,10 @@
         <form flex-x center gap onsubmit="return false">
           <div input-placeholder space>
             <label aria-label="{{ Lang('email address') }}">
-              <input space readonly type="password" value="{{ attr($Base.get('user.email')) }}">
+              <input space readonly type="password" aria-label="{{ Lang('email address') }}" value="{{ attr($Base.get('user.email')) }}">
             </label>
           </div>
-          <div padding over down role="button" aria-label="Göster/Gizle" style="opacity:.8;font-size:.9em;" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>Hide/Show</div>
+          <button type="button" padding over down aria-label="Göster/Gizle" style="opacity:.8;font-size:.9em;" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>Göster</button>
         </form>
         <br>
         @if($Base.get("user.2fa_verify")==0)
@@ -141,11 +141,11 @@
             </div>
 
             
-            <div button down onclick="Route.api({api:'/!api/user/2fa/get',setify:'#2facode'}).then(e=>{
+            <button type="button" button down onclick="Route.api({api:'/!api/user/2fa/get',setify:'#2facode'}).then(e=>{
               let question = Components.Question({text:$Rendex['2FAInstall'](e.data)})
               $('.topluyo-modal-footer',question).remove()
 
-            })">{{ Lang('install 2fa') }}</div>
+            })">{{ Lang('install 2fa') }}</button>
           </div>
         @end
 
@@ -167,14 +167,14 @@
         ondone="Route.api({api:'/!api/user/info','setify':'user'})"
         success-message="{{ Lang('profile updated' ) }}" 
       >
-        <label>arama ayarları:</label>
-        <select type="number" aria-label="Arama ayarları" name="everyone_call" value="{{ $Base.get('user.everyone_call') }}">
+        <label for="profile-everyone-call">arama ayarları:</label>
+        <select id="profile-everyone-call" aria-label="Arama ayarları" name="everyone_call" value="{{ $Base.get('user.everyone_call') }}">
           <option value="0">arkadaşlarım arayabilir</option>
           <option value="1">herkes arayabilir</option>
         </select>
 
-        <label>mesaj ayarları:</label>
-        <select type="number" aria-label="Mesaj ayarları" name="everyone_message" value="{{ $Base.get('user.everyone_message') }}">
+        <label for="profile-everyone-message">mesaj ayarları:</label>
+        <select id="profile-everyone-message" aria-label="Mesaj ayarları" name="everyone_message" value="{{ $Base.get('user.everyone_message') }}">
           <option value="0">arkadaşlarım mesaj atabilir</option>
           <option value="1">herkes mesaj atabilir</option>
         </select>
@@ -183,7 +183,7 @@
         <label></label>
         <div flex-x style="font-size:.9em">
           <space></space>
-          <div button down topluyo-modal-confirm-button>{{ Lang('save') }}</div>
+          <button type="button" button down topluyo-modal-confirm-button>{{ Lang('save') }}</button>
         </div>
 
       </topluyo-form>
@@ -221,11 +221,11 @@
           <div>{{ Lang('in app toggle microphone') }}</div>
           <div muted>{{ Lang('its working in only Win,Mac,Linux') }}</div>
         </div>
-        <div tabindex="0" style="flex:1;border: 2px solid #8882;display: flex;align-items: center;justify-content: center;border-radius: 1em;" 
+        <button type="button" aria-label="{{ Lang('in app toggle microphone') }}" style="flex:1;border: 2px solid var(--border);display: flex;align-items: center;justify-content: center;border-radius: var(--radius-sm);" 
           onclick="this.innerHTML='<b muted style=`text-align:center;`>'+Lang('click a key')+'</b>';" 
           onkeydown="localStorage.setItem('Electron.SetPTTKey.Value',event.keyCode);this.textContent=KeyToString(event.keyCode);this.blur();event.preventDefault();Electron.SetPTTKey(event.keyCode);return false;">
           {{ KeyToString(parseInt(localStorage.getItem('Electron.SetPTTKey.Value') || 71)).toUpperCase() }}
-        </div>
+        </button>
       </div>
       @end
     </div>
@@ -236,7 +236,7 @@
       <textarea aria-label="Özel tema"
         onkeydown="if (event.key === 'Tab') { event.preventDefault(); };"
         onkeyup="localStorage.setItem('my_topluyo_theme',this.value);$('[my_topluyo_theme]').innerHTML=this.value"
-        style="font-family:monospace;width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">{{ localStorage.getItem("my_topluyo_theme") || "" }}</textarea>
+        style="font-family:var(--font-mono);width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">{{ localStorage.getItem("my_topluyo_theme") || "" }}</textarea>
     </div>
   </div>
 </div>
@@ -265,28 +265,28 @@
 
   <topluyo-form view="Form.Profile.Notification">
     <div flex-x center gap checkbox-group>
-      <input value="{{ $Base.get('user.enable_notification_mention') }}" name="mention" type="checkbox" switch>
-      <label style="cursor:pointer;">{{ Lang('enable notifications mention') }}</label>
+      <input id="notif-mention" value="{{ $Base.get('user.enable_notification_mention') }}" name="mention" type="checkbox" switch>
+      <label for="notif-mention" style="cursor:pointer;">{{ Lang('enable notifications mention') }}</label>
     </div>
 
     <div flex-x center gap checkbox-group>
-      <input value="{{ $Base.get('user.enable_notification_message') }}" name="message" type="checkbox" switch>
-      <label style="cursor:pointer;">{{ Lang('enable notifications message') }}</label>
+      <input id="notif-message" value="{{ $Base.get('user.enable_notification_message') }}" name="message" type="checkbox" switch>
+      <label for="notif-message" style="cursor:pointer;">{{ Lang('enable notifications message') }}</label>
     </div>
 
     <div flex-x center gap checkbox-group>
-      <input value="{{ $Base.get('user.enable_notification_turbo') }}" name="turbo" type="checkbox" switch>
-      <label style="cursor:pointer;">{{ Lang('enable notifications turbo') }}</label>
+      <input id="notif-turbo" value="{{ $Base.get('user.enable_notification_turbo') }}" name="turbo" type="checkbox" switch>
+      <label for="notif-turbo" style="cursor:pointer;">{{ Lang('enable notifications turbo') }}</label>
     </div>
 
     <div flex-x center gap checkbox-group>
-      <input value="{{ $Base.get('user.enable_notification_friendship') }}" name="friendship" type="checkbox" switch>
-      <label style="cursor:pointer;">{{ Lang('enable notifications friendship') }}</label>
+      <input id="notif-friendship" value="{{ $Base.get('user.enable_notification_friendship') }}" name="friendship" type="checkbox" switch>
+      <label for="notif-friendship" style="cursor:pointer;">{{ Lang('enable notifications friendship') }}</label>
     </div>
 
     <div flex-x center gap checkbox-group>
-      <input value="{{ $Base.get('user.enable_notification_news') }}" name="news" type="checkbox" switch>
-      <label style="cursor:pointer;">{{ Lang('enable notifications news') }}</label>
+      <input id="notif-news" value="{{ $Base.get('user.enable_notification_news') }}" name="news" type="checkbox" switch>
+      <label for="notif-news" style="cursor:pointer;">{{ Lang('enable notifications news') }}</label>
     </div>
   </topluyo-form>
 </rendex>
@@ -343,7 +343,7 @@ documenter.on("input", '[view="Form.Profile.Notification"]',function(){
     position:sticky;
     bottom:-1em;
     z-index:3;
-    background:var(--surface-1, #131210);
+    background:var(--surface-1);
     padding:.6em 0;
   }
 
@@ -351,7 +351,7 @@ documenter.on("input", '[view="Form.Profile.Notification"]',function(){
   [tab-menus], [tab-area],
   .topluyo-modal:has([tab-panel]) .topluyo-modal-content{
     scrollbar-width:thin;
-    scrollbar-color: rgba(255,255,255,.18) transparent;
+    scrollbar-color: color-mix(in srgb, var(--text) 20%, transparent) transparent;
   }
   [tab-menus]::-webkit-scrollbar, [tab-area]::-webkit-scrollbar{
     width:6px; height:6px;
@@ -360,10 +360,10 @@ documenter.on("input", '[view="Form.Profile.Notification"]',function(){
     background:transparent;
   }
   [tab-menus]::-webkit-scrollbar-thumb, [tab-area]::-webkit-scrollbar-thumb{
-    background:rgba(255,255,255,.18); border-radius:3px;
+    background: color-mix(in srgb, var(--text) 20%, transparent); border-radius:3px;
   }
   [tab-menus]::-webkit-scrollbar-thumb:hover, [tab-area]::-webkit-scrollbar-thumb:hover{
-    background:rgba(255,255,255,.3);
+    background: color-mix(in srgb, var(--text) 30%, transparent);
   }
 
   /* Orta genislik: formlar daralmasin */

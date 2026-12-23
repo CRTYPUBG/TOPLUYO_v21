@@ -3,15 +3,15 @@
 .app-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   padding: calc(env(safe-area-inset-top, 0px) + 1em) 1em 1em;
-  background: rgba(0, 0, 0, .8);
+  background: var(--scrim);
   opacity: 0;
-  transition: opacity .2s ease;
+  transition: opacity var(--dur-enter) var(--ease);
 }
 
 .app-lightbox.open {
@@ -24,16 +24,11 @@
   max-width: 92vw;
   max-height: 92vh;
   object-fit: cover;
-  border-radius: 16px;
-  border: 1px solid var(--border, #2C2924);
-  background: var(--surface-1, #1A1815);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, .6);
-  transform: scale(.96);
-  transition: transform .2s ease;
-}
-
-.app-lightbox.open .app-lightbox__img {
-  transform: scale(1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-lg);
+  transition: opacity var(--dur-enter) var(--ease);
 }
 
 .app-lightbox__close {
@@ -41,17 +36,17 @@
   top: calc(env(safe-area-inset-top, 0px) + 12px);
   right: 12px;
   z-index: 1;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  color: #fff;
-  background: rgba(0, 0, 0, .45);
-  border: 1px solid var(--border, #2C2924);
+  width: var(--target-min);
+  height: var(--target-min);
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
 }
 
 .app-lightbox__close:focus-visible {
-  outline: 3px solid var(--primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -68,8 +63,5 @@
   .app-lightbox,
   .app-lightbox__img {
     transition: none;
-  }
-  .app-lightbox__img {
-    transform: none;
   }
 }

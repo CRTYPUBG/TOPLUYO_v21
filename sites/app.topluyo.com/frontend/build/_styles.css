@@ -378,8 +378,8 @@ hr{
   x-display:none!important;
 }
 [documenter-modal]{
-  backdrop-filter: blur(6px)!important;
-  background: rgba(10,9,7,.5)!important;
+  backdrop-filter: blur(4px)!important;
+  background: var(--scrim)!important;
 }
 [documenter-modal-content]{
   box-shadow: var(--shadow-lg),0 0 0 1px var(--border)!important;
@@ -532,7 +532,6 @@ body .groups .group{
 }
 body .groups .group:hover{
   box-shadow: inset 0 0 0 1px var(--border-strong);
-  transform: translateY(-1px);
 }
 body .groups .group:active{
   transform: translateY(1px);
@@ -552,9 +551,7 @@ body [book]{
   box-shadow: var(--shadow-lg);
 }
 body .context-menu{
-  background: color-mix(in srgb, var(--surface-1) 90%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.1);
-  backdrop-filter: blur(18px) saturate(1.1);
+  background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
@@ -573,9 +570,7 @@ body .context-menu-item:hover{
 
 /* ---- tooltips ---- */
 body [tooltip-ui-up]{
-  background-color: color-mix(in srgb, var(--surface-3) 94%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background-color: var(--surface-3);
   color: var(--text);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-md), inset 0 0 0 1px var(--border);
@@ -589,14 +584,12 @@ body [tooltip-ui-up]:before{
 
 /* ---- modal ---- */
 body .topluyo-modal{
-  background: rgba(10,9,7,.55);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 body .topluyo-modal-container{
-  background: color-mix(in srgb, var(--surface-1) 94%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(1.1);
-  backdrop-filter: blur(20px) saturate(1.1);
+  background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
@@ -664,12 +657,13 @@ body [tab-menu]:hover{
   background: var(--hover);
 }
 body [tab-menu].active{
-  background: var(--brand);
-  color: var(--brand-contrast);
-  box-shadow: var(--shadow-sm);
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: inset 3px 0 0 var(--brand);
+  font-weight: 700;
 }
 body [tab-menu].active:hover{
-  background: var(--brand-deep);
+  background: var(--surface-3);
 }
 
 /* ---- loading skeleton ---- */
@@ -683,9 +677,7 @@ body [\$\$loading-box]:not([loading-box=loading-box]){
 
 /* ---- alerts ---- */
 body [documenter-alert]{
-  background: color-mix(in srgb, var(--surface-2) 94%, transparent);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  background: var(--surface-2);
   box-shadow: var(--shadow-lg), inset 0 0 0 1px var(--border);
   border-radius: var(--radius-md);
 }
@@ -693,9 +685,7 @@ body [documenter-alert]{
 /* ---- title bar ---- */
 body .title-bar{
   border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--back) 60%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: var(--surface-1);
   font-weight: 700;
 }
 
@@ -707,7 +697,7 @@ body [explore-index-group]{
   transition: transform .2s var(--ease), box-shadow .2s var(--ease);
 }
 body [explore-index-group]:hover{
-  transform: translateY(-2px);
+  transform: translateY(-1px);
   box-shadow: inset 0 0 0 1px var(--border-strong), var(--shadow-md);
 }
 
@@ -780,11 +770,13 @@ body [post-text]{
 /* ---- composer ---- */
 body #post-send-text-area,
 body #hidden-post-send-text-area,
+body #message-panel-text-area,
 body #message-send-text-area,
 body #hidden-message-send-text-area{
   border-radius: var(--radius-md) !important;
 }
 body #post-send-button,
+body [message-panel-send-button],
 body [button-channel-id]{
   border-radius: var(--radius-md);
   box-shadow: none;
@@ -884,12 +876,12 @@ body [markdown]{
   line-height: 1.6;
 }
 body [markdown] a{
-  color: var(--brand);
+  color: var(--accent-text);
   text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--brand) 40%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-text) 40%, transparent);
 }
 body [markdown] a:hover{
-  border-bottom-color: var(--brand);
+  border-bottom-color: var(--accent-text);
 }
 body [markdown] code{
   background: var(--surface-2);
@@ -914,14 +906,14 @@ body [markdown] blockquote{
   margin: .5em 0;
   padding: .25em 0 .25em 1em;
   border-left: 3px solid var(--brand);
-  opacity: .9;
+  color: var(--text-muted);
 }
 body [markdown] img, body [markdown] video{
   border-radius: var(--radius-sm);
   max-width: 100%;
 }
 body [markdown] strong{
-  color: var(--brand);
+  color: var(--text);
 }
 body [markdown] table{
   width: 100%;
@@ -992,14 +984,11 @@ body [book=user]{
   box-shadow: var(--shadow-md);
   padding: .75em;
 }
-body [book=user]:after{
-  background: linear-gradient(135deg, color-mix(in srgb, var(--back) 92%, transparent), transparent 70%);
-}
 body [user-social-account]{
-  transition: transform .15s var(--ease);
+  transition: background var(--dur-state) var(--ease), border-color var(--dur-state) var(--ease);
 }
 body [user-social-account]:hover{
-  transform: translateY(-2px) scale(1.04);
+  border-color: var(--border-strong);
 }
 body [user-social-account]:not(.loading-box):before{
   opacity: .14;
@@ -1461,6 +1450,40 @@ body .groups .groups-separator{
 .em-app-card{ padding:16px; min-width:0; }
 .em-server-card{ padding:16px; min-width:0; }
 .em-grup-karti{ padding:24px; }
+.em-grup-karti .em-grup-ikon{
+  width:64px; height:64px; flex:none;
+  border-radius:var(--radius-md);
+  overflow:hidden;
+  background:var(--surface-3);
+  border:1px solid var(--border-strong);
+  display:flex; align-items:center; justify-content:center;
+}
+.em-grup-karti .em-grup-ikon img{ width:100%; height:100%; object-fit:cover; }
+.em-grup-ust{ align-items:flex-start; flex-wrap:wrap; gap:16px; }
+.em-grup-ad{
+  margin:0;
+  font-size:var(--text-headline-md);
+  font-family:var(--font-display);
+  line-height:1.25;
+}
+.em-grup-id{
+  font-size:var(--text-label-sm);
+  font-weight:600;
+  padding:2px 8px;
+  border-radius:var(--radius-pill);
+  background:var(--surface-3);
+  color:var(--text-muted);
+}
+.em-grup-aciklama{ margin:.2em 0 0; color:var(--text-muted); font-size:var(--text-body-md); }
+.em-grup-butonlar{ margin-left:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.em-grup-metrikler{
+  border-top:1px solid var(--border);
+  padding-top:12px;
+  margin-top:4px;
+  flex-wrap:wrap;
+  gap:24px;
+}
+.em-grup-metrik{ font-size:var(--text-label-lg); font-weight:600; }
 .em-sunucu-satiri{
   display:flex;
   align-items:center;
@@ -1470,6 +1493,74 @@ body .groups .groups-separator{
   border-radius:var(--radius-sm);
 }
 .em-sunucu-satiri:hover{ transform:none; box-shadow:none; background:var(--hover); }
+.em-sunucu-satiri__ikon{
+  width:44px; height:44px; flex:none;
+  border-radius:var(--radius-sm);
+  background:var(--surface-3);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+.em-sunucu-satiri__ikon img{ width:100%; height:100%; object-fit:cover; }
+.em-sunucu-satiri__ad{ font-weight:600; font-size:var(--text-body-md); }
+
+/* ---- market ---- */
+.em-app-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));
+  gap:var(--gutter-lg);
+}
+.em-app-card{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:var(--gutter-md);
+  color:inherit;
+  text-decoration:none;
+}
+.em-app-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md); }
+.em-app-card__icon{
+  width:48px; height:48px; flex:none;
+  border-radius:var(--radius-sm);
+  background:var(--surface-3);
+  overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.em-app-card__icon img{ width:100%; height:100%; object-fit:cover; }
+.em-app-card__name{
+  margin:0;
+  font-size:var(--text-title-md);
+  font-weight:700;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.em-app-card__meta{ margin:.15em 0 0; font-size:var(--text-label-sm); color:var(--text-muted); }
+.em-app-card__desc{
+  margin:0;
+  font-size:var(--text-body-md);
+  color:var(--text-muted);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.em-app-card__foot{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding-top:8px;
+  border-top:1px solid var(--border);
+}
+.em-app-card__verified{ display:flex; align-items:center; gap:4px; color:var(--accent-text); font-size:var(--text-label-md); }
+.em-app-card__tag{ font-size:var(--text-label-md); color:var(--text-muted); }
+.em-uygulama-ikon{
+  font-size:5.8em;
+  border-radius:var(--radius-lg);
+  overflow:hidden;
+  background:var(--surface-3);
+  border:1px solid var(--border-strong);
+}
+.em-uygulama-ikon img{ width:100%; height:100%; object-fit:cover; display:block; }
+.em-uygulama-ad{
+  font-family:var(--font-display);
+  font-size:var(--text-headline-md);
+  font-weight:700;
+  margin:0;
+  line-height:1.25;
+}
 
 /* ---- avatars ---- */
 .em-avatar{
@@ -1587,6 +1678,40 @@ body .groups .groups-separator{
   min-height:var(--target-min);
   min-width:0;
 }
+
+/* ---- footer ---- */
+.em-footer{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:var(--gutter-xl);
+  padding:var(--gutter-lg) 0;
+  color:var(--text-muted);
+  font-size:var(--text-body-md);
+}
+.em-footer__col{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  min-width:0;
+}
+.em-footer__title{
+  display:block;
+  font-size:var(--text-label-md);
+  font-weight:700;
+  color:var(--text-muted);
+  margin:12px 0 var(--gutter-xs);
+}
+.em-footer__col > :first-child.em-footer__title{ margin-top:0; }
+.em-footer a,.em-footer .em-btn--link{
+  color:var(--text);
+  font-size:var(--text-body-md);
+  min-height:32px;
+  display:inline-flex;
+  align-items:center;
+  text-align:left;
+}
+.em-footer a:hover,.em-footer .em-btn--link:hover{ text-decoration:underline; }
 
 /* ---- floating layers keep consistent elevation ---- */
 [book],.context-menu,.topluyo-modal-container{
@@ -1836,6 +1961,34 @@ footer{
   }
 }
 
+/* ---- DM ve altbilgi ince ayarlari (Design.css'ten tasindi) ---- */
+[message-home]{
+  box-sizing:border-box;
+  padding-bottom:calc(3.2em + .75em);
+}
+#notification-info{
+  font-size:max(.8em, 12px);
+}
+@media (max-width:600px){
+  footer{
+    gap:.5em !important;
+  }
+  #user-profile-dock{
+    position:static !important;
+    width:auto !important;
+    max-width:none !important;
+    height:auto !important;
+    margin-right:.5em;
+  }
+  #notification-info{
+    flex-wrap:wrap;
+  }
+  #footer-actions{
+    gap:0 !important;
+    padding:0 .1em !important;
+  }
+}
+
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/theme.css */
 /* TOPLUYO KRAFT - warm paper canvas
@@ -1850,14 +2003,18 @@ body:before{
   height: 100%;
   pointer-events: none;
   background:
-    radial-gradient(70% 55% at 50% 0%, rgba(242, 178, 51, .06) 0%, rgba(242, 178, 51, 0) 100%),
+    radial-gradient(70% 55% at 50% 0%, color-mix(in srgb, var(--brand) 6%, transparent) 0%, transparent 100%),
     var(--back);
 }
 
 :root.theme-light body:before{
   background:
-    radial-gradient(70% 55% at 50% 0%, rgba(242, 178, 51, .08) 0%, rgba(242, 178, 51, 0) 100%),
+    radial-gradient(70% 55% at 50% 0%, color-mix(in srgb, var(--brand) 8%, transparent) 0%, transparent 100%),
     var(--back);
+}
+
+:root[data-theme="contrast"] body:before{
+  background: var(--back);
 }
 
 
@@ -1916,21 +2073,31 @@ body:before{
 }
 
 [menu-link]{
-  color: var(--color);
+  color: var(--text);
 }
 
 /* FOR DESKTOP */
-[menu-item]:not(:hover) [menu-settings]{
+[menu-item]:not(:hover):not(:focus-within) [menu-settings]{
   display: none;
 }
 [menu-item] {
   padding-left: 1em;
 }
-[menu-title]:not(:hover) [menu-settings]{
+[menu-title]:not(:hover):not(:focus-within) [menu-settings]{
   display: none;
 }
-[menu-channel]:not(:hover) [menu-settings]{
+[menu-channel]:not(:hover):not(:focus-within) [menu-settings]{
   display: none;
+}
+
+/* Dokunmatik cihazlarda ayar dugmeleri her zaman gorunur kalsin */
+@media (hover:none){
+  [menu-item] [menu-settings],
+  [menu-title] [menu-settings],
+  [menu-channel] [menu-settings]{
+    display: inline-flex;
+    opacity: 1;
+  }
 }
 
 
@@ -1986,20 +2153,18 @@ body:before{
   height: .5em;
 }
 ::-webkit-scrollbar-track {
-  background: #e0e0e0;
-  background: var(--back);
   background: transparent;
-  border-radius: 1em;
+  border-radius: var(--radius-pill, 999px);
 }
 ::-webkit-scrollbar-thumb {
-  background-color: var(--light);
-  border-radius: 1em;
+  background-color: color-mix(in srgb, var(--text) 20%, transparent);
+  border-radius: var(--radius-pill, 999px);
   min-height: 25%;
-  transition: all .2s;
+  transition: background-color var(--dur-state, 120ms);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--primary); 
+  background-color: var(--brand);
 }
 
 
@@ -2008,9 +2173,8 @@ body:before{
   display:inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 28%;
-  background: linear-gradient(135deg, #FFFFFF11, #00000011);
-  box-shadow: 0 0.1em 0.2em rgba(0, 0, 0, 0.25), 0 0.05em .1em rgba(0, 0, 0, 0.2);
+  border-radius: 25%;
+  background: var(--surface-2);
   position: relative;
   overflow: hidden;
   width: 1em;
@@ -2022,16 +2186,6 @@ body:before{
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-[favicon]::before{
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 50%;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.01));
-  pointer-events: none;
 }
 
 
@@ -2060,38 +2214,65 @@ body:before{
   [markdown]{
     white-space: break-spaces;
     overflow-wrap: anywhere;
+    font-size: 15px;
+    line-height: 1.6;
   }
-  [markdown] strong{ color: var(--primary); }
-  [markdown] code{font-family:monospace;}
+  [markdown] strong{ color: var(--text); font-weight: 700; }
+  [markdown] a{ color: var(--accent-text); text-decoration: none; }
+  [markdown] a:hover{ text-decoration: underline; }
+  [markdown] code{
+    font-family: var(--font-mono);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xs);
+    padding: 0 .3em;
+  }
+  [markdown] pre{
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    overflow-x: auto;
+  }
   [markdown] pre,[markdown] code{
     user-select:text;
     cursor:text;
   }
-  [markdown] a{text-decoration:underline;}
+  [markdown] blockquote{
+    border-left: 3px solid var(--brand);
+    margin: 0;
+    padding-left: 12px;
+    color: var(--text-muted);
+  }
+  [markdown] table{
+    width: 100%;
+    border-collapse: collapse;
+    display: block;
+    overflow-x: auto;
+  }
+  [markdown] th,[markdown] td{
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  [markdown] th{ background: var(--surface-2); }
   [youtube-iframe],[kick-iframe],[video-iframe]{
     width:100%;
   }
   .content [youtube-iframe],.content [kick-iframe],.content [video-iframe], .content [image-iframe]{
-    display: inline-block;
-    width: 50%;
-    aspect-ratio: 1 / 1;
-    max-height: 300px;
-    border-radius: 1em;
-    margin-right: 1em;
-    margin-bottom: 1em;
-    vertical-align: top;
-    float: left;
-  }
-  [markdown]::after {
-    content: "";
     display: block;
-    clear: both;
+    width: 100%;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: none;
+    border-radius: var(--radius-sm);
+    margin: 8px 0;
   }
-
   [image-iframe]{
     width:100%;
     object-fit: cover;
   }
+
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Base.html <css>*/
 
@@ -2190,9 +2371,6 @@ body.mobile-attach .main{
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Language/LanguageSelector.html <css>*/
 
 
-
-
-
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!MARKTOP/JTML.html <css>*/
 
 
@@ -2219,34 +2397,30 @@ body.mobile-attach .main{
 [documenter-alert] {
   position: fixed;
   left: 50%;
-  max-width: calc(100% - 40px);
+  max-width: min(360px, calc(100% - 40px));
   bottom: 20px;
 
-  z-index: 9999;
-  background: #222;
-  color: #fff;
-  border-radius: 1em;
-  box-shadow: 0 0 1em #000;
+  z-index: var(--z-toast);
+  background: var(--surface-1);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
   padding: 1em;
   transform: translateX(-50%);
-  transition: opacity .4s;
-  animation: documenter-alert .4s forwards;
+  transition: opacity var(--dur-enter) var(--ease);
+  animation: documenter-alert var(--dur-enter) var(--ease) forwards;
 }
 
 @keyframes documenter-alert{
   0%{ 
-    transform:translate(-50%,100%) scale(0.9);
-  }
-  33%{ 
-    transform:translate(-50%,-10%) scale(0.9);
-  }
-  66%{ 
-    transform:translate(-50%, 0%) scale(0.9);
+    transform:translate(-50%,100%);
   }
   100%{ 
-    transform:translate(-50%, 0%) scale(1);
+    transform:translate(-50%, 0);
   }
 }
+
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Components/bam.css */
 @keyframes bam{
@@ -2261,25 +2435,26 @@ body.mobile-attach .main{
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Components/book.css */
 [book]{
-  border: 1px solid #8884;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  background: var(--back, #1a1a1a);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  background: var(--surface-1);
   padding:.8em;
-  border-radius:.5em;
-  animation: bam .2s forwards;
+  border-radius:var(--radius-md);
+  animation: bam var(--dur-enter) var(--ease) forwards;
 }
+
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Components/context-menu.css */
 .context-menu {
-  background: var(--back);
-  border: 1px solid #8888;
-  border-radius: 8px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   padding: 8px 0;
   margin: 0 8px;
   min-width: 180px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-  z-index: 1000;
-  animation: bam .2s forwards;
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-menu);
+  animation: bam var(--dur-enter) var(--ease);
 }
 
 .context-menu-item {
@@ -2288,14 +2463,18 @@ body.mobile-attach .main{
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--front);
-  font-size: 12px;
-  transition: all 0.2s ease;
+  color: var(--text);
+  font-size: var(--text-label-lg);
+  min-height: var(--target-min);
+  transition: background var(--dur-state) var(--ease);
 }
 
 .context-menu-item:hover {
-  background: var(--light);
-  opacity: 0.9;
+  background: var(--hover);
+}
+
+.context-menu-item--danger {
+  color: var(--danger-text);
 }
 
 .context-menu-item svg {
@@ -2306,6 +2485,7 @@ body.mobile-attach .main{
   opacity: 1;
 }
 
+
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Components/loading-box.css */
 .loading-box, [loading-box]:not([loading-box=loading-box]), [\$\$loading-box]:not([loading-box=loading-box]) {
   animation-duration: 1.8s;
@@ -2313,7 +2493,7 @@ body.mobile-attach .main{
   animation-iteration-count: infinite;
   animation-name: loading-box;
   animation-timing-function: linear;
-  background: linear-gradient(to right, #8881 8%, #8882 38%, #8881 54%);
+  background: linear-gradient(to right, var(--light) 8%, color-mix(in srgb, var(--text) 8%, transparent) 38%, var(--light) 54%);
   background-size: 500px 100%;
   position: relative;
   color: transparent;
@@ -2327,6 +2507,14 @@ body.mobile-attach .main{
     0%{ background-position: -250px 0; }
     100%{ background-position: 250px 0; }
 }
+
+@media (prefers-reduced-motion: reduce){
+  .loading-box, [loading-box]:not([loading-box=loading-box]), [\$\$loading-box]:not([loading-box=loading-box]){
+    animation: none;
+    background: var(--surface-3);
+  }
+}
+
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Components/tab-panel.css */
 
@@ -2349,11 +2537,13 @@ body.mobile-attach .main{
   cursor:pointer;
 }
 [tab-menu]:hover{
-  background:var(--light);
+  background:var(--hover);
 }
 [tab-menu].active{
-  background:var(--primary);
-  color:var(--primary-text);
+  background:var(--surface-3);
+  color:var(--text);
+  box-shadow: inset 3px 0 0 var(--brand);
+  font-weight: 700;
 }
 [tab-areas]{
   flex:1
@@ -2414,21 +2604,21 @@ body.mobile-attach .main{
     position: absolute;
     right: .5em;
     bottom: .5em;
-    border-radius: 1em;
-    background: var(--primary);
-    color: var(--primary-text);
-    font-size: .6em;
-    font-weight: 500;
-    min-width: 1.4em;
-    min-height: 1.4em;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-label-md);
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0 4px;
     display: flex;
     align-items: center;
     justify-content: center;
-    line-height: 0;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
   }
   [badge]:empty{
-    opacity:0
+    display: none;
   }
+
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Main.Footer.html <css>*/
@@ -2441,14 +2631,14 @@ body.mobile-attach .main{
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(5, 7, 14, 0.55);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  z-index: 10;
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s ease;
+  transition: opacity var(--dur-enter) var(--ease);
   opacity: 1;
   visibility: visible;
 }
@@ -2456,17 +2646,15 @@ body.mobile-attach .main{
 
 /* Modal Container */
 .topluyo-modal-container {
-  background: color-mix(in srgb, var(--surface-1, #12141E) 92%, transparent);
-  -webkit-backdrop-filter: blur(28px) saturate(1.3);
-  backdrop-filter: blur(28px) saturate(1.3);
-  border-radius: var(--radius-lg, 20px);
+  background: var(--surface-1);
+  border-radius: var(--radius-lg);
   width: 90%;
   max-width: 400px;
-  transform: translateY(-10px) scale(0.95);
+  transform: translateY(-10px);
   opacity: 0;
-  transition: all 0.2s ease;
-  border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
-  box-shadow: var(--shadow-lg, 0 24px 64px rgba(4,6,14,.46));
+  transition: transform var(--dur-enter) var(--ease), opacity var(--dur-enter) var(--ease);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
 }
 
 .topluyo-modal.w-80-modal .topluyo-modal-container{
@@ -2496,14 +2684,8 @@ body.mobile-attach .main{
   flex: 1;
 }
 
-body:not(.theme-dark) .topluyo-modal-container {
-  background: color-mix(in srgb, var(--surface-1, #12141E) 92%, transparent);
-  border-color: var(--border, rgba(255, 255, 255, 0.08));
-  box-shadow: var(--shadow-lg, 0 24px 64px rgba(4,6,14,.46));
-}
-
 .topluyo-modal .topluyo-modal-container {
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
   opacity: 1;
 }
 
@@ -2513,25 +2695,19 @@ body:not(.theme-dark) .topluyo-modal-container {
   align-items: center;
   justify-content: space-between;
   padding: 1em;
-  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  border-bottom: 1px solid var(--border);
 }
 
 .topluyo-modal-title {
-  x-font-size: 18px;
   font-weight: 800;
   letter-spacing: -.01em;
-  color: var(--front, #ffffff);
-}
-
-body:not(.theme-dark) .topluyo-modal-title {
-  color: var(--front, #ffffff);
+  color: var(--text);
 }
 
 
 /* FIXED BY SEKO */
 .topluyo-modal-content {
-  color: var(--front);
-  x-font-size: 14px;
+  color: var(--text);
   line-height: 1.5;
 }
 
@@ -2581,7 +2757,7 @@ body:not(.theme-dark) .topluyo-modal-title {
 
 
 input[switch]:before{
-  background: #8883;
+  background: var(--border);
 }
 
 [auto-color-background][value="#000000"]{
@@ -2767,7 +2943,7 @@ input[switch]:before{
   position:relative;
   margin-bottom:.5rem;
   border-radius:.5rem;
-  background: var(--light, #ffffff);
+  background: var(--surface-2);
 }
 
 .groups .group svg{
@@ -2862,14 +3038,14 @@ input[switch]:before{
 
 
 [input-placeholder] label[name=nick] input:focus{
-  box-shadow:inset 0 0 0 2px #8884;
+  box-shadow:inset 0 0 0 2px var(--border);
 }
 [input-placeholder] label[name=nick][status=error] input,[input-placeholder] label[name=nick][status=error] input:focus{
-  box-shadow:inset 0 0 0 2px #F22!important;
+  box-shadow:inset 0 0 0 2px var(--danger)!important;
 }
 
 [input-placeholder] label[name=nick][status=success] input,[input-placeholder] label[name=nick][status=success] input:focus{
-  box-shadow:inset 0 0 0 2px #2B2!important;
+  box-shadow:inset 0 0 0 2px var(--success)!important;
 }
 
 
@@ -2901,7 +3077,7 @@ select {
 }
 
 select::picker-icon {
-  color: #888;
+  color: var(--text-muted);
   transition: 0.4s rotate;
 }
 select:open::picker-icon {
@@ -2914,13 +3090,13 @@ option {
   display: flex;
   justify-content: flex-start;
   gap: 1em;
-  border: 2px solid var(--light);
+  border: 2px solid var(--border);
   padding:.5em;
   font-size:.85em;
 }
 
 option:focus-visible {
-  outline: 3px solid var(--em-focus, var(--primary));
+  outline: 3px solid var(--focus-ring);
   outline-offset: -3px;
 }
 
@@ -2928,18 +3104,11 @@ option:not(option:last-of-type) {
   border-bottom: none;
 }
 option:nth-of-type(odd) {
-  x-background: var(--light);
 }
 
 option:hover {
-  background: #8884;
+  background: var(--hover);
 }
-/*
-option:focus{
-  background:var(--primary);
-  color:var(--primary-text);
-}
-*/
 option:checked {
   font-weight: bold;
 }
@@ -3006,7 +3175,6 @@ option::checkmark {
 }
 
 [online]:not([online=null]) img{
-  x-outline: 2px solid var(--primary);
   x-outline-offset: -2px;
   padding: 1px;
 }
@@ -3018,7 +3186,6 @@ option::checkmark {
 }
 
 [is-online]:not([is-online="0"]) img{
-  x-outline: 2px solid var(--primary);
   x-outline-offset: -2px;
   padding: 1px;
 }
@@ -3079,7 +3246,7 @@ option::checkmark {
 .right-menu,
 .right-menu *{
   scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,.18) transparent;
+  scrollbar-color: color-mix(in srgb, var(--text) 20%, transparent) transparent;
 }
 .right-menu ::-webkit-scrollbar{
   width: 6px;
@@ -3089,11 +3256,11 @@ option::checkmark {
   background: transparent;
 }
 .right-menu ::-webkit-scrollbar-thumb{
-  background: rgba(255,255,255,.18);
+  background: color-mix(in srgb, var(--text) 20%, transparent);
   border-radius: 3px;
 }
 .right-menu ::-webkit-scrollbar-thumb:hover{
-  background: rgba(255,255,255,.3);
+  background: color-mix(in srgb, var(--text) 30%, transparent);
 }
 
 /* Boş çevrimiçi/çevrimdışı/katılma isteği bölümlerini gizle */
@@ -3143,8 +3310,8 @@ option::checkmark {
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Main.css */
 .title-bar{
-  border-bottom:2px solid #8882;
-  height: 3em;
+  border-bottom:1px solid var(--border);
+  height: var(--titlebar-h);
   width: 100%;
   padding: 0 1rem;
   display: flex;
@@ -3292,81 +3459,6 @@ option::checkmark {
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html <css>*/
 
-  /* Stitch tasarim sistemi: market */
-  .em-tabs{
-    display:flex; flex-wrap:wrap; align-items:center; gap:var(--gutter-sm, 8px);
-    padding:.2em 0; margin-bottom:1em; overflow-x:auto;
-  }
-  .em-tab{
-    border-radius:var(--radius-pill, 999px);
-    background:var(--surface-2, #211E1A);
-    border:1px solid var(--border, #2C2924);
-    color:var(--text);
-    font-size:var(--text-label-md, 12px);
-    font-weight:600;
-    padding:.35em .9em !important;
-    text-decoration:none;
-    white-space:nowrap;
-  }
-  .em-tab:hover{ background:var(--surface-3, #2A2621); }
-  .em-tab.aktif{ background:var(--primary); color:var(--ink, #131210); border-color:var(--primary); }
-
-  .em-app-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
-    gap:var(--gutter-lg, 12px);
-  }
-  .em-app-card{
-    display:flex; flex-direction:column; justify-content:space-between; gap:var(--gutter-md, 12px);
-    padding:var(--gutter-lg, 16px);
-    border-radius:var(--radius-md, 12px);
-    background:var(--surface-1, #1A1815);
-    border:1px solid var(--border, #2C2924);
-    color:inherit; text-decoration:none;
-  }
-  .em-app-card:hover{ border-color:var(--border-strong, #413D36); }
-  .em-app-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md, 12px); }
-  .em-app-card__icon{
-    width:48px; height:48px; flex:none; border-radius:var(--radius-sm, 8px);
-    background:var(--surface-3, #2A2621); overflow:hidden;
-    display:flex; align-items:center; justify-content:center;
-  }
-  .em-app-card__icon img{ width:100%; height:100%; object-fit:cover; }
-  .em-app-card__name{
-    margin:0; font-size:var(--text-title-md, 16px); font-weight:700;
-    font-family:"Nunito",sans-serif; text-transform:none; letter-spacing:0;
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  }
-  .em-app-card__meta{ margin:.15em 0 0; font-size:var(--text-label-sm, 12px); color:var(--text-muted); }
-  .em-app-card__desc{
-    margin:0; font-size:var(--text-body-md, 14px); color:var(--text-muted);
-    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
-  }
-  .em-app-card__foot{
-    display:flex; align-items:center; justify-content:space-between; gap:8px;
-    padding-top:8px; border-top:1px solid var(--border);
-  }
-  .em-app-card__verified{ display:flex; align-items:center; gap:4px; color:var(--primary); font-size:var(--text-label-md, 12px); }
-  .em-app-card__tag{ font-size:var(--text-label-md, 12px); color:var(--text-muted); }
-
-  /* Market uygulama detay sayfasi */
-  .em-uygulama-ikon{
-    font-size:5.8em;
-    border-radius:var(--radius-lg, 16px);
-    overflow:hidden;
-    background:var(--surface-3, #2A2621);
-    border:1px solid var(--border-strong, #413D36);
-  }
-  .em-uygulama-ikon img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .em-uygulama-ad{
-    font-family:"Space Grotesk",sans-serif;
-    font-size:var(--text-headline-md, 24px);
-    font-weight:700;
-    margin:0;
-    text-transform:none;
-    letter-spacing:0;
-    line-height:1.25;
-  }
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html <css>*/
@@ -3505,7 +3597,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!/Image/image-selector.css */
 [image-selector]{
-  outline: 2px dashed var(--light);
+  outline: 2px dashed var(--border-strong);
   outline-offset: -2px;
   width: 4.5em;
   min-width:4.5em;
@@ -3523,7 +3615,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
   z-index:1000;
   white-space:nowrap;
   text-align:center;
-  box-shadow: 0 0 0 1px #888;
+  box-shadow: 0 0 0 1px var(--border-strong);
 }
 
 [tooltip-ui-up]:before{
@@ -3538,7 +3630,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
   z-index: 1000;
   clip-path: polygon(-10% -10%, 110% -10%, 110% 110%);
   background: var(--back);
-  box-shadow: 0 0 0 1px #888;
+  box-shadow: 0 0 0 1px var(--border-strong);
 }
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html <css>*/
@@ -3556,10 +3648,10 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
   }
   [info]:hover{
     cursor:pointer;
-    background:#8882;
+    background:var(--hover);
   }
   [info] [primary-outline]:not([primary-outline='null']){
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--focus-ring);
 
   }
   [info-image]{
@@ -3578,7 +3670,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
   }
   [info-text]{
     font-size: .75em;
-    opacity: .8;
+    color: var(--text-muted);
     overflow: hidden;
     white-space: pre;
     width: 100%;
@@ -3590,9 +3682,9 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     min-width: .6em;
     min-height: .6em;
     overflow: hidden;
-    background: var(--primary);
-    color: var(--primary-text);
-    border-radius: 1em;
+    background: var(--brand);
+    color: var(--brand-contrast);
+    border-radius: var(--radius-pill);
   }
 
   [info][message-seen="1"][message-is-mine="1"] [info-text]:before{
@@ -3624,15 +3716,15 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
   [info-text][message-unread]:not([message-unread="0"])[info-text]:before{
     content: attr(message-unread);
-    background: var(--primary);
-    color: var(--primary-text);
+    background: var(--brand);
+    color: var(--brand-contrast);
     justify-content: center;
     align-items: center;
     background-size: cover;
     line-height: 0;
     width: 1.4em;
     height: 1.4em;
-    border-radius: 100%;
+    border-radius: var(--radius-pill);
     display: inline-flex;
     vertical-align: middle;
     margin-right: .5em;
@@ -3792,24 +3884,23 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     position: absolute;
     right: 0;
     bottom: 0;
-    border-radius: .5em;
-    background: var(--primary);
-    color: var(--primary-text);
-    font-size: .6em;
-    font-weight: 500;
-    min-width: 1.4em;
-    min-height: 1.4em;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-label-md);
+    min-width: 20px;
+    min-height: 20px;
+    padding: 0 4px;
     display: flex;
     align-items: center;
     justify-content: center;
-    line-height: 0;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
   }
   [widget-badge]:empty{
-    opacity:0
+    display: none;
   }
   [widget-panel]{
     position: fixed;
-    z-index: 100;
+    z-index: var(--z-menu);
   }
   [widget-title]{
     font-weight: bold;
@@ -3902,7 +3993,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
         topluyo-group{
-          border: 1px solid #8882;
+          border: 1px solid var(--border);
           display: block;
           padding: .5em;
           padding-top: 1em;
@@ -4041,7 +4132,6 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
 
-
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithEmail.html <css>*/
 
 
@@ -4061,7 +4151,6 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithQR.html <css>*/
-
 
 
 
@@ -4112,13 +4201,13 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     display:none;
   }
 
-  [view="online-friends"] [documenter-icon="check"],
-  [view="offline-friends"] [documenter-icon="check"]{
+  [view="online-friends"] .friend-accept,
+  [view="offline-friends"] .friend-accept{
     display:none;
   }
 
-  [view="online-friends"] [documenter-icon="waiting"],
-  [view="offline-friends"] [documenter-icon="waiting"]{
+  [view="online-friends"] .friend-waiting,
+  [view="offline-friends"] .friend-waiting{
     display:none;
   }
 
@@ -4178,8 +4267,8 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
 [post-mention-helper] [focus]{
-  background: var(--primary);
-  color: var(--primary-text);
+  background: var(--brand);
+  color: var(--brand-contrast);
 }
 
 
@@ -4273,12 +4362,10 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
 
-
   [post-text]{
     position:relative;
     padding-left:2em;
-    overflow-wrap:anywhere;
-    word-break:break-word;
+    overflow-wrap:anywhere;    word-break:break-word;
     min-width:0;
     max-width:100%;
   }
@@ -4355,7 +4442,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     cursor: pointer;
   }
   [post-menu-reaction]:hover{
-    background: #8883;
+    background: var(--hover);
   }
   [post-menu-emoji-grid]{
     display: flex;
@@ -4371,7 +4458,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     cursor: pointer;
   }
   [post-menu-emoji-grid] > div:hover{
-    background: #8883;
+    background: var(--hover);
   }
   [post-reactions]{
     display: flex;
@@ -4387,24 +4474,25 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     align-items: center;
     gap: .25em;
     padding: .05em .45em;
-    border-radius: 1em;
-    background: #8882;
+    border-radius: var(--radius-pill);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
     font-size: .85em;
     cursor: pointer;
     line-height: 1.5;
   }
   [post-reaction]:hover{
-    background: #8884;
+    background: var(--surface-3);
   }
   [post-reaction][reaction-active="1"]{
-    background: color-mix(in srgb, var(--primary) 30%, transparent);
-    box-shadow: inset 0 0 0 1px var(--primary);
+    background: var(--brand-soft);
+    box-shadow: inset 0 0 0 1px var(--accent-text);
   }
   [post-reply-line]{
     margin: .15em 0 .15em 2em;
     padding: .15em .5em;
-    border-radius: .4em;
-    background: #8881;
+    border-radius: var(--radius-xs);
+    background: var(--surface-2);
     cursor: pointer;
     max-width: calc(100% - 2em);
   }
@@ -4412,7 +4500,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     width: 3px;
     align-self: stretch;
     border-radius: 3px;
-    background: #8886;
+    background: var(--brand);
     flex: 0 0 auto;
   }
   [post-reply-preview]{
@@ -4420,18 +4508,30 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     left: .5em;
     right: .5em;
     bottom: calc(100% - .2em);
-    background: var(--surface-1, var(--back));
-    border: 1px solid #8884;
-    border-radius: .5em;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
     padding: .25em .6em;
     font-size: .85em;
-    z-index: 3;
+    z-index: var(--z-menu);
   }
   [post-reply-preview][visible=false]{
     display: none;
   }
   .post[post-target]{
-    background: color-mix(in srgb, var(--primary) 16%, transparent);
+    background: var(--brand-soft);
+  }
+  [post-menu-trigger]{
+    opacity: 0;
+    transition: opacity var(--dur-state) var(--ease);
+  }
+  .post:hover [post-menu-trigger],
+  .post:focus-within [post-menu-trigger],
+  [post-menu-trigger]:focus-visible{
+    opacity: 1;
+  }
+  @media (hover:none){
+    [post-menu-trigger]{ opacity: 1; }
   }
 
 
@@ -4441,109 +4541,28 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
 
 
   /* Stitch tasarim sistemi: gonderi ve yazma alani */
-  .post{
-    padding: var(--gutter-sm, 8px) var(--gutter-lg, 16px);
-    border-radius: var(--radius-md, 12px);
-    transition: background var(--dur-state, 120ms) var(--ease, ease);
-  }
-  .post:hover{ background: var(--surface-1, #1A1815); }
   .post [posts-user-view]{ margin-top: .4em !important; gap: var(--gutter-md, 12px); }
   .post [posts-user-view] img[icon]{
     width: 40px; height: 40px; border-radius: 25%; object-fit: cover;
-    background: var(--surface-3, #2A2621);
+    background: var(--surface-3);
   }
-  .post [posts-user-view] > b:first-of-type{ font-size: var(--text-title-md, 16px); opacity: 1; }
-  .post [post-text]{ font-size: var(--text-body-md, 14px); line-height: 1.5; padding: 2px 0; }
+  .post [posts-user-view] > b:first-of-type{ font-size: var(--text-title-md); opacity: 1; }
+  .post [post-text]{ font-size: var(--text-body-lg); line-height: 1.6; padding: 2px 0; overflow-wrap: anywhere; }
   .post [post-reply-line]{
-    border-left: 2px solid var(--primary);
-    background: var(--surface-2, #211E1A);
-    border-radius: var(--radius-xs, 4px);
+    border-left: 2px solid var(--brand);
+    background: var(--surface-2);
+    border-radius: var(--radius-xs);
     padding: 2px 8px;
   }
-  [post-reactions]{ display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
-  [post-reactions] > *{
-    border-radius: var(--radius-pill, 999px) !important;
-    background: var(--surface-2, #211E1A);
-    border: 1px solid var(--border-strong, #413D36);
-    padding: 1px 10px;
-    font-size: var(--text-label-sm, 12px);
-  }
   #post-send-text-area{
-    background: var(--surface-2, #211E1A) !important;
-    border: 1px solid var(--border-strong, #413D36) !important;
+    background: var(--surface-2) !important;
+    border: 1px solid var(--border-input) !important;
   }
-  #post-send-text-area:focus{ border-color: var(--primary) !important; }
+  #post-send-text-area:focus{ border-color: var(--focus-ring) !important; }
   #post-send-button{
-    background: var(--primary);
-    color: var(--ink, #131210);
+    background: var(--brand);
+    color: var(--brand-contrast);
   }
-
-
-/* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Design/Design.css */
-/* ---- Ortak kart yüzeyleri: aynı köşe, kenarlık ve hover ---- */
-body .em-panel,
-body .em-server-card,
-body .em-app-card,
-body .em-grup-karti,
-body .em-sunucu-satiri,
-body [user-page-header]{
-  border-radius:16px;
-  border:1px solid var(--border, #2C2924);
-  transition:border-color .15s ease, background .15s ease, transform .15s ease;
-}
-body .em-panel:hover,
-body .em-server-card:hover,
-body .em-app-card:hover,
-body .em-grup-karti:hover,
-body .em-sunucu-satiri:hover,
-body [user-page-header]:hover{
-  border-color:var(--border-strong, #413D36);
-}
-
-/* ---- DM: yazma alanı alt yüzen kartların altında kalmasın ---- */
-[message-home]{
-  box-sizing:border-box;
-  padding-bottom:calc(3.2em + .75em);
-}
-
-/* ---- Alt yüzen kartlar (telefon / tablet) ---- */
-#notification-info{
-  font-size:max(.8em, 12px);
-}
-
-@media (max-width: 700px){
-  footer{
-    gap:.5em !important;
-  }
-  #user-profile-dock{
-    position:static !important;
-    width:auto !important;
-    max-width:none !important;
-    height:auto !important;
-    margin-right:.5em;
-  }
-}
-
-@media (max-width: 420px){
-  #notification-info{
-    flex-wrap:wrap;
-  }
-  #footer-actions{
-    gap:0 !important;
-    padding:0 .1em !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce){
-  body .em-panel,
-  body .em-server-card,
-  body .em-app-card,
-  body .em-grup-karti,
-  body .em-sunucu-satiri,
-  body [user-page-header]{
-    transition:none;
-  }
-}
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.css */
@@ -4553,8 +4572,6 @@ body [user-page-header]:hover{
   position: relative;
   transition: transform .2s;
   align-items: center;
-  x-background: #8882;
-  x-box-shadow: 0 0 6px #0008;
 }
 [explore-index-group]:hover{
   x-transform: scale(0.98);
@@ -4585,8 +4602,8 @@ body [user-page-header]:hover{
   top: .5em;
   border-radius: .25em;
   padding: .1em .5em;
-  background: #F33;
-  color: white;
+  background: var(--danger);
+  color: var(--on-danger);
   display: flex;
   align-items: center;
   gap: .4em;
@@ -4595,8 +4612,8 @@ body [user-page-header]:hover{
 
 
 [explore-index-group-status]{
-  background: var(--primary);
-  color: var(--primary-text);
+  background: var(--brand);
+  color: var(--brand-contrast);
   position: absolute;
   left: .5em;
   top: calc(140px - 2em);
@@ -4633,7 +4650,7 @@ body [user-page-header]:hover{
   background: var(--back);
   width: 100%;
   border-radius: .5em;
-  box-shadow: inset 0 0 0 2px #8882;
+  box-shadow: inset 0 0 0 2px var(--border);
   top: calc(100% - 2px);
 }
 
@@ -4738,43 +4755,6 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
 
 
-  /* Stitch tasarim sistemi: grup baslik karti */
-  .em-grup-karti .em-grup-ikon{
-    width: 64px; height: 64px; flex: none;
-    border-radius: var(--radius-md, 12px);
-    overflow: hidden;
-    background: var(--surface-3, #2A2621);
-    border: 1px solid var(--border-strong, #413D36);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .em-grup-karti .em-grup-ikon img{ width: 100%; height: 100%; object-fit: cover; }
-  .em-grup-ust{ align-items: flex-start; flex-wrap: wrap; gap: 16px; }
-  .em-grup-ad{
-    margin: 0;
-    font-size: var(--text-headline-md, 24px);
-    font-family: "Space Grotesk", sans-serif;
-    text-transform: none;
-    letter-spacing: 0;
-    line-height: 1.25;
-  }
-  .em-grup-id{
-    font-size: var(--text-label-sm, 12px);
-    font-weight: 600;
-    padding: 2px 8px;
-    border-radius: var(--radius-pill, 999px);
-    background: var(--surface-3, #2A2621);
-    color: var(--text-muted);
-  }
-  .em-grup-aciklama{ margin: .2em 0 0; color: var(--text-muted); font-size: var(--text-body-md, 14px); }
-  .em-grup-butonlar{ margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .em-grup-metrikler{
-    border-top: 1px solid var(--border, #2C2924);
-    padding-top: 12px;
-    margin-top: 4px;
-    flex-wrap: wrap;
-    gap: 24px;
-  }
-  .em-grup-metrik{ font-size: var(--text-label-lg, 14px); font-weight: 600; }
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group_EditHomePage.html <css>*/
 
@@ -4923,15 +4903,15 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 .app-lightbox {
   position: fixed;
   inset: 0;
-  z-index: 10000;
+  z-index: var(--z-modal);
   display: flex;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
   padding: calc(env(safe-area-inset-top, 0px) + 1em) 1em 1em;
-  background: rgba(0, 0, 0, .8);
+  background: var(--scrim);
   opacity: 0;
-  transition: opacity .2s ease;
+  transition: opacity var(--dur-enter) var(--ease);
 }
 
 .app-lightbox.open {
@@ -4944,16 +4924,11 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   max-width: 92vw;
   max-height: 92vh;
   object-fit: cover;
-  border-radius: 16px;
-  border: 1px solid var(--border, #2C2924);
-  background: var(--surface-1, #1A1815);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, .6);
-  transform: scale(.96);
-  transition: transform .2s ease;
-}
-
-.app-lightbox.open .app-lightbox__img {
-  transform: scale(1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-lg);
+  transition: opacity var(--dur-enter) var(--ease);
 }
 
 .app-lightbox__close {
@@ -4961,17 +4936,17 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   top: calc(env(safe-area-inset-top, 0px) + 12px);
   right: 12px;
   z-index: 1;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  color: #fff;
-  background: rgba(0, 0, 0, .45);
-  border: 1px solid var(--border, #2C2924);
+  width: var(--target-min);
+  height: var(--target-min);
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
 }
 
 .app-lightbox__close:focus-visible {
-  outline: 3px solid var(--primary);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -4988,9 +4963,6 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   .app-lightbox,
   .app-lightbox__img {
     transition: none;
-  }
-  .app-lightbox__img {
-    transform: none;
   }
 }
 
@@ -5161,46 +5133,40 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html <css>*/
 
 [user-social-accounts]{
-  x-border-top: 1px solid #8882;
-  x-border-bottom: 1px solid #8882;
   padding-top: .5em;
   padding-bottom: .5em;
   display: flex;
-  gap: .32em;
+  gap: 8px;
   flex-wrap: wrap;
 }
 [user-social-accounts]:empty{
   display:none;
 }
 [user-social-account]{
-  border-radius: .5em;
-  border-radius: 5em;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.25em;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
   overflow: hidden;
-  font-size: 2em;
-  margin-right:.05em;
-  position:relative;
-  --color:white;
-  color: var(--color);
 }
-[user-social-account]:not(.loading-box):before{
-  content: "";
-  background: var(--color);
-  width: 96%;
-  height: 96%;
-  position: absolute;
-  z-index: -1;
-  border-radius: 100%;
-  left: 2%;
-  top: 2%;
+[user-social-account]:hover{
+  background: var(--surface-3);
+  border-color: var(--border-strong);
 }
 
+/* Ucuncu taraf marka renkleri yalnizca kucuk logo/ikon tonunda */
 [user-social-account="instagram"] {color: #E1306C;}
 [user-social-account="x"],
-[user-social-account="social_x"] {color: var(--front);}
+[user-social-account="social_x"] {color: var(--text);}
 [user-social-account="youtube"] {color: #FF0000;}
 [user-social-account="tiktok"] {color: #FF0050;}
-[user-social-account="kick"] {color: #53FC18;  --color:black;}
+[user-social-account="kick"] {color: #53FC18;}
 [user-social-account="twitch"] {color: #9146FF;}
 [user-social-account="steam"] {color: #1B2838;}
 [user-social-account="github"] {color: #333333;}
@@ -5320,7 +5286,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
   [user-menu-header]{
     padding:.5em .8em .4em;
-    border-bottom:1px solid var(--border, #8884);
+    border-bottom:1px solid var(--border);
     margin-bottom:.4em;
     text-align:left;
   }
@@ -5340,7 +5306,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   }
   .context-menu-separator{
     height:1px;
-    background:var(--border, #8884);
+    background:var(--border);
     margin:.35em .5em;
   }
   [menu-arrow]{
@@ -5354,7 +5320,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     width:.5em;
     height:.5em;
     border-radius:50%;
-    background:var(--primary);
+    background:var(--accent-text);
     display:none;
   }
   [menu-dot][user-menu-note-dot="1"]{
@@ -5365,7 +5331,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   }
   [user-profile-banner]{
     height:4.2em;
-    background:linear-gradient(120deg, var(--primary, #F3B335), #c98a1e);
+    background:var(--surface-2);
     cursor:pointer;
     overflow:hidden;
   }
@@ -5388,9 +5354,9 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     height:4em;
     border-radius:25%;
     object-fit:cover;
-    border:3px solid var(--background, #131210);
+    border:3px solid var(--surface-1);
     flex:0 0 auto;
-    background:#131210;
+    background:var(--surface-1);
   }
   [user-profile-name]{
     display:block;
@@ -5418,7 +5384,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     padding:0;
     overflow:hidden;
     border-radius:var(--radius-md, 12px);
-    background:var(--surface-1, #1d1a15);
+    background:var(--surface-1);
     -webkit-backdrop-filter:none;
     backdrop-filter:none;
   }
@@ -5437,7 +5403,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     aspect-ratio:17 / 6;
     max-height:120px;
     margin:0;
-    background:linear-gradient(120deg, var(--primary, #F3B335), color-mix(in srgb, var(--primary, #F3B335) 60%, #000));
+    background:var(--surface-2);
     background-size:cover;
     background-repeat:no-repeat;
     background-position:center;
@@ -5468,11 +5434,11 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     margin-top:0;
     border-radius:25%;
     object-fit:cover;
-    border:4px solid var(--surface-1, #1d1a15);
+    border:4px solid var(--surface-1);
     flex:none;
     z-index:1;
     position:relative;
-    background:var(--surface-1, #1d1a15);
+    background:var(--surface-1);
   }
   [user-profile-edit]{
     margin-left:auto;
@@ -5535,17 +5501,10 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   #user-profile-book [user-profile-box] > div:not([user-profile-actions]):hover{
     background:var(--hover);
   }
-  #user-profile-book [documenter-icon]{
+  #user-profile-book .em-icon{
     width:1.4em;
     height:1.4em;
     flex:0 0 auto;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
-  #user-profile-book [documenter-icon] svg{
-    width:1.2em;
-    height:1.2em;
   }
   #user-profile-book .context-menu-item [menu-arrow]{
     margin-left:auto;
@@ -5555,15 +5514,15 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   }
   [user-profile-badge]{
     font-size:.7em;
-    background:#ffffff14;
-    border:1px solid #ffffff1a;
-    border-radius:1em;
+    background:var(--hover);
+    border:1px solid var(--border);
+    border-radius:var(--radius-pill);
     padding:.1em .6em;
     white-space:nowrap;
   }
   #user-profile-book [user-profile-box]{
-    background:#ffffff0d;
-    border-radius:.8em;
+    background:var(--surface-2);
+    border-radius:var(--radius-sm);
     margin:.35em .5em;
     padding:.2em;
     overflow:hidden;
@@ -5572,14 +5531,14 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     border-radius:.6em;
   }
   #user-profile-book [user-profile-box-danger]{
-    color:#e5484d;
+    color:var(--danger-text);
   }
   #user-profile-book .context-menu-separator{
     display:none;
   }
   .context-menu-submenu:not([hidden]){
     margin-left:.6em;
-    border-left:1px solid var(--border, #8884);
+    border-left:1px solid var(--border);
     max-height: 40vh;
     overflow-y: auto;
   }
@@ -5597,13 +5556,13 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   }
   [user-profile-banner] .em-popup-kapat{
     position:absolute; top:8px; right:8px;
-    width:30px; height:30px; border-radius:50%;
-    background:var(--surface-1, #1A1815);
-    border:1px solid var(--border, #2C2924);
+    width:var(--target-min); height:var(--target-min); border-radius:var(--radius-pill);
+    background:var(--surface-1);
+    border:1px solid var(--border);
     color:inherit; display:flex; align-items:center; justify-content:center;
     cursor:pointer; padding:0;
   }
-  [user-profile-banner] .em-popup-kapat:hover{ border-color:var(--primary); }
+  [user-profile-banner] .em-popup-kapat:hover{ border-color:var(--border-strong); }
   [user-profile-card-body]{ padding:0 16px 16px; }
   [user-profile-card-id]{
     display:flex; align-items:flex-end; justify-content:space-between; gap:8px;
@@ -5611,7 +5570,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   }
   [user-profile-avatar]{
     width:72px; height:72px; margin-top:0;
-    border:4px solid var(--surface-1, #1A1815);
+    border:4px solid var(--surface-1);
     border-radius:25%; object-fit:cover; flex:none; position:relative; z-index:1;
   }
   [user-profile-edit]{
@@ -5621,7 +5580,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
   }
   [user-profile-name-block]{ cursor:pointer; line-height:1.25; }
   [user-profile-name]{
-    display:block; font-size:16px; font-weight:700; font-family:"Space Grotesk",sans-serif;
+    display:block; font-size:16px; font-weight:700; font-family:var(--font-display);
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   [user-profile-nick]{
@@ -5629,8 +5588,8 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   #user-profile-book [user-profile-box]{
-    background:var(--surface-2, #211E1A);
-    border:1px solid var(--border, #2C2924);
+    background:var(--surface-2);
+    border:1px solid var(--border);
     border-radius:12px;
     margin:6px 8px;
     padding:4px;
@@ -5642,9 +5601,9 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     font-size:14px;
   }
   #user-profile-book [user-profile-box-danger]{
-    background:var(--danger, #E05D4B);
-    color:var(--em-ink, #131210);
-    border-color:var(--danger, #E05D4B);
+    background:var(--danger);
+    color:var(--on-danger);
+    border-color:var(--danger);
   }
   #user-profile-book [user-profile-box-danger] > div{ color:inherit; }
 
@@ -6010,7 +5969,9 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 
 
 
+
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.New.html <css>*/
+
 
 
 

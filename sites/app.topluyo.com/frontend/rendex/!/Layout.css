@@ -235,3 +235,31 @@ footer{
     transition:left var(--dur-enter) var(--ease), right var(--dur-enter) var(--ease);
   }
 }
+
+/* ---- DM ve altbilgi ince ayarlari (Design.css'ten tasindi) ---- */
+[message-home]{
+  box-sizing:border-box;
+  padding-bottom:calc(3.2em + .75em);
+}
+#notification-info{
+  font-size:max(.8em, 12px);
+}
+@media (max-width:600px){
+  footer{
+    gap:.5em !important;
+  }
+  #user-profile-dock{
+    position:static !important;
+    width:auto !important;
+    max-width:none !important;
+    height:auto !important;
+    margin-right:.5em;
+  }
+  #notification-info{
+    flex-wrap:wrap;
+  }
+  #footer-actions{
+    gap:0 !important;
+    padding:0 .1em !important;
+  }
+}

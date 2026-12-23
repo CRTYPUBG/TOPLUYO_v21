@@ -1,5 +1,5 @@
 @if( $Base.get('#publisher')==null )
-  <div loading-box>LOADING</div>
+  <div loading-box aria-hidden="true"></div>
   $> return _
 @end
 
@@ -27,7 +27,7 @@ $> $apps = $Base.get("$market")
         <b underline href="{{ base("/@"+$publisher.nick) }}">@{{$publisher.nick}}</b>
         <b>#{{$publisher.id}}</b>
       </div>
-      <div flex-x gap muted style="color:var(--primary)">
+      <div flex-x gap muted style="color:var(--accent-text)">
         <b>{{$publisher.app_count}}</b>
         <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>
       </div>

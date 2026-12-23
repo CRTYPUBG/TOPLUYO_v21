@@ -4,9 +4,9 @@
 </div>
 
 <div flex-cx style="padding-bottom:10%;">
-  <div button down onclick="
+  <button type="button" button down onclick="
     Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR_Camera'](),button:false})
-  ">{{ Lang('scan with camera') }}</div>
+  ">{{ Lang('scan with camera') }}</button>
 </div>
 
 <style>
@@ -37,10 +37,6 @@
     transform:translate(-50%,-50%);
     z-index:2;
   }
-  .topluyo-modal-footer{
-    display:none;
-  }
-
 </style>
 
 <script>

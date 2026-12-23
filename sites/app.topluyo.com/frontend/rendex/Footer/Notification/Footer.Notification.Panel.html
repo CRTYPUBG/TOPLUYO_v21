@@ -1,15 +1,15 @@
 <div view="Footer.Notification.Panel" Footer-Notification-Panel style="padding: 0.4em;width: calc(0.4em + 320px);height: 400px;max-width: 100%;max-height: calc(-4em + 100vh);">
   <div book flex-y style="height:100%;padding:0;overflow:hidden;">
-    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">
-      <div muted down soft-button onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',0)">
+    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid var(--border);height: 3.2em;">
+      <button type="button" muted down soft-button onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',0)">
         {{ Lang('notifications') }}
         <div notification-list-badge circle></div>
-      </div>
+      </button>
       <space></space>
-      <div muted down soft-button flex-x gap onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',1)">
+      <button type="button" muted down soft-button flex-x gap onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',1)">
         {{ Lang('friend want list') }}
         <div friend-want-list-badge circle></div>
-      </div>
+      </button>
     </div>
     <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>
     
@@ -30,7 +30,7 @@
 
 <rendex Footer.EnableNotificationRequest>
   @if($Base.get("user/notification/info.notification","off")=="off")
-  <div id="notification-info" style="border-bottom: 1px solid #8884;font-size: .8em;display: flex;align-items: center;justify-content: space-between;padding: .5em 1em;">
+  <div id="notification-info" style="border-bottom: 1px solid var(--border);font-size: .8em;display: flex;align-items: center;justify-content: space-between;padding: .5em 1em;">
     <b muted>{{ Lang('enable notification when offline') }}</b>
     <button down onclick="InitNotification()">{{ Lang('enable notifications') }}</button>
   </div>
@@ -39,9 +39,9 @@
 
 <rendex Footer.Notification.Panel.Preview>
   <div>
-    <div flex-x center style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">
+    <div flex-x center style="padding:0 .4em;border-bottom: 1px solid var(--border);height: 3.2em;">
       <div space></div>
-      <div down soft-button muted onclick="Route.api({api:'/!api/notification/read/all',data:{}})">{{ Lang('read all notifications') }}</div>
+      <button type="button" down soft-button muted onclick="Route.api({api:'/!api/notification/read/all',data:{}})">{{ Lang('read all notifications') }}</button>
     </div>
   </div>
   <div Footer-Notification-Panel-Preview flex-y>
