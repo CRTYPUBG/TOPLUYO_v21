@@ -1,4 +1,5 @@
 sites/auth.topluyo.com/.env
+App/.env
 .playwright-mcp/
 .yedek/
 .env.local

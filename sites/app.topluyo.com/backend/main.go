@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"compress/gzip"
+	"context"
 	"crypto/rand"
 	"crypto/sha1"
 	"database/sql"
@@ -16,10 +17,12 @@ import (
 	"mime"
 	"net/http"
 	"os"
+	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/dop251/goja"
@@ -58,6 +61,33 @@ var db *sql.DB
 var views string
 var lang string
 var endpoints EndpointConfig
+
+// Derlenmis rendex programi: her istekte 336KB kaynagi yeniden derlememek icin.
+var renderProgram *goja.Program
+
+const (
+	csrfCookieName       = "__Host-csrf"
+	legacyCSRFCookieName = "csrf_token"
+
+	// Icerik Guvenligi Politikasi: uygulama inline script/stil ve dis kaynak
+	// (font, youtube, ucuncu taraf widget/uygulama iframe) kullaniyor.
+	// script-src'de 'unsafe-inline' zorunlu: index sablonunda inline script ve
+	// onclick nitelikleri var (sablon frontend kapsaminda).
+	contentSecurityPolicy = "default-src 'self'; " +
+		"script-src 'self' 'unsafe-inline' https://www.youtube.com https://app.dynamic.crty-dev.com; " +
+		"style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+		"font-src 'self' data: https://fonts.gstatic.com; " +
+		"img-src 'self' data: blob: https: http:; " +
+		"media-src 'self' blob: https:; " +
+		"connect-src 'self' https: ws: wss:; " +
+		"frame-src 'self' https: http:; " +
+		"worker-src 'self' blob:; " +
+		"manifest-src 'self'; " +
+		"object-src 'none'; " +
+		"base-uri 'self'; " +
+		"form-action 'self'; " +
+		"frame-ancestors 'self'"
+)
 
 type EndpointConfig struct {
 	API     string `json:"API_END_POINT"`
@@ -129,6 +159,7 @@ func main() {
 	db.SetMaxOpenConns(25)
 	db.SetMaxIdleConns(25)
 	db.SetConnMaxLifetime(5 * time.Minute)
+	db.SetConnMaxIdleTime(2 * time.Minute)
 
 	viewsData, err := publicFiles.ReadFile("public/_views.js")
 	if err != nil {
@@ -142,6 +173,12 @@ func main() {
 	files, _ := filepath.Glob("../frontend/rendex/!Language/*.js")
 	for _, f := range files {
 		lang = lang + ReadText(f)
+	}
+
+	// Buyuk views kaynagini her istekte yeniden derlemek yerine bir kez derle.
+	renderProgram, err = goja.Compile("rendex", serverRuntime+";"+lang+";"+views, false)
+	if err != nil {
+		log.Fatal("compile render program: ", err)
 	}
 
 	VERSION += time.Now().Format("_20060102_150405")
@@ -192,7 +229,27 @@ func main() {
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
-	log.Fatal(server.ListenAndServe())
+
+	go func() {
+		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Fatal("listen: ", err)
+		}
+	}()
+
+	// D2: SIGINT/SIGTERM'de yeni istek alma, devam edenleri bitir, sonra kapan.
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+	<-stop
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		log.Print("server shutdown: ", err)
+	}
+	if db != nil {
+		db.Close()
+	}
+	write("STOPPED")
 }
 
 type Cache struct {
@@ -207,22 +264,49 @@ var pageCache = &Cache{}
 // var basic_template = template.Must(template.ParseFiles("public/index.html"))
 // setCSRFCookie: JS'in okuyabildigi, sunucunun da dogruladigi cift gonderim belirteci.
 // Deger varsa korunur; sekme basina farkli deger uretmek dogrulamayi bozardi.
-func setCSRFCookie(w http.ResponseWriter, r *http.Request) {
-	if c, err := r.Cookie("csrf_token"); err == nil && len(c.Value) >= 32 {
-		return
+// Donus degeri belirteçtir; ayrica X-CSRF-Token yanit basligiyla da verilir.
+func setCSRFCookie(w http.ResponseWriter, r *http.Request) string {
+	token := ""
+	for _, name := range []string{csrfCookieName, legacyCSRFCookieName} {
+		if c, err := r.Cookie(name); err == nil && len(c.Value) >= 32 {
+			token = c.Value
+			break
+		}
 	}
-	b := make([]byte, 32)
-	if _, err := rand.Read(b); err != nil {
-		return
+	if token == "" {
+		b := make([]byte, 32)
+		if _, err := rand.Read(b); err != nil {
+			return ""
+		}
+		token = hex.EncodeToString(b)
 	}
-	http.SetCookie(w, &http.Cookie{
-		Name:     "csrf_token",
-		Value:    hex.EncodeToString(b),
-		Path:     "/",
-		SameSite: http.SameSiteLaxMode,
-		MaxAge:   86400 * 365,
-		Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
-	})
+
+	// __Host- oneki: Secure, Path=/ ve Domain yok.
+	if c, err := r.Cookie(csrfCookieName); err != nil || c.Value != token {
+		http.SetCookie(w, &http.Cookie{
+			Name:     csrfCookieName,
+			Value:    token,
+			Path:     "/",
+			SameSite: http.SameSiteLaxMode,
+			MaxAge:   86400 * 365,
+			Secure:   true,
+		})
+	}
+	// Gecis donemi uyumlulugu: apis.topluyo.com ve istemci JS'i hala
+	// csrf_token adini okuyor; ikisi kaldirilana kadar ayni deger yazilir.
+	if c, err := r.Cookie(legacyCSRFCookieName); err != nil || c.Value != token {
+		http.SetCookie(w, &http.Cookie{
+			Name:     legacyCSRFCookieName,
+			Value:    token,
+			Path:     "/",
+			SameSite: http.SameSiteLaxMode,
+			MaxAge:   86400 * 365,
+			Secure:   r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https"),
+		})
+	}
+
+	w.Header().Set("X-CSRF-Token", token)
+	return token
 }
 
 func MainPage(w http.ResponseWriter, r *http.Request) {
@@ -304,6 +388,10 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		path = strings.Join(parts, "/")
 	}
 
+	// O6: guvenlik basliklari (dinamik HTML yanitlari).
+	w.Header().Set("Content-Security-Policy", contentSecurityPolicy)
+	w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+	w.Header().Set("X-Frame-Options", "SAMEORIGIN")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	status := http.StatusOK
 
@@ -437,10 +525,19 @@ const serverRuntime = `var Components = {
 };`
 
 func Render(source string, data interface{}) string {
+	if renderProgram == nil {
+		write("JS ERROR: render program not compiled")
+		return ""
+	}
 	vm := goja.New()
+	// Derlenmis programi calistir: lang + views tanimlari bir kez derlendi.
+	if _, err := vm.RunProgram(renderProgram); err != nil {
+		row("JS ERROR")
+		write(err)
+		return ""
+	}
 	result, err := vm.RunString(
-		serverRuntime + ";" + lang + ";" + views + `;_DATA=` + ToJson(data) + ";" +
-			`$Rendex['` + source + `'](_DATA)`)
+		`_DATA=` + ToJson(data) + ";" + `$Rendex['` + source + `'](_DATA)`)
 
 	if err != nil {
 		row("JS ERROR")
