@@ -4221,26 +4221,27 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     border: none!important;
     outline: none!important;
     background: transparent!important;
-    border-radius: 1.25rem!important;
-    width: 3.5em!important;
-    min-width: 3.5em!important;
-    height: 2.5em!important;
+    border-radius: var(--radius-md)!important;
+    width: 44px!important;
+    min-width: 44px!important;
+    height: 44px!important;
     padding: .2em!important;
     position: absolute!important;
-    right: 3.5em!important;
+    right: 52px!important;
     bottom: .5em!important;
   }
   [ui="textarea-inside-image-selector"][over]:hover{
-    background:#8884!important;
+    background: var(--hover)!important;
   }
   [ui="textarea-inside-image-selector"]:before{
     display:none!important;
   }
   #post-send-button{
-    width: 2.5em;
+    width: 44px;
+    min-width: 44px;
     padding: 0em;
-    border-radius: 1.25rem;
-    height: 2.5em;
+    border-radius: var(--radius-md);
+    height: 44px;
     align-self: end;
   }
 
@@ -4250,8 +4251,8 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
   }
 
   .post [post-text]:hover{
-    background:#8881;
-    border-radius:.5em;
+    background:var(--hover);
+    border-radius:var(--radius-sm);
   }
 
   [page="posts"][channel-type="0"] [post-text]{
