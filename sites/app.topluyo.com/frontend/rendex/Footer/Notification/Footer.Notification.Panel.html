@@ -121,11 +121,11 @@
         </div>
         <div flex-sx>
           @if($user['direction']==-1)
-            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: {{$user['id']}} }}))"></div>
-            <div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$user['id']}} }}))"></div>
+            <div menu-settings over aria-label="İsteği reddet" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: {{$user['id']}} }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>
+            <div menu-settings over aria-label="İsteği kabul et" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$user['id']}} }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>
           @else
-            <!--<div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$user['id']}} }}))"></div>-->
-            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: {{$user['id']}} }}))"></div>
+            <!--<div menu-settings over aria-label="İsteği kabul et" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$user['id']}} }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>-->
+            <div menu-settings over aria-label="İsteği reddet" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: {{$user['id']}} }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>
           @end
         </div>
       </div>

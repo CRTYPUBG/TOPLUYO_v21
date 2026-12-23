@@ -1864,11 +1864,11 @@ _ += `          <div info-text>${ TimeDiff($user['created_at']) }</div>\n`;
 _ += `        </div>\n`;
 _ += `        <div flex-sx>\n`;
 if ($user['direction']==-1) {
-_ += `            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: ${ $user['id'] } }}))"></div>\n`;
-_ += `            <div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $user['id'] } }}))"></div>\n`;
+_ += `            <div menu-settings over aria-label="İsteği reddet" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: ${ $user['id'] } }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>\n`;
+_ += `            <div menu-settings over aria-label="İsteği kabul et" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $user['id'] } }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>\n`;
 } else {
-_ += `            <!--<div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $user['id'] } }}))"></div>-->\n`;
-_ += `            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: ${ $user['id'] } }}))"></div>\n`;
+_ += `            <!--<div menu-settings over aria-label="İsteği kabul et" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $user['id'] } }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>-->\n`;
+_ += `            <div menu-settings over aria-label="İsteği reddet" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: ${ $user['id'] } }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>\n`;
 }
 _ += `        </div>\n`;
 _ += `      </div>\n`;
