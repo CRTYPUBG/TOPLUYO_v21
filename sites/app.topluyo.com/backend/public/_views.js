@@ -1470,8 +1470,8 @@ _ += `  <h2>Profil</h2>\n`;
 _ += `  <div flex-x gap>\n`;
 _ += `    <input style="font-size:18px" value="topluyo.com/@${ $_['user_nick'] }">\n`;
 _ += `    <div onclick="Copier( 'topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button style="border-radius:.5em">\n`;
-_ += `        <div documenter-icon="copy"></div>\n`;
+_ += `      <div light icon-button style="border-radius:var(--radius-sm)">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
@@ -1488,8 +1488,8 @@ _ += `  </div>\n`;
 _ += `  <div flex-x gap>\n`;
 _ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }">\n`;
 _ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button style="border-radius:.5em">\n`;
-_ += `        <div documenter-icon="copy"></div>\n`;
+_ += `      <div light icon-button style="border-radius:var(--radius-sm)">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
@@ -1501,8 +1501,8 @@ _ += `  </div>\n`;
 _ += `  <div flex-x gap>\n`;
 _ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }">\n`;
 _ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button style="border-radius:.5em">\n`;
-_ += `        <div documenter-icon="copy"></div>\n`;
+_ += `      <div light icon-button style="border-radius:var(--radius-sm)">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
