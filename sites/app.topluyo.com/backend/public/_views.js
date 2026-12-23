@@ -6053,12 +6053,12 @@ if ($Base.get("group.$member." + $Base.get("user.id",0) + ".crew_ids" ,"").split
 _ += `      <!-- Kişi Bu Rolde -->\n`;
 }
 
-_ += `    <div hide-permission-is-member-0 show-when="[im-here=1]" style="opacity:.8;color:#A22" documenter-icon="person-cancel" over down menu-settings onclick="Route.api({'api':'/!api/crew/leave',data:{crew_id: ${ $_.id } } })"></div>\n`;
-_ += `    <div hide-permission-is-member-0 show-when="[im-here=0]" style="opacity:.8;color:#2A2" documenter-icon="person-add" over down menu-settings onclick="Route.api({'api':'/!api/crew/join',data:{crew_id: ${ $_.id } } })"></div>\n`;
+_ += `    <div hide-permission-is-member-0 show-when="[im-here=1]" style="color:var(--danger-text)" aria-label="Ekipten ayrıl" over down menu-settings onclick="Route.api({'api':'/!api/crew/leave',data:{crew_id: ${ $_.id } } })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-x"/></svg></div>\n`;
+_ += `    <div hide-permission-is-member-0 show-when="[im-here=0]" style="color:var(--success-text)" aria-label="Ekibe katıl" over down menu-settings onclick="Route.api({'api':'/!api/crew/join',data:{crew_id: ${ $_.id } } })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg></div>\n`;
 
-_ += `    <div hide-permission-role-0 documenter-icon="more" crew-id="${ $_['id'] }" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Crew)"></div>\n`;
+_ += `    <div hide-permission-role-0 aria-label="Ekip işlemleri" crew-id="${ $_['id'] }" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Crew)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
 
-_ += `    <div toggle-next-button flex-cx over menu-settings documenter-icon="double_arrow_down" documenter-icon="double_arrow_down"></div>\n`;
+_ += `    <div toggle-next-button flex-cx over menu-settings aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `  </div>\n`;
  let source = $$CREW + $_.id + ".$member."
 _ += `  <div flex-y $add="${ source }" $rendex="Member.Item">\n`;
@@ -6067,7 +6067,8 @@ for (let [$i , $user ] of Object.entries($list )) {
 _ += `      ${ $Rendex["Member.Item"]($user, source) }\n`;
 }
 _ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
+_ += `</div>\n`;
+;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Crew.html
 $Rendex["Form.Crew"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Crew"];
 let _ = "";
