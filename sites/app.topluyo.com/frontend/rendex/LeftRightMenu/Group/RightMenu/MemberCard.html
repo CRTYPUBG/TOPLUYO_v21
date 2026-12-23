@@ -1,0 +1,95 @@
+<rendex Member.Card>
+  $> let u = $_ || {}
+  $> let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
+  $> let about = String(u.about_me || '').trim()
+  $> let roles = Array.isArray(u.roles)
+    ? u.roles.map(e => (e && typeof e === 'object') ? (e.name || e.title || e.id) : e).filter(e => e != null)
+    : String(u.roles || '').split(',').map(e => e.trim()).filter(Boolean)
+  $> let isOnline = !!u.online
+  <div member-card flex-y>
+    <div member-card-banner style="{{ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:600,h:212,q:80}) + ')' : '' }}"></div>
+    <div member-card-avatar-wrap>
+      <img member-card-avatar src="{{ Components.DefaultAvatar(u.id, u.image) }}" onerror="this.src='/_logo.svg'" alt=""/>
+      <span member-card-status data-online="{{ isOnline ? '1' : '0' }}" aria-label="{{ isOnline ? Lang('online') : Lang('offline') }}" title="{{ isOnline ? Lang('online') : Lang('offline') }}"></span>
+    </div>
+    <div member-card-body flex-y gap>
+      <div>
+        <b member-card-name>{{ u.name }}</b>
+        <div muted member-card-nick>@{{ u.nick }}</div>
+      </div>
+      @if(badges.length)
+        <div flex-x gap wrap member-card-badges>
+          @foreach(badges ; $i ; $badge)
+            <span member-card-badge>{{ $badge }}</span>
+          @end
+        </div>
+      @end
+      @if(about)
+        <div member-card-section>
+          <div member-card-label>Hakkında</div>
+          <div member-card-about>{{ about }}</div>
+        </div>
+      @end
+      @if(roles.length)
+        <div member-card-section>
+          <div member-card-label>{{ Lang('roles') }}</div>
+          <div flex-x gap wrap member-card-roles>
+            @foreach(roles ; $i ; $role)
+              <span member-card-role>{{ $role }}</span>
+            @end
+          </div>
+        </div>
+      @end
+      <div member-card-actions flex-x gap>
+        <button type="button" class="em-btn em-btn--primary em-btn--sm" member-card-action="message">{{ Lang('send message') }}</button>
+        <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="profile">{{ Lang('profile') }}</button>
+        <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="menu" aria-label="İşlem menüsü">⋯</button>
+      </div>
+    </div>
+  </div>
+</rendex>
+
+
+<rendex Member.Profile>
+  $> let u = $_ || {}
+  $> let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
+  $> let about = String(u.about_me || '').trim()
+  $> let roles = Array.isArray(u.roles)
+    ? u.roles.map(e => (e && typeof e === 'object') ? (e.name || e.title || e.id) : e).filter(e => e != null)
+    : String(u.roles || '').split(',').map(e => e.trim()).filter(Boolean)
+  <div member-profile flex-y>
+    <div member-card-banner style="{{ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:960,h:339,q:80}) + ')' : '' }}"></div>
+    <div member-card-avatar-wrap>
+      <img member-card-avatar src="{{ Components.DefaultAvatar(u.id, u.image) }}" onerror="this.src='/_logo.svg'" alt=""/>
+    </div>
+    <div member-card-body flex-y gap>
+      <div>
+        <b member-card-name>{{ u.name }}</b>
+        <div muted member-card-nick>@{{ u.nick }} · #{{ u.id }}</div>
+      </div>
+      @if(badges.length)
+        <div flex-x gap wrap member-card-badges>
+          @foreach(badges ; $i ; $badge)
+            <span member-card-badge>{{ $badge }}</span>
+          @end
+        </div>
+      @end
+      @if(about)
+        <div member-card-section>
+          <div member-card-label>Hakkında</div>
+          <div member-card-about>{{ about }}</div>
+        </div>
+      @end
+      @if(roles.length)
+        <div member-card-section>
+          <div member-card-label>{{ Lang('roles') }}</div>
+          <div flex-x gap wrap member-card-roles>
+            @foreach(roles ; $i ; $role)
+              <span member-card-role>{{ $role }}</span>
+            @end
+          </div>
+        </div>
+      @end
+    </div>
+  </div>
+</rendex>
