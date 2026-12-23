@@ -74,46 +74,58 @@ input[switch]:before{
   color: var(--front);
   --color:var(--front);
 }
+/* Yuzey uzerinde metin: her tema icin >=4.5:1 okunur ton */
 [auto-color-front="#ff0000"]{
-  color: #FF0000;
+  color:#FF0000;
   --color:#FF0000;
 }
+.theme-dark [auto-color-front="#ff0000"]{ color:#FF6B6B; --color:#FF6B6B; }
+.theme-light [auto-color-front="#ff0000"]{ color:#C40000; --color:#C40000; }
+
 [auto-color-front="#ff8800"]{
-  color: #FF8800;
+  color:#FF8800;
   --color:#FF8800;
 }
+.theme-dark [auto-color-front="#ff8800"]{ color:#FFA23D; --color:#FFA23D; }
+.theme-light [auto-color-front="#ff8800"]{ color:#A85800; --color:#A85800; }
+
 .theme-dark [auto-color-front="#ffff00"]{
   color: #FFFF00;
   --color:#FFFF00;
 }
 .theme-light [auto-color-front="#ffff00"]{
-  color: #AACC00;
-  --color:#AACC00;
+  color: #5F7300;
+  --color:#5F7300;
 }
 .theme-dark [auto-color-front="#00ff00"]{
   color: #00FF00;
   --color:#00FF00;
 }
 .theme-light [auto-color-front="#00ff00"]{
-  color: #00CC00;
-  --color:#00CC00;
+  color: #007A00;
+  --color:#007A00;
 }
 .theme-light [auto-color-front="#0000ff"]{
   color: #0000FF;
   --color:#0000FF;
 }
 .theme-dark [auto-color-front="#0000ff"]{
-  color: #0088FF;
-  --color:#0088FF;
+  color: #4DA6FF;
+  --color:#4DA6FF;
 }
 [auto-color-front="#ff00ff"]{
-  color: #FF00FF;
+  color:#FF00FF;
   --color:#FF00FF;
 }
+.theme-dark [auto-color-front="#ff00ff"]{ color:#FF66FF; --color:#FF66FF; }
+.theme-light [auto-color-front="#ff00ff"]{ color:#B300B3; --color:#B300B3; }
+
 [auto-color-front="#ff0088"]{
-  color: #FF0088;
+  color:#FF0088;
   --color:#FF0088;
 }
+.theme-dark [auto-color-front="#ff0088"]{ color:#FF5CA8; --color:#FF5CA8; }
+.theme-light [auto-color-front="#ff0088"]{ color:#C4006A; --color:#C4006A; }
 
 
 
