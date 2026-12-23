@@ -6427,7 +6427,7 @@ _ += `    <span menu-arrow><svg class="em-icon em-icon--sm" aria-hidden="true"><
 _ += `  </div>\n`;
 _ += `  <div class="context-menu-submenu" hidden></div>\n`;
 }
-if ($Base.get('user.id') == 11) {
+if ($Base.get('user.is_moderator')) {
 _ += `  <div class="context-menu-item" onclick="Components.Book.hide();App.Moderation.Open()">\n`;
 _ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>\n`;
 _ += `    Moderasyon\n`;

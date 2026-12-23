@@ -125,6 +125,9 @@ func main() {
 	// Eski MD5 parola ozetlerini bcrypt ile sar (arka planda)
 	go Wrap_Legacy_Passwords()
 
+	// Eski @mod yetkisini rol tablosuna aktar (idempotent)
+	go Migrate_Legacy_Moderator()
+
 	Init_Svg_Policy()
 
 	mux := http.NewServeMux()
@@ -6734,7 +6737,7 @@ func Route_Message_Send(r *http.Request, param map[string]interface{}) Response 
 			return Error(nil, "user not found")
 		}
 
-		if user_id != 11 { // @mod
+		if !Is_Moderator(user_id) { // @mod
 			// Kullanıcı Seni Engelledi Mi?
 			is_blocked := SelectInt("SELECT `id` FROM `block` WHERE `target_id`=? AND `user_id`=?", user_id, remote_id)
 			if is_blocked > 0 {
@@ -7460,7 +7463,7 @@ func intersect(a, b []int) []int {
 
 func Func_Permission_Channel(channel_id int, user_id int) int {
 
-	if user_id == 11 {
+	if Is_Moderator(user_id) {
 		return 7
 	}
 
@@ -7596,7 +7599,7 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 
 // # Permission/Func_Permission_Power
 func Func_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_Power {
-	if user_id == 11 {
+	if Is_Moderator(user_id) {
 		return &Struct_Model_Permission_Power{IsMember: 1, Post: 1, Group: 1, Role: 1, Member: 1, Channel: 1, Room: 1, Team: 1, Mention: 1}
 	}
 
@@ -9563,6 +9566,8 @@ type Struct_Model_Private_User struct {
 	BlockedReason                string  `db:"blocked_reason" json:"blocked_reason"`
 	CreatedIp                    string  `db:"created_ip" json:"created_ip"`
 	CreatedAt                    string  `db:"created_at" json:"created_at"`
+	// Hesaplanan alan: yalnizca arayuz kosullari icin; yetki kaniti degildir.
+	IsModerator bool `json:"is_moderator"`
 }
 
 func Model_Private_User(user_id int) *Struct_Model_Private_User {
@@ -9623,6 +9628,7 @@ func Model_Private_User(user_id int) *Struct_Model_Private_User {
 		}
 		return nil
 	}
+	s.IsModerator = Is_Moderator(s.ID)
 	return &s
 }
 

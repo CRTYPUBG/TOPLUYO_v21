@@ -9,13 +9,6 @@ import (
 	"unicode/utf8"
 )
 
-// Mevcut kod tabaninda site moderasyonu user id 11 ile temsil edilir (@mod).
-const ModerationUserID = 11
-
-func Is_Moderator(user_id int) bool {
-	return user_id == ModerationUserID
-}
-
 // SafetyLabel, message.info alanindaki sf1 etiketinin ayristirilmis halidir.
 // Yardimci bir sinyaldir; ihlal veya suçluluk kaniti degildir.
 type SafetyLabel struct {

@@ -158,7 +158,7 @@
   <div class="context-menu-submenu" hidden></div>
   @end
 
-  @if($Base.get('user.id') == 11)
+  @if($Base.get('user.is_moderator'))
   <div class="context-menu-item" onclick="Components.Book.hide();App.Moderation.Open()">
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>
     Moderasyon

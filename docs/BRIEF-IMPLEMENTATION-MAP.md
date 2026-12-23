@@ -161,3 +161,16 @@ Bu harita 22 Aralık 2026'daki çalışma ağacına aittir (dal: `tasarim-gecisi
 
 API yollari: `/!api/abuse/message`, `/!api/moderation/abuse/list`, `/!api/moderation/abuse/set` (hem tekil hem `/!apis` toplu).
 Testler: `TestParseSafetyInfo`, `TestIsModerator` (go test) + tarayici (mod menusu: 1 kayit listelendi; normal kullanicida Moderasyon ogesi yok).
+## 11. Dilim 4 - Platform rolleri (RBAC v1)
+
+| Ozellik | Yer | Durum | Kanit |
+|---|---|---|---|
+| Rol tablosu | `platform_user_roles` (db.sql + canli DB) | Mevcut | UNIQUE(user_id,role), KEY(role); FK yok (mevcut tasarim) |
+| Merkezi sabitler | `platform_roles.go` (`PlatformRole*`) | Mevcut | Serbest metin karsilastirmasi yok |
+| Rol okuma | `Get_Platform_Roles`, `HasPlatformRole`, `Is_Moderator`, `Is_Admin` | Mevcut | Hata/unreadable -> bos liste (fail closed) |
+| Eski @mod aktarimi | `Migrate_Legacy_Moderator` | Mevcut | Idempotent (INSERT IGNORE); kullanici yoksa atlanir; admin yapmaz |
+| Sabit kimlik temizligi | `main.go` mesaj gonder, `Func_Permission_Channel`, `Func_Permission_Power` | Mevcut | `user_id == 11` yerine `Is_Moderator` |
+| Moderasyon kuyrugu izni | `moderation.go` | Mevcut | Uye: reddedildi; moderator/admin: kuyruk |
+| Arayuz kosulu | `User.Menu.html` + `is_moderator` alani | Mevcut | Istemci alani yalnizca gorunurluk; sunucu karar verir |
+| Rol degistirme altyapisi | `Can_Change_Platform_Role`, `Set_Platform_Role` | Mevcut (API yok) | Kendini yukseltme ve son admin korumasi |
+| Testler | `platform_roles_test.go` | Mevcut | Saf kurallar + gecici MariaDB veritabaninda migration testi |

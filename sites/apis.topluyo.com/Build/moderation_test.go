@@ -46,12 +46,3 @@ func TestParseSafetyInfo(t *testing.T) {
 		}
 	}
 }
-
-func TestIsModerator(t *testing.T) {
-	if !Is_Moderator(ModerationUserID) {
-		t.Fatal("moderator id kabul edilmeli")
-	}
-	if Is_Moderator(ModerationUserID+1) || Is_Moderator(0) {
-		t.Fatal("normal kullanici moderator sayilmamali")
-	}
-}
