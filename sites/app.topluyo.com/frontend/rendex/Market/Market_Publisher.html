@@ -9,14 +9,14 @@ $> $apps = $Base.get("$market")
 <div padding-1 flex-y gap>
 
   <div flex-x center gap>
-    <div padding flex-x center gap down over href="{{ base("~market/") }}">
+    <a padding flex-x center gap down over href="{{ base("~market/") }}">
       <img icon src="/_market.svg">
       Market
-    </div>
-    <div padding flex-x center gap down over href="{{ base("~market/publisher/",$publisher.id) }}">
+    </a>
+    <a padding flex-x center gap down over href="{{ base("~market/publisher/",$publisher.id) }}">
       <img favicon style="font-size:1em;" src="{{$publisher.image}}" />
       <b>{{ $publisher.nick }}</b>
-    </div>
+    </a>
   </div>
 
   <div flex-x center gap>
@@ -24,7 +24,7 @@ $> $apps = $Base.get("$market")
     <div flex-y style="font-size:1.2em;">
       <div>{{ $publisher.name }}</div>
       <div flex-x gap muted>
-        <b underline href="{{ base("/@"+$publisher.nick) }}">@{{$publisher.nick}}</b>
+        <a underline href="{{ base("/@"+$publisher.nick) }}">@{{$publisher.nick}}</a>
         <b>#{{$publisher.id}}</b>
       </div>
       <div flex-x gap muted style="color:var(--accent-text)">

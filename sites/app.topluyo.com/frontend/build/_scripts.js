@@ -773,7 +773,7 @@ Route.route = function(url=location){
     }else if(group.startsWith("~")){
       if(group=="~market"){
         if(action==""){
-          Route.api({"api":"/!api/market/list",data:{limit:100,verified:1},"setify":"$market"}).then(e=>{ Route.view() })
+          Route.api({"api":"/!api/market/list",data:{limit:100,verified:1},"setify":"$market"}).then(e=>{ Route.view() }).catch(()=>{ $Base.set("$market",{}); Route.view() })
         }else if(action=="app"){
           let app_id = parseInt(value)
           Route.api({"api":"/!api/market/get",data:{app_id:app_id},"definify":"$market."+app_id}).then(e=>{ Route.view() })
@@ -785,7 +785,7 @@ Route.route = function(url=location){
           ]).then(e=>{ Route.view() })
         }else if(action=="type"){
           let type = value
-          Route.api({"api":"/!api/market/list",data:{limit:100,app_type_ids:type},"setify":"$market"}).then(e=>{ Route.view() })
+          Route.api({"api":"/!api/market/list",data:{limit:100,app_type_ids:type},"setify":"$market"}).then(e=>{ Route.view() }).catch(()=>{ $Base.set("$market",{}); Route.view() })
         }
       }
       Route.onlineWS.send("0,0")
@@ -1359,8 +1359,11 @@ Route.connectOnlineWS()
 
 
 //-------------- Triggers --------------------//
-documenter.on("click","[href]",function(e){
-  let href= this.href || new URL(this.attr("href"), window.location.origin).href;
+documenter.on("click","a[href]",function(e){
+  let raw = this.getAttribute("href")
+  if(typeof raw !== "string" || raw.trim()=="") return
+  let href = typeof this.href === "string" ? this.href : new URL(raw, window.location.origin).href;
+  if(typeof href !== "string") return
   let target = this.target
   if(target=="_self") return
   if(target=="_top") return
@@ -1552,6 +1555,7 @@ Components.ServersPanel.AuthUpdate = function(){
 // ESC: acik olan menu/kitap kapanir
 document.addEventListener("keydown", function(e){
   if(e.key == "Escape" && typeof Components.Book != "undefined" && Components.Book.book){
+    e.preventDefault()
     Components.Book.hide()
   }
 })
@@ -6416,7 +6420,7 @@ Components.Book.hide = function(){
     }
     Components.Book.book.style.display="none"
     Components.Book.book = null
-    if(hadFocus && button && document.contains(button)) button.focus()
+    if(button && document.contains(button) && (hadFocus || document.activeElement===document.body)) button.focus()
   }
 }
 

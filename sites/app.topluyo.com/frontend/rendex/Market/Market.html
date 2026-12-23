@@ -17,12 +17,12 @@
   </nav>
 
   @if(!$Base.get('$market'))
-    <div class="loading" role="status" aria-label="Yükleniyor" style="width:100%;height:10em"></div>
+    <div class="loading" role="status" aria-busy="true" aria-label="Yükleniyor" style="width:100%;height:10em"></div>
   @elseif(Object.keys($Base.get('$market',{})).length==0)
-    <div class="em-empty" role="status">
+    <div class="em-empty" role="status" aria-busy="false">
       <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>
-      <h2>Uygulama bulunamadı</h2>
-      <p>Bu türde henüz uygulama yayınlanmadı.</p>
+      <h2>Henüz uygulama yok</h2>
+      <p>Bu türde yayınlanmış uygulama bulunmuyor.</p>
       <a class="em-btn em-btn--secondary" href="/~market">Tüm uygulamalar</a>
     </div>
   @else

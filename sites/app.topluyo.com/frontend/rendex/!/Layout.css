@@ -236,6 +236,19 @@ footer{
   }
 }
 
+/* documenter calisma zamaninin gomulu `main` etiket kurali
+   (#main landmark'ini left/width ile ekran disina itiyordu) notrlenir.
+   Yerlesim .content sinifindan gelir; #main <main> landmark'i olarak kalir. */
+main#main{
+  width: auto;
+  padding: 0;
+}
+@media only screen and (max-width: 1023px){
+  main#main{
+    left: auto;
+  }
+}
+
 /* ---- DM ve altbilgi ince ayarlari (Design.css'ten tasindi) ---- */
 [message-home]{
   box-sizing:border-box;

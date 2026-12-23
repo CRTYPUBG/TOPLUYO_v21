@@ -152,7 +152,7 @@ Components.Book.hide = function(){
     }
     Components.Book.book.style.display="none"
     Components.Book.book = null
-    if(hadFocus && button && document.contains(button)) button.focus()
+    if(button && document.contains(button) && (hadFocus || document.activeElement===document.body)) button.focus()
   }
 }
 

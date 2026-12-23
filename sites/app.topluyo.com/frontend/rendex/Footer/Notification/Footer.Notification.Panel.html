@@ -116,7 +116,7 @@
         <img info-image src="{{$user['image']}}" style="font-size:2.4em" icon 
           set-primary-outline="{{$user['online']}}">
         <div info-texts space>
-          <div underline single href="/@{{$user['nick']}}" info-title>{{$user['name']}} @{{ $user['nick'] }} #{{ $user['id'] }}</div>
+          <a underline single href="/@{{$user['nick']}}" info-title>{{$user['name']}} @{{ $user['nick'] }} #{{ $user['id'] }}</a>
           <div info-text>{{TimeDiff($user['created_at'])}}</div>
         </div>
         <div flex-sx>

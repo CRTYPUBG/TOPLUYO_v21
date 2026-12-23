@@ -447,6 +447,10 @@ customElements.define("base-search", BaseSearch);
     border: 2px solid #8882 !important;
     border-radius: 0 !important;
   }
+  base-search input:focus-visible{
+    outline: 2px solid var(--focus-ring) !important;
+    outline-offset: 2px;
+  }
   base-search-container{
     position: absolute;
     background: var(--back,#FFF);

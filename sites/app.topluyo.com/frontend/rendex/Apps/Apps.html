@@ -8,6 +8,12 @@ $>     box.innerHTML = $Rendex["Apps.List"]()
 $>   }
 $>   box.classList.remove('loading')
 $>   box.setAttribute('aria-busy','false')
+$> }).catch(e=>{
+$>   let box = $("#Apps")
+$>   if(!box) return
+$>   box.innerHTML = $Rendex["Apps.Empty"]("")
+$>   box.classList.remove('loading')
+$>   box.setAttribute('aria-busy','false')
 $> })
 <section class="apps-page" padding-1 flex-y gap>
   <h1 class="em-uygulama-ad">Uygulama Kütüphanesi</h1>

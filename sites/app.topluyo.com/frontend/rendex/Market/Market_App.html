@@ -52,7 +52,7 @@ $> $Base.set("#current_app",$_)
         <b style="color:var(--accent-text);font-weight:bold;"> {{ ($_.rate).toFixed(1) }} </b>
         @end
         <img favicon style="font-size:1em;" src="{{$_.publisher_image}}" />
-        <b underline href="{{ base("/@"+$_.publisher_nick) }}">{{ $_.publisher_nick }}</b>
+        <a underline href="{{ base("/@"+$_.publisher_nick) }}">{{ $_.publisher_nick }}</a>
         <div flex-cx gap>
           <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-download"/></svg>
           {{ $_.install_count }}

@@ -324,6 +324,12 @@ let _ = "";
    }
    box.classList.remove('loading')
    box.setAttribute('aria-busy','false')
+ }).catch(e=>{
+   let box = $("#Apps")
+   if(!box) return
+   box.innerHTML = $Rendex["Apps.Empty"]("")
+   box.classList.remove('loading')
+   box.setAttribute('aria-busy','false')
  })
 _ += `<section class="apps-page" padding-1 flex-y gap>\n`;
 _ += `  <h1 class="em-uygulama-ad">Uygulama Kütüphanesi</h1>\n`;
@@ -1026,12 +1032,12 @@ _ += `      </a>\n`;
 _ += `  </nav>\n`;
 
 if (!$Base.get('$market')) {
-_ += `    <div class="loading" role="status" aria-label="Yükleniyor" style="width:100%;height:10em"></div>\n`;
+_ += `    <div class="loading" role="status" aria-busy="true" aria-label="Yükleniyor" style="width:100%;height:10em"></div>\n`;
 } else if (Object.keys($Base.get('$market',{})).length==0) {
-_ += `    <div class="em-empty" role="status">\n`;
+_ += `    <div class="em-empty" role="status" aria-busy="false">\n`;
 _ += `      <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>\n`;
-_ += `      <h2>Uygulama bulunamadı</h2>\n`;
-_ += `      <p>Bu türde henüz uygulama yayınlanmadı.</p>\n`;
+_ += `      <h2>Henüz uygulama yok</h2>\n`;
+_ += `      <p>Bu türde yayınlanmış uygulama bulunmuyor.</p>\n`;
 _ += `      <a class="em-btn em-btn--secondary" href="/~market">Tüm uygulamalar</a>\n`;
 _ += `    </div>\n`;
 } else {
@@ -1102,7 +1108,7 @@ _ += `        <div style="color:var(--accent-text)"><svg class="em-icon em-icon-
 _ += `        <b style="color:var(--accent-text);font-weight:bold;"> ${ ($_.rate).toFixed(1) } </b>\n`;
 }
 _ += `        <img favicon style="font-size:1em;" src="${ $_.publisher_image }" />\n`;
-_ += `        <b underline href="${ base("/@"+$_.publisher_nick) }">${ $_.publisher_nick }</b>\n`;
+_ += `        <a underline href="${ base("/@"+$_.publisher_nick) }">${ $_.publisher_nick }</a>\n`;
 _ += `        <div flex-cx gap>\n`;
 _ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-download"/></svg>\n`;
 _ += `          ${ $_.install_count }\n`;
@@ -1446,14 +1452,14 @@ _ += `  <div loading-box aria-hidden="true"></div>\n`;
 _ += `<div padding-1 flex-y gap>\n`;
 
 _ += `  <div flex-x center gap>\n`;
-_ += `    <div padding flex-x center gap down over href="${ base("~market/") }">\n`;
+_ += `    <a padding flex-x center gap down over href="${ base("~market/") }">\n`;
 _ += `      <img icon src="/_market.svg">\n`;
 _ += `      Market\n`;
-_ += `    </div>\n`;
-_ += `    <div padding flex-x center gap down over href="${ base("~market/publisher/",$publisher.id) }">\n`;
+_ += `    </a>\n`;
+_ += `    <a padding flex-x center gap down over href="${ base("~market/publisher/",$publisher.id) }">\n`;
 _ += `      <img favicon style="font-size:1em;" src="${ $publisher.image }" />\n`;
 _ += `      <b>${ $publisher.nick }</b>\n`;
-_ += `    </div>\n`;
+_ += `    </a>\n`;
 _ += `  </div>\n`;
 
 _ += `  <div flex-x center gap>\n`;
@@ -1461,7 +1467,7 @@ _ += `    <img src="${ $publisher.image }" favicon style="font-size:4em">\n`;
 _ += `    <div flex-y style="font-size:1.2em;">\n`;
 _ += `      <div>${ $publisher.name }</div>\n`;
 _ += `      <div flex-x gap muted>\n`;
-_ += `        <b underline href="${ base("/@"+$publisher.nick) }">@${ $publisher.nick }</b>\n`;
+_ += `        <a underline href="${ base("/@"+$publisher.nick) }">@${ $publisher.nick }</a>\n`;
 _ += `        <b>#${ $publisher.id }</b>\n`;
 _ += `      </div>\n`;
 _ += `      <div flex-x gap muted style="color:var(--accent-text)">\n`;
@@ -1899,7 +1905,7 @@ _ += `      <div flex-x center info gap style="cursor:default;background:transpa
 _ += `        <img info-image src="${ $user['image'] }" style="font-size:2.4em" icon \n`;
 _ += `          set-primary-outline="${ $user['online'] }">\n`;
 _ += `        <div info-texts space>\n`;
-_ += `          <div underline single href="/@${ $user['nick'] }" info-title>${ $user['name'] } @${ $user['nick'] } #${ $user['id'] }</div>\n`;
+_ += `          <a underline single href="/@${ $user['nick'] }" info-title>${ $user['name'] } @${ $user['nick'] } #${ $user['id'] }</a>\n`;
 _ += `          <div info-text>${ TimeDiff($user['created_at']) }</div>\n`;
 _ += `        </div>\n`;
 _ += `        <div flex-sx>\n`;
@@ -3135,7 +3141,7 @@ _ += `  </div>\n`;
 
 _ += `  <div class="auth-field">\n`;
 _ += `    <label for="login-email">E-Posta</label>\n`;
-_ += `    <input id="login-email" name="email" autocomplete="username" aria-label="E-Posta">\n`;
+_ += `    <input id="login-email" name="email" type="email" autocomplete="email" aria-label="E-Posta">\n`;
 _ += `  </div>\n`;
 
 _ += `  <div class="auth-field">\n`;
@@ -4095,7 +4101,7 @@ _ += `        </div>\n`;
 
 _ += `        <div class="la-field">\n`;
 _ += `          <label for="la-email">E-posta <b>*</b></label>\n`;
-_ += `          <input id="la-email" name="email" aria-label="E-posta" autocomplete="username" placeholder="ornek@eposta.com">\n`;
+_ += `          <input id="la-email" name="email" type="email" aria-label="E-posta" autocomplete="email" placeholder="ornek@eposta.com">\n`;
 _ += `        </div>\n`;
 
 _ += `        <div class="la-field">\n`;
@@ -4386,7 +4392,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 _ += `  -->\n`;
 _ += `  <div $$loading-box="group" \n`;
-_ += `    on-call="${ $GROUP }.home -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"\n`;
+_ += `    on-call="${ $GROUP }.home -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value)); this.querySelectorAll('h1').forEach(function(h){ let h2=document.createElement('h2'); h2.innerHTML=h.innerHTML; h.replaceWith(h2) })"\n`;
 _ += `    style="padding-left:1em;padding-right:1em;padding-top:1em;"\n`;
 _ += `  >${ MARKTOP(MARKTOP.unescapeHtml( $Base.get("group.home") )) }</div>\n`;
 _ += `</div>\n`;
@@ -5014,11 +5020,11 @@ let _ = "";
 _ += `<div flex-y>\n`;
 _ += `  <div muted>${ Lang('user groups') }</div>\n`;
 for (let [$i , $group ] of Object.entries($Base.get('#user_groups',{}))) {
-_ += `    <div padding over flex-x center gap href="/${ $group.nick }">\n`;
-_ += `      <img src="${ $group.image }" favicon style="font-size:2em">\n`;
+_ += `    <a padding over flex-x center gap href="/${ $group.nick }">\n`;
+_ += `      <img src="${ $group.image }" favicon style="font-size:2em" alt="">\n`;
 _ += `      <div>${ $group.name }</div>\n`;
 _ += `      <div space></div>\n`;
-_ += `    </div>\n`;
+_ += `    </a>\n`;
 }
 _ += `</div>\n`;;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html

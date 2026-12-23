@@ -1958,6 +1958,19 @@ footer{
   }
 }
 
+/* documenter calisma zamaninin gomulu `main` etiket kurali
+   (#main landmark'ini left/width ile ekran disina itiyordu) notrlenir.
+   Yerlesim .content sinifindan gelir; #main <main> landmark'i olarak kalir. */
+main#main{
+  width: auto;
+  padding: 0;
+}
+@media only screen and (max-width: 1023px){
+  main#main{
+    left: auto;
+  }
+}
+
 /* ---- DM ve altbilgi ince ayarlari (Design.css'ten tasindi) ---- */
 [message-home]{
   box-sizing:border-box;
@@ -4307,7 +4320,6 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
   [ui="textarea-inside-image-selector"]{
     box-shadow: none!important;
     border: none!important;
-    outline: none!important;
     background: transparent!important;
     border-radius: var(--radius-md)!important;
     width: 44px!important;
@@ -5736,6 +5748,10 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     width:100%;
     border: 2px solid #8882 !important;
     border-radius: 0 !important;
+  }
+  base-search input:focus-visible{
+    outline: 2px solid var(--focus-ring) !important;
+    outline-offset: 2px;
   }
   base-search-container{
     position: absolute;
