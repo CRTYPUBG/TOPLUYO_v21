@@ -45,12 +45,12 @@
   [message-home-list]{
     width:min(340px,100%);
     min-width:0;
-    border-right:1px solid #8883;
+    border-right:1px solid var(--border);
     overflow:hidden;
   }
   [message-home-list-head]{
     padding:0 .4em;
-    border-bottom:1px solid #8883;
+    border-bottom:1px solid var(--border);
     height:3.2em;
     min-height:3.2em;
   }
@@ -62,8 +62,8 @@
     max-width:50%;
     font-size:.8em;
     padding:.4em .8em;
-    border-radius:1em;
-    background:#8882;
+    border-radius:var(--radius-sm);
+    background:var(--hover);
     box-shadow:none;
     border:none;
   }
@@ -91,7 +91,7 @@
     padding:0 .4em;
     height:3.2em;
     min-height:3.2em;
-    border-bottom:1px solid #8883;
+    border-bottom:1px solid var(--border);
   }
   [message-home-chat-user]{
     overflow:hidden;
@@ -120,8 +120,8 @@
     height:100%;
   }
   [message-home] [message-selected]{
-    background:#8882;
-    box-shadow: inset 3px 0 0 var(--primary);
+    background:var(--hover);
+    box-shadow: inset 3px 0 0 var(--brand);
   }
   @media only screen and (max-width: 600px){
     [message-home-list]{
