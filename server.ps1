@@ -116,7 +116,10 @@ function Start-EmProcess {
     [string[]]$ArgumentList = @(),
     [string]$WorkingDirectory = $Root,
     [int]$Port = 0,
-    [hashtable]$EnvExtra = @{}
+    [hashtable]$EnvExtra = @{},
+    [int]$RestartDelaySeconds = 3,
+    # Verilirse yeni kayit acmak yerine bu girdiyi (yeniden baslatma) gunceller.
+    [hashtable]$RestartEntry = $null
   )
   if ($Port -gt 0 -and (Test-PortListening $Port)) {
     Write-Host "[host] $Name :$Port zaten acik, atlandi."
@@ -149,12 +152,39 @@ function Start-EmProcess {
     foreach ($k in $EnvExtra.Keys) { [Environment]::SetEnvironmentVariable($k, $oldEnv[$k], 'Process') }
   }
   if ($job -ne [IntPtr]::Zero) { [void][EmJob]::Assign($job, $proc) }
-  $entry = @{ Name = $Name; Proc = $proc; Logs = @($outLog, $errLog); Port = $Port; Exited = $false }
-  $script:Procs += $entry
+  if ($RestartEntry) {
+    # Yeniden baslatma: ayni girdiyi guncelle, Procs'a ikinci kayit ekleme.
+    $RestartEntry.Proc = $proc
+    $RestartEntry.Logs = @($outLog, $errLog)
+    $RestartEntry.Exited = $false
+    $entry = $RestartEntry
+  } else {
+    $entry = @{
+      Name = $Name; Proc = $proc; Logs = @($outLog, $errLog); Port = $Port; Exited = $false
+      FilePath = $FilePath; ArgumentList = $ArgumentList; WorkingDirectory = $WorkingDirectory
+      EnvExtra = $EnvExtra; RestartDelaySeconds = [Math]::Max(1, $RestartDelaySeconds)
+      Restart = $true; RestartCount = 0; NextRestartAt = [datetime]::MinValue
+    }
+    $script:Procs += $entry
+  }
   foreach ($l in $entry.Logs) { $script:Offsets[$l] = 0; $script:Buffers[$l] = '' }
   $portText = if ($Port -gt 0) { " :$Port" } else { '' }
   Write-Host "[host] $Name baslatildi (PID $($proc.Id))$portText"
   return $true
+}
+
+# Yeniden baslatmalar arasi bekleme: ustel geri cekilme, en fazla 120 sn.
+function Get-RestartDelay([hashtable]$Entry) {
+  $exp = [Math]::Min([Math]::Max(0, $Entry.RestartCount - 1), 6)
+  return [int][Math]::Min($Entry.RestartDelaySeconds * [Math]::Pow(2, $exp), 120)
+}
+
+function Write-HostLog([string]$Message) {
+  Write-Host $Message
+  try {
+    $line = "[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Message
+    Add-Content -LiteralPath (Join-Path $LogDir 'host.log') -Value $line -Encoding UTF8
+  } catch { }
 }
 
 function Show-NewLogLines {
@@ -292,13 +322,36 @@ try {
     while (-not $global:EmStop) {
       Show-NewLogLines
       $allExited = $true
+      $restartQueue = @()
       foreach ($entry in $script:Procs) {
         if (-not $entry.Exited -and $entry.Proc.HasExited) {
           $entry.Exited = $true
           Show-NewLogLines -FlushBuffers
-          Write-Host ("[host] '{0}' kapandi (kod {1})." -f $entry.Name, $entry.Proc.ExitCode)
+          Write-HostLog ("[host] '{0}' kapandi (kod {1})." -f $entry.Name, $entry.Proc.ExitCode)
+          if ($entry.Restart -and -not $global:EmStop) {
+            $entry.RestartCount++
+            $delay = Get-RestartDelay $entry
+            $entry.NextRestartAt = (Get-Date).AddSeconds($delay)
+            Write-HostLog ("[host] '{0}' {1} sn sonra yeniden baslatilacak ({2}. deneme)." -f $entry.Name, $delay, $entry.RestartCount)
+          }
         }
-        if (-not $entry.Exited) { $allExited = $false }
+        if ($entry.Exited -and $entry.Restart -and -not $global:EmStop -and (Get-Date) -ge $entry.NextRestartAt) {
+          $restartQueue += $entry
+        }
+        if (-not $entry.Exited -or ($entry.Restart -and -not $global:EmStop)) { $allExited = $false }
+      }
+      foreach ($entry in $restartQueue) {
+        $ok = Start-EmProcess -Name $entry.Name -FilePath $entry.FilePath `
+          -ArgumentList $entry.ArgumentList -WorkingDirectory $entry.WorkingDirectory `
+          -Port $entry.Port -EnvExtra $entry.EnvExtra -RestartEntry $entry
+        if ($ok) {
+          Write-HostLog ("[host] '{0}' yeniden baslatildi (PID {1})." -f $entry.Name, $entry.Proc.Id)
+        } else {
+          $entry.RestartCount++
+          $delay = Get-RestartDelay $entry
+          $entry.NextRestartAt = (Get-Date).AddSeconds($delay)
+          Write-HostLog ("[host] '{0}' yeniden baslatilamadi; {1} sn sonra tekrar denenecek ({2}. deneme)." -f $entry.Name, $delay, $entry.RestartCount)
+        }
       }
       if ($allExited) {
         Write-Host "[host] Tum servisler kapandi, cikiliyor."

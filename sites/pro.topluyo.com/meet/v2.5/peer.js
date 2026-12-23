@@ -27,7 +27,8 @@ class Peer {
       ],
     });
   */
-    this.pc = new RTCPeerConnection(Peer.SERVER)
+    // Sunucu kisa omurlu kimlik enjekte ettiyse onu kullan.
+    this.pc = new RTCPeerConnection(window.PEER_SERVER || Peer.SERVER)
 
     console.log(this.pc.getConfiguration());
 
@@ -285,4 +286,7 @@ class Peer {
 
 
 
-Peer.SERVER = {"iceServers":[{"urls":["stun:stun.cloudflare.com:3478","stun:stun.cloudflare.com:53"]},{"urls":["turn:turn.cloudflare.com:3478?transport=udp","turn:turn.cloudflare.com:3478?transport=tcp","turns:turn.cloudflare.com:5349?transport=tcp","turn:turn.cloudflare.com:53?transport=udp","turn:turn.cloudflare.com:80?transport=tcp","turns:turn.cloudflare.com:443?transport=tcp"],"username":"g0e08caecaafedf6b8753f7e426f60ab7ffab364ba1fbb30e5b0ecbce15c0541","credential":"ddeb37f9fbd6ad8540a29f3e9b6e1da40301c713bfac64f5a7f40680b00f4f6a"}]}
+// TURN kimlik bilgileri sunucudan (kisa omurlu) verilebilir: index.html veya
+// sunucu sablonu peer.js'ten ONCE window.PEER_SERVER tanimlarsa bu sabit yedek
+// kullanilmaz. Sunucu tarafi bir kimlik uretimi yoksa buradaki yedek devrededir.
+Peer.SERVER = window.PEER_SERVER || {"iceServers":[{"urls":["stun:stun.cloudflare.com:3478","stun:stun.cloudflare.com:53"]},{"urls":["turn:turn.cloudflare.com:3478?transport=udp","turn:turn.cloudflare.com:3478?transport=tcp","turns:turn.cloudflare.com:5349?transport=tcp","turn:turn.cloudflare.com:53?transport=udp","turn:turn.cloudflare.com:80?transport=tcp","turns:turn.cloudflare.com:443?transport=tcp"],"username":"g0e08caecaafedf6b8753f7e426f60ab7ffab364ba1fbb30e5b0ecbce15c0541","credential":"ddeb37f9fbd6ad8540a29f3e9b6e1da40301c713bfac64f5a7f40680b00f4f6a"}]}

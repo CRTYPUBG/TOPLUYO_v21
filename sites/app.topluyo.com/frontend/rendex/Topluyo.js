@@ -15,10 +15,14 @@ Topluyo.NotificationResponse = function(obj){
 
 Topluyo.ExitVoiceChannel =  function(){
   $$("iframe[page='meet']").forEach(iframe=>{
+    // channel-id iframe kaldirilmadan once okunmali; channel_id burada tanimli degildi.
+    const channel_id = iframe.getAttribute("channel-id")
     iframe.src = "about:blank"
     iframe.remove()
     document.body.classList.remove("mobile-attach")
-    Cable.channels[channel_id].close()
+    if(channel_id && Cable.channels[channel_id]){
+      Cable.channels[channel_id].close()
+    }
   })
 }
 

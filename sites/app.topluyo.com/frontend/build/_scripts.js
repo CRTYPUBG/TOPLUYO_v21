@@ -2907,10 +2907,14 @@ Topluyo.NotificationResponse = function(obj){
 
 Topluyo.ExitVoiceChannel =  function(){
   $$("iframe[page='meet']").forEach(iframe=>{
+    // channel-id iframe kaldirilmadan once okunmali; channel_id burada tanimli degildi.
+    const channel_id = iframe.getAttribute("channel-id")
     iframe.src = "about:blank"
     iframe.remove()
     document.body.classList.remove("mobile-attach")
-    Cable.channels[channel_id].close()
+    if(channel_id && Cable.channels[channel_id]){
+      Cable.channels[channel_id].close()
+    }
   })
 }
 
@@ -8739,6 +8743,7 @@ App.Channel.Show = function(show){
     //Route.signalWS.send("<signal/leave")
     //1d791c42d8af96d5b5428453a186c2cf.kodluyo.com
     $(".content").innerHTML = `<iframe page="app" app="app" channel-id="${show.channel.id}" src="${ documenter.fixurl(show.link) }" 
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
       allow="autoplay; camera ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; microphone ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; display-capture ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com;"
     ></iframe>`
     App.Channel.Iframe = $("[channel-id='"+show.channel.id+"']")
@@ -8767,6 +8772,7 @@ App.Channel.Show = function(show){
     let iframe = $("iframe[channel-id='"+show.channel.id+"']")
     if(iframe==null){
       iframe = documenter.render(`<iframe page="meet" app="meet" channel-id="${show.channel.id}" src="${show.link}" 
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
         allow="autoplay; camera ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; microphone ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; display-capture ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com;"
       ></iframe>`)
     }
