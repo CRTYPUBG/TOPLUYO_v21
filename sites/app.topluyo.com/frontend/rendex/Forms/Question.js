@@ -9,7 +9,7 @@ Components.Question = function(data={},onConfirm= ()=>{},onClose=()=>{}){
   Components.Question.hide()
   questionReturnFocus = document.activeElement
   modal = documenter.render( $Rendex["Question"](data) )
-  $(".topluyo-modal-content",modal).innerHTML = $Base.sanitizeHTML(data.text)
+  $(".topluyo-modal-content",modal).innerHTML = $Base.sanitizeHTML(data.text, {trustedTemplate:true})
   confirm_button = $("[topluyo-modal-confirm-button]",modal)
   if(confirm_button) confirm_button.onclick = onConfirm
   $$("[topluyo-modal-close-button]",modal).map(e=>e.onclick=onClose)

@@ -146,3 +146,32 @@ var Theme = {
     }
   }
 };
+
+// --- iframe mesaj guvenligi: origin + source dogrulamasi ---
+Components.MessageOrigin = function(iframe){
+  try{
+    if(!iframe || !iframe.src) return null
+    let url = new URL(iframe.src, location.href)
+    if(url.protocol !== "http:" && url.protocol !== "https:") return null
+    return url.origin
+  }catch(e){ return null }
+}
+
+Components.IsTrustedMessage = function(event){
+  if(!event || !event.source) return false
+  if(event.origin === location.origin) return true
+  let iframes = document.getElementsByTagName("iframe")
+  for(let iframe of iframes){
+    try{
+      if(iframe.contentWindow === event.source){
+        let origin = Components.MessageOrigin(iframe)
+        return origin != null && event.origin === origin
+      }
+    }catch(e){}
+  }
+  return false
+}
+
+Components.IframeOrigin = function(iframe){
+  return Components.MessageOrigin(iframe) || location.origin
+}

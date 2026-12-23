@@ -4,7 +4,7 @@ window.Topluyo = Topluyo
 //@ Electron dan gelen Mikrofon açma isteği
 Topluyo.Microphone = function(enabled){
   $$("iframe[channel-id]").forEach(iframe=>{
-    iframe.contentWindow.postMessage({action:">topluyo/push-to-talk",parameters: {data:enabled,source:"TOPLUYO"}},iframe.src)
+    iframe.contentWindow.postMessage({action:">topluyo/push-to-talk",parameters: {data:enabled,source:"TOPLUYO"}},Components.IframeOrigin(iframe))
   }) 
 }
 

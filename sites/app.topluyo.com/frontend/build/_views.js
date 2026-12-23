@@ -1982,7 +1982,7 @@ _ += `        <div over hover role="button" tabindex="0" aria-label="Widget'ı k
 _ += `        <div over hover role="button" tabindex="0" aria-label="Widget'ı kapat" onclick="this.parent.parent.parent.remove();$('[widget=${ code }]').remove();$Rendex.Widget.Remove('${ code }');" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>\n`;
 _ += `      </div>\n`;
 _ += `      <div widget-container space flex-x>\n`;
-_ += `        <iframe widget-iframe="${ code }" src="${ $_.url }" \n`;
+_ += `        <iframe widget-iframe="${ code }" src="${ Components.SafeUrl($_.url, 'about:blank') }" \n`;
 _ += `          style="width: 100%;height: 100%;background: transparent;"\n`;
 _ += `          allowtransparency="true"\n`;
 _ += `          frameborder="0"></iframe>\n`;

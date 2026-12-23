@@ -666,7 +666,7 @@ Route.set = function(message){
     let income = Route.parse(parameters);
     if(!Array.isArray(income)) return
     //income.map(e=>e.user.is_friend=$Base.get('friends.'+e.user.id,false)?true:( $Base.get('user.id',0)==e.user.id ? true: false))
-    App.Channel.Iframe.contentWindow.postMessage({action:">signal/broadcast",parameters: income},App.Channel.Iframe.src)
+    App.Channel.Iframe.contentWindow.postMessage({action:">signal/broadcast",parameters: income},Components.IframeOrigin(App.Channel.Iframe))
     return
   }
 
@@ -677,7 +677,7 @@ Route.set = function(message){
     let income = Route.parse(parameters);
     if(!Array.isArray(income)) return
     income.map(e=>e.user.is_friend=$Base.get('friends.'+e.user.id,false)?true:( $Base.get('user.id',0)==e.user.id ? true: false))
-    App.Channel.Iframe.contentWindow.postMessage({action:">signal/room",parameters: income},App.Channel.Iframe.src)
+    App.Channel.Iframe.contentWindow.postMessage({action:">signal/room",parameters: income},Components.IframeOrigin(App.Channel.Iframe))
     return
   }
 
@@ -687,7 +687,7 @@ Route.set = function(message){
     Route.signalWS.hash = parameters
     let parsed = Route.parse(parameters)
     if(parsed===undefined) return
-    App.Channel.Iframe.contentWindow.postMessage({action:">signal/hash",parameters: parsed},App.Channel.Iframe.src)
+    App.Channel.Iframe.contentWindow.postMessage({action:">signal/hash",parameters: parsed},Components.IframeOrigin(App.Channel.Iframe))
     return
   }
 

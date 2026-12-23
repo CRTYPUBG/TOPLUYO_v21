@@ -13,7 +13,7 @@ Components.Modal = function(data={}, onConfirm = () => {}) {
   const modal = documenter.render(modalHTML);
   modalReturnFocus = document.activeElement
   document.body.appendChild(modal)
-  $(".topluyo-modal-content",modal).innerHTML = $Base.sanitizeHTML(data.text)
+  $(".topluyo-modal-content",modal).innerHTML = $Base.sanitizeHTML(data.text, {trustedTemplate:true})
 
   const container = $(".topluyo-modal-container",modal)
   const confirm = $(".topluyo-modal-confirm-button",modal)

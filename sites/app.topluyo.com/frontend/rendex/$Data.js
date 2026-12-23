@@ -127,19 +127,48 @@ $Base.ondel = function(patterns,func){
 }
 
 
-// Guvenilmeyen HTML parcalarini icerik akisi icin temizler:
-// script/object/embed/link/meta ogeleri ve javascript: URL'leri kaldirilir.
-$Base.sanitizeHTML = function(html){
+// Guvenli URL: goreli (/ , ./ , # , ? , ad) veya http(s).
+$Base.isSafeUrl = function(value){
+  if(value==null) return true
+  let url = String(value).trim()
+  if(url=="") return true
+  if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) return true
+  return /^https?:/i.test(url)
+}
+
+// Beyaz liste: yalnizca metin/gezinme icin guvenli oznitelikler.
+$Base.SAFE_HTML_ATTRS = ["href","src","alt","title","class","id","name","role","type","value","placeholder","for","disabled","checked","readonly","required","min","max","step","target","rel","colspan","rowspan","width","height","tabindex","lang","dir","hidden","datetime","cite","start","reversed","download","hreflang","media","sizes","loading","decoding","referrerpolicy","autocomplete","inputmode","minlength","maxlength","pattern","multiple","selected","accept"]
+
+// Icerik akisi icin HTML temizligi.
+// trustedTemplate: yalnizca kendi rendex sablon ciktimiz icin; olay oznitelikleri korunur.
+$Base.sanitizeHTML = function(html, options){
+  options = options || {}
+  let trusted = options.trustedTemplate === true
   let tpl = document.createElement("template")
   tpl.innerHTML = String(html == null ? "" : html)
   tpl.content.querySelectorAll("script,object,embed,link,meta,base").forEach(e=>e.remove())
   tpl.content.querySelectorAll("*").forEach(el=>{
     for(let attr of Array.from(el.attributes)){
       let name = attr.name.toLowerCase()
-      let value = String(attr.value || "").trim().toLowerCase()
-      if((name=="href"||name=="src"||name=="action"||name=="formaction") && value.startsWith("javascript:")){
-        el.removeAttribute(attr.name)
+      let value = String(attr.value || "")
+      if(name.startsWith("on")){
+        if(!trusted) el.removeAttribute(attr.name)
+        continue
       }
+      if(name=="style"){
+        if(!trusted) el.removeAttribute(attr.name)
+        continue
+      }
+      if(name=="href"||name=="src"||name=="xlink:href"||name=="action"||name=="formaction"||name=="poster"){
+        if(!$Base.isSafeUrl(value)) el.removeAttribute(attr.name)
+        continue
+      }
+      if(trusted) continue
+      let allowed = $Base.SAFE_HTML_ATTRS.indexOf(name) >= 0 || name.startsWith("aria-") || name.startsWith("data-")
+      if(!allowed) el.removeAttribute(attr.name)
+    }
+    if(!trusted && el.getAttribute("target")=="_blank" && !el.getAttribute("rel")){
+      el.setAttribute("rel","noopener noreferrer")
     }
   })
   return tpl.innerHTML
@@ -161,10 +190,9 @@ $Base.tidyUse = function(e){
   var el = e.el, key = e.attr, val = e.val
   if(key=="use-rendex"){
     // Not: ciktinin tamami kendi rendex sablonlarimizdan gelir (guvenilir kaynak).
-    // Sablonlar kullanici verisini kacissiz basmamali; burada yalnizca <script> temizlenir.
+    // Sablonlar kullanici verisini kacissiz basmamali; burada script ve tehlikeli URL'ler temizlenir.
     let tpl = document.createElement("template")
-    tpl.innerHTML = $Rendex[e.call]($Base.get(e.val))
-    tpl.content.querySelectorAll("script").forEach(s=>s.remove())
+    tpl.innerHTML = $Base.sanitizeHTML($Rendex[e.call]($Base.get(e.val)), {trustedTemplate:true})
     e.el.replaceChildren(tpl.content.cloneNode(true))
     if(e.order){
       Orderify(e.el,e.order)

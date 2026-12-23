@@ -29,7 +29,7 @@ body{
     <div style="opacity:0.9;font-size:.9em">Arkadaşın {{ $_2['nick'] }} +0.01 Turbo kazandı. 🔥</div>
   @end
   <script>
-    window.parent.postMessage(JSON.stringify({action:"update:turbo"}));
+    window.parent.postMessage(JSON.stringify({action:"update:turbo"}), location.origin);
   </script>
 @else
   <div>{{$_1}} Turboya sahipsin</div>
