@@ -114,7 +114,7 @@
       </div>
       <div flex-y space style="font-size:1.25em;min-width:0">
         <div flex-x center gap-1>
-          <div set-html="#user.name" style="font-weight:bold;"></div>
+          <h1 class="em-bolum-baslik" set-html="#user.name" style="font-weight:bold;margin:0;"></h1>
           <div set-tp-badge="#user.badges"></div>
         </div>
         <div flex-x center gap-1 muted>
@@ -127,10 +127,10 @@
         </div>
       </div>
       <div flex-cy>
-        <div icon-button down aria-label="Kullanıcı işlemleri"
+        <button type="button" icon-button down aria-label="Kullanıcı işlemleri" aria-haspopup="menu" aria-expanded="false"
           hide-user-0
-          onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"
-        ><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>
+          onclick="this.setAttribute('aria-expanded','true');$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"
+        ><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></button>
       </div>
     </div>
   </div>
@@ -154,7 +154,7 @@
   </div>
 
   @if( $_.about_me )
-    <div muted>{{ Lang('user about') }}</div>
+    <h2 class="em-bolum-baslik" style="margin:0;">{{ Lang('user about') }}</h2>
     <div markdown>{{ $_['about_me'] }}</div>
   @end
 
@@ -194,9 +194,9 @@
 <rendex User.Home_Groups>
   <div flex-y gap>
     <div flex-x center class="em-bolum-satir">
-      <div class="em-bolum-baslik">{{ Lang('user groups') }}</div>
+      <h2 class="em-bolum-baslik" style="margin:0;">{{ Lang('user groups') }}</h2>
       <div space></div>
-      <div muted style="font-size:12px;">{{ Object.keys($Base.get('#user_groups',{})).length }} sunucu</div>
+      <div muted style="font-size:12px;">{{ Object.keys($Base.get('#user_groups',{})).length }} topluluk</div>
     </div>
     <div flex-y gap-1>
       @foreach( $Base.get('#user_groups',{}); $i ; $group )
@@ -219,7 +219,7 @@
 
   <div flex-x center gap>
     <div favicon style="font-size:4.5em;">
-      <img $src="user.image" src="{{ $Base.get('#user.image') }}">
+      <img (on)="user.image -> this.src = Components.CdnUrl(value || '') || '/_logo.svg'" src="{{ Components.CdnUrl($Base.get('#user.image') || '') || '/_logo.svg' }}" alt="">
     </div>
     <div flex-y space style="font-size:1.25em">
       <div flex-x center gap-1>
@@ -278,7 +278,7 @@
 <div style="padding-top:2em;padding-left: 1em;padding-right: 1em;max-width: 100%;width:36em;margin:auto;" flex-y gap>
   <div flex-x center gap>
     <div favicon style="font-size:4.5em;">
-      <img src="{{$_.image}}">
+      <img src="{{ Components.CdnUrl($_.image || '') || '/_logo.svg' }}" alt="">
     </div>
     <div flex-y space style="font-size:1.25em">
       <div flex-x center gap-1>
@@ -315,7 +315,7 @@
   </div>
 
   @if( $_.about_me )
-    <div muted>{{ Lang('user about') }}</div>
+    <h2 class="em-bolum-baslik" style="margin:0;">{{ Lang('user about') }}</h2>
     <div>{{ $_['about_me'] }}</div>
   @end
 </div>

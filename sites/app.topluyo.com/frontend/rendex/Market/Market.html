@@ -1,28 +1,37 @@
-@if(!$Base.get('$market'))
-
-  <div class="loading" style="width:100%;height:100%">
-
-  </div>
-
-@end
-
 <div view="Market.Index" page="market" padding>
+
+  <h1 class="em-uygulama-ad" style="margin-bottom:.5em;">Market</h1>
 
   <nav class="em-tabs" aria-label="Uygulama türleri">
     
     @foreach( App.Market.Types ; $i ; $type )
-      <a class="em-tab" flex-x center gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}">
+      <a class="em-tab" flex-x center gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}"
+      @if( ($i==0 && Route.parameters().action!="type" && Route.parameters().action!="app" && Route.parameters().action!="publisher") || (Route.parameters().action=="type" && parseInt(Route.parameters().value||0)==$i) )
+        aria-current="page"
+      @end
+      >
         <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-{{ App.Market.TypeIcons[$type] || "package" }}"/></svg>
         <b>{{Lang($type)}}</b>
       </a>
     @end
   </nav>
 
-  <div class="em-app-grid">
-    @foreach($Base.get("$market",{}) ; $i  ; $app)
-      {{ $Rendex["Market_Item"]($app) }}
-    @end
-  </div>
+  @if(!$Base.get('$market'))
+    <div class="loading" role="status" aria-label="Yükleniyor" style="width:100%;height:10em"></div>
+  @elseif(Object.keys($Base.get('$market',{})).length==0)
+    <div class="em-empty" role="status">
+      <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>
+      <h2>Uygulama bulunamadı</h2>
+      <p>Bu türde henüz uygulama yayınlanmadı.</p>
+      <a class="em-btn em-btn--secondary" href="/~market">Tüm uygulamalar</a>
+    </div>
+  @else
+    <div class="em-app-grid" aria-busy="false">
+      @foreach($Base.get("$market",{}) ; $i  ; $app)
+        {{ $Rendex["Market_Item"]($app) }}
+      @end
+    </div>
+  @endif
 </div>
 
 <script>

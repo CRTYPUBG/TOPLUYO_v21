@@ -99,6 +99,8 @@
       document.querySelector('[login-form]').setAttribute('api','/!api/user/login');
       document.querySelector('[login-submit]').textContent = 'Giriş Yap';
       document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='none' });
+      document.querySelector('#login-email').setAttribute('autocomplete','username');
+      document.querySelector('#login-pass').setAttribute('autocomplete','current-password');
     ">Giriş</button>
     <button type="button" login-tab="register" aria-pressed="false" onclick="
       this.classList.add('active');
@@ -109,6 +111,8 @@
       document.querySelector('[login-form]').setAttribute('api','/!api/user/register');
       document.querySelector('[login-submit]').textContent = 'Kayıt Ol';
       document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='flex' });
+      document.querySelector('#login-email').setAttribute('autocomplete','email');
+      document.querySelector('#login-pass').setAttribute('autocomplete','new-password');
     ">Kayıt</button>
   </div>
 

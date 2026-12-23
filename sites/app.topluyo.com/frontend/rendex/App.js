@@ -989,7 +989,7 @@ Components.ServersPanel.Filter = function(query){
     err.setAttribute("padding","")
     err.style.fontSize = ".85em"
     err.setAttribute("role","status")
-    err.textContent = "Sunucular yüklenemedi"
+    err.textContent = "Topluluklar yüklenemedi"
     box.appendChild(err)
     return
   }
@@ -1027,7 +1027,7 @@ Components.ServersPanel.Filter = function(query){
   }
   if(list.length == 0){
     // Bos arama ile "sonuc yok" durumunu ayir
-    let message = query ? "Sunucu bulunamadı" : "Aramak için yazmaya başla"
+    let message = query ? "Topluluk bulunamadı" : "Aramak için yazmaya başla"
     let empty = document.createElement("div")
     empty.className = "muted"
     empty.setAttribute("padding","")

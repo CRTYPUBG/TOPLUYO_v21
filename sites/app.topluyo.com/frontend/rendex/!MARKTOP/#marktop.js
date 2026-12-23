@@ -39,8 +39,8 @@
     background:#8884;
   }
   .marktop-mention--everyone{
-    background: color-mix(in srgb, var(--primary, #F3B335) 22%, transparent);
-    color: var(--primary, #F3B335);
+    background: var(--brand-soft);
+    color: var(--accent-text);
     border-radius: .35em;
     padding: 0 .3em;
     font-weight: 700;
@@ -327,7 +327,7 @@
   }
 
   .marktop-mention:hover{
-    background:#8881;
+    background:var(--hover);
   }
 
   .marktop-button{

@@ -864,7 +864,7 @@ body [explore-index-group-name]{
   to{ opacity: 1; transform: none; }
 }
 body.opening .main{
-  animation: kraft-in .4s var(--ease) both;
+  animation: kraft-in var(--dur-enter) var(--ease) both;
 }
 
 /* ============================================================
@@ -1226,9 +1226,6 @@ body textarea, body select, body dropdown, body .input{
 }
 
 /* ---- page fade ---- */
-body.opening .main{
-  animation-duration: .45s;
-}
 
 /* ---- password reset hidden until an email sender exists ---- */
 body [login-pass-reset],
@@ -1706,7 +1703,7 @@ body .groups .groups-separator{
 .em-footer a,.em-footer .em-btn--link{
   color:var(--text);
   font-size:var(--text-body-md);
-  min-height:32px;
+  min-height:var(--target-min);
   display:inline-flex;
   align-items:center;
   text-align:left;
@@ -1869,7 +1866,7 @@ footer{
     left:-100%;
     top:0;
     height:100%;
-    width: calc(100% - var(--rail-w, 64px)) !important;
+    width: min(280px, calc(100% - var(--rail-w, 64px))) !important;
     background: var(--surface-1) !important;
     z-index: var(--z-drawer, 40);
     transition: left var(--dur-enter) var(--ease);
@@ -1890,7 +1887,7 @@ footer{
     right:-100%;
     top:0;
     height:100%;
-    width: calc(100% - var(--rail-w, 64px)) !important;
+    width: min(280px, calc(100% - var(--rail-w, 64px))) !important;
     background: var(--surface-1) !important;
     z-index: var(--z-drawer, 40);
     transition: right var(--dur-enter) var(--ease);
@@ -2371,6 +2368,10 @@ body.mobile-attach .main{
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Language/LanguageSelector.html <css>*/
 
 
+
+
+
+
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!MARKTOP/JTML.html <css>*/
 
 
@@ -2382,6 +2383,7 @@ body.mobile-attach .main{
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html <css>*/
+
 
 
 
@@ -3407,9 +3409,6 @@ option::checkmark {
 
 
 /* D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market.html <css>*/
-
-
-
 
 
 

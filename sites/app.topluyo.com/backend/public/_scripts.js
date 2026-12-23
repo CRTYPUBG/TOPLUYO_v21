@@ -1487,7 +1487,7 @@ Components.ServersPanel.Filter = function(query){
     err.setAttribute("padding","")
     err.style.fontSize = ".85em"
     err.setAttribute("role","status")
-    err.textContent = "Sunucular yüklenemedi"
+    err.textContent = "Topluluklar yüklenemedi"
     box.appendChild(err)
     return
   }
@@ -1525,7 +1525,7 @@ Components.ServersPanel.Filter = function(query){
   }
   if(list.length == 0){
     // Bos arama ile "sonuc yok" durumunu ayir
-    let message = query ? "Sunucu bulunamadı" : "Aramak için yazmaya başla"
+    let message = query ? "Topluluk bulunamadı" : "Aramak için yazmaya başla"
     let empty = document.createElement("div")
     empty.className = "muted"
     empty.setAttribute("padding","")
@@ -4074,6 +4074,30 @@ function ParseMyCSV(text){
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Language/LanguageSelector.html <script>
  (function(){ let that=$Rendex['LanguageSelector'];
+
+
+  documenter.on("click","[button-language-selector]",function(){
+    Components.Modal({
+      title:Lang("select language"),
+      text:$Rendex['LanguageSelector'](),
+      button:false
+    })
+  })
+
+  documenter.on("click","[data-set-lang]",function(){
+    Lang.lang = this.attr("data-set-lang")
+    Route.api({api:"/!api/user/lang/set",data:{lang:Lang.lang}}).then(e=>{documenter.alert.status(e)})
+    Components.Modal.hide()
+  })
+
+  $Base.on("user.lang",function(){
+    Lang.lang = $Base.get("user.lang")
+    document.documentElement.attr("lang",Lang.lang)
+    Route.refresh()
+    ContextMenu["#Refresh"]()
+    $Rendex['Footer.Notification.Panel']["#Refresh"]()
+    Cookie.set("lang",Lang.lang)
+  })
 }).bind($Rendex['LanguageSelector'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Language/_.js
@@ -4559,7 +4583,7 @@ Lang.az = {
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Language/tr.js
 Lang.tr = {
-  "group not found" : "Sunucu bulunamadı.",
+  "group not found" : "Topluluk bulunamadı.",
   "api not found": "Api Bulunamadı!",
   "rate limit error": "Hız sınırı hatası, bu IP adresi ile çok sayıda işlem yapıyorsunuz.",
   "your membership not found": "Üyeliğiniz bulunamadı!",
@@ -4577,9 +4601,9 @@ Lang.tr = {
   "you left the team": "Takımdan ayrıldınız.",
   "you are already member of this team": "Siz zaten bu takıma üyesiniz.",
   "member was kicked out of the team": "Üye takımdan çıkarıldı.",
-  "group level has not access team actions": "Sunucu seviyesi takım işlemleri için yeterli değil.",
+  "group level has not access team actions": "Topluluk seviyesi takım işlemleri için yeterli değil.",
   "team data changed": "Takım verisi değiştirildi.",
-  "you are already a member of another team": "Bu sunucu içerisinde zaten başka bir takıma üyesiniz.",
+  "you are already a member of another team": "Bu topluluk içerisinde zaten başka bir takıma üyesiniz.",
   "your request to join has been notified": "Takıma katılma isteğiniz bildirildi.",
   "your request to join the team has been cancelled": "Takıma katılma isteğiniz iptal edildil.",
   "request to join the team was rejected": "Kullanıcının takıma katılma isteği reddedildi.",
@@ -4592,24 +4616,24 @@ Lang.tr = {
 
 
   "__GROUP__" : "__GROUP__",
-  "group name length must be at least 3 characters": "Grup ismi uzunluğu en az 3 karakter olmalıdır.",
-  "group description length must be at least 3 characters": "Grup açıklaması uzunluğu en az 3 karakter olmalıdır.",
-  "you are joined to group" : "Sunucuya katıldınız",
+  "group name length must be at least 3 characters": "Topluluk ismi uzunluğu en az 3 karakter olmalıdır.",
+  "group description length must be at least 3 characters": "Topluluk açıklaması uzunluğu en az 3 karakter olmalıdır.",
+  "you are joined to group" : "Topluluğa katıldınız",
   "user already member or user blocked": "Kullanıcı halihazırda üye yada engellenmiş",
-  "group join request sended" : "Sunucuya katılma isteğiniz gönderildi",
-  "you already join request sended": "Sunucuya katılma isteğiniz zaten gönderilmiş!",
-  "user has not sent a request to join the group" : "Kullanıcı sunucuya katılma isteği göndermemiş!",
+  "group join request sended" : "Topluluğa katılma isteğiniz gönderildi",
+  "you already join request sended": "Topluluğa katılma isteğiniz zaten gönderilmiş!",
+  "user has not sent a request to join the group" : "Kullanıcı topluluğa katılma isteği göndermemiş!",
   "member accepted": "Üye kabul edildi",
   "member rejected": "Üye reddedildi",
-  "user kicked": "Kullanıcı sunucudan atıldı!",
-  "you left the group": "Gruptan ayrıldınız",
-  "leave from group": "Sunucudan Ayrıl",
-  "kick member": "Sunucudan At",
-  "member kicked": "Üye sunucudan çıkartıldı",
-  "the group founder cannot leave the group": "Sunucu kurucusu, sunucudan ayrılamaz!",
-  "you are already member":"Siz zaten bu sunucuya katıldınız",
-  "are you sure leave from $0 group?": "$0 Sunucusundan ayrılmak istediğinize emin misiniz?",
-  "you have already zero model group": "Yeni sunucu oluşturmak için,\n sahip olduğunuz diğer sunucuların 2. seviye yada daha üzeri olmalıdır.",
+  "user kicked": "Kullanıcı topluluktan atıldı!",
+  "you left the group": "Topluluktan ayrıldınız",
+  "leave from group": "Topluluktan Ayrıl",
+  "kick member": "Topluluktan At",
+  "member kicked": "Üye topluluktan çıkartıldı",
+  "the group founder cannot leave the group": "Topluluk kurucusu, topluluktan ayrılamaz!",
+  "you are already member":"Siz zaten bu topluluğa katıldınız",
+  "are you sure leave from $0 group?": "$0 Topluluğundan ayrılmak istediğinize emin misiniz?",
+  "you have already zero model group": "Yeni topluluk oluşturmak için,\n sahip olduğunuz diğer toplulukların 2. seviye yada daha üzeri olmalıdır.",
 
   "__MESSAGE__" : "__MESSAGE__",
   "request limit out": "Çok fazla kez istek atıldı. İstek sınırı aşıldı.",
@@ -4661,7 +4685,7 @@ Lang.tr = {
   "you can not send turbo yourself": "Kendinize turbo gönderemezsiniz",
   "nick property length must be great then 3 char": "Nick 3 karakterden uzun olmalıdır",
   "nick property length must be less then 32 char" : "Nick 32 karakterden kısa olmalıdır",
-  "server level 0 can have only 9 channel" : "Sunucu seviyesi 1 iken sadece 9 tane kanal oluşturabilirsiniz.",
+  "server level 0 can have only 9 channel" : "Topluluk seviyesi 1 iken sadece 9 tane kanal oluşturabilirsiniz.",
   "your friend joined" : "Davetiye attığın arkadaşın artık geldi =)",
   "your friend earned turbo to you" : "Kullanıcı sana turbo kazandırdı",
   "your friend transfered turbo to you" : "Arkadaşın sana turbo gönderdi.",
@@ -4717,7 +4741,7 @@ Lang.tr = {
   "image upload error": "Resim yükleme hatası =(",
   "image change error": "Resim değiştirme hatası =(",
   
-  "popular groups": "Popüler Gruplar",
+  "popular groups": "Popüler Topluluklar",
 
   "success":"Başarılı!",
   "error": "Hata!",
@@ -4745,9 +4769,9 @@ Lang.tr = {
   "accept": "Kabul Et",
   "are you sure?": "Emin misiniz?",
 
-  "group settings": "Grup Ayarları",
+  "group settings": "Topluluk Ayarları",
   "join": "Katıl",
-  "join group": "Sunucuya Katıl",
+  "join group": "Topluluğa Katıl",
   "join topluyo":"Engelsiz Meydan'a Katıl",
   "group join list": "Katılma İstekleri",
   "problem": "Bir problem oluştu",
@@ -4782,7 +4806,7 @@ Lang.tr = {
   "room accept kick":"Odaya Alma/Çıkarma",
   "team create manage":"Takım Oluşturma/Yönetme",
   "mention permission role":"Herkesi etiketleme yetkisi (@millet)",
-  "mention everyone helper":"Tüm sunucu üyelerine bildirim gönderir",
+  "mention everyone helper":"Tüm topluluk üyelerine bildirim gönderir",
   "are you sure delete $0 role?": "$0 rolünü silmek istediğinizden emin misiniz?",
   "role deleted": "Rol silindi",
   "role name length must be at least 3 characters":"Rol adı uzunluğu en az 3 karakter olmalıdır",
@@ -4834,7 +4858,7 @@ Lang.tr = {
   "unblock":"Engeli Kaldır",
   "unblock this user":"Engeli Kaldır",
   "user unblocked": "Kullanıcının engeli kaldırıldı!",
-  "user groups": "Kurucusu Olduğu Sunucular",
+  "user groups": "Kurucusu Olduğu Topluluklar",
   "user not logined": "İşlem yapmak için oturum açın",
 
   "___HEADER___":"",
@@ -4870,27 +4894,27 @@ Lang.tr = {
 
 
   "__NEW_GROUP__":"",
-  "new group": "Yeni Sunucu",
-  "group name": "Sunucu Adı",
-  "group description": "Sunucu Açıklaması",
-  "create new group": "Yeni Grup Oluştur",
-  "group created": "Sunucu Oluşturuldu! Yönlendiriliyosunuz =)",
+  "new group": "Yeni Topluluk",
+  "group name": "Topluluk Adı",
+  "group description": "Topluluk Açıklaması",
+  "create new group": "Yeni Topluluk Oluştur",
+  "group created": "Topluluk Oluşturuldu! Yönlendiriliyosunuz =)",
   "homepage text must be at least 140 characters": "Anasayfa metni en az 140 karakter olmalıdır",
   "homepage text must be at most 1024 characters": "Anasayfa metni en fazla 1024 karakter olmalıdır",
   "homepage changed":"Anasayfa Metni Değiştirildi",
 
 
   "__GROUP_SETTINGS__":"",
-  "group profile":"Sunucu Profili",
-  "group image,name,nick,about_me": "Sunucu logosu, adı, hakkında",
-  "group nick": "Sunucu Kod Adı",
+  "group profile":"Topluluk Profili",
+  "group image,name,nick,about_me": "Topluluk logosu, adı, hakkında",
+  "group nick": "Topluluk Kod Adı",
   "share topluyo": "Anasayfayı Paylaş",
-  "share group": "Sunucuyu Paylaş",
-  "group name must min 4 char": "Sunucu adı minimum 4 karakter olmalıdır",
-  "group updated": "Sunucu Güncellendi",
+  "share group": "Topluluğu Paylaş",
+  "group name must min 4 char": "Topluluk adı minimum 4 karakter olmalıdır",
+  "group updated": "Topluluk Güncellendi",
   "image not found": "Resim bulunamadı",
-  "group social accounts updated": "Sunucunun sosyal medya hesapları güncellendi",
-  "group permissions": "Sunucu İzinleri",
+  "group social accounts updated": "Topluluğun sosyal medya hesapları güncellendi",
+  "group permissions": "Topluluk İzinleri",
   "discovery,join,abuse,monatization":"keşfet, katılım, filtreler, monatizasyon",
   "discover me":"Keşfete Düşür",
   "yes":"Evet",
@@ -4983,7 +5007,7 @@ Lang.tr = {
   "app created":"Uygulama Oluşturuldu",
   "app updated":"Uygulama Güncellendi",
   "add app into library":"Kütüphaneme Ekle",
-  "add app into group": "Sunucuya Kur",
+  "add app into group": "Topluluğa Kur",
   "app added into library":"Uygulama kütüphaneye eklendi",
   "my library":"Kütüphanem",
   "application removed from library": "Uygulama kütüphaneden kaldırıldı",
@@ -5003,14 +5027,14 @@ Lang.tr = {
   "install app":"Uygulamayı Kur",
   "install theme":"Temayı Kur",
   "install bot":"Botu Kur",
-  "add bot into group":"Botu sunucuya kur",
+  "add bot into group":"Botu topluluğa kur",
   "delete my app":"Uygulamamı kaldır",
-  "app installed into group":"Uygulama Sunucuya Kuruldu",
+  "app installed into group":"Uygulama Topluluğa Kuruldu",
   "bot is already installed":"Bot zaten bu gurupta kurulu",
-  "bot is joined to group":"Bot sunucuya kuruldu",
-  "bot is in waiting list on this group":"Bot zaten bu sunucunun bekleme listesinde. Sunucu yetkililerinin onaylanması bekleniyor.",
-  "bot group join request sended":"Botun sunucuya katılma isteği gönderildi. Sunucu yetkililerinin onaylanması bekleniyor.",
-  "app already installed into group":"Uygulama zaten bu sunucuya kurulmuş",
+  "bot is joined to group":"Bot topluluğa kuruldu",
+  "bot is in waiting list on this group":"Bot zaten bu topluluğun bekleme listesinde. Topluluk yetkililerinin onaylanması bekleniyor.",
+  "bot group join request sended":"Botun topluluğa katılma isteği gönderildi. Topluluk yetkililerinin onaylanması bekleniyor.",
+  "app already installed into group":"Uygulama zaten bu topluluğa kurulmuş",
   "write your post...":"mesajınızı yazınız...",
 
   "copy post":"Metni Kopyala",
@@ -5030,8 +5054,8 @@ Lang.tr = {
   "note": "Not Ekle",
   "note is only visible to you": "Bu not sadece sana görünür",
   "apps": "Uygulamalar",
-  "invite to server": "Sunucuya Davet Et",
-  "invite message": "$0 sunucusuna davetlisin: $1",
+  "invite to server": "Topluluğa Davet Et",
+  "invite message": "$0 topluluğuna davetlisin: $1",
   "copy user id": "Kullanıcı ID'sini Kopyala",
   "no app installed": "Yüklü uygulama yok",
   "no role": "Rol yok",
@@ -5076,7 +5100,7 @@ Lang.tr = {
   "badge description...":"rozet açıklaması...",
   "badge give":"Rozet Ver",
   "please fill in the required information":"Lütfen gerekli bilgileri doldurun.",
-  "user is not group member": "Kullanıcı bu sunucuya üye değil",
+  "user is not group member": "Kullanıcı bu topluluğa üye değil",
   "badge balance not enough":"Tüm rozetler dağıtıldı",
   "user already has badge":"Üye bu rozete zaten sahip",
   "badge not found":"Rozet bulunamadı",
@@ -5182,8 +5206,8 @@ return d})
     background:#8884;
   }
   .marktop-mention--everyone{
-    background: color-mix(in srgb, var(--primary, #F3B335) 22%, transparent);
-    color: var(--primary, #F3B335);
+    background: var(--brand-soft);
+    color: var(--accent-text);
     border-radius: .35em;
     padding: 0 .3em;
     font-weight: 700;
@@ -5470,7 +5494,7 @@ return d})
   }
 
   .marktop-mention:hover{
-    background:#8881;
+    background:var(--hover);
   }
 
   .marktop-button{
@@ -6173,6 +6197,7 @@ MARKTOP.MARK = function(text) {
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html <script>
  (function(){ let that=$Rendex['Apps'];
 
+
 }).bind($Rendex['Apps'])()
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Audio/Audio.js
@@ -6843,8 +6868,35 @@ App.Header.socialLinkStarts = {
   "linkedin"  : "",
   "website"   : "",
 }
-App.Header.update = function(){
-  for(let social of ["instagram","youtube","x","twitch","kick","linkedin","tiktok","steam","github"]){
+
+// Mobil/tablet drawer ac/kapa; tetikleyicinin aria-expanded durumunu gunceller.
+App.Header.ToggleDrawer = function(button, side){
+  let cls = side=="left" ? "open-left-menu" : "open-right-menu"
+  let other = side=="left" ? "open-right-menu" : "open-left-menu"
+  let open = !document.body.classList.contains(cls)
+  if(open && window.innerWidth<1024) document.body.classList.remove(other)
+  document.body.classList.toggle(cls, open)
+  if(button && button.setAttribute) button.setAttribute("aria-expanded", open ? "true" : "false")
+  if(open){
+    let panel = side=="left" ? $("#left-menu") : $("#right-menu")
+    if(panel && panel.focus) panel.focus()
+  }
+}
+
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Escape" || window.innerWidth >= 1024) return
+  let cls = document.body.classList.contains("open-right-menu") ? "open-right-menu"
+    : (document.body.classList.contains("open-left-menu") ? "open-left-menu" : null)
+  if(!cls) return
+  document.body.classList.remove(cls)
+  let trigger = $(cls=="open-left-menu" ? "#button-menu" : "#footer-button-members") || $(cls=="open-left-menu" ? "#button-menu" : "#button-members")
+  if(trigger){
+    trigger.setAttribute("aria-expanded","false")
+    trigger.focus()
+  }
+})
+
+App.Header.update = function(){  for(let social of ["instagram","youtube","x","twitch","kick","linkedin","tiktok","steam","github"]){
     let src = App.Header.socialLinkStarts
     let el = $("[\\$data-source=\"group."+social+"\"]")
     if(el==null) continue;
@@ -7003,9 +7055,6 @@ documenter.when("[toggle-next-button]",function(){
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market.html <script>
  (function(){ let that=$Rendex['Market'];
-
-
-
 
 
 
@@ -9399,6 +9448,8 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
       $("#la-title").textContent = "Hesap oluştur"
       $("#la-sub").textContent = "Meydana katıl, topluluğa karış!"
       $$("[login-register-only]").map(e=>e.style.display="flex")
+      $("#la-email").setAttribute("autocomplete","email")
+      $("#la-pass").setAttribute("autocomplete","new-password")
       $("#la-switch").innerHTML = "Zaten bir hesabın var mı? <button type=\"button\" class=\"em-btn--link\" onclick=\"Components.Landing.AuthMode('login')\">Giriş yap</button>"
     } else {
       form.setAttribute("api","/!api/user/login")
@@ -9406,6 +9457,8 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
       $("#la-title").textContent = "Tekrar hoş geldin!"
       $("#la-sub").textContent = "Seni tekrar gördüğümüze sevindik!"
       $$("[login-register-only]").map(e=>e.style.display="none")
+      $("#la-email").setAttribute("autocomplete","username")
+      $("#la-pass").setAttribute("autocomplete","current-password")
       $("#la-switch").innerHTML = "Bir hesaba mı ihtiyacın var? <button type=\"button\" class=\"em-btn--link\" onclick=\"Components.Landing.AuthMode('register')\">Kaydol</button>"
     }
   }

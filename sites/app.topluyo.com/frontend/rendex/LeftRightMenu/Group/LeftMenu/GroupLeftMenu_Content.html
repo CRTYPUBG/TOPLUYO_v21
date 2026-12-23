@@ -7,7 +7,7 @@ $> $_ = $Base.get($$GROUP)
   <div flex-x center gap>
     <a href="/" class="group-header-link" aria-label="{{ Lang('home') }}" flex-x center gap space down over>
       <img src="" alt="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">
-      <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>
+      <div single space style="margin: 0;padding: 0;font-size: 1em;"></div>
     </a>
     <div hide-permission-group-0 icon-button aria-hidden="true"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>
   </div>
@@ -62,7 +62,7 @@ $> $_['$channel'] = $_['$channel'] || {}
   <div flex-x center gap>
     <a href="/{{ $_.nick }}" class="group-header-link" flex-x center gap space down over>
       <img src="{{ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }}" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">
-      <h1 single space style="margin: 0;padding: 0;font-size: 1em;" $html="{{ $$GROUP }}.name">{{ $_.name }}</h1>
+      <div single space style="margin: 0;padding: 0;font-size: 1em;" $html="{{ $$GROUP }}.name">{{ $_.name }}</div>
     </a>
     <button type="button" hide-permission-group-0 icon-button aria-label="Grup Ayarları" onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Group'](),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></button>
   </div>

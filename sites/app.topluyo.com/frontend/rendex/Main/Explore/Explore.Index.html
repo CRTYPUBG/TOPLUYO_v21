@@ -82,7 +82,7 @@
       border:1px solid var(--border-strong);
       color:var(--text); font-family:inherit; font-size:var(--text-body-md, 14px);
     }
-    .em-field input:focus{ border-color:var(--focus-ring); outline:1px solid var(--focus-ring); }
+    .em-field input:focus{ border-color:var(--focus-ring); outline:2px solid var(--focus-ring); }
     .em-popular__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:var(--gutter-md, 12px); }
     .em-popular__title{ margin:0; font-family:var(--font-display); font-size:var(--text-title-lg, 20px); text-transform:none; letter-spacing:0; }
     .em-server-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--gutter-lg, 12px); }
@@ -154,7 +154,7 @@
       <article class="em-card" id="topluluklar">
         <header class="em-card__head">
           <div>
-            <h2 class="em-card__title">Gruplar ve Market</h2>
+            <h2 class="em-card__title">Topluluklar ve Market</h2>
             <p class="em-card__sub">Topluluk eklentileri ve özel temalar</p>
           </div>
           <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>
@@ -358,7 +358,7 @@
   
   <section class="em-panel" aria-labelledby="kesfet-baslik">
     <div>
-      <h1 id="kesfet-baslik" class="em-panel__title">Keşfet</h1>
+      <h2 id="kesfet-baslik" class="em-panel__title">Keşfet</h2>
       <p class="em-panel__sub">Toplantı kodu ile sesli odaya başlayın veya popüler topluluklara göz atın.</p>
     </div>
     <div class="em-kod-satiri" flex-x center gap wrap>
@@ -620,6 +620,8 @@
       $("#la-title").textContent = "Hesap oluştur"
       $("#la-sub").textContent = "Meydana katıl, topluluğa karış!"
       $$("[login-register-only]").map(e=>e.style.display="flex")
+      $("#la-email").setAttribute("autocomplete","email")
+      $("#la-pass").setAttribute("autocomplete","new-password")
       $("#la-switch").innerHTML = "Zaten bir hesabın var mı? <button type=\"button\" class=\"em-btn--link\" onclick=\"Components.Landing.AuthMode('login')\">Giriş yap</button>"
     } else {
       form.setAttribute("api","/!api/user/login")
@@ -627,6 +629,8 @@
       $("#la-title").textContent = "Tekrar hoş geldin!"
       $("#la-sub").textContent = "Seni tekrar gördüğümüze sevindik!"
       $$("[login-register-only]").map(e=>e.style.display="none")
+      $("#la-email").setAttribute("autocomplete","username")
+      $("#la-pass").setAttribute("autocomplete","current-password")
       $("#la-switch").innerHTML = "Bir hesaba mı ihtiyacın var? <button type=\"button\" class=\"em-btn--link\" onclick=\"Components.Landing.AuthMode('register')\">Kaydol</button>"
     }
   }

@@ -1,13 +1,38 @@
-$> Route.api([{"api": "/!api/market/library/list","idfy":"$app_library"}]).then(e=>{$("#Apps").innerHTML = $Rendex["Apps.List"]();$("#Apps").classList.remove('loading')})
-<div id="Apps" class="loading" style="width:100%;height:100%"></div>
+$> Route.api([{"api": "/!api/market/library/list","idfy":"$app_library"}]).then(e=>{
+$>   let box = $("#Apps")
+$>   if(!box) return
+$>   if(e && e.status=="error"){
+$>     box.innerHTML = $Rendex["Apps.Empty"](e.message || "")
+$>   }else{
+$>     box.innerHTML = $Rendex["Apps.List"]()
+$>   }
+$>   box.classList.remove('loading')
+$>   box.setAttribute('aria-busy','false')
+$> })
+<section class="apps-page" padding-1 flex-y gap>
+  <h1 class="em-uygulama-ad">Uygulama Kütüphanesi</h1>
+  <div id="Apps" class="loading" aria-busy="true" aria-live="polite"></div>
+</section>
 
 <rendex Apps.List>
-  <div style="display: flex;flex-direction: row;flex-wrap: wrap;gap: 1em;" padding-1>
+  <div flex-x gap-1 style="flex-wrap: wrap;" padding-1>
     @foreach($Base.get("$app_library") ; $i ; $app)
-      <div flex-y gap down pointer center style="width:5em;height:7em;" onclick="App.Market.show($Base.get('$app_library.{{$app.id}}'));Components.Modal.hide()">
-        <div favicon style="font-size:5em"><img src="{{$app['image']}}"></div>
-        <div muted style="text-align:center;height:2em;overflow:hidden;width: 100%;text-overflow: ellipsis;white-space: pre;">{{$app['name']}}</div>
-      </div>
+      <button type="button" class="em-app-card" style="width:5em;" onclick="App.Market.show($Base.get('$app_library.{{$app.id}}'));Components.Modal.hide()">
+        <div class="em-app-card__icon" style="width:100%;height:auto;aspect-ratio:1;"><img src="{{$app['image']}}" alt=""></div>
+        <span class="em-app-card__meta" style="text-align:center;height:2em;overflow:hidden;width:100%;text-overflow:ellipsis;white-space:pre;">{{$app['name']}}</span>
+      </button>
     @end
+  </div>
+</rendex>
+
+<rendex Apps.Empty>
+  <div class="em-empty" role="status">
+    <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-package"/></svg>
+    <h2>Kütüphane gösterilemiyor</h2>
+    <p>Kütüphaneni görmek için giriş yapman gerekebilir.</p>
+    @if($_)
+      <p muted style="font-size:var(--text-label-md)">{{ $_ }}</p>
+    @end
+    <a class="em-btn em-btn--secondary" href="/~market">Market'e göz at</a>
   </div>
 </rendex>

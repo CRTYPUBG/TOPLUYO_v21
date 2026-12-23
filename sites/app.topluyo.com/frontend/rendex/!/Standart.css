@@ -862,7 +862,7 @@ body [explore-index-group-name]{
   to{ opacity: 1; transform: none; }
 }
 body.opening .main{
-  animation: kraft-in .4s var(--ease) both;
+  animation: kraft-in var(--dur-enter) var(--ease) both;
 }
 
 /* ============================================================
@@ -1224,9 +1224,6 @@ body textarea, body select, body dropdown, body .input{
 }
 
 /* ---- page fade ---- */
-body.opening .main{
-  animation-duration: .45s;
-}
 
 /* ---- password reset hidden until an email sender exists ---- */
 body [login-pass-reset],
@@ -1704,7 +1701,7 @@ body .groups .groups-separator{
 .em-footer a,.em-footer .em-btn--link{
   color:var(--text);
   font-size:var(--text-body-md);
-  min-height:32px;
+  min-height:var(--target-min);
   display:inline-flex;
   align-items:center;
   text-align:left;

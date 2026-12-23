@@ -48,7 +48,7 @@
         <div flex-x center gap-1>
           <div flex-cx favicon down style="font-size:6em;">
             <img image-selector="group,256,40" src="{{ Components.CdnUrl($Base.get($GROUP+'.image') || '') }}" onerror="this.removeAttribute('src')" style="min-width: unset;">
-            <input style="display:none" type="text" aria-label="Sunucu görseli" name="image" value="{{ $Base.get($GROUP+'.image') }}">
+            <input style="display:none" type="text" aria-label="Topluluk görseli" name="image" value="{{ $Base.get($GROUP+'.image') }}">
           </div>
           <div flex-y space gap-1>
             <div input-placeholder>
@@ -254,16 +254,16 @@
 <rendex Group.Partner.Area>
   $> let partnerStatus = $_ || $Base.get('groups.' + Route.group_id + '.partner_status') || 0
   <h2>Partnerlik</h2>
-  <div muted style="margin-bottom:1em;">Partner sunucular rozet ve öne çıkma avantajı kazanır. Başvuru için aşağıdaki şartların tamamı gerekir.</div>
+  <div muted style="margin-bottom:1em;">Partner topluluklar rozet ve öne çıkma avantajı kazanır. Başvuru için aşağıdaki şartların tamamı gerekir.</div>
 
   @if(partnerStatus==2)
-    <div padding flex-x center gap style="color:var(--accent-text);"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge"/></svg><b>Bu sunucu partner!</b></div>
+    <div padding flex-x center gap style="color:var(--accent-text);"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge"/></svg><b>Bu topluluk partner!</b></div>
   @elseif(partnerStatus==1)
     <div padding flex-x center gap><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-hourglass"/></svg><b>Başvurun inceleniyor.</b></div>
   @else
     $> let partnerMemberCount = $Base.get('groups.' + Route.group_id + '.readonly_member_count') || 0
     $> let partnerCreatedDays = (Date.now() - new Date($Base.get('groups.' + Route.group_id + '.created_at')).getTime()) / 86400000
-    $> let partnerChecks = [["En az 10 üye", partnerMemberCount >= 10], ["En az 3 günlük sunucu", partnerCreatedDays >= 3], ["Sunucu açıklaması dolu", !!$Base.get('groups.' + Route.group_id + '.description')], ["Sunucu ikonu yüklenmiş", !!$Base.get('groups.' + Route.group_id + '.image')], ["Keşfet listesinde görünür", ($Base.get('groups.' + Route.group_id + '.discover_me') || 0) > 0]]
+    $> let partnerChecks = [["En az 10 üye", partnerMemberCount >= 10], ["En az 3 günlük topluluk", partnerCreatedDays >= 3], ["Topluluk açıklaması dolu", !!$Base.get('groups.' + Route.group_id + '.description')], ["Topluluk ikonu yüklenmiş", !!$Base.get('groups.' + Route.group_id + '.image')], ["Keşfet listesinde görünür", ($Base.get('groups.' + Route.group_id + '.discover_me') || 0) > 0]]
     $> let partnerMissing = partnerChecks.filter(e => !e[1]).length
     <div flex-y gap>
       @foreach(partnerChecks ; $i ; $sart)

@@ -291,8 +291,14 @@ body{
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!Language/LanguageSelector.html
 $Rendex["LanguageSelector"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LanguageSelector"];
 let _ = "";
-_ += `<button type="button" flex-x center gap hover down data-set-lang="tr" style="padding:.5em 1em;border:0;background:none;text-align:left;"><div documenter-icon="flag-tr" aria-hidden="true"></div>Türkçe</button>\n`;
-_ += `<button type="button" flex-x center gap hover down data-set-lang="az" style="padding:.5em 1em;border:0;background:none;text-align:left;"><div documenter-icon="flag-az" aria-hidden="true"></div>Azərbaycanca</button>\n`;
+_ += `<div>\n`;
+_ += `  <button type="button" flex-x center gap hover down data-set-lang="tr" style="padding:.5em 1em;border:0;background:none;text-align:left;"><div documenter-icon="flag-tr" aria-hidden="true"></div>Türkçe</button>\n`;
+_ += `  <button type="button" flex-x center gap hover down data-set-lang="az" style="padding:.5em 1em;border:0;background:none;text-align:left;"><div documenter-icon="flag-az" aria-hidden="true"></div>Azərbaycanca</button>\n`;
+_ += `</div>\n`;
+
+
+
+
 ;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/!MARKTOP/JTML.html
 $Rendex["JTML"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["JTML"];
@@ -308,21 +314,49 @@ let _ = "";
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html
 $Rendex["Apps"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Apps"];
 let _ = "";
- Route.api([{"api": "/!api/market/library/list","idfy":"$app_library"}]).then(e=>{$("#Apps").innerHTML = $Rendex["Apps.List"]();$("#Apps").classList.remove('loading')})
-_ += `<div id="Apps" class="loading" style="width:100%;height:100%"></div>\n`;
+ Route.api([{"api": "/!api/market/library/list","idfy":"$app_library"}]).then(e=>{
+   let box = $("#Apps")
+   if(!box) return
+   if(e && e.status=="error"){
+     box.innerHTML = $Rendex["Apps.Empty"](e.message || "")
+   }else{
+     box.innerHTML = $Rendex["Apps.List"]()
+   }
+   box.classList.remove('loading')
+   box.setAttribute('aria-busy','false')
+ })
+_ += `<section class="apps-page" padding-1 flex-y gap>\n`;
+_ += `  <h1 class="em-uygulama-ad">Uygulama Kütüphanesi</h1>\n`;
+_ += `  <div id="Apps" class="loading" aria-busy="true" aria-live="polite"></div>\n`;
+_ += `</section>\n`;
+
 
 ;return _; };
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html -> Apps.List 
 $Rendex["Apps.List"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Apps.List"];
 let _ = "";
-_ += `  <div style="display: flex;flex-direction: row;flex-wrap: wrap;gap: 1em;" padding-1>\n`;
+_ += `  <div flex-x gap-1 style="flex-wrap: wrap;" padding-1>\n`;
 for (let [$i , $app] of Object.entries($Base.get("$app_library") )) {
-_ += `      <div flex-y gap down pointer center style="width:5em;height:7em;" onclick="App.Market.show($Base.get('$app_library.${ $app.id }'));Components.Modal.hide()">\n`;
-_ += `        <div favicon style="font-size:5em"><img src="${ $app['image'] }"></div>\n`;
-_ += `        <div muted style="text-align:center;height:2em;overflow:hidden;width: 100%;text-overflow: ellipsis;white-space: pre;">${ $app['name'] }</div>\n`;
-_ += `      </div>\n`;
+_ += `      <button type="button" class="em-app-card" style="width:5em;" onclick="App.Market.show($Base.get('$app_library.${ $app.id }'));Components.Modal.hide()">\n`;
+_ += `        <div class="em-app-card__icon" style="width:100%;height:auto;aspect-ratio:1;"><img src="${ $app['image'] }" alt=""></div>\n`;
+_ += `        <span class="em-app-card__meta" style="text-align:center;height:2em;overflow:hidden;width:100%;text-overflow:ellipsis;white-space:pre;">${ $app['name'] }</span>\n`;
+_ += `      </button>\n`;
 }
-_ += `  </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html -> Apps.Empty 
+$Rendex["Apps.Empty"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Apps.Empty"];
+let _ = "";
+_ += `  <div class="em-empty" role="status">\n`;
+_ += `    <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-package"/></svg>\n`;
+_ += `    <h2>Kütüphane gösterilemiyor</h2>\n`;
+_ += `    <p>Kütüphaneni görmek için giriş yapman gerekebilir.</p>\n`;
+if ($_) {
+_ += `      <p muted style="font-size:var(--text-label-md)">${ $_ }</p>\n`;
+}
+_ += `    <a class="em-btn em-btn--secondary" href="/~market">Market'e göz at</a>\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Basic/ImageUserText.html
@@ -973,31 +1007,40 @@ _ += `  </div>\n`;
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Market/Market.html
 $Rendex["Market"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market"];
 let _ = "";
-if (!$Base.get('$market')) {
-
-_ += `  <div class="loading" style="width:100%;height:100%">\n`;
-
-_ += `  </div>\n`;
-
-}
-
 _ += `<div view="Market.Index" page="market" padding>\n`;
+
+_ += `  <h1 class="em-uygulama-ad" style="margin-bottom:.5em;">Market</h1>\n`;
 
 _ += `  <nav class="em-tabs" aria-label="Uygulama türleri">\n`;
 
 for (let [$i , $type ] of Object.entries(App.Market.Types )) {
-_ += `      <a class="em-tab" flex-x center gap down over href="${ $i==0 ? base("~market/")  : base("~market/type/",($i)) }">\n`;
+_ += `      <a class="em-tab" flex-x center gap down over href="${ $i==0 ? base("~market/")  : base("~market/type/",($i)) }"\n`;
+if ( ($i==0 && Route.parameters().action!="type" && Route.parameters().action!="app" && Route.parameters().action!="publisher") || (Route.parameters().action=="type" && parseInt(Route.parameters().value||0)==$i) ) {
+_ += `        aria-current="page"\n`;
+}
+_ += `      >\n`;
 _ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-${ App.Market.TypeIcons[$type] || "package" }"/></svg>\n`;
 _ += `        <b>${ Lang($type) }</b>\n`;
 _ += `      </a>\n`;
 }
 _ += `  </nav>\n`;
 
-_ += `  <div class="em-app-grid">\n`;
+if (!$Base.get('$market')) {
+_ += `    <div class="loading" role="status" aria-label="Yükleniyor" style="width:100%;height:10em"></div>\n`;
+} else if (Object.keys($Base.get('$market',{})).length==0) {
+_ += `    <div class="em-empty" role="status">\n`;
+_ += `      <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>\n`;
+_ += `      <h2>Uygulama bulunamadı</h2>\n`;
+_ += `      <p>Bu türde henüz uygulama yayınlanmadı.</p>\n`;
+_ += `      <a class="em-btn em-btn--secondary" href="/~market">Tüm uygulamalar</a>\n`;
+_ += `    </div>\n`;
+} else {
+_ += `    <div class="em-app-grid" aria-busy="false">\n`;
 for (let [$i  , $app] of Object.entries($Base.get("$market",{}) )) {
-_ += `      ${ $Rendex["Market_Item"]($app) }\n`;
+_ += `        ${ $Rendex["Market_Item"]($app) }\n`;
 }
-_ += `  </div>\n`;
+_ += `    </div>\n`;
+}
 _ += `</div>\n`;
 
 
@@ -1997,9 +2040,9 @@ _ += `</div>\n`;
 $Rendex["ContextMenuGroupProfile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuGroupProfile"];
 let _ = "";
 _ += `<div padding>\n`;
-_ += `  <div book flex-y role="menu" aria-label="Sunucu menüsü" style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">\n`;
+_ += `  <div book flex-y role="menu" aria-label="Topluluk menüsü" style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">\n`;
 
-_ += `    <a hide-page-user hide-page-main flex-x center gap hover padding aria-label="${ Lang('group profile') }" onclick="Components.Book.hide();"\n`;
+_ += `    <a hide-page-user hide-page-main flex-x center gap hover padding aria-label="${ Lang('group profile') }" href="/" onclick="Components.Book.hide();"\n`;
 _ += `      $on="group"\n`;
 _ += `      $call="this.href=base($Base.get('group.nick'))"\n`;
 _ += `    >\n`;
@@ -2106,7 +2149,7 @@ _ += `        <input type="number" name="group_id" value="${ Route.group_id }" s
 _ += `        <div flex-x center gap-1>\n`;
 _ += `          <div flex-cx favicon down style="font-size:6em;">\n`;
 _ += `            <img image-selector="group,256,40" src="${ Components.CdnUrl($Base.get($GROUP+'.image') || '') }" onerror="this.removeAttribute('src')" style="min-width: unset;">\n`;
-_ += `            <input style="display:none" type="text" aria-label="Sunucu görseli" name="image" value="${ $Base.get($GROUP+'.image') }">\n`;
+_ += `            <input style="display:none" type="text" aria-label="Topluluk görseli" name="image" value="${ $Base.get($GROUP+'.image') }">\n`;
 _ += `          </div>\n`;
 _ += `          <div flex-y space gap-1>\n`;
 _ += `            <div input-placeholder>\n`;
@@ -2284,15 +2327,15 @@ $Rendex["Group.Partner.Area"] = function($_,$_1=null,$_2=null,$_3=null){ let tha
 let _ = "";
  let partnerStatus = $_ || $Base.get('groups.' + Route.group_id + '.partner_status') || 0
 _ += `  <h2>Partnerlik</h2>\n`;
-_ += `  <div muted style="margin-bottom:1em;">Partner sunucular rozet ve öne çıkma avantajı kazanır. Başvuru için aşağıdaki şartların tamamı gerekir.</div>\n`;
+_ += `  <div muted style="margin-bottom:1em;">Partner topluluklar rozet ve öne çıkma avantajı kazanır. Başvuru için aşağıdaki şartların tamamı gerekir.</div>\n`;
 if (partnerStatus==2) {
-_ += `    <div padding flex-x center gap style="color:var(--accent-text);"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge"/></svg><b>Bu sunucu partner!</b></div>\n`;
+_ += `    <div padding flex-x center gap style="color:var(--accent-text);"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge"/></svg><b>Bu topluluk partner!</b></div>\n`;
 } else if (partnerStatus==1) {
 _ += `    <div padding flex-x center gap><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-hourglass"/></svg><b>Başvurun inceleniyor.</b></div>\n`;
 } else {
  let partnerMemberCount = $Base.get('groups.' + Route.group_id + '.readonly_member_count') || 0
  let partnerCreatedDays = (Date.now() - new Date($Base.get('groups.' + Route.group_id + '.created_at')).getTime()) / 86400000
- let partnerChecks = [["En az 10 üye", partnerMemberCount >= 10], ["En az 3 günlük sunucu", partnerCreatedDays >= 3], ["Sunucu açıklaması dolu", !!$Base.get('groups.' + Route.group_id + '.description')], ["Sunucu ikonu yüklenmiş", !!$Base.get('groups.' + Route.group_id + '.image')], ["Keşfet listesinde görünür", ($Base.get('groups.' + Route.group_id + '.discover_me') || 0) > 0]]
+ let partnerChecks = [["En az 10 üye", partnerMemberCount >= 10], ["En az 3 günlük topluluk", partnerCreatedDays >= 3], ["Topluluk açıklaması dolu", !!$Base.get('groups.' + Route.group_id + '.description')], ["Topluluk ikonu yüklenmiş", !!$Base.get('groups.' + Route.group_id + '.image')], ["Keşfet listesinde görünür", ($Base.get('groups.' + Route.group_id + '.discover_me') || 0) > 0]]
  let partnerMissing = partnerChecks.filter(e => !e[1]).length
 _ += `    <div flex-y gap>\n`;
 for (let [$i , $sart] of Object.entries(partnerChecks )) {
@@ -3061,6 +3104,8 @@ _ += `      register.setAttribute('aria-pressed','false');\n`;
 _ += `      document.querySelector('[login-form]').setAttribute('api','/!api/user/login');\n`;
 _ += `      document.querySelector('[login-submit]').textContent = 'Giriş Yap';\n`;
 _ += `      document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='none' });\n`;
+_ += `      document.querySelector('#login-email').setAttribute('autocomplete','username');\n`;
+_ += `      document.querySelector('#login-pass').setAttribute('autocomplete','current-password');\n`;
 _ += `    ">Giriş</button>\n`;
 _ += `    <button type="button" login-tab="register" aria-pressed="false" onclick="\n`;
 _ += `      this.classList.add('active');\n`;
@@ -3071,6 +3116,8 @@ _ += `      login.setAttribute('aria-pressed','false');\n`;
 _ += `      document.querySelector('[login-form]').setAttribute('api','/!api/user/register');\n`;
 _ += `      document.querySelector('[login-submit]').textContent = 'Kayıt Ol';\n`;
 _ += `      document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='flex' });\n`;
+_ += `      document.querySelector('#login-email').setAttribute('autocomplete','email');\n`;
+_ += `      document.querySelector('#login-pass').setAttribute('autocomplete','new-password');\n`;
 _ += `    ">Kayıt</button>\n`;
 _ += `  </div>\n`;
 
@@ -3817,7 +3864,7 @@ _ += `      background:var(--surface-2);\n`;
 _ += `      border:1px solid var(--border-strong);\n`;
 _ += `      color:var(--text); font-family:inherit; font-size:var(--text-body-md, 14px);\n`;
 _ += `    }\n`;
-_ += `    .em-field input:focus{ border-color:var(--focus-ring); outline:1px solid var(--focus-ring); }\n`;
+_ += `    .em-field input:focus{ border-color:var(--focus-ring); outline:2px solid var(--focus-ring); }\n`;
 _ += `    .em-popular__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:var(--gutter-md, 12px); }\n`;
 _ += `    .em-popular__title{ margin:0; font-family:var(--font-display); font-size:var(--text-title-lg, 20px); text-transform:none; letter-spacing:0; }\n`;
 _ += `    .em-server-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--gutter-lg, 12px); }\n`;
@@ -3889,7 +3936,7 @@ _ += `      </article>\n`;
 _ += `      <article class="em-card" id="topluluklar">\n`;
 _ += `        <header class="em-card__head">\n`;
 _ += `          <div>\n`;
-_ += `            <h2 class="em-card__title">Gruplar ve Market</h2>\n`;
+_ += `            <h2 class="em-card__title">Topluluklar ve Market</h2>\n`;
 _ += `            <p class="em-card__sub">Topluluk eklentileri ve özel temalar</p>\n`;
 _ += `          </div>\n`;
 _ += `          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>\n`;
@@ -4093,7 +4140,7 @@ _ += `<div page="explore" view="Explore.Index" id="explore-home">\n`;
 
 _ += `  <section class="em-panel" aria-labelledby="kesfet-baslik">\n`;
 _ += `    <div>\n`;
-_ += `      <h1 id="kesfet-baslik" class="em-panel__title">Keşfet</h1>\n`;
+_ += `      <h2 id="kesfet-baslik" class="em-panel__title">Keşfet</h2>\n`;
 _ += `      <p class="em-panel__sub">Toplantı kodu ile sesli odaya başlayın veya popüler topluluklara göz atın.</p>\n`;
 _ += `    </div>\n`;
 _ += `    <div class="em-kod-satiri" flex-x center gap wrap>\n`;
@@ -4308,7 +4355,7 @@ _ += `    mobile-style="margin-top:.5em!important;"\n`;
 _ += `    >\n`;
 _ += `    <div flex-x center gap>\n`;
 _ += `      <img favicon alt="" style="font-size: 3.6em;box-shadow: none;background:none;">\n`;
-_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1.2em;"></h1>  \n`;
+_ += `      <div single space style="margin: 0;padding: 0;font-size: 1.2em;"></div>  \n`;
 _ += `    </div>\n`;
 _ += `    <p single space muted style="margin:0;font-size:1em;"></p>\n`;
 _ += `    <div flex-x gap>\n`;
@@ -4625,7 +4672,7 @@ _ += `        >\n`;
 _ += `      </div>\n`;
 _ += `      <div flex-y space style="font-size:1.25em;min-width:0">\n`;
 _ += `        <div flex-x center gap-1>\n`;
-_ += `          <div set-html="#user.name" style="font-weight:bold;"></div>\n`;
+_ += `          <h1 class="em-bolum-baslik" set-html="#user.name" style="font-weight:bold;margin:0;"></h1>\n`;
 _ += `          <div set-tp-badge="#user.badges"></div>\n`;
 _ += `        </div>\n`;
 _ += `        <div flex-x center gap-1 muted>\n`;
@@ -4638,10 +4685,10 @@ _ += `          </div>\n`;
 _ += `        </div>\n`;
 _ += `      </div>\n`;
 _ += `      <div flex-cy>\n`;
-_ += `        <div icon-button down aria-label="Kullanıcı işlemleri"\n`;
+_ += `        <button type="button" icon-button down aria-label="Kullanıcı işlemleri" aria-haspopup="menu" aria-expanded="false"\n`;
 _ += `          hide-user-0\n`;
-_ += `          onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"\n`;
-_ += `        ><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
+_ += `          onclick="this.setAttribute('aria-expanded','true');$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"\n`;
+_ += `        ><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></button>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
@@ -4665,7 +4712,7 @@ _ += `      <div class="loading-box" user-social-account aria-hidden="true"></di
 _ += `  </div>\n`;
 
 if ( $_.about_me ) {
-_ += `    <div muted>${ Lang('user about') }</div>\n`;
+_ += `    <h2 class="em-bolum-baslik" style="margin:0;">${ Lang('user about') }</h2>\n`;
 _ += `    <div markdown>${ $_['about_me'] }</div>\n`;
 }
 
@@ -4743,9 +4790,9 @@ $Rendex["User.Home_Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=
 let _ = "";
 _ += `  <div flex-y gap>\n`;
 _ += `    <div flex-x center class="em-bolum-satir">\n`;
-_ += `      <div class="em-bolum-baslik">${ Lang('user groups') }</div>\n`;
+_ += `      <h2 class="em-bolum-baslik" style="margin:0;">${ Lang('user groups') }</h2>\n`;
 _ += `      <div space></div>\n`;
-_ += `      <div muted style="font-size:12px;">${ Object.keys($Base.get('#user_groups',{})).length } sunucu</div>\n`;
+_ += `      <div muted style="font-size:12px;">${ Object.keys($Base.get('#user_groups',{})).length } topluluk</div>\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-y gap-1>\n`;
 for (let [$i , $group ] of Object.entries($Base.get('#user_groups',{}))) {
@@ -4767,7 +4814,7 @@ $Rendex["Send_Turbo_To_User"] = function($_,$_1=null,$_2=null,$_3=null){ let tha
 let _ = "";
 _ += `  <div flex-x center gap>\n`;
 _ += `    <div favicon style="font-size:4.5em;">\n`;
-_ += `      <img $src="user.image" src="${ $Base.get('#user.image') }">\n`;
+_ += `      <img (on)="user.image -> this.src = Components.CdnUrl(value || '') || '/_logo.svg'" src="${ Components.CdnUrl($Base.get('#user.image') || '') || '/_logo.svg' }" alt="">\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-y space style="font-size:1.25em">\n`;
 _ += `      <div flex-x center gap-1>\n`;
@@ -4805,7 +4852,7 @@ $Rendex["/@_/transfer"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Ren
 let _ = "";
 _ += `  <div flex-x center gap>\n`;
 _ += `    <div favicon style="font-size:4.5em;">\n`;
-_ += `      <img $src="user.image" src="${ $Base.get('#user.image') }">\n`;
+_ += `      <img (on)="user.image -> this.src = Components.CdnUrl(value || '') || '/_logo.svg'" src="${ Components.CdnUrl($Base.get('#user.image') || '') || '/_logo.svg' }" alt="">\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-y space style="font-size:1.25em">\n`;
 _ += `      <div flex-x center gap-1>\n`;
@@ -4844,7 +4891,7 @@ let _ = "";
 _ += `<div style="padding-top:2em;padding-left: 1em;padding-right: 1em;max-width: 100%;width:36em;margin:auto;" flex-y gap>\n`;
 _ += `  <div flex-x center gap>\n`;
 _ += `    <div favicon style="font-size:4.5em;">\n`;
-_ += `      <img src="${ $_.image }">\n`;
+_ += `      <img src="${ Components.CdnUrl($_.image || '') || '/_logo.svg' }" alt="">\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-y space style="font-size:1.25em">\n`;
 _ += `      <div flex-x center gap-1>\n`;
@@ -4879,7 +4926,7 @@ _ += `        </a>\n`;
 }
 _ += `  </div>\n`;
 if ( $_.about_me ) {
-_ += `    <div muted>${ Lang('user about') }</div>\n`;
+_ += `    <h2 class="em-bolum-baslik" style="margin:0;">${ Lang('user about') }</h2>\n`;
 _ += `    <div>${ $_['about_me'] }</div>\n`;
 }
 _ += `</div>\n`;
@@ -5291,13 +5338,13 @@ _ += `    <div class="channel-message"></div>\n`;
 _ += `  </a>\n`;
 
 
-_ += `  <div hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings aria-label="Kanal işlemleri" onclick="\n`;
+_ += `  <button type="button" hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings aria-label="Kanal işlemleri" onclick="\n`;
 _ += `    $Base.set('#channel',$Base.get($GROUP+'.$channel.'+${ $_.id }));\n`;
 _ += `    Components.Book.show(this,ContextMenu.Channel);\n`;
-_ += `  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
+_ += `  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></button>\n`;
 
 
-_ += `  <div hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings aria-label="Favorilere ekle veya çıkar"\n`;
+_ += `  <button type="button" hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings aria-label="Favorilere ekle veya çıkar"\n`;
 _ += `    onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))"\n`;
 _ += `    $on="$favorite.${ $_.id }"\n`;
 _ += `    $call="\n`;
@@ -5305,9 +5352,9 @@ _ += `      let ic = this.querySelector('svg');\n`;
 _ += `      if(ic) ic.style.color = $Base.get('$favorite.${ $_.id }') ? 'var(--danger-text)' : 'var(--text-muted)';\n`;
 _ += `    ">\n`;
 _ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
-_ += `  </div>\n`;
+_ += `  </button>\n`;
 
-_ += `  <div hide-page-group over down menu-settings aria-label="Favorilere ekle veya çıkar"\n`;
+_ += `  <button type="button" hide-page-group over down menu-settings aria-label="Favorilere ekle veya çıkar"\n`;
 _ += `    onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))"\n`;
 _ += `    $on="$favorite.${ $_.id }"\n`;
 _ += `    $call="\n`;
@@ -5315,7 +5362,7 @@ _ += `      let ic = this.querySelector('svg');\n`;
 _ += `      if(ic) ic.style.color = $Base.get('$favorite.${ $_.id }') ? 'var(--danger-text)' : 'var(--text-muted)';\n`;
 _ += `    ">\n`;
 _ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
-_ += `  </div>\n`;
+_ += `  </button>\n`;
 
 _ += `</div>\n`;
 
@@ -5705,7 +5752,7 @@ _ += `<div class="loading-box" style="border-radius: var(--radius-sm);overflow: 
 _ += `  <div flex-x center gap>\n`;
 _ += `    <a href="/" class="group-header-link" aria-label="${ Lang('home') }" flex-x center gap space down over>\n`;
 _ += `      <img src="" alt="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">\n`;
-_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>\n`;
+_ += `      <div single space style="margin: 0;padding: 0;font-size: 1em;"></div>\n`;
 _ += `    </a>\n`;
 _ += `    <div hide-permission-group-0 icon-button aria-hidden="true"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>\n`;
 _ += `  </div>\n`;
@@ -5751,7 +5798,7 @@ _ += `<div style="border-radius: var(--radius-md);overflow: hidden;background: v
 _ += `  <div flex-x center gap>\n`;
 _ += `    <a href="/${ $_.nick }" class="group-header-link" flex-x center gap space down over>\n`;
 _ += `      <img src="${ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">\n`;
-_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;" $html="${ $$GROUP }.name">${ $_.name }</h1>\n`;
+_ += `      <div single space style="margin: 0;padding: 0;font-size: 1em;" $html="${ $$GROUP }.name">${ $_.name }</div>\n`;
 _ += `    </a>\n`;
 _ += `    <button type="button" hide-permission-group-0 icon-button aria-label="Grup Ayarları" onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Group'](),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></button>\n`;
 _ += `  </div>\n`;
@@ -6459,13 +6506,13 @@ _ += `    <div class="channel-message"></div>\n`;
 _ += `  </a>\n`;
 
 
-_ += `  <div hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings aria-label="Kanal işlemleri" onclick="\n`;
+_ += `  <button type="button" hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings aria-label="Kanal işlemleri" onclick="\n`;
 _ += `    $Base.set('#channel',$Base.get($$GROUP+'.$channel.'+${ $_.id }));\n`;
 _ += `    Components.Book.show(this,ContextMenu.Channel);\n`;
-_ += `  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
+_ += `  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></button>\n`;
 
 
-_ += `  <div hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings aria-label="Favorilere ekle veya çıkar" onclick="\n`;
+_ += `  <button type="button" hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings aria-label="Favorilere ekle veya çıkar" onclick="\n`;
 _ += `      Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))\n`;
 _ += `    "\n`;
 _ += `    $on="$favorite.${ $_.id }"\n`;
@@ -6475,9 +6522,9 @@ _ += `      if(ic) ic.style.color = $Base.get('$favorite.${ $_.id }') ? 'var(--d
 _ += `    "\n`;
 _ += `  >\n`;
 _ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
-_ += `  </div>\n`;
+_ += `  </button>\n`;
 
-_ += `   <div hide-page-group over down menu-settings aria-label="Favorilere ekle veya çıkar" onclick="\n`;
+_ += `   <button type="button" hide-page-group over down menu-settings aria-label="Favorilere ekle veya çıkar" onclick="\n`;
 _ += `      Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))\n`;
 _ += `    "\n`;
 _ += `    $on="$favorite.${ $_.id }"\n`;
@@ -6487,7 +6534,7 @@ _ += `      if(ic) ic.style.color = $Base.get('$favorite.${ $_.id }') ? 'var(--d
 _ += `    "\n`;
 _ += `  >\n`;
 _ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
-_ += `  </div>\n`;
+_ += `  </button>\n`;
 
 
 _ += `</div>\n`;;return _; };

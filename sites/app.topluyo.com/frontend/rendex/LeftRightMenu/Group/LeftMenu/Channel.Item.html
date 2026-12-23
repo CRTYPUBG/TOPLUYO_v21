@@ -65,13 +65,13 @@ $> typeICONS = {"0":"hashtag","1":"hashtag","2":"speaker","10":"computer","20":"
   </a>
   
 
-  <div hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings aria-label="Kanal işlemleri" onclick="
+  <button type="button" hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings aria-label="Kanal işlemleri" onclick="
     $Base.set('#channel',$Base.get($GROUP+'.$channel.'+{{$_.id}}));
     Components.Book.show(this,ContextMenu.Channel);
-  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>
+  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></button>
 
 
-  <div hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings aria-label="Favorilere ekle veya çıkar"
+  <button type="button" hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings aria-label="Favorilere ekle veya çıkar"
     onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:{{$_.id}}} , alert:1}))"
     $on="$favorite.{{$_.id}}"
     $call="
@@ -79,9 +79,9 @@ $> typeICONS = {"0":"hashtag","1":"hashtag","2":"speaker","10":"computer","20":"
       if(ic) ic.style.color = $Base.get('$favorite.{{$_.id}}') ? 'var(--danger-text)' : 'var(--text-muted)';
     ">
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>
-  </div>
+  </button>
 
-  <div hide-page-group over down menu-settings aria-label="Favorilere ekle veya çıkar"
+  <button type="button" hide-page-group over down menu-settings aria-label="Favorilere ekle veya çıkar"
     onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:{{$_.id}}} , alert:1}))"
     $on="$favorite.{{$_.id}}"
     $call="
@@ -89,7 +89,7 @@ $> typeICONS = {"0":"hashtag","1":"hashtag","2":"speaker","10":"computer","20":"
       if(ic) ic.style.color = $Base.get('$favorite.{{$_.id}}') ? 'var(--danger-text)' : 'var(--text-muted)';
     ">
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>
-  </div>
+  </button>
 
 </div>
 

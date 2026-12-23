@@ -144,7 +144,7 @@ footer{
     left:-100%;
     top:0;
     height:100%;
-    width: calc(100% - var(--rail-w, 64px)) !important;
+    width: min(280px, calc(100% - var(--rail-w, 64px))) !important;
     background: var(--surface-1) !important;
     z-index: var(--z-drawer, 40);
     transition: left var(--dur-enter) var(--ease);
@@ -165,7 +165,7 @@ footer{
     right:-100%;
     top:0;
     height:100%;
-    width: calc(100% - var(--rail-w, 64px)) !important;
+    width: min(280px, calc(100% - var(--rail-w, 64px))) !important;
     background: var(--surface-1) !important;
     z-index: var(--z-drawer, 40);
     transition: right var(--dur-enter) var(--ease);
