@@ -3,9 +3,8 @@
   @if( $Group.id )
   <div
     flex-y gap
-    app_image_get_palette="{{ $_.image }}"
     class="em-grup-karti"
-    style="border-radius: var(--radius-md, 12px);overflow: hidden;background: var(--surface-1, #1A1815);border:1px solid var(--border, #2C2924);padding: var(--gutter-xl, 24px);margin:0 1em;margin-top:1em;"
+    style="margin:0 1em;margin-top:1em;"
     mobile-style="margin-top:.5em!important;"
     >
     <div class="em-grup-ust" flex-x gap>
@@ -20,11 +19,11 @@
         <p single space class="em-grup-aciklama" $html="{{ $$GROUP }}.description">{{ $Group.description }}</p>
       </div>
       <div class="em-grup-butonlar">
-        <div button down hide-permission-is-member-1 style="color:inherit;" event="group/join">
+        <div button down hide-permission-is-member-1 class="em-btn em-btn--primary" event="group/join">
           <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>
           {{ Lang('join') }}
         </div>
-        <div $$loading-box="group" button down hide-permission-group-0 style="font-size:.85em;color:inherit;" onclick="
+        <div $$loading-box="group" button down hide-permission-group-0 class="em-btn em-btn--secondary em-btn--sm" onclick="
           Components.Modal({
             title:Lang('edit home page'),
             text:$Rendex['Group_EditHomePage'](),
@@ -45,7 +44,7 @@
   
   <div
     flex-y gap class="loading-box"
-    style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;padding: .5em;margin:0 1em;margin-top:0;"
+    style="border-radius: var(--radius-md);overflow: hidden;background: var(--light);transition:background .2s;padding: .5em;margin:0 1em;margin-top:0;"
     mobile-style="margin-top:.5em!important;"
     >
     <div flex-x center gap>

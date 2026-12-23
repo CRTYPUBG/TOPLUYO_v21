@@ -4279,9 +4279,8 @@ _ += `<div page="group" style="width:100%;">\n`;
 if ( $Group.id ) {
 _ += `  <div\n`;
 _ += `    flex-y gap\n`;
-_ += `    app_image_get_palette="${ $_.image }"\n`;
 _ += `    class="em-grup-karti"\n`;
-_ += `    style="border-radius: var(--radius-md, 12px);overflow: hidden;background: var(--surface-1, #1A1815);border:1px solid var(--border, #2C2924);padding: var(--gutter-xl, 24px);margin:0 1em;margin-top:1em;"\n`;
+_ += `    style="margin:0 1em;margin-top:1em;"\n`;
 _ += `    mobile-style="margin-top:.5em!important;"\n`;
 _ += `    >\n`;
 _ += `    <div class="em-grup-ust" flex-x gap>\n`;
@@ -4296,11 +4295,11 @@ _ += `        </div>\n`;
 _ += `        <p single space class="em-grup-aciklama" $html="${ $$GROUP }.description">${ $Group.description }</p>\n`;
 _ += `      </div>\n`;
 _ += `      <div class="em-grup-butonlar">\n`;
-_ += `        <div button down hide-permission-is-member-1 style="color:inherit;" event="group/join">\n`;
+_ += `        <div button down hide-permission-is-member-1 class="em-btn em-btn--primary" event="group/join">\n`;
 _ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
 _ += `          ${ Lang('join') }\n`;
 _ += `        </div>\n`;
-_ += `        <div $$loading-box="group" button down hide-permission-group-0 style="font-size:.85em;color:inherit;" onclick="\n`;
+_ += `        <div $$loading-box="group" button down hide-permission-group-0 class="em-btn em-btn--secondary em-btn--sm" onclick="\n`;
 _ += `          Components.Modal({\n`;
 _ += `            title:Lang('edit home page'),\n`;
 _ += `            text:$Rendex['Group_EditHomePage'](),\n`;
@@ -4321,7 +4320,7 @@ _ += `  </div>\n`;
 
 _ += `  <div\n`;
 _ += `    flex-y gap class="loading-box"\n`;
-_ += `    style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;padding: .5em;margin:0 1em;margin-top:0;"\n`;
+_ += `    style="border-radius: var(--radius-md);overflow: hidden;background: var(--light);transition:background .2s;padding: .5em;margin:0 1em;margin-top:0;"\n`;
 _ += `    mobile-style="margin-top:.5em!important;"\n`;
 _ += `    >\n`;
 _ += `    <div flex-x center gap>\n`;
@@ -5788,9 +5787,9 @@ _ += `  [visible-channel-2] [channel-type="2"]{\n`;
 _ += `    display:flex;\n`;
 _ += `  }\n`;
 _ += `  .group-header-link:focus-visible{\n`;
-_ += `    outline:3px solid var(--em-focus, var(--primary));\n`;
+_ += `    outline:2px solid var(--focus-ring);\n`;
 _ += `    outline-offset:2px;\n`;
-_ += `    border-radius:.4em;\n`;
+_ += `    border-radius:var(--radius-sm);\n`;
 _ += `  }\n`;
 
 _ += `</style>\n`;
@@ -5798,9 +5797,7 @@ _ += `</style>\n`;
 
 
 
-_ += `<div\n`;
-_ += `  app_image_get_palette="${ MARKTOP.fixurl($_.image) }"\n`;
-_ += `  style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;">\n`;
+_ += `<div style="border-radius: var(--radius-md);overflow: hidden;background: var(--surface-1);border:1px solid var(--border);">\n`;
 _ += `  <div flex-x center gap>\n`;
 _ += `    <a href="/${ $_.nick }" class="group-header-link" flex-x center gap space down over>\n`;
 _ += `      <img src="${ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">\n`;

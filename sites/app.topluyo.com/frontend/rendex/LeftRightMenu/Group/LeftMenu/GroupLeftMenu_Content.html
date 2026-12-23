@@ -40,9 +40,9 @@ $> $_['$channel'] = $_['$channel'] || {}
     display:flex;
   }
   .group-header-link:focus-visible{
-    outline:3px solid var(--em-focus, var(--primary));
+    outline:2px solid var(--focus-ring);
     outline-offset:2px;
-    border-radius:.4em;
+    border-radius:var(--radius-sm);
   }
 
 </style>
@@ -59,9 +59,7 @@ $> $_['$channel'] = $_['$channel'] || {}
 </css>
 
 
-<div
-  app_image_get_palette="{{ MARKTOP.fixurl($_.image) }}"
-  style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;">
+<div style="border-radius: var(--radius-md);overflow: hidden;background: var(--surface-1);border:1px solid var(--border);">
   <div flex-x center gap>
     <a href="/{{ $_.nick }}" class="group-header-link" flex-x center gap space down over>
       <img src="{{ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }}" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">
