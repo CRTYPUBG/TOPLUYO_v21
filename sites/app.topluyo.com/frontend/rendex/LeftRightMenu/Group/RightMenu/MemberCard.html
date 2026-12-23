@@ -2,7 +2,10 @@
   $> let u = $_ || {}
   $> let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
   $> let about = String(u.about_me || '').trim()
-  $> let roles = Array.isArray(u.roles) ? u.roles.map(e => (e && typeof e === 'object') ? (e.name || e.title || e.id) : e).filter(e => e != null) : String(u.roles || '').split(',').map(e => e.trim()).filter(Boolean)
+  $> let group_id = Route.group_id
+  $> let role_ids = String($Base.get('groups.'+group_id+'.$member.'+u.id+'.role_ids','')).split(',')
+  $> let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r => role_ids.includes(String(r.id)))
+  $> let apps = Object.values($Base.get('$app_library',{}))
   $> let isOnline = !!u.online
   <div member-card flex-y>
     <div member-card-banner style="{{ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:600,h:212,q:80}) + ')' : '' }}"></div>
@@ -28,19 +31,34 @@
           <div member-card-about>{{ about }}</div>
         </div>
       @end
-      @if(roles.length)
-        <div member-card-section>
-          <div member-card-label>{{ Lang('roles') }}</div>
+      <div member-card-section>
+        <div member-card-label>{{ Lang('roles') }}</div>
+        @if(roles.length)
           <div flex-x gap wrap member-card-roles>
             @foreach(roles ; $i ; $role)
-              <span member-card-role>{{ $role }}</span>
+              <span member-card-role style="color:{{ $role.color }};border-color:{{ $role.color }}">{{ $role.name }}</span>
             @end
           </div>
-        </div>
-      @end
+        @else
+          <div muted style="font-size:.85em">{{ Lang('no role') }}</div>
+        @end
+      </div>
+      <div member-card-section>
+        <div member-card-label>{{ Lang('apps') }}</div>
+        @foreach(apps ; $i ; $app)
+          <div member-card-app flex-x center gap onclick="App.Market.show($Base.get('$app_library.{{ $app['id'] }}'));Components.Book.hide();">
+            <img src="{{ $app['image'] }}" alt=""/>
+            <span>{{ $app['name'] }}</span>
+          </div>
+        @end
+        @if(apps.length == 0)
+          <div muted style="font-size:.85em">{{ Lang('no app installed') }}</div>
+        @end
+      </div>
       <div member-card-actions flex-x gap>
         <button type="button" class="em-btn em-btn--primary em-btn--sm" member-card-action="message">{{ Lang('send message') }}</button>
         <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="profile">{{ Lang('profile') }}</button>
+        <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="copy-id">{{ Lang('copy user id') }}</button>
         <button type="button" class="em-btn em-btn--ghost em-btn--sm" member-card-action="menu" aria-label="İşlem menüsü">⋯</button>
       </div>
     </div>
@@ -52,7 +70,10 @@
   $> let u = $_ || {}
   $> let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
   $> let about = String(u.about_me || '').trim()
-  $> let roles = Array.isArray(u.roles) ? u.roles.map(e => (e && typeof e === 'object') ? (e.name || e.title || e.id) : e).filter(e => e != null) : String(u.roles || '').split(',').map(e => e.trim()).filter(Boolean)
+  $> let group_id = Route.group_id
+  $> let role_ids = String($Base.get('groups.'+group_id+'.$member.'+u.id+'.role_ids','')).split(',')
+  $> let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r => role_ids.includes(String(r.id)))
+  $> let apps = Object.values($Base.get('$app_library',{}))
   <div member-profile flex-y>
     <div member-card-banner style="{{ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:960,h:339,q:80}) + ')' : '' }}"></div>
     <div member-card-avatar-wrap>
@@ -76,16 +97,34 @@
           <div member-card-about>{{ about }}</div>
         </div>
       @end
-      @if(roles.length)
-        <div member-card-section>
-          <div member-card-label>{{ Lang('roles') }}</div>
+      <div member-card-section>
+        <div member-card-label>{{ Lang('roles') }}</div>
+        @if(roles.length)
           <div flex-x gap wrap member-card-roles>
             @foreach(roles ; $i ; $role)
-              <span member-card-role>{{ $role }}</span>
+              <span member-card-role style="color:{{ $role.color }};border-color:{{ $role.color }}">{{ $role.name }}</span>
             @end
           </div>
-        </div>
-      @end
+        @else
+          <div muted style="font-size:.85em">{{ Lang('no role') }}</div>
+        @end
+      </div>
+      <div member-card-section>
+        <div member-card-label>{{ Lang('apps') }}</div>
+        @foreach(apps ; $i ; $app)
+          <div member-card-app flex-x center gap onclick="App.Market.show($Base.get('$app_library.{{ $app['id'] }}'));Components.Modal.hide();">
+            <img src="{{ $app['image'] }}" alt=""/>
+            <span>{{ $app['name'] }}</span>
+          </div>
+        @end
+        @if(apps.length == 0)
+          <div muted style="font-size:.85em">{{ Lang('no app installed') }}</div>
+        @end
+      </div>
+      <div class="context-menu-item" onclick="Copier(String({{ u.id }}));documenter.alert(Lang('copied'))">
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
+        {{ Lang('copy user id') }}
+      </div>
     </div>
   </div>
 </rendex>
