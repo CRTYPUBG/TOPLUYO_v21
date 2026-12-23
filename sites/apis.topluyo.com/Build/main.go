@@ -1213,6 +1213,15 @@ func main() {
 		}
 		AnswerResponse(w, Route_User_Lang_Set(r, request))
 	})
+	mux.HandleFunc("/!api/safety/analyze", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Safety_Analyze(r, request))
+	})
 	mux.HandleFunc("/!api/user/list", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
 		err := json.NewDecoder(r.Body).Decode(&request)
@@ -1629,6 +1638,8 @@ func main() {
 				response[index] = Route_User_Info(r, req.Data)
 			} else if req.API == "/!api/user/lang/set" {
 				response[index] = Route_User_Lang_Set(r, req.Data)
+			} else if req.API == "/!api/safety/analyze" {
+				response[index] = Route_Safety_Analyze(r, req.Data)
 			} else if req.API == "/!api/user/list" {
 				response[index] = Route_User_List(r, req.Data)
 			} else if req.API == "/!api/user/login" {

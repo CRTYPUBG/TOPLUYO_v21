@@ -104,6 +104,16 @@ if (Test-Path -LiteralPath $envFile) {
   }
 }
 
+# Rust safety-engine varsa yolunu ver (yoksa API ucu "unavailable" doner).
+if (-not $env:SAFETY_ENGINE_BIN) {
+  foreach ($candidate in @(
+    (Join-Path $Root 'crates\target\release\safety-engine.exe'),
+    (Join-Path $Root 'crates\target\debug\safety-engine.exe')
+  )) {
+    if (Test-Path -LiteralPath $candidate) { $env:SAFETY_ENGINE_BIN = $candidate; break }
+  }
+}
+
 # @{Name; Proc; Logs=[out,err]; Port; Exited}
 $script:Procs = @()
 $script:Offsets = @{}   # key = log file path
