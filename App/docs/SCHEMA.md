@@ -12,13 +12,14 @@ Tümü InnoDB + `utf8mb4_unicode_ci` (istisna: `online` = MEMORY).
 ### Kritik tablolar
 | Tablo | Kritik alanlar | Not |
 |---|---|---|
-| `user` | `id, hash, name, nick, email, lang, image, background, about_me, kick_nick, pass, 2fa, 2fa_verify, email_verify, email_verify_code, last_seen, nick_name_change_time, status, badges, social_* (instagram/x/youtube/tiktok/kick/twitch/steam/github/linkedin/website), turbo, blocked, created_at` | Benzersiz: `email`, `nick`, `hash`. Eski şablondaki `username/code_name/avatar/banner/about` adları gerçekte `nick/image/background/about_me` |
+| `user` | `id, hash, name, nick, email, lang, image, background, about_me, kick_nick, pass, 2fa, 2fa_verify, email_verify, email_verify_code, email_verify_expire, email_verify_sent_at, last_seen, nick_name_change_time, status, badges, social_* (instagram/x/youtube/tiktok/kick/twitch/steam/github/linkedin/website), turbo, blocked, created_at` | Benzersiz: `email`, `nick`, `hash`. Eski şablondaki `username/code_name/avatar/banner/about` adları gerçekte `nick/image/background/about_me`. `email_verify_code` sha256 özeti tutar (eski düz metin kodlar geçiş için kabul edilir). `created_ip` bazı kayıtlarda `ip:port` tutar; ayırma ayrı iş |
 | `group` | (bkz. `install/db.sql`) | `group_joinlist` ayrı tablo |
 | `channel` | (bkz. `install/db.sql`) | Yetki alanları `cable/user.go` içinde hesaplanır |
 | `member` | (bkz. `install/db.sql`) | |
 | `message` | (bkz. `install/db.sql`) | ⚠️ `reply_to` alanı yok (DM mesaj menüsü işi bekliyor, bkz. kök `DEV-PLAN.md`) |
 | `post` + `post_reaction` | `post.reply_to` mevcut | Gönderi tepkileri/yanıtları şemada var |
-| `session` | token + `vapid_*` alanları | 1 yıllık session token buradan |
+| `email_list` | `id, address, subject, body, sender, status, attempts, error, sent_at, created_at` | E-posta kuyruğu: `status` 0=kuyruk, 1=gönderildi, 2=hata; `KEY(status,id)` tüketim için. Eski `from` kolonu `sender` oldu |
+| `session` | token + `vapid_*` alanları | 1 yıllık session token buradan. Yeni tokenlar 64 hex; eski 128 hex oturumlar süresi dolana kadar geçerli |
 | `online` | (MEMORY engine) | presence; `online` servisi açılışta tabloyu boşaltır |
 
 Alanların tam listesi için: `install/db.sql` (tek doğru kaynak).

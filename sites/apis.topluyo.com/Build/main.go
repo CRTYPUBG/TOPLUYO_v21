@@ -31,6 +31,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -46,6 +47,10 @@ import (
 var db *sql.DB
 var dblog *sql.DB
 var dbPark *sql.DB
+
+// joinReads: Asama 4 okuma gecisi anahtari. JOIN_READS=1 ise secili okuma
+// yollari join tablolarindan yapilir; varsayilan kapali (CSV yolu birebir korunur).
+var joinReads = strings.TrimSpace(os.Getenv("JOIN_READS")) == "1"
 
 var htmlReplacer = strings.NewReplacer(
 	"&", "&amp;",
@@ -1352,6 +1357,15 @@ func main() {
 		maybeSetAuthSessionCookie(w, r, res)
 		AnswerResponse(w, res)
 	})
+	mux.HandleFunc("/!api/user/register/resend", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_User_Register_Resend(r, request))
+	})
 	mux.HandleFunc("/!api/user/set/privacy", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
 		err := json.NewDecoder(r.Body).Decode(&request)
@@ -1699,6 +1713,8 @@ func main() {
 			} else if req.API == "/!api/user/register/verify" {
 				response[index] = Route_User_Register_Verify(r, req.Data)
 				maybeSetAuthSessionCookie(w, r, response[index])
+			} else if req.API == "/!api/user/register/resend" {
+				response[index] = Route_User_Register_Resend(r, req.Data)
 			} else if req.API == "/!api/user/set/privacy" {
 				response[index] = Route_User_Set_Privacy(r, req.Data)
 			} else if req.API == "/!api/user/set/profile" {
@@ -2396,7 +2412,14 @@ func Route_Badge_Give(r *http.Request, param map[string]interface{}) Response {
 	if target_id == 0 {
 		return Error(0, "user not found")
 	}
-	hasBadge := SelectInt("SELECT `id` FROM `user` WHERE FIND_IN_SET(?,`badges`) AND `id`=?", badge.ID, target_id)
+	hasBadge := 0
+	if joinReads {
+		if Join_User_Has_Badge(target_id, badge.ID) {
+			hasBadge = 1
+		}
+	} else {
+		hasBadge = SelectInt("SELECT `id` FROM `user` WHERE FIND_IN_SET(?,`badges`) AND `id`=?", badge.ID, target_id)
+	}
 	if hasBadge != 0 {
 		return Error(0, "user already has badge")
 	}
@@ -2593,18 +2616,32 @@ func Get_Channel(id int) *Struct_Get_Channel {
 func Can_Read_Channel_IDS(group_id int, user_id int) []int {
 	var l []int
 
-	role_ids := SplitInt(Model_Member_RoleIDS(group_id, user_id))
-
 	owner_id := SelectInt("SELECT `owner_id` FROM `group` WHERE `id`=?", group_id)
 	var query string
-	if owner_id == user_id {
-		query = "SELECT `id` FROM `channel` WHERE `group_id`=?"
-	} else {
-		query = "SELECT `id` FROM `channel` WHERE `group_id`=? AND ( FIND_IN_SET(0,`read_role_ids`) OR FIND_IN_SET(-1,`read_role_ids`)"
-		for _, val := range role_ids {
-			query += "OR FIND_IN_SET( " + IntegerToString(val) + ", `read_role_ids`)"
+	if joinReads {
+		// Asama 4: rol listesi member_role, kanal izinleri channel_role_permission'dan.
+		role_ids := SplitInt(Join_Member_RoleIDS(group_id, user_id))
+		if owner_id == user_id {
+			query = "SELECT `id` FROM `channel` WHERE `group_id`=?"
+		} else {
+			query = "SELECT `id` FROM `channel` WHERE `group_id`=? AND (EXISTS (SELECT 1 FROM `channel_role_permission` WHERE `channel_id`=`channel`.`id` AND `permission`='read' AND `role_id` IN (0,-1"
+			for _, val := range role_ids {
+				query += "," + IntegerToString(val)
+			}
+			query += ")))"
 		}
-		query += ")"
+	} else {
+		role_ids := SplitInt(Model_Member_RoleIDS(group_id, user_id))
+
+		if owner_id == user_id {
+			query = "SELECT `id` FROM `channel` WHERE `group_id`=?"
+		} else {
+			query = "SELECT `id` FROM `channel` WHERE `group_id`=? AND ( FIND_IN_SET(0,`read_role_ids`) OR FIND_IN_SET(-1,`read_role_ids`)"
+			for _, val := range role_ids {
+				query += "OR FIND_IN_SET( " + IntegerToString(val) + ", `read_role_ids`)"
+			}
+			query += ")"
+		}
 	}
 
 	rows, err := db.Query(query, group_id)
@@ -3598,13 +3635,17 @@ func Route_Crew_Join(r *http.Request, param map[string]interface{}) Response {
 		return Error(0, "rate limit error")
 	}
 
-	member := Model_Member_From_GroupID(crew.GroupID, user_id)
+	member := Model_Member_From_GroupID_Read(crew.GroupID, user_id)
 	if member == nil {
 		return Error(0, "your membership not found")
 	}
 
 	var crew_ids_string string
-	db.QueryRow("SELECT GROUP_CONCAT(`id` ORDER BY `id` SEPARATOR ',') AS ids FROM `crew` WHERE FIND_IN_SET( `id`, (SELECT `crew_ids` FROM `member` WHERE `group_id`=? AND `user_id`=? ))", member.GroupID, user_id).Scan(&crew_ids_string)
+	if joinReads {
+		crew_ids_string = Join_Member_CrewList(member.GroupID, user_id)
+	} else {
+		db.QueryRow("SELECT GROUP_CONCAT(`id` ORDER BY `id` SEPARATOR ',') AS ids FROM `crew` WHERE FIND_IN_SET( `id`, (SELECT `crew_ids` FROM `member` WHERE `group_id`=? AND `user_id`=? ))", member.GroupID, user_id).Scan(&crew_ids_string)
+	}
 
 	crew_ids := SplitInt(crew_ids_string)
 	crew_ids = append(crew_ids, crew_id)
@@ -3641,13 +3682,17 @@ func Route_Crew_Leave(r *http.Request, param map[string]interface{}) Response {
 		return Error(0, "rate limit error")
 	}
 
-	member := Model_Member_From_GroupID(crew.GroupID, user_id)
+	member := Model_Member_From_GroupID_Read(crew.GroupID, user_id)
 	if member == nil {
 		return Error(0, "your membership not found")
 	}
 
 	var crew_ids_string string
-	db.QueryRow("SELECT GROUP_CONCAT(`id` ORDER BY `id` SEPARATOR ',') AS ids FROM `crew` WHERE FIND_IN_SET( `id`, (SELECT `crew_ids` FROM `member` WHERE `group_id`=? AND `user_id`=? ))", member.GroupID, user_id).Scan(&crew_ids_string)
+	if joinReads {
+		crew_ids_string = Join_Member_CrewList(member.GroupID, user_id)
+	} else {
+		db.QueryRow("SELECT GROUP_CONCAT(`id` ORDER BY `id` SEPARATOR ',') AS ids FROM `crew` WHERE FIND_IN_SET( `id`, (SELECT `crew_ids` FROM `member` WHERE `group_id`=? AND `user_id`=? ))", member.GroupID, user_id).Scan(&crew_ids_string)
+	}
 
 	crew_ids := SplitInt(crew_ids_string)
 	crew_ids = RemoveInt(crew_ids, crew_id)
@@ -6784,7 +6829,7 @@ func Route_Member_Role_Set(r *http.Request, param map[string]interface{}) Respon
 		return Error(0, "member not found")
 	}
 
-	member := Model_Member_From_GroupID(group_id, member_id)
+	member := Model_Member_From_GroupID_Read(group_id, member_id)
 	if member == nil {
 		return Error(0, "member not found")
 	}
@@ -8017,19 +8062,39 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 
 	//@ MemberBlocked
 
-	err := db.QueryRow("SELECT `group_id`,`read_role_ids`,`write_role_ids`,`control_role_ids`,`read_plus_user_ids`,`read_minus_user_ids`,`write_plus_user_ids`,`write_minus_user_ids`,`control_plus_user_ids`,`control_minus_user_ids`,`type` FROM `channel` WHERE `id` = ? LIMIT 1", channel_id).Scan(
-		&channel_GroupID,
-		&channel_ReadRole,
-		&channel_WriteRole,
-		&channel_ControlRole,
-		&channel_ReadPlusUser,
-		&channel_ReadMinusUser,
-		&channel_WritePlusUser,
-		&channel_WriteMinusUser,
-		&channel_ControlPlusUser,
-		&channel_ControlMinusUser,
-		&channel_Type,
-	)
+	var err error
+	if joinReads {
+		// Asama 4: kanal izinleri join tablolarindan CSV biciminde okunur.
+		err = db.QueryRow("SELECT `group_id`,`type` FROM `channel` WHERE `id` = ? LIMIT 1", channel_id).Scan(
+			&channel_GroupID,
+			&channel_Type,
+		)
+		if err == nil {
+			channel_ReadRole = Join_Channel_RoleIDS(channel_id, "read")
+			channel_WriteRole = Join_Channel_RoleIDS(channel_id, "write")
+			channel_ControlRole = Join_Channel_RoleIDS(channel_id, "control")
+			channel_ReadPlusUser = Join_Channel_UserIDS(channel_id, "read", 1)
+			channel_ReadMinusUser = Join_Channel_UserIDS(channel_id, "read", 0)
+			channel_WritePlusUser = Join_Channel_UserIDS(channel_id, "write", 1)
+			channel_WriteMinusUser = Join_Channel_UserIDS(channel_id, "write", 0)
+			channel_ControlPlusUser = Join_Channel_UserIDS(channel_id, "control", 1)
+			channel_ControlMinusUser = Join_Channel_UserIDS(channel_id, "control", 0)
+		}
+	} else {
+		err = db.QueryRow("SELECT `group_id`,`read_role_ids`,`write_role_ids`,`control_role_ids`,`read_plus_user_ids`,`read_minus_user_ids`,`write_plus_user_ids`,`write_minus_user_ids`,`control_plus_user_ids`,`control_minus_user_ids`,`type` FROM `channel` WHERE `id` = ? LIMIT 1", channel_id).Scan(
+			&channel_GroupID,
+			&channel_ReadRole,
+			&channel_WriteRole,
+			&channel_ControlRole,
+			&channel_ReadPlusUser,
+			&channel_ReadMinusUser,
+			&channel_WritePlusUser,
+			&channel_WriteMinusUser,
+			&channel_ControlPlusUser,
+			&channel_ControlMinusUser,
+			&channel_Type,
+		)
+	}
 	if err != nil {
 		return 0
 	}
@@ -8041,7 +8106,11 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 	userIsMember := false
 	var rolesRow string
 	var member_block int
-	err = db.QueryRow("SELECT `member`.`role_ids`,`member`.block FROM `member` WHERE `member`.`group_id` = ? AND `member`.`user_id` = ? LIMIT 1", group_id, user_id).Scan(&rolesRow, &member_block)
+	if joinReads {
+		err = db.QueryRow("SELECT COALESCE(GROUP_CONCAT(`member_role`.`role_id` ORDER BY `member_role`.`role_id` SEPARATOR ','),''), `member`.`block` FROM `member` LEFT JOIN `member_role` ON `member_role`.`member_id`=`member`.`id` WHERE `member`.`group_id` = ? AND `member`.`user_id` = ? GROUP BY `member`.`id`, `member`.`block` LIMIT 1", group_id, user_id).Scan(&rolesRow, &member_block)
+	} else {
+		err = db.QueryRow("SELECT `member`.`role_ids`,`member`.block FROM `member` WHERE `member`.`group_id` = ? AND `member`.`user_id` = ? LIMIT 1", group_id, user_id).Scan(&rolesRow, &member_block)
+	}
 
 	if member_block != 0 {
 		return 0
@@ -8192,6 +8261,15 @@ type Struct_Model_Permission_Power struct {
 
 func Model_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_Power {
 	var s Struct_Model_Permission_Power
+	roleJoin := "LEFT JOIN `role` " +
+		"ON FIND_IN_SET(`role`.`id`,`member`.`role_ids`) "
+	if joinReads {
+		// Asama 4: uye rolleri member_role uzerinden.
+		roleJoin = "LEFT JOIN `member_role` " +
+			"ON `member_role`.`member_id` = `member`.`id` " +
+			"LEFT JOIN `role` " +
+			"ON `role`.`id` = `member_role`.`role_id` "
+	}
 	query := "SELECT  " +
 		"  CASE WHEN COUNT(*)>0 THEN 1 ELSE 0 END as 'is_member', " +
 		"  COALESCE(MAX(`role`.`power_group`),0) as 'group', " +
@@ -8204,8 +8282,7 @@ func Model_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_
 		"  COALESCE(MAX(`role`.`power_mention`),0) as 'mention', " +
 		"  COALESCE(`member`.`block`,0) as 'block' " +
 		"FROM `member`  " +
-		"LEFT JOIN `role` " +
-		"ON FIND_IN_SET(`role`.`id`,`member`.`role_ids`) " +
+		roleJoin +
 		"WHERE `member`.`group_id`=? AND `member`.`user_id`=? AND `member`.`block`=0 LIMIT 1"
 	err := db.QueryRow(query, group_id, user_id).Scan(
 		&s.IsMember,
@@ -10658,7 +10735,8 @@ func Route_User_Logout(r *http.Request, param map[string]interface{}) Response {
 		Delete("DELETE FROM `session` WHERE `token` = ? AND `user_id`=?", token, user_id)
 		return Success(1, "logged out of the device")
 	} else {
-		if len(token) < 10 {
+		// 64 hex (yeni) ve 128 hex (eski) oturum belirtecleri kabul edilir.
+		if !isSessionToken(token) {
 			return Error(0, "user not found")
 		}
 		Delete("DELETE FROM `session` WHERE `token` = ? AND `user_id`=?", token, user_id)
@@ -10784,6 +10862,86 @@ func Route_User_QR_Set(r *http.Request, param map[string]interface{}) Response {
 
 }
 
+// -- email_list kuyruğu ve şema uyumluluğu -------------------------
+
+// Table_Has_Column: kolon varlığını information_schema'dan bir kez okur.
+// Migration uygulanmamış kurulumlarda kodun geriye uyumlu çalışmasını sağlar.
+var tableColumnsMu sync.Mutex
+var tableColumnsCache = map[string]map[string]bool{}
+
+func Table_Has_Column(table, column string) bool {
+	tableColumnsMu.Lock()
+	defer tableColumnsMu.Unlock()
+
+	columns, ok := tableColumnsCache[table]
+	if !ok {
+		columns = map[string]bool{}
+		if db != nil {
+			rows, err := db.Query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?", table)
+			if err != nil {
+				return false // geçici hata: önbelleğe yazma, sonra tekrar dene
+			}
+			for rows.Next() {
+				var name string
+				if rows.Scan(&name) == nil {
+					columns[name] = true
+				}
+			}
+			rows.Close()
+		}
+		tableColumnsCache[table] = columns
+	}
+	return columns[column]
+}
+
+func User_Has_Column(column string) bool      { return Table_Has_Column("user", column) }
+func EmailList_Has_Column(column string) bool { return Table_Has_Column("email_list", column) }
+
+// email_list `status` değerleri.
+const (
+	Email_Status_Queued = 0
+	Email_Status_Sent   = 1
+	Email_Status_Failed = 2
+)
+
+// EmailQueue_Insert: e-postayı kuyruğa ekler ve kayıt id'sini döndürür.
+// Şema eskiyse (`from`, durum kolonları yok) yalnızca ortak kolonlara yazar.
+func EmailQueue_Insert(address, subject, body, sender string) int {
+	if EmailList_Has_Column("sender") {
+		if EmailList_Has_Column("status") {
+			return Insert("INSERT INTO `email_list` (`sender`,`address`,`subject`,`body`,`status`,`attempts`) VALUES(?,?,?,?,?,?)",
+				sender, address, subject, body, Email_Status_Queued, 0)
+		}
+		return Insert("INSERT INTO `email_list` (`sender`,`address`,`subject`,`body`) VALUES(?,?,?,?)",
+			sender, address, subject, body)
+	}
+	// `from` ayrılmış sözcük: her zaman backtick ile.
+	return Insert("INSERT INTO `email_list` (`from`,`address`,`subject`,`body`) VALUES(?,?,?,?)",
+		sender, address, subject, body)
+}
+
+// EmailQueue_MarkSent: gönderici servis başarılı gönderimden sonra çağırır.
+func EmailQueue_MarkSent(id int) int {
+	if !EmailList_Has_Column("status") {
+		return 0
+	}
+	return Update("UPDATE `email_list` SET `status`=?, `sent_at`=NOW(), `attempts`=`attempts`+1, `error`='' WHERE `id`=?",
+		Email_Status_Sent, id)
+}
+
+// EmailQueue_MarkFailed: gönderim hatasında deneme sayısını artırır ve hata
+// metnini (en fazla 500 karakter) saklar.
+func EmailQueue_MarkFailed(id int, errText string) int {
+	if !EmailList_Has_Column("status") {
+		return 0
+	}
+	if len(errText) > 500 {
+		errText = errText[:500]
+	}
+	return Update("UPDATE `email_list` SET `status`=?, `attempts`=`attempts`+1, `error`=? WHERE `id`=?",
+		Email_Status_Failed, errText, id)
+}
+
 // # User/Route_User_Register
 func Route_User_Register(r *http.Request, param map[string]interface{}) Response {
 
@@ -10835,29 +10993,37 @@ func Route_User_Register(r *http.Request, param map[string]interface{}) Response
 	} else {
 		nick = "u" + random_hex(16)
 	}
-	email_verify_code := "verify" + random_hex(32)
+	verify_code, verify_hash := User_Verify_Code()
 	user_pass := hash_user_pass(password)
 	name := strings.TrimSpace(String(param, "name"))
 	if name == "" {
 		name = RandomUsername()
 	}
 
-	id := Insert("INSERT INTO `user` (`hash`,`nick`,`name`,`email`,`pass`,`email_verify_code`,`ref`,`created_ip`) VALUES (?,?,?,?,?,?,?,?)",
-		random_hex(8), nick, name, email, user_pass, email_verify_code, ref, ip)
+	// email_verify_code'da düz metin değil sha256 özeti saklanır. Expire ve
+	// sent_at kolonları yalnızca migration uygulanmışsa yazılır (geriye uyum).
+	columns := []string{"`hash`", "`nick`", "`name`", "`email`", "`pass`", "`email_verify_code`", "`ref`", "`created_ip`"}
+	values := []string{"?", "?", "?", "?", "?", "?", "?", "?"}
+	args := []interface{}{random_hex(8), nick, name, email, user_pass, verify_hash, ref, ip}
+	now := time.Now().Unix()
+	if User_Has_Column("email_verify_expire") {
+		columns = append(columns, "`email_verify_expire`")
+		values = append(values, "?")
+		args = append(args, now+86400)
+	}
+	if User_Has_Column("email_verify_sent_at") {
+		columns = append(columns, "`email_verify_sent_at`")
+		values = append(values, "?")
+		args = append(args, now)
+	}
+
+	id := Insert("INSERT INTO `user` ("+strings.Join(columns, ",")+") VALUES ("+strings.Join(values, ",")+")", args...)
 
 	if id > 0 {
-		email_subject := name + " topluyo'ya hoşgeldin =)"
-		email_link := "https://topluyo.com/~auth/?action=verify-email-code&code=" + email_verify_code
-		email_body := "" + email_subject + "Aktivasyon kodun: " + email_link + ""
-		email_from := "topluyo.com ekibi =)"
-
-		id = Insert("INSERT INTO `email_list` (`from`,`address`,`subject`,`body`) VALUES(?,?,?,?)",
-			email_from, email, email_subject, email_body)
-		if id > 0 {
+		if User_Verify_Email(email, name, verify_code) {
 			return Success(nil, "email sended")
-		} else {
-			return Error(nil, "system error")
 		}
+		return Error(nil, "system error")
 	}
 	return Error(nil, "system error")
 }
@@ -10972,27 +11138,109 @@ func RandomUsername() string {
 	return first + " " + second + " " + third
 }
 
+// User_Verify_Code: e-postaya gönderilen ham kod ve DB'de saklanacak özeti.
+func User_Verify_Code() (code, hash string) {
+	code = "verify" + random_hex(32)
+	return code, sha256_hex(code)
+}
+
+// User_Verify_Email: doğrulama bağlantısını e-posta kuyruğuna ekler.
+func User_Verify_Email(email, name, code string) bool {
+	email_subject := name + " topluyo'ya hoşgeldin =)"
+	email_link := "https://topluyo.com/~auth/?action=verify-email-code&code=" + code
+	email_body := email_subject + "Aktivasyon kodun: " + email_link
+	return EmailQueue_Insert(email, email_subject, email_body, "topluyo.com ekibi =)") > 0
+}
+
+// User_Verify_Send: yeni kodu hash olarak saklar (varsa süre/zaman kolonlarıyla)
+// ve e-postayı yeniden gönderir. Süre kolonları migration öncesi yoksa atlanır.
+func User_Verify_Send(userID int, email, name, code string) bool {
+	sets := []string{"`email_verify_code`=?"}
+	args := []interface{}{sha256_hex(code)}
+	now := time.Now().Unix()
+	if User_Has_Column("email_verify_expire") {
+		sets = append(sets, "`email_verify_expire`=?")
+		args = append(args, now+86400)
+	}
+	if User_Has_Column("email_verify_sent_at") {
+		sets = append(sets, "`email_verify_sent_at`=?")
+		args = append(args, now)
+	}
+	args = append(args, userID)
+	if Update("UPDATE `user` SET "+strings.Join(sets, ", ")+" WHERE `id`=?", args...) != 1 {
+		return false
+	}
+	return User_Verify_Email(email, name, code)
+}
+
 // # User/Route_User_Register_Verify
 func Route_User_Register_Verify(r *http.Request, param map[string]interface{}) Response {
 
-	code := String(param, "code")
-	if code == "" {
-		return Error(nil, "verify code is not working")
-	}
-	if len(code) < 16 {
+	code := strings.TrimSpace(String(param, "code"))
+	if code == "" || len(code) > 128 {
 		return Error(nil, "verify code is not working")
 	}
 
-	user_id := SelectInt("SELECT `id` FROM `user` WHERE `email_verify_code`=?", code)
-	if user_id == 0 {
+	// Yeni kayıtlarda kod sha256 özeti olarak saklanır. Migration öncesi düz
+	// metin kayıtlar için ikinci sorgu geriye uyumluluk sağlar.
+	stored := sha256_hex(code)
+	var user_id int
+	err := db.QueryRow("SELECT `id` FROM `user` WHERE `email_verify_code`=? LIMIT 1", stored).Scan(&user_id)
+	if err == sql.ErrNoRows {
+		stored = code
+		err = db.QueryRow("SELECT `id` FROM `user` WHERE `email_verify_code`=? LIMIT 1", stored).Scan(&user_id)
+	}
+	if err != nil || user_id == 0 {
 		return Error(nil, "verify code is not working")
 	}
 
-	Update("UPDATE `user` SET `email_verify_code`='', `email_verify`=1 WHERE `email_verify_code`=?", code)
+	if User_Has_Column("email_verify_expire") {
+		var expire int
+		if db.QueryRow("SELECT `email_verify_expire` FROM `user` WHERE `id`=?", user_id).Scan(&expire) == nil &&
+			expire > 0 && time.Now().Unix() > int64(expire) {
+			Update("UPDATE `user` SET `email_verify_code`='' WHERE `id`=? AND `email_verify_code`=?", user_id, stored)
+			return Error(nil, "verify code expired")
+		}
+	}
+
+	// Tek kullanımlık tüketim: koşul tutmazsa RowsAffected 0 olur ve eşzamanlı
+	// ikinci istek giriş yapamaz.
+	if Update("UPDATE `user` SET `email_verify_code`='', `email_verify`=1 WHERE `id`=? AND `email_verify_code`=?", user_id, stored) != 1 {
+		return Error(nil, "verify code is not working")
+	}
 
 	token := login(r, user_id)
 
 	return Success(token, "success")
+}
+
+// # User/Route_User_Register_Resend
+func Route_User_Register_Resend(r *http.Request, param map[string]interface{}) Response {
+	email := NormalizeEmail(String(param, "email"))
+	email = CorrectEmail(email)
+	if email == "" {
+		return Error(email, "this is not a valid email address")
+	}
+
+	// Hız sınırı: aynı e-posta 3/10 dk, aynı IP 5/10 dk.
+	ip := Func_User_IP_Address(r)
+	if !Limiter("user/register/resend/"+email, 0, 3, 600) || !Limiter("user/register/resend/ip/"+ip, 0, 5, 600) {
+		return Error(nil, "rate limit error")
+	}
+
+	var id, verified int
+	var name string
+	db.QueryRow("SELECT `id`,`email_verify`,`name` FROM `user` WHERE `email`=? LIMIT 1", email).Scan(&id, &verified, &name)
+	if id == 0 || verified != 0 {
+		// Hesap varlığını sızdırmamak için başarılı görün.
+		return Success(nil, "if this email needs verification, a new link was sent")
+	}
+
+	code, _ := User_Verify_Code()
+	if !User_Verify_Send(id, email, name, code) {
+		return Error(nil, "system error")
+	}
+	return Success(nil, "email sended")
 }
 
 // # User/Route_User_Set_Privacy
@@ -11393,6 +11641,12 @@ func random_hex(digit int) string {
 	return hex.EncodeToString(bytes)[:digit]
 }
 
+// sha256_hex: dogrulama kodlari gibi kisa omurlu sirlarin DB'de tutulacak ozeti.
+func sha256_hex(text string) string {
+	sum := sha256.Sum256([]byte(text))
+	return hex.EncodeToString(sum[:])
+}
+
 func md5_hash(text string) string {
 	hash := md5.Sum([]byte(text))
 	return hex.EncodeToString(hash[:])
@@ -11485,11 +11739,23 @@ func Wrap_Legacy_Passwords() {
 
 func generate_session_hash(userID int) string {
 	// Oturum belirteci kriptografik rastgele olmalı (math/rand yeterli değil).
+	// 32 bayt = 64 hex; auth.topluyo.com da aynı biçimi üretir. Eski 128 hex
+	// oturumlar session.token varchar(128) içinde geçerli kalır.
 	bytes := make([]byte, 32)
 	if _, err := crand.Read(bytes); err != nil {
 		panic(err)
 	}
 	return hex.EncodeToString(bytes)
+}
+
+// isSessionToken: 64 (yeni) veya 128 (eski) hex karakterli oturum belirteci.
+// Geçiş döneminde iki uzunluk da kabul edilir.
+func isSessionToken(token string) bool {
+	if len(token) != 64 && len(token) != 128 {
+		return false
+	}
+	_, err := hex.DecodeString(token)
+	return err == nil
 }
 
 // # _Utils/Fixs
@@ -11979,7 +12245,7 @@ func maybeSetAuthSessionCookie(w http.ResponseWriter, r *http.Request, res Respo
 	}
 	switch data := res.Data.(type) {
 	case string:
-		if len(data) == 64 {
+		if isSessionToken(data) {
 			setAuthSessionCookie(w, r, data)
 		}
 	case map[string]interface{}:
@@ -11994,6 +12260,7 @@ var csrfExemptAPIs = map[string]bool{
 	"/!api/user/login":           true,
 	"/!api/user/register":        true,
 	"/!api/user/register/verify": true,
+	"/!api/user/register/resend": true,
 	"/!api/user/pass":            true,
 	"/!api/user/qr/get":          true,
 	"/!api/user/qr/set":          true,
@@ -12378,6 +12645,51 @@ func Sync_TeamMemberTX(tx *sql.Tx, teamID int, memberIDS string) error {
 func Sync_UserBadgeTX(tx *sql.Tx, userID int, badgeID int) error {
 	_, err := tx.Exec("INSERT INTO `user_badge` (`user_id`,`badge_id`) VALUES (?,?) ON DUPLICATE KEY UPDATE `badge_id`=VALUES(`badge_id`)", userID, badgeID)
 	return err
+}
+
+// # _Utils/Join_Reads
+// Asama 4 (okuma gecisi): JOIN_READS=1 iken bazi CSV kolonlari join
+// tablolarindan GROUP_CONCAT ile ayni CSV biciminde okunur. Bos kume "" doner;
+// sentinel degerler (0 = uye, -1 = herkes) tabloda oldugu gibi korunur.
+// GROUP_CONCAT sirali uretir; CSV tarafindaki sira onemsizdir (SplitInt + kume mantigi).
+
+func Join_Member_RoleIDS(group_id int, user_id int) string {
+	return SelectString("SELECT COALESCE(GROUP_CONCAT(`member_role`.`role_id` ORDER BY `member_role`.`role_id` SEPARATOR ','),'') FROM `member` JOIN `member_role` ON `member_role`.`member_id`=`member`.`id` WHERE `member`.`group_id`=? AND `member`.`user_id`=?", group_id, user_id)
+}
+
+func Join_Member_CrewIDS(group_id int, user_id int) string {
+	return SelectString("SELECT COALESCE(GROUP_CONCAT(`member_crew`.`crew_id` ORDER BY `member_crew`.`crew_id` SEPARATOR ','),'') FROM `member` JOIN `member_crew` ON `member_crew`.`member_id`=`member`.`id` WHERE `member`.`group_id`=? AND `member`.`user_id`=?", group_id, user_id)
+}
+
+// Join_Member_CrewList: Route_Crew_Join/Leave'deki CSV sorgusunun ayni sonucu;
+// yalnizca hala var olan crew kayitlari, id sirali.
+func Join_Member_CrewList(group_id int, user_id int) string {
+	return SelectString("SELECT COALESCE(GROUP_CONCAT(`crew`.`id` ORDER BY `crew`.`id` SEPARATOR ','),'') FROM `crew` JOIN `member_crew` ON `member_crew`.`crew_id`=`crew`.`id` JOIN `member` ON `member`.`id`=`member_crew`.`member_id` WHERE `member`.`group_id`=? AND `member`.`user_id`=?", group_id, user_id)
+}
+
+func Join_Channel_RoleIDS(channel_id int, permission string) string {
+	return SelectString("SELECT COALESCE(GROUP_CONCAT(`role_id` ORDER BY `role_id` SEPARATOR ','),'') FROM `channel_role_permission` WHERE `channel_id`=? AND `permission`=?", channel_id, permission)
+}
+
+func Join_Channel_UserIDS(channel_id int, permission string, is_allow int) string {
+	return SelectString("SELECT COALESCE(GROUP_CONCAT(`user_id` ORDER BY `user_id` SEPARATOR ','),'') FROM `channel_user_permission` WHERE `channel_id`=? AND `permission`=? AND `is_allow`=?", channel_id, permission, is_allow)
+}
+
+// Join_User_Has_Badge: Route_Badge_Give'daki FIND_IN_SET(`badges`) kontrolunun join karsiligi.
+func Join_User_Has_Badge(user_id int, badge_id int) bool {
+	return SelectInt("SELECT COUNT(*) FROM `user_badge` WHERE `user_id`=? AND `badge_id`=?", user_id, badge_id) > 0
+}
+
+// Model_Member_From_GroupID_Read: flag acikken role_ids/crew_ids alanlarini join
+// tablolarindan CSV biciminde doldurur; diger alanlar Model_Member_From_GroupID ile aynidir.
+func Model_Member_From_GroupID_Read(group_id int, user_id int) *Struct_Model_Member_From_GroupID {
+	member := Model_Member_From_GroupID(group_id, user_id)
+	if member == nil || !joinReads {
+		return member
+	}
+	member.RoleIDS = Join_Member_RoleIDS(group_id, user_id)
+	member.CrewIDS = Join_Member_CrewIDS(group_id, user_id)
+	return member
 }
 
 func SelectIntTX(tx *sql.Tx, query string, args ...interface{}) int {

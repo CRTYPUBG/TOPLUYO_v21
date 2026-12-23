@@ -185,9 +185,15 @@ CREATE TABLE IF NOT EXISTS `email_list` (
   `address` varchar(255) NOT NULL,
   `subject` text NOT NULL,
   `body` text NOT NULL,
-  `from` varchar(255) NOT NULL,
+  `sender` varchar(255) NOT NULL DEFAULT '',
+  `status` tinyint(4) NOT NULL DEFAULT 0,
+  `attempts` int(11) NOT NULL DEFAULT 0,
+  `error` varchar(512) NOT NULL DEFAULT '',
+  `sent_at` datetime DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_email_list_status_id` (`status`,`id`),
+  KEY `idx_email_list_created_at` (`created_at`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `favorite` (
@@ -501,6 +507,9 @@ CREATE TABLE IF NOT EXISTS `role` (
   KEY `group_id` (`group_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- session.token: yeni oturumlar 64 hex (32 bayt); eski 128 hex oturumlar
+-- süreleri dolana kadar varchar(128) içinde geçerli. Daraltma ayrı iş.
+-- session.ip: bazı kayıtlarda "ip:port" (r.RemoteAddr) tutuluyor; ayırma ayrı iş.
 CREATE TABLE IF NOT EXISTS `session` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
@@ -602,6 +611,8 @@ CREATE TABLE IF NOT EXISTS `user` (
   `2fa_verify` int(11) NOT NULL DEFAULT 0,
   `email_verify` int(11) NOT NULL DEFAULT 0,
   `email_verify_code` varchar(128) NOT NULL DEFAULT '',
+  `email_verify_expire` int(11) NOT NULL DEFAULT 0,
+  `email_verify_sent_at` int(11) NOT NULL DEFAULT 0,
   `last_seen` int(11) NOT NULL DEFAULT 0,
   `nick_name_change_time` int(11) NOT NULL DEFAULT 0,
   `disable_email_notification` int(11) NOT NULL DEFAULT 1,
@@ -630,12 +641,13 @@ CREATE TABLE IF NOT EXISTS `user` (
   `closed` int(11) NOT NULL DEFAULT 0,
   `blocked` int(11) NOT NULL DEFAULT 0,
   `blocked_reason` varchar(255) NOT NULL DEFAULT '',
-  `created_ip` varchar(128) NOT NULL DEFAULT '-',
+  `created_ip` varchar(128) NOT NULL DEFAULT '-', -- Not: bazi kayitlarda "ip:port" tutuluyor; ayirma ayri is.
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`),
   UNIQUE KEY `nick` (`nick`),
-  UNIQUE KEY `hash` (`hash`)
+  UNIQUE KEY `hash` (`hash`),
+  KEY `idx_user_email_verify_code` (`email_verify_code`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `user_badge` (
