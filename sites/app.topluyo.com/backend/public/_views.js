@@ -1882,7 +1882,7 @@ let _ = "";
 _ += `<div view="Footer.Search.Panel" style="padding: 0.4em;width: calc(0.4em + 320px);height: 400px;max-width: 100%;max-height: calc(-4em + 100vh);">\n`;
 _ += `  <div book flex-y style="height:100%;padding:0;overflow:hidden;">\n`;
 _ += `    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">\n`;
-_ += `      <div documenter-icon="search" style="position:absolute;right:1.5em;opacity:.5;z-index:-1;"></div>\n`;
+_ += `      <div data-search-icon aria-hidden="true" style="position:absolute;right:1.5em;opacity:.5;z-index:-1;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-search"/></svg></div>\n`;
 _ += `      <input space footer-search-panel-search-input>\n`;
 _ += `    </div>\n`;
 _ += `    <div space style="overflow:auto;" footer-search-panel-hint></div>\n`;
