@@ -117,8 +117,8 @@ $> PROPS := DATA.(map[string]string)
   body.logged-out .main > .groups,
   body.logged-out .main > .left-menu,
   body.logged-out .main > .right-menu { display:none !important; }
-  body.logged-out .main { gap:0; }
-  body.logged-out .content { width:100%; max-width:100%; }
+  body.logged-out .main { gap:0; top:0 !important; bottom:0 !important; height:auto !important; }
+  body.logged-out .content { width:100%; max-width:100%; height:100%; }
 </style>
 </head>
 <body 
