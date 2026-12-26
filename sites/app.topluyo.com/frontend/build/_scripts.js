@@ -809,9 +809,10 @@ Route.route = function(url=location){
 Route.view = function(hardReset=false){
   const start = performance.now();
   let {path,group,action,value} = Route.parameters(location)
+  const isHomePath = path=="/" || path=="" || path=="/app" || path=="/channels/@me" || path=="/channels/me" || path=="/kanallar/@ben" || path=="/kanallar/@me";
 
 
-  if ( location.pathname == "/" && location.hash != "") {
+  if ( isHomePath && location.hash != "") {
     let rawHash = location.hash.substring(1);
     
     try {
@@ -825,7 +826,7 @@ Route.view = function(hardReset=false){
           .then(response => response.json())
           .then(data => {
             console.log("Success:", data);
-            history.replaceState(null, '', '/');
+            history.replaceState(null, '', '/app');
             location.reload();
           });
         
@@ -845,7 +846,7 @@ Route.view = function(hardReset=false){
   }
 
 
-  if(path=="/" || path==""){//@ main
+  if(isHomePath){//@ main
     if($Base.get("populars")){  
       $(".content").innerHTML = $Rendex["Explore.Index"]($Base.get("populars"))
       $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
