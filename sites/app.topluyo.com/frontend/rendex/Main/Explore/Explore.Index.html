@@ -4,22 +4,149 @@
 
   <style>
     #landing-page{
-      color:var(--text);
-      background:var(--bg);
+      --lp-bg:#131210;
+      --lp-text:#f7f2e8;
+      --lp-muted:#b9b2a4;
+      --lp-amber:#F3B335;
+      --lp-rose:#f0708d;
+      --lp-card:#1d1a15;
+      color:var(--lp-text);
       padding:1.5em 1em 3em;
       line-height:1.5;
     }
-    #landing-page .lp-shell{ max-width:var(--landing-max, 1120px); margin:0 auto; }
+    #landing-page .lp-shell{ max-width:1100px; margin:0 auto; }
     #landing-page h1,#landing-page h2{
-      font-family:var(--font-display);
-      text-transform:none;
-      line-height:1.1;
+      font-family:"Space Grotesk",sans-serif;
+      text-transform:uppercase;
+      line-height:1.05;
       margin:0 0 .5em;
     }
-    #landing-page h1{ font-size:clamp(2em,5vw,3.5em); }
-    #landing-page h2{ font-size:clamp(1.4em,2.6vw,2em); }
-    #landing-page p{ color:var(--text-muted); margin:0 0 1.2em; font-size:var(--text-body-lg); }
+    #landing-page h1{ font-size:clamp(2em,5vw,4.2em); }
+    #landing-page h2{ font-size:clamp(1.4em,2.6vw,2.2em); }
+    #landing-page p{ color:var(--lp-muted); margin:0 0 1.2em; font-size:1em; }
 
+    /* hero */
+    #landing-page .lp-hero{
+      display:flex; align-items:center; gap:2em; flex-wrap:wrap;
+      padding:2em 0 3em;
+    }
+    #landing-page .lp-hero-text{ flex:1 1 320px; min-width:0; }
+    #landing-page .lp-hero-art{ flex:1 1 380px; min-width:0; }
+    #landing-page .lp-hero h1 b{ color:var(--lp-amber); font-weight:700; }
+
+    #landing-page .lp-buttons{ display:flex; gap:.7em; flex-wrap:wrap; }
+    #landing-page .lp-btn{ border:0; border-radius:.6em; padding:.9em 1.4em; font-size:1em; font-weight:700; cursor:pointer; font-family:inherit; }
+    #landing-page .lp-btn-primary{ background:var(--lp-amber); color:#241a04; }
+    #landing-page .lp-btn-primary:hover{ filter:brightness(1.08); }
+    #landing-page .lp-btn-ghost{ background:#ffffff14; color:var(--lp-text); }
+    #landing-page .lp-btn-ghost:hover{ background:#ffffff22; }
+
+    /* pencere mockları */
+    #landing-page .lp-window{
+      border-radius:1em; overflow:hidden; box-shadow:0 18px 60px #0008;
+      background:var(--lp-card); border:1px solid #ffffff12;
+    }
+    #landing-page .lp-window-bar{
+      display:flex; align-items:center; gap:.45em; padding:.7em .9em;
+      background:#ffffff08; border-bottom:1px solid #ffffff10;
+    }
+    #landing-page .lp-dot{ width:.7em; height:.7em; border-radius:50%; background:#ffffff2a; }
+    #landing-page .lp-dot.amber{ background:var(--lp-amber); }
+    #landing-page .lp-dot.rose{ background:var(--lp-rose); }
+
+    #landing-page .lp-chat{ padding:1em; display:flex; flex-direction:column; gap:.9em; }
+    #landing-page .lp-msg{ display:flex; gap:.6em; align-items:flex-start; }
+    #landing-page .lp-avatar{
+      width:2em; height:2em; border-radius:50%; flex:none;
+      background:linear-gradient(135deg,var(--lp-amber),var(--lp-rose));
+    }
+    #landing-page .lp-avatar.g2{ background:linear-gradient(135deg,#7dc4a5,#4d8fd1); }
+    #landing-page .lp-avatar.g3{ background:linear-gradient(135deg,#b48ce0,#e0708d); }
+    #landing-page .lp-msg-body{ min-width:0; }
+    #landing-page .lp-msg-name{ font-weight:700; font-size:.8em; }
+    #landing-page .lp-msg-name span{ color:var(--lp-muted); font-weight:400; font-size:.85em; margin-left:.4em; }
+    #landing-page .lp-bubble{ background:#ffffff0f; border-radius:.3em .8em .8em .8em; padding:.5em .8em; font-size:.85em; margin-top:.2em; }
+    #landing-page .lp-reactions{ display:flex; gap:.35em; margin-top:.35em; }
+    #landing-page .lp-reaction{ background:#ffffff10; border:1px solid #ffffff18; border-radius:1em; padding:.1em .55em; font-size:.75em; }
+    #landing-page .lp-reaction.mine{ border-color:var(--lp-amber); background:#F3B33522; }
+    #landing-page .lp-reply-line{ border-left:3px solid var(--lp-amber); padding-left:.5em; margin-bottom:.2em; font-size:.75em; color:var(--lp-muted); }
+    #landing-page .lp-composer{
+      margin:0 1em 1em; background:#ffffff0c; border:1px solid #ffffff14; border-radius:.7em;
+      padding:.6em .8em; font-size:.8em; color:var(--lp-muted); display:flex; justify-content:space-between; align-items:center;
+    }
+    #landing-page .lp-send{ background:var(--lp-amber); color:#241a04; border-radius:.5em; padding:.2em .7em; font-weight:700; }
+
+    /* özellik kartları */
+    #landing-page .lp-feature{
+      border-radius:1.4em; margin:1.5em 0; padding:clamp(1.2em,4vw,3em);
+      display:flex; gap:2em; align-items:center; flex-wrap:wrap;
+      background:linear-gradient(120deg,#221d15,#2a1f1a);
+      border:1px solid #ffffff0d;
+    }
+    #landing-page .lp-feature.alt{ background:linear-gradient(120deg,#1f1a22,#241a1d); }
+    #landing-page .lp-feature.amber{ background:linear-gradient(120deg,#2a2114,#33270f); }
+    #landing-page .lp-feature-text{ flex:1 1 300px; min-width:0; }
+    #landing-page .lp-feature-text h2{ margin:0 0 .45em; line-height:1.15; }
+    #landing-page .lp-feature-text p{ font-size:1.02em; }
+    #landing-page .lp-feature-art{ flex:1 1 320px; min-width:0; }
+    #landing-page .lp-feature.rev{ flex-direction:row-reverse; }
+    @media (max-width:900px){
+      #landing-page .lp-feature.rev{ flex-direction:row; }
+      #landing-page .lp-hero{ padding-top:.5em; }
+    }
+
+    /* sesli oda mocku */
+    #landing-page .lp-voice{ padding:1em; }
+    #landing-page .lp-voice-channel{ font-weight:700; font-size:.9em; margin-bottom:.7em; display:flex; align-items:center; gap:.5em; }
+    #landing-page .lp-voice-user{ display:flex; align-items:center; gap:.6em; padding:.35em 0; font-size:.85em; }
+    #landing-page .lp-status{ width:.6em; height:.6em; border-radius:50%; background:#4fd18b; flex:none; }
+    #landing-page .lp-status.off{ background:#ffffff2a; }
+    #landing-page .lp-voice-user span{ color:var(--lp-muted); }
+
+    /* erişilebilirlik mocku */
+    #landing-page .lp-a11y{ padding:1em; display:flex; flex-direction:column; gap:.6em; }
+    #landing-page .lp-a11y-row{
+      display:flex; justify-content:space-between; align-items:center; gap:1em;
+      background:#ffffff0a; border-radius:.6em; padding:.6em .8em; font-size:.85em;
+    }
+    #landing-page .lp-a11y-row.focus{ outline:2px solid var(--lp-amber); outline-offset:2px; }
+    #landing-page .lp-toggle{ width:2.4em; height:1.3em; border-radius:1em; background:var(--lp-amber); position:relative; flex:none; }
+    #landing-page .lp-toggle:after{ content:""; position:absolute; right:.15em; top:.15em; width:1em; height:1em; border-radius:50%; background:#241a04; }
+    #landing-page .lp-toggle.off{ background:#ffffff22; }
+    #landing-page .lp-toggle.off:after{ right:auto; left:.15em; background:#ffffff66; }
+    #landing-page .lp-key{ border:1px solid #ffffff2a; border-bottom-width:3px; border-radius:.35em; padding:.05em .45em; font-size:.8em; }
+
+    /* grup keşif mocku */
+    #landing-page .lp-groups{ padding:1em; display:flex; flex-direction:column; gap:.6em; }
+    #landing-page .lp-group-card{ display:flex; gap:.7em; align-items:center; background:#ffffff0a; border-radius:.7em; padding:.6em .8em; }
+    #landing-page .lp-group-icon{ width:2.4em; height:2.4em; border-radius:.6em; flex:none; background:linear-gradient(135deg,var(--lp-amber),#c98a1e); }
+    #landing-page .lp-group-icon.b{ background:linear-gradient(135deg,var(--lp-rose),#b84d68); }
+    #landing-page .lp-group-icon.c{ background:linear-gradient(135deg,#7dc4a5,#3f7d63); }
+    #landing-page .lp-group-info b{ font-size:.85em; display:block; }
+    #landing-page .lp-group-info span{ font-size:.75em; color:var(--lp-muted); }
+    #landing-page .lp-online-pill{ margin-left:auto; font-size:.7em; color:#4fd18b; }
+
+    /* platform satırı */
+    #landing-page .lp-platforms{ display:flex; gap:.6em; flex-wrap:wrap; margin-top:.5em; }
+    #landing-page .lp-platform{ background:#ffffff10; border:1px solid #ffffff14; border-radius:.6em; padding:.4em .8em; font-size:.8em; }
+
+    /* alt CTA */
+    #landing-page .lp-cta{
+      text-align:center; padding:4em 0 3em; display:flex; flex-direction:column; align-items:center; gap:.5em;
+    }
+    #landing-page .lp-cta h2{ font-size:clamp(1.6em,3.4vw,2.6em); margin-bottom:.3em; }
+    #landing-page .lp-cta .lp-btn{ margin-top:.5em; }
+
+    /* alt bilgi */
+    #landing-page .lp-footer{
+      border-top:1px solid #ffffff12; margin-top:2em; padding-top:2em;
+      display:flex; flex-wrap:wrap; gap:2em; justify-content:space-between; font-size:.85em;
+    }
+    #landing-page .lp-footer-col b{ display:block; color:var(--lp-amber); margin-bottom:.5em; font-size:.8em; text-transform:uppercase; letter-spacing:.06em; }
+    #landing-page .lp-footer-col a{ display:block; color:var(--lp-muted); text-decoration:none; padding:.15em 0; }
+    #landing-page .lp-footer-col a:hover{ color:var(--lp-text); }
+    #landing-page .lp-footer-brand{ display:flex; align-items:center; gap:.6em; font-family:"Space Grotesk",sans-serif; font-weight:700; }
+    #landing-page .lp-footer-brand img{ width:2em; height:2em; }
   
     /* Stitch tasarim sistemi: ozellik kartlari, CTA ve footer */
     #landing-page .em-features{
@@ -29,12 +156,12 @@
     #landing-page .em-card{
       display:flex; flex-direction:column; gap:var(--gutter-md, 12px);
       padding:var(--gutter-xl, 24px);
-      background:var(--surface-1);
-      border:1px solid var(--border);
+      background:var(--surface-1, #1A1815);
+      border:1px solid var(--border, #2C2924);
       border-radius:var(--radius-md, 12px);
     }
     #landing-page .em-card__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    #landing-page .em-card__title{ font-family:var(--font-display); font-size:var(--text-title-lg, 20px); margin:0; text-transform:none; letter-spacing:0; line-height:1.3; }
+    #landing-page .em-card__title{ font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); margin:0; text-transform:none; letter-spacing:0; line-height:1.3; }
     #landing-page .em-card__sub{ font-size:var(--text-label-md, 12px); font-weight:600; color:var(--text-muted); margin:.2em 0 0; }
     #landing-page .em-card__text{ font-size:var(--text-body-md, 14px); color:var(--text-muted); margin:0; line-height:1.5; }
     #landing-page .em-cta{ text-align:center; padding:3em 0; display:flex; flex-direction:column; align-items:center; gap:1em; }
@@ -45,7 +172,7 @@
       font-size:.85em;
     }
     #landing-page .em-footer__brand{ display:flex; gap:.6em; align-items:center; }
-    #landing-page .em-footer__brand b{ font-family:var(--font-display); display:block; }
+    #landing-page .em-footer__brand b{ font-family:"Space Grotesk",sans-serif; display:block; }
     #landing-page .em-footer__brand span{ color:var(--text-muted); font-size:.85em; }
     #landing-page .em-footer__links{ display:flex; gap:1.2em; flex-wrap:wrap; }
     #landing-page .em-footer__links a{ color:var(--text-muted); text-decoration:none; }
@@ -66,48 +193,48 @@
     .em-panel{
       padding:var(--gutter-lg, 16px);
       border-radius:var(--radius-md, 12px);
-      background:var(--surface-1);
-      border:1px solid var(--border);
+      background:var(--surface-1, #1A1815);
+      border:1px solid var(--border, #2C2924);
       display:flex; flex-direction:column; gap:var(--gutter-md, 12px);
       margin:0 0 1.5em;
     }
-    .em-panel__title{ margin:0; font-family:var(--font-display); font-size:var(--text-headline-md, 24px); line-height:1.25; text-transform:none; letter-spacing:0; }
+    .em-panel__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-headline-md, 24px); line-height:1.25; text-transform:none; letter-spacing:0; }
     .em-panel__sub{ margin:.2em 0 0; font-size:var(--text-body-md, 14px); color:var(--text-muted); }
     .em-field{ flex:1; min-width:220px; display:flex; flex-direction:column; gap:var(--gutter-xs, 4px); }
     .em-field > span{ font-size:var(--text-label-md, 12px); font-weight:600; }
     .em-field input{
-      width:100%; min-height:var(--target-min); padding:8px 12px; margin:0;
+      width:100%; min-height:40px; padding:8px 12px; margin:0;
       border-radius:var(--radius-sm, 8px);
-      background:var(--surface-2);
-      border:1px solid var(--border-strong);
+      background:var(--surface-2, #211E1A);
+      border:1px solid var(--border-strong, #413D36);
       color:var(--text); font-family:inherit; font-size:var(--text-body-md, 14px);
     }
-    .em-field input:focus{ border-color:var(--focus-ring); outline:2px solid var(--focus-ring); }
+    .em-field input:focus{ border-color:var(--primary); outline:1px solid var(--primary); }
     .em-popular__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:var(--gutter-md, 12px); }
-    .em-popular__title{ margin:0; font-family:var(--font-display); font-size:var(--text-title-lg, 20px); text-transform:none; letter-spacing:0; }
+    .em-popular__title{ margin:0; font-family:"Space Grotesk",sans-serif; font-size:var(--text-title-lg, 20px); text-transform:none; letter-spacing:0; }
     .em-server-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:var(--gutter-lg, 12px); }
     .em-server-card{
       display:flex; flex-direction:column; justify-content:space-between; gap:var(--gutter-md, 12px);
       padding:var(--gutter-lg, 16px);
       border-radius:var(--radius-md, 12px);
-      background:var(--surface-1);
-      border:1px solid var(--border);
+      background:var(--surface-1, #1A1815);
+      border:1px solid var(--border, #2C2924);
       color:inherit; text-decoration:none;
     }
-    .em-server-card:hover{ border-color:var(--border-strong); }
+    .em-server-card:hover{ border-color:var(--border-strong, #413D36); }
     .em-server-card__head{ display:flex; align-items:flex-start; gap:var(--gutter-md, 12px); }
     .em-server-card__icon{
       width:48px; height:48px; flex:none; border-radius:var(--radius-sm, 8px);
-      background:var(--surface-3); overflow:hidden;
+      background:var(--surface-3, #2A2621); overflow:hidden;
       display:flex; align-items:center; justify-content:center;
     }
     .em-server-card__icon img{ width:100%; height:100%; object-fit:cover; }
-    .em-server-card__name{ margin:0; font-size:var(--text-title-md, 16px); font-weight:700; font-family:var(--font-body); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .em-server-card__name{ margin:0; font-size:var(--text-title-md, 16px); font-weight:700; font-family:"Nunito",sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .em-server-card__meta{ margin:.15em 0 0; font-size:var(--text-label-md, 12px); color:var(--text-muted); font-variant-numeric:tabular-nums; }
     .em-server-card__desc{ margin:0; font-size:var(--text-body-md, 14px); color:var(--text-muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
     .em-server-card__foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding-top:8px; border-top:1px solid var(--border); }
     .em-server-card__tag{ font-size:var(--text-label-md, 12px); color:var(--text-muted); }
-    .em-server-card__tag.canli{ color:var(--success-text); }
+    .em-server-card__tag.canli{ color:var(--success, #4CAF7D); }
     .em-btn--sm{ min-height:36px; padding:0 12px; font-size:var(--text-label-lg, 14px); }
 </style>
 
@@ -116,57 +243,120 @@
     <!-- HERO -->
     {{ $Rendex['Hero']() }}
 
-    <!-- ÖZELLİK KARTLARI -->
-    <section class="em-features" id="ozellikler">
-      <article class="em-card">
-        <header class="em-card__head">
-          <div>
-            <h2 class="em-card__title">Akıcı Metin Kanalları</h2>
-            <p class="em-card__sub">Yanıtlar, tepkiler ve net okuma düzeni</p>
+    <!-- ÖZELLİKLER (Discord-benzeri dönüşümlü düzen, Engelsiz Meydan'a uyarlanmış) -->
+    <section class="lp-feature" id="ozellikler">
+      <div class="lp-feature-text">
+        <h2>Grup sohbetlerin daha düzenli, daha sıcak</h2>
+        <p>Metin kanallarında arkadaşlarınla sohbet et, yanıt ver, tepki bırak. Engelsiz Meydan; kalabalıkta bile neyin kime yazıldığını kolay takip edebileceğin sakin bir düzen sunar.</p>
+      </div>
+      <div class="lp-feature-art">
+        <div class="lp-window" aria-label="Sohbet önizlemesi">
+          <div class="lp-window-bar">
+            <span class="lp-dot amber"></span><span class="lp-dot rose"></span><span class="lp-dot"></span>
+            <span style="margin-left:.4em;"># genel-sohbet</span>
           </div>
-          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-message-circle"/></svg>
-        </header>
-        <p class="em-card__text">Her gönderi klavye ile gezilebilir, ekran okuyucuya uyumlu menüler taşır ve yüksek kontrastlı mürekkep-kâğıt yüzeyinde sunulur.</p>
-      </article>
+          <div class="lp-chat">
+            <div class="lp-msg">
+              <div class="lp-avatar"></div>
+              <div class="lp-msg-body">
+                <div class="lp-msg-name">Elif <span>bugün 14:12</span></div>
+                <div class="lp-bubble">Akşam sesli odaya geliyor musunuz? 🎧</div>
+                <div class="lp-reactions"><span class="lp-reaction mine">👍 3</span><span class="lp-reaction">🎉 1</span></div>
+              </div>
+            </div>
+            <div class="lp-msg">
+              <div class="lp-avatar g2"></div>
+              <div class="lp-msg-body">
+                <div class="lp-msg-name">Mert <span>bugün 14:13</span></div>
+                <div class="lp-reply-line">Elif: Akşam sesli odaya geliyor musunuz?</div>
+                <div class="lp-bubble">Geliyorum, 21:00'da oradayım.</div>
+              </div>
+            </div>
+            <div class="lp-msg">
+              <div class="lp-avatar g3"></div>
+              <div class="lp-msg-body">
+                <div class="lp-msg-name">Zeynep <span>bugün 14:14</span></div>
+                <div class="lp-bubble">Ben de varım 🙌</div>
+              </div>
+            </div>
+          </div>
+          <div class="lp-composer"><span>#genel-sohbet kanalına mesaj gönder</span><span class="lp-send">➤</span></div>
+        </div>
+      </div>
+    </section>
 
-      <article class="em-card">
-        <header class="em-card__head">
-          <div>
-            <h2 class="em-card__title">Sesli Odalar</h2>
-            <p class="em-card__sub">Tek tuşla mikrofon ve konuşmacı kontrolü</p>
+    <section class="lp-feature alt rev">
+      <div class="lp-feature-text">
+        <h2>Sesli odalarda aynı odadaymış gibi</h2>
+        <p>Tek tıkla sesli odaya katıl, arkadaşlarınla düşük gecikmeyle konuş. Aramak yok, beklemek yok; uygun olduğunda gir, sohbet et, çıktığında yoluna devam et.</p>
+        <div class="lp-platforms" aria-label="Desteklenen platformlar">
+          <span class="lp-platform">Tarayıcı</span>
+          <span class="lp-platform">Masaüstü</span>
+          <span class="lp-platform">Mobil</span>
+        </div>
+      </div>
+      <div class="lp-feature-art">
+        <div class="lp-window" aria-label="Sesli oda önizlemesi">
+          <div class="lp-window-bar">
+            <span class="lp-dot amber"></span><span class="lp-dot rose"></span><span class="lp-dot"></span>
+            <span style="margin-left:.4em;">🔊 Sohbet Odası</span>
           </div>
-          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg>
-        </header>
-        <p class="em-card__text">Toplantı kodu ile anında başlayın, canlı katılımcı listesini sesli bildirimlerle takip edin ve gürültüsüz sohbet edin.</p>
-      </article>
+          <div class="lp-voice">
+            <div class="lp-voice-channel"><svg class="em-icon em-icon--amber em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg> Genel Sesli Oda <span muted style="font-weight:400;font-size:.85em;">· 3 kişi</span></div>
+            <div class="lp-voice-user"><div class="lp-avatar" style="width:1.8em;height:1.8em;font-size:.7em;"></div><b>Elif</b><span>konuşuyor</span><span class="lp-status" style="margin-left:auto;"></span></div>
+            <div class="lp-voice-user"><div class="lp-avatar g2" style="width:1.8em;height:1.8em;font-size:.7em;"></div><b>Mert</b><span>dinliyor</span><span class="lp-status off" style="margin-left:auto;"></span></div>
+            <div class="lp-voice-user"><div class="lp-avatar g3" style="width:1.8em;height:1.8em;font-size:.7em;"></div><b>Zeynep</b><span>dinliyor</span><span class="lp-status off" style="margin-left:auto;"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <article class="em-card" id="erisilebilirlik">
-        <header class="em-card__head">
-          <div>
-            <h2 class="em-card__title">Önce Erişilebilirlik</h2>
-            <p class="em-card__sub">Hareket azaltma ve amber odak halkası</p>
+    <section class="lp-feature amber" id="erisilebilirlik">
+      <div class="lp-feature-text">
+        <h2>Erişilebilirlik sonradan değil, en baştan</h2>
+        <p>Engelsiz Meydan; klavye ile tam gezinme, ekran okuyucu uyumu, yüksek kontrast ve hareket azaltma desteğiyle herkes için düşünülerek tasarlandı.</p>
+      </div>
+      <div class="lp-feature-art">
+        <div class="lp-window" aria-label="Erişilebilirlik önizlemesi">
+          <div class="lp-window-bar">
+            <span class="lp-dot amber"></span><span class="lp-dot rose"></span><span class="lp-dot"></span>
+            <span style="margin-left:.4em;">Erişilebilirlik</span>
           </div>
-          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>
-        </header>
-        <p class="em-card__text">ESC ile kapanan menüler, eksiksiz ARIA etiketleri ve sistem düzeyinde hareket azaltma desteği her bileşende standarttır.</p>
-      </article>
+          <div class="lp-a11y">
+            <div class="lp-a11y-row focus"><span>Klavye ile gezinme</span><span class="lp-toggle"></span></div>
+            <div class="lp-a11y-row"><span>Yüksek kontrast</span><span class="lp-toggle"></span></div>
+            <div class="lp-a11y-row"><span>Hareketi azalt</span><span class="lp-toggle off"></span></div>
+            <div class="lp-a11y-row"><span>Kısayollar</span><span><span class="lp-key">Tab</span> <span class="lp-key">Esc</span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <article class="em-card" id="topluluklar">
-        <header class="em-card__head">
-          <div>
-            <h2 class="em-card__title">Topluluklar ve Market</h2>
-            <p class="em-card__sub">Topluluk eklentileri ve özel temalar</p>
+    <section class="lp-feature rev" id="topluluklar">
+      <div class="lp-feature-text">
+        <h2>Topluluğunu bul, hemen katıl</h2>
+        <p>Oyun, teknoloji, sanat ya da gündelik sohbet… İlgi alanına göre bir sunucu bul ya da kendininkini kur. Engelsiz Meydan'da herkes için bir yer var.</p>
+      </div>
+      <div class="lp-feature-art">
+        <div class="lp-window" aria-label="Topluluk önizlemesi">
+          <div class="lp-window-bar">
+            <span class="lp-dot amber"></span><span class="lp-dot rose"></span><span class="lp-dot"></span>
+            <span style="margin-left:.4em;">Sunucuları Keşfet</span>
           </div>
-          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>
-        </header>
-        <p class="em-card__text">Kendi topluluğunuzu kurun, kanalları düzenleyin ve Engelsiz Meydan Market üzerinden erişilebilir araçlar ile temalar ekleyin.</p>
-      </article>
+          <div class="lp-groups">
+            <div class="lp-group-card"><div class="lp-group-icon"></div><div class="lp-group-info"><b>EngelsizMeydan</b><span>Topluluk buluşma noktası</span></div><span class="lp-online-pill">● çevrimiçi</span></div>
+            <div class="lp-group-card"><div class="lp-group-icon b"></div><div class="lp-group-info"><b>Oyun Odası</b><span>Birlikte oynayalım</span></div><span class="lp-online-pill">● çevrimiçi</span></div>
+            <div class="lp-group-card"><div class="lp-group-icon c"></div><div class="lp-group-info"><b>Teknoloji Sohbet</b><span>Yeni gelişmeleri konuşalım</span></div><span class="lp-online-pill">● çevrimiçi</span></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ALT CTA -->
-    <section class="em-cta">
-      <h2>Daha fazla kaydıramazsın.<br>Sohbete geçsen iyi olur.</h2>
-      <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing.ShowAuth()">Hemen Katıl</button>
+    <section class="lp-cta">
+      <h2>Daha fazla kaydıracak bir şey yok.<br>Sohbete başlasan iyi olur.</h2>
+      <p>Arkadaşlarınla takılacağın, topluluğunu bulacağın yer hazır.</p>
+      <button type="button" class="em-btn em-btn--primary lp-btn lp-btn-primary" onclick="Components.Landing.ShowAuth('register')">Tarayıcıda Engelsiz Meydan'ı Aç</button>
     </section>
 
     <!-- ALT BİLGİ -->
@@ -193,58 +383,54 @@
     <style>
       #landing-auth{ min-height:70vh; display:flex; align-items:center; justify-content:center; padding:2em 1em; }
       #landing-auth .la-card{
-        width:100%; max-width:var(--auth-max, 440px);
-        background:var(--surface-1); border:1px solid var(--border); border-radius:var(--radius-lg);
-        padding:24px; box-shadow:var(--shadow-lg);
+        width:100%; max-width:440px;
+        background:#1d1a15; border:1px solid #ffffff12; border-radius:16px;
+        padding:24px; box-shadow:0 18px 60px #0008;
       }
-      #landing-auth .la-brand{ display:flex; align-items:center; justify-content:center; gap:.6em; margin-bottom:1.2em; font-family:var(--font-display); font-weight:700; font-size:1.05em; }
+      #landing-auth .la-brand{ display:flex; align-items:center; justify-content:center; gap:.6em; margin-bottom:1.2em; font-family:"Space Grotesk",sans-serif; font-weight:700; font-size:1.05em; }
       #landing-auth .la-brand img{ width:2em; height:2em; }
-      #landing-auth h2{ font-family:var(--font-display); font-size:var(--text-headline-md); margin:0 0 .2em; text-transform:none; text-align:center; }
-      #landing-auth .la-sub{ color:var(--text-muted); font-size:var(--text-body-md); margin:0 0 1.2em; text-align:center; }
-      #landing-auth .la-providers{ display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; }
+      #landing-auth h2{ font-family:"Space Grotesk",sans-serif; font-size:1.6em; margin:0 0 .2em; text-transform:none; text-align:center; }
+      #landing-auth .la-sub{ color:#b9b2a4; font-size:.9em; margin:0 0 1.2em; text-align:center; }
+      #landing-auth .la-providers{ display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
       #landing-auth .la-providers > a:last-child{ grid-column:1 / -1; }
       #landing-auth .la-provider{
         display:flex; align-items:center; justify-content:center; gap:.4em;
-        background:var(--surface-2); color:var(--text); border-radius:var(--radius-sm); padding:.6em .5em;
-        box-shadow:inset 0 0 0 1px var(--border-strong);
-        font-size:var(--text-label-md); font-weight:700; cursor:pointer; text-decoration:none; width:100%;
+        background:#EEE; color:#222; border-radius:.5em; padding:.6em .5em;
+        font-size:.8em; font-weight:700; cursor:pointer; text-decoration:none; width:100%;
         min-height:44px;
       }
-      #landing-auth .la-provider:hover{ background:var(--surface-3); }
+      #landing-auth .la-provider:hover{ background:#fff; }
       #landing-auth .la-divider{
         display:flex; align-items:center; gap:.7em; margin:1em 0 .9em;
-        color:var(--text-muted); font-size:var(--text-label-md); letter-spacing:0;
+        color:#b9b2a4; font-size:.75em; text-transform:uppercase; letter-spacing:.06em;
       }
       #landing-auth .la-divider:before,
-      #landing-auth .la-divider:after{ content:""; flex:1; height:1px; background:var(--border); }
+      #landing-auth .la-divider:after{ content:""; flex:1; height:1px; background:#ffffff1a; }
       #landing-auth .la-field{ display:flex; flex-direction:column; gap:.3em; margin-bottom:.8em; }
-      #landing-auth .la-field > label{ font-size:var(--text-label-md); font-weight:800; letter-spacing:0; color:var(--text); }
-      #landing-auth .la-field > label b{ color:var(--danger-text); }
-      #landing-auth .la-hint{ font-size:var(--text-label-sm); color:var(--text-muted); }
+      #landing-auth .la-field > label{ font-size:.72em; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#b9b2a4; }
+      #landing-auth .la-field > label b{ color:#f0708d; }
+      #landing-auth .la-hint{ font-size:.72em; color:#b9b2a4; }
       #landing-auth .la-field input{
-        background:var(--surface-2); border:1px solid var(--border-input); color:var(--text); border-radius:var(--radius-sm);
-        padding:.8em .9em; font-size:var(--text-body-md); font-family:inherit; width:100%; margin:0; box-sizing:border-box;
-        min-height:44px;
+        background:#131210; border:1px solid #ffffff1a; color:#f7f2e8; border-radius:.5em;
+        padding:.8em .9em; font-size:.95em; font-family:inherit; width:100%; margin:0; box-sizing:border-box;
       }
-      #landing-auth .la-field input:focus{ outline:2px solid var(--focus-ring); outline-offset:2px; border-color:var(--focus-ring); }
+      #landing-auth .la-field input:focus{ outline:2px solid #F3B335; border-color:transparent; }
       #landing-auth .la-pass-wrap{ position:relative; }
       #landing-auth .la-pass-wrap input{ padding-right:2.8em; }
-      #landing-auth .la-eye{ position:absolute; right:.3em; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.8; background:transparent; border:0; color:inherit; min-width:44px; min-height:44px; display:inline-flex; align-items:center; justify-content:center; }
+      #landing-auth .la-eye{ position:absolute; right:.6em; top:50%; transform:translateY(-50%); cursor:pointer; opacity:.7; }
       #landing-auth .la-eye:hover{ opacity:1; }
-      #landing-auth .la-eye:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:2px; }
       #landing-auth .la-submit{
-        width:100%; background:var(--brand); color:var(--brand-contrast); border:0; border-radius:var(--radius-sm);
-        padding:.9em; font-size:var(--text-label-lg); font-weight:800; cursor:pointer; font-family:inherit; margin-top:.4em;
-        min-height:44px;
+        width:100%; background:#F3B335; color:#241a04; border:0; border-radius:.5em;
+        padding:.9em; font-size:1em; font-weight:800; cursor:pointer; font-family:inherit; margin-top:.4em;
       }
-      #landing-auth .la-submit:hover{ background:var(--brand-deep); }
-      #landing-auth .la-switch{ margin-top:.9em; font-size:var(--text-body-md); color:var(--text-muted); }
-      #landing-auth .la-switch a{ color:var(--accent-text); cursor:pointer; font-weight:700; }
-      #landing-auth .la-back{ margin-top:1.4em; font-size:var(--text-body-md); text-align:center; }
-      #landing-auth .la-back a{ color:var(--text-muted); cursor:pointer; }
-      #landing-auth .la-back a:hover{ color:var(--text); }
+      #landing-auth .la-submit:hover{ filter:brightness(1.08); }
+      #landing-auth .la-switch{ margin-top:.9em; font-size:.9em; color:#b9b2a4; }
+      #landing-auth .la-switch a{ color:#F3B335; cursor:pointer; font-weight:700; }
+      #landing-auth .la-back{ margin-top:1.4em; font-size:.85em; text-align:center; }
+      #landing-auth .la-back a{ color:#b9b2a4; cursor:pointer; }
+      #landing-auth .la-back a:hover{ color:#f7f2e8; }
       #landing-auth [login-verify-box]{
-        background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
+        background:#131210; border:1px solid #ffffff12; border-radius:.6em;
         padding:.8em; margin-top:.6em;
       }
     </style>
@@ -264,7 +450,7 @@
           Kick
         </a>
         <div down over class="la-provider" onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})">
-          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-qr-code"/></svg>
+          <div documenter-icon="qr"></div>
           QR
         </div>
         <a onclick="Button.loader(this)" hide-not-electron down href="https://{{ location.host }}" target="_blank" rel="noopener noreferrer" class="la-provider">
@@ -313,20 +499,20 @@
 
         <div class="la-field">
           <label for="la-email">E-posta <b>*</b></label>
-          <input id="la-email" name="email" type="email" aria-label="E-posta" autocomplete="email" placeholder="ornek@eposta.com">
+          <input id="la-email" name="email" autocomplete="username" placeholder="ornek@eposta.com">
         </div>
 
         <div class="la-field">
           <label for="la-pass">Şifre <b>*</b></label>
           <div class="la-pass-wrap">
-            <input id="la-pass" name="pass" aria-label="Şifre" type="password" autocomplete="current-password" placeholder="En az 8 karakter, bir özel karakter">
-            <button type="button" class="la-eye" title="Şifreyi göster/gizle" aria-label="Şifreyi göster" aria-pressed="false" onclick="let i=this.previousElementSibling; i.type = i.type=='password' ? 'text' : 'password'; this.setAttribute('aria-pressed', i.type=='text'); this.setAttribute('aria-label', i.type=='text' ? 'Şifreyi gizle' : 'Şifreyi göster')">👁</button>
+            <input id="la-pass" name="pass" type="password" autocomplete="current-password" placeholder="En az 8 karakter, bir özel karakter">
+            <span class="la-eye" title="Şifreyi göster/gizle" onclick="let i=this.previousElementSibling; i.type = i.type=='password' ? 'text' : 'password'">👁</span>
           </div>
         </div>
 
         <button class="la-submit" login-submit topluyo-form-confirm-button type="button">Giriş Yap</button>
 
-        <div class="la-switch" id="la-switch">Bir hesaba mı ihtiyacın var? <button type="button" class="em-btn--link" onclick="Components.Landing.AuthMode('register')">Kaydol</button></div>
+        <div class="la-switch" id="la-switch">Bir hesaba mı ihtiyacın var? <a onclick="Components.Landing.AuthMode('register')">Kaydol</a></div>
 
         <div login-verify-box flex-y gap style="display:none">
           <div muted>E-posta doğrulama kodu</div>
@@ -347,7 +533,7 @@
         </div>
       </form>
 
-      <div class="la-back"><button type="button" class="em-btn--link" onclick="Components.Landing.ShowMarketing()">Tanıtıma dön</button></div>
+      <div class="la-back"><a onclick="Components.Landing.ShowMarketing()">← Tanıtıma dön</a></div>
     </div>
   </div>
 </div>
@@ -358,7 +544,7 @@
   
   <section class="em-panel" aria-labelledby="kesfet-baslik">
     <div>
-      <h2 id="kesfet-baslik" class="em-panel__title">Keşfet</h2>
+      <h1 id="kesfet-baslik" class="em-panel__title">Keşfet</h1>
       <p class="em-panel__sub">Toplantı kodu ile sesli odaya başlayın veya popüler topluluklara göz atın.</p>
     </div>
     <div class="em-kod-satiri" flex-x center gap wrap>
@@ -366,12 +552,12 @@
         <span>Toplantı Kodu</span>
         <input connect-with-meet-code-input aria-label="Toplantı kodu" type="text" placeholder="Örn: MEYDAN-2026" random-input-value="">
       </label>
-      <button connect-with-meet-code-button class="em-btn em-btn--primary" >Odaya Başla</button>
+      <button connect-with-meet-code-button class="em-btn em-btn--primary" style="min-height:40px;">Odaya Başla</button>
     </div>
   </section>
 
     <!--
-  <div padding="" flex-cy="" style="background: var(--surface-2);margin: 1em 0.5em;border-radius: var(--radius-md);">
+  <div padding="" flex-cy="" style="background: #8881;margin: 1em 0.5em;border-radius: 1em;">
   
     <div>
       <h2 flex-cx gap padding>
@@ -451,7 +637,7 @@
   <!-- <h1 style="font-size:2em;padding:1em 0;text-align: center;">{{Lang("popular groups")}}</h1> -->
   <section class="em-popular" aria-labelledby="populer-baslik">
     <div class="em-popular__head">
-      <h2 id="populer-baslik" class="em-popular__title">Popüler Topluluklar</h2>
+      <h2 id="populer-baslik" class="em-popular__title">Popüler Sunucular</h2>
     </div>
     <div class="em-server-grid">
       @foreach($Base.get("populars",{}) ; $i  ; $group)
@@ -483,7 +669,7 @@
           <p class="em-server-card__desc">{{$group['description']}}</p>
           <footer class="em-server-card__foot">
             <span class="em-server-card__tag">{{ $group['actives'] != 0 ? Lang('online') : Lang('member') }}</span>
-            <span class="em-btn em-btn--secondary em-btn--sm">Katıl</span>
+            <span class="em-btn em-btn--primary em-btn--sm">Katıl</span>
           </footer>
         </a>
 
@@ -532,7 +718,7 @@
       @if(uye)
         <span class="em-btn em-btn--ghost em-btn--sm">Aç</span>
       @else
-        <span class="em-btn em-btn--secondary em-btn--sm">Katıl</span>
+        <span class="em-btn em-btn--primary em-btn--sm">Katıl</span>
       @end
     </footer>
   </a>
@@ -588,8 +774,6 @@
       m.style.display = "none"
       a.style.display = null
       if(mode && Components.Landing.AuthMode) Components.Landing.AuthMode(mode)
-      let first = $("#la-email")
-      if(first) first.focus()
       window.scrollTo(0,0)
     }
     if(!auth || !marketing){
@@ -620,18 +804,14 @@
       $("#la-title").textContent = "Hesap oluştur"
       $("#la-sub").textContent = "Meydana katıl, topluluğa karış!"
       $$("[login-register-only]").map(e=>e.style.display="flex")
-      $("#la-email").setAttribute("autocomplete","email")
-      $("#la-pass").setAttribute("autocomplete","new-password")
-      $("#la-switch").innerHTML = "Zaten bir hesabın var mı? <button type=\"button\" class=\"em-btn--link\" onclick=\"Components.Landing.AuthMode('login')\">Giriş yap</button>"
+      $("#la-switch").innerHTML = "Zaten bir hesabın var mı? <a onclick=\"Components.Landing.AuthMode('login')\">Giriş yap</a>"
     } else {
       form.setAttribute("api","/!api/user/login")
       $("[login-submit]").textContent = "Giriş Yap"
       $("#la-title").textContent = "Tekrar hoş geldin!"
       $("#la-sub").textContent = "Seni tekrar gördüğümüze sevindik!"
       $$("[login-register-only]").map(e=>e.style.display="none")
-      $("#la-email").setAttribute("autocomplete","username")
-      $("#la-pass").setAttribute("autocomplete","current-password")
-      $("#la-switch").innerHTML = "Bir hesaba mı ihtiyacın var? <button type=\"button\" class=\"em-btn--link\" onclick=\"Components.Landing.AuthMode('register')\">Kaydol</button>"
+      $("#la-switch").innerHTML = "Bir hesaba mı ihtiyacın var? <a onclick=\"Components.Landing.AuthMode('register')\">Kaydol</a>"
     }
   }
 
