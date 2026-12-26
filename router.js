@@ -8,11 +8,20 @@ const path = require('path');
 const APP_PORT = 3001;
 const SITES = path.join(__dirname, 'sites');
 const CDN_DIRS = [
+  path.join(__dirname, '.storage', 'cdn.topluyo.com'),
   'D:\\webdn\\cdn.topluyo.com',
   'D:\\web\\sites\\cdn.topluyo.com',
   path.join(SITES, 'cdn.topluyo.com'),
   'D:\\tmp\\opencode\\cdn',
 ];
+
+// /!cdn altinda eksik kullanici/sunucu gorseli varsa bozuk ikon yerine
+// ayni turdeki varsayilan gorseli dondur.
+const CDN_FALLBACKS = {
+  banner: 'banner/16-8cc5da6488c2553cdfc81061.webp',
+  group: 'group/1-a3d2f69a3f9be38989421231.webp',
+  profile: 'profile/-1984841256-a80513d9a8db96bba580c3ce.webp',
+};
 
 // önek -> hedef port (uzun önek önce denenir)
 const PROXY = [
@@ -70,6 +79,21 @@ const server = http.createServer((req, res) => {
     for (const d of dirs) {
       const f = safeJoin(d, rest);
       if (f && fs.existsSync(f)) return serveStatic(res, f);
+    }
+    const category = rest.split('/')[0];
+    const fallbackRel = CDN_FALLBACKS[category];
+    if (fallbackRel) {
+      for (const d of dirs) {
+        const f = safeJoin(d, fallbackRel);
+        if (f && fs.existsSync(f)) {
+          res.writeHead(200, {
+            'Content-Type': MIME[path.extname(f).toLowerCase()] || 'image/webp',
+            'Cache-Control': 'public, max-age=300',
+            'X-CDN-Fallback': category,
+          });
+          return fs.createReadStream(f).pipe(res);
+        }
+      }
     }
     res.writeHead(404); res.end('not found'); return;
   }
