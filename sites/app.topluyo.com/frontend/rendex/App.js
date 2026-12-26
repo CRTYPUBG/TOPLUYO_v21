@@ -251,7 +251,8 @@ Route.route = function(url=location){
   
 
 
-  if(path=="/" || path==""){
+  const isHomePath = path=="/" || path=="" || path=="/app" || path=="/channels/@me" || path=="/channels/me" || path=="/kanallar/@ben" || path=="/kanallar/@me";
+  if(isHomePath){
     Route.api([
       {"api": "/!api/group/popular"}
     ]).then(response=>{
