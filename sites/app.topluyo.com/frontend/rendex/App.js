@@ -60,16 +60,12 @@ Route.sync = function(){
     },
     body: JSON.stringify( body ),
   })
-  .then(res => {
-    if(!res.ok) throw new Error("HTTP " + res.status)
-    return res.json()
-  })
+  .then(res => res.json())
   .then(e=>{
     //console.log("RESPONSE:",e)
     let store = []
-    let list = (e && e.data) ? Object.values(e.data) : []
-    for(let index in list){
-      let d = list[index]
+    for(let index in Object.values(e.data) ){
+      let d = e.data[index]
       try{
         if(order.length==0){
           console.error("Route Order Length is ZERO")
@@ -119,26 +115,8 @@ Route.sync = function(){
       }
       order.shift()
     }
-    // Yanit eksik/bos geldiginde bekleyen istekler sonsuza kadar asili kalmasin
-    while(order.length){
-      let pending = order.shift()
-      if(pending && pending[1]!=null){
-        let result = {status:"error", message:"no response"}
-        pending[1](pending[2]=="array" ? [result] : result)
-      }
-    }
   })
-  .catch(err=>{
-    // Gecersiz JSON ("bad gateway") veya ag hatasi: bekleyenleri hata ile sonuclandir
-    console.error(err)
-    while(order.length){
-      let pending = order.shift()
-      if(pending && pending[1]!=null){
-        let result = {status:"error", message:"connection", reason:String(err && err.message || err)}
-        pending[1](pending[2]=="array" ? [result] : result)
-      }
-    }
-  });
+  .catch(console.error);
 }
 
 
@@ -277,11 +255,6 @@ Route.route = function(url=location){
     Route.api([
       {"api": "/!api/group/popular"}
     ]).then(response=>{
-      let failed = !response || !response[0] || response[0].status=="error"
-      if(failed && $Base.get("populars")==null){
-        Route.apiErrorView("Ana sayfa içeriği yüklenemedi. Bağlantını kontrol edip yeniden dene.", ()=>Route.route())
-        return
-      }
       Route.view()
     })
 
@@ -291,26 +264,18 @@ Route.route = function(url=location){
     Route.onlineWS.send("0,0")
   }else{
     if(group.startsWith("@")){
-      let nick = group.substring(1)
-      let cached = Route.userByNick(nick)
-      if(cached){
-        $Base.set("#user",cached)
-      }
-      Route.api({"api":"/!api/user/info",data:{nick:nick},setify:"#user"}).then(e=>{
-        if(!e || e.status=="error"){
-          if(cached) $Base.set("#user",cached)
-          if($Base.get("#user")==null){
-            Route.apiErrorView("Kullanıcı bilgisi yüklenemedi. Bağlantını kontrol edip yeniden dene.", ()=>Route.route())
-            return
-          }
-        }
+      Route.api({"api":"/!api/user/info",data:{nick:group.substring(1)},setify:"#user"}).then(e=>{
         Route.view()
       })
+      let _user = Route.userByNick(group.substring(1))
+      if(_user){
+        $Base.set("#user",_user)
+      }
       Route.onlineWS.send("0,0")
     }else if(group.startsWith("~")){
       if(group=="~market"){
         if(action==""){
-          Route.api({"api":"/!api/market/list",data:{limit:100,verified:1},"setify":"$market"}).then(e=>{ if(!$Base.get("$market")) $Base.set("$market",{}); Route.view() }).catch(()=>{ $Base.set("$market",{}); Route.view() })
+          Route.api({"api":"/!api/market/list",data:{limit:100,verified:1},"setify":"$market"}).then(e=>{ Route.view() })
         }else if(action=="app"){
           let app_id = parseInt(value)
           Route.api({"api":"/!api/market/get",data:{app_id:app_id},"definify":"$market."+app_id}).then(e=>{ Route.view() })
@@ -322,7 +287,7 @@ Route.route = function(url=location){
           ]).then(e=>{ Route.view() })
         }else if(action=="type"){
           let type = value
-          Route.api({"api":"/!api/market/list",data:{limit:100,app_type_ids:type},"setify":"$market"}).then(e=>{ if(!$Base.get("$market")) $Base.set("$market",{}); Route.view() }).catch(()=>{ $Base.set("$market",{}); Route.view() })
+          Route.api({"api":"/!api/market/list",data:{limit:100,app_type_ids:type},"setify":"$market"}).then(e=>{ Route.view() })
         }
       }
       Route.onlineWS.send("0,0")
@@ -416,23 +381,14 @@ Route.view = function(hardReset=false){
       $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
       console.log("Drawing:favorites")
       $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
-    }else if(!$(".content [data-api-error]")){
-      $(".content").innerHTML = '<div class="loading" role="status" aria-label="Yükleniyor" style="width:100%;height:10em"></div>'
     }
     document.body.attr("page","main")
     Route.header()
   }else if(group.startsWith("@")){  //@ @user
-    let user = $Base.get('#user')
-    if(user==null){
-      if(!$(".content [data-api-error]")){
-        $(".content").innerHTML = '<div class="loading" role="status" aria-label="Yükleniyor" style="width:100%;height:10em"></div>'
-      }
-    }else{
-      $(".content").innerHTML = $Rendex['User.Home']( user )
-      if(Route.firstParameters.group==null){ 
-        $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
-        $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
-      }
+    $(".content").innerHTML = $Rendex['User.Home']( $Base.get('#user') )
+    if(Route.firstParameters.group==null){ 
+      $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
+      $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
     }
 
     document.body.attr("page","user")
@@ -509,44 +465,6 @@ Route.header = function(group){
 }
 
 
-// API/ag hatasinda icerik alaninda gorunur hata + "Tekrar dene" eylemi
-Route.apiErrorView = function(message, retry){
-  let content = $(".content")
-  if(!content) return
-  let box = document.createElement("div")
-  box.className = "em-empty"
-  box.setAttribute("role","alert")
-  box.setAttribute("data-api-error","")
-
-  let icon = document.createElementNS("http://www.w3.org/2000/svg","svg")
-  icon.setAttribute("class","em-icon em-icon--xl")
-  icon.setAttribute("aria-hidden","true")
-  let use = document.createElementNS("http://www.w3.org/2000/svg","use")
-  use.setAttribute("href","/icons/ui/sprite.svg#i-cloud-off")
-  icon.appendChild(use)
-
-  let title = document.createElement("h2")
-  title.textContent = "Bağlantı kurulamadı"
-  let text = document.createElement("p")
-  text.textContent = message || "İnternet bağlantını kontrol edip yeniden dene."
-  let button = document.createElement("button")
-  button.type = "button"
-  button.className = "em-btn em-btn--primary"
-  button.textContent = "Tekrar dene"
-  if(retry){
-    button.addEventListener("click", ()=>{
-      button.disabled = true
-      button.textContent = "Deneniyor…"
-      retry()
-    })
-  }
-
-  box.append(icon, title, text, button)
-  content.textContent = ""
-  content.appendChild(box)
-}
-
-
 function Fit(element, html, callback) {
   
   let toggle = Object.fromEntries($$("[save-class]",element).map(e=>([e.getAttribute("save-class"),e.className])))
@@ -561,19 +479,6 @@ function Fit(element, html, callback) {
 }
 
 
-
-// Sunucu tarafinda Lang() yok; statik etiketleri istemci tarafinda yerellestir.
-App.LocalizeLabels = function(){
-  $$('[data-lang-aria-label]').forEach(function(element){
-    let label = Lang(element.getAttribute('data-lang-aria-label'))
-    if(label) element.setAttribute('aria-label', label)
-  })
-  // Dile gore yol ureten baglantilar (or. ray Market): /-<dil>/yol
-  $$('[data-lang-href]').forEach(function(element){
-    let path = element.getAttribute('data-lang-href')
-    element.setAttribute('href', "/-" + (Lang.lang || "tr") + "/" + String(path).replace(/^\/+/, ""))
-  })
-}
 
 documenter.on("ready",function(e){
   Route.firstParameters = Route.parameters()
@@ -675,11 +580,25 @@ $Base.on("-groups._.$member._",function(source,parameters,oldValue,newValue){
 })
 
 $Base.on("user",function(){
-  $Base.set("#logined",$Base.get("user") ? true : false)
-  if($Base.get("user",false)==false) $Base.set("mygroups",$Base.get("populars"))
-  if($Base.get("user",false)!=false) $Base.set("user.address", "/@"+$Base.get('user.nick'))
+  const logged = !!$Base.get("user")
+  $Base.set("#logined", logged)
+  document.body.classList.toggle("logged-in", logged)
+  document.body.classList.toggle("logged-out", !logged)
+  document.body.classList.remove("app-loading")
+  const splash = document.getElementById("app-splash")
+  if (splash) splash.classList.toggle("hide", true)
+  // Discord-benzeri yol: giris yapinca /channels/@me
+  try {
+    if (logged) {
+      if (location.pathname === '/' || location.pathname === '/app') history.replaceState({}, '', '/channels/@me');
+    } else {
+      if (location.pathname.startsWith('/channels/')) history.replaceState({}, '', '/');
+    }
+  } catch(e) {}
+  if(!logged) $Base.set("mygroups",$Base.get("populars"))
+  if(logged) $Base.set("user.address", "/@"+$Base.get('user.nick'))
   // profil resmi yoksa varsayilan logoyu kullan (/null istegini onler)
-  if($Base.get("user",false)!=false && !$Base.get("user.image")) $Base.set("user.image","/_logo.svg")
+  if(logged && !$Base.get("user.image")) $Base.set("user.image","/_logo.svg")
 })
 
 //+ using when join group, role setted, leave and kick
@@ -735,10 +654,6 @@ $Base.on("=groups._.socials",function(source,parameters,oldValue,newValue){
 
 //@ Route.set @//
 Route.messages = ""
-Route.parse = function(text){
-  try{ return JSON.parse(text) }
-  catch(e){ console.warn("Route.set: gecersiz JSON", e); return undefined }
-}
 Route.set = function(message){
 
   Route.messages += message + "\n"
@@ -749,10 +664,9 @@ Route.set = function(message){
   if(message.startsWith(">signal/broadcast")){
     let channel_id = message.split(' ',2)[1]
     let parameters = message.substring(">signal/broadcast".length+2+channel_id.length)
-    let income = Route.parse(parameters);
-    if(!Array.isArray(income)) return
+    let income = JSON.parse(parameters);
     //income.map(e=>e.user.is_friend=$Base.get('friends.'+e.user.id,false)?true:( $Base.get('user.id',0)==e.user.id ? true: false))
-    App.Channel.Iframe.contentWindow.postMessage({action:">signal/broadcast",parameters: income},Components.IframeOrigin(App.Channel.Iframe))
+    App.Channel.Iframe.contentWindow.postMessage({action:">signal/broadcast",parameters: income},App.Channel.Iframe.src)
     return
   }
 
@@ -760,10 +674,9 @@ Route.set = function(message){
   if(message.startsWith(">signal/room")){
     let channel_id = message.split(' ',2)[1]  
     let parameters = message.substring(">signal/room".length+2+channel_id.length)
-    let income = Route.parse(parameters);
-    if(!Array.isArray(income)) return
+    let income = JSON.parse(parameters);
     income.map(e=>e.user.is_friend=$Base.get('friends.'+e.user.id,false)?true:( $Base.get('user.id',0)==e.user.id ? true: false))
-    App.Channel.Iframe.contentWindow.postMessage({action:">signal/room",parameters: income},Components.IframeOrigin(App.Channel.Iframe))
+    App.Channel.Iframe.contentWindow.postMessage({action:">signal/room",parameters: income},App.Channel.Iframe.src)
     return
   }
 
@@ -771,16 +684,13 @@ Route.set = function(message){
   if(message.startsWith(">signal/hash")){
     let parameters = message.substring(">signal/hash".length).trim()
     Route.signalWS.hash = parameters
-    let parsed = Route.parse(parameters)
-    if(parsed===undefined) return
-    App.Channel.Iframe.contentWindow.postMessage({action:">signal/hash",parameters: parsed},Components.IframeOrigin(App.Channel.Iframe))
+    App.Channel.Iframe.contentWindow.postMessage({action:">signal/hash",parameters: JSON.parse(parameters)},App.Channel.Iframe.src)
     return
   }
 
   // direct set >user.nick "Delibas"
   if( message.startsWith(">") ){
-    let value = Route.parse(json)
-    if(value!==undefined) $Base.set(message.substring(1).split(" ")[0],value)
+    $Base.set(message.substring(1).split(" ")[0],JSON.parse(json))
   }
 
   // direct set >user.nick "Delibas"
@@ -790,19 +700,15 @@ Route.set = function(message){
     if($Base.get(key,s)===s){
       console.log("Message Error::", key, "is not defined" )
     }else{
-      let value = Route.parse(json)
-      if(value===undefined) return
       let len = $Base.get( key , [] ).length
-      $Base.set(key+"."+len,value)
+      $Base.set(key+"."+len,JSON.parse(json))
     }
   }
 
   // define set =user.nick "Delibas"
   if( message.startsWith("=") ){
-    let value = Route.parse(json)
-    if(value===undefined) return
-    $Base.define(message.substring(1).split(" ")[0],value)
-    $Base.set(message.substring(1).split(" ")[0],value)
+    $Base.define(message.substring(1).split(" ")[0],JSON.parse(json))
+    $Base.set(message.substring(1).split(" ")[0],JSON.parse(json))
   }
 
 
@@ -813,7 +719,7 @@ Route.set = function(message){
 
   // direct update ?blocked /!api/user/blocked/users {} idfy
   if( message.startsWith("?") ){
-    json = Route.parse( message.split(" ")[2] || "{}" ) || {}
+    json = JSON.parse( message.split(" ")[2] || "{}" )
     let api = message.split(" ")[1]
     let type = message.split(" ")[3] || "setify"
     let source = message.split(" ")[0].substring(1)
@@ -826,8 +732,7 @@ Route.set = function(message){
   //!will change from backend
   // #temp set
   if( message.startsWith("#") ){
-    let value = Route.parse(json)
-    if(value!==undefined) $Base.set(message.split(" ")[0],value)
+    $Base.set(message.split(" ")[0],JSON.parse(json))
   }
   
 }
@@ -956,11 +861,8 @@ Route.connectOnlineWS()
 
 
 //-------------- Triggers --------------------//
-documenter.on("click","a[href]",function(e){
-  let raw = this.getAttribute("href")
-  if(typeof raw !== "string" || raw.trim()=="") return
-  let href = typeof this.href === "string" ? this.href : new URL(raw, window.location.origin).href;
-  if(typeof href !== "string") return
+documenter.on("click","[href]",function(e){
+  let href= this.href || new URL(this.attr("href"), window.location.origin).href;
   let target = this.target
   if(target=="_self") return
   if(target=="_top") return
@@ -1066,73 +968,28 @@ Components.ServersPanel.List = function(query){
   return list.slice(0, 3)
 }
 
-Components.SafeUrl = function(value, fallback){
-  let url = String(value || "").trim()
-  if(url.startsWith("/") && !url.startsWith("//")) return url
-  if(/^https?:\/\//i.test(url)) return url
-  return fallback || ""
-}
-
-Components.ServersPanel.SafeImage = function(value){
-  return Components.SafeUrl(value, "/_logo.svg")
-}
-
 Components.ServersPanel.Filter = function(query){
   let box = $("[server-search-results]")
   if(!box || Components.ServersPanel.loading) return
-  box.textContent = ""
   if(Components.ServersPanel.lastError){
-    let err = document.createElement("div")
-    err.className = "muted"
-    err.setAttribute("padding","")
-    err.style.fontSize = ".85em"
-    err.setAttribute("role","status")
-    err.textContent = "Topluluklar yüklenemedi"
-    box.appendChild(err)
+    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">Sunucular yüklenemedi</div>'
     return
   }
   query = String(query || "").trim()
   let list = Components.ServersPanel.List(query)
-  for(let g of list){
-    let a = document.createElement("a")
-    a.className = "context-menu-item"
-    a.setAttribute("role","menuitem")
-    a.href = "/" + encodeURIComponent(String(g.nick || ""))
-    a.addEventListener("click", ()=> Components.Book.hide())
-
-    let img = document.createElement("img")
-    img.src = Components.ServersPanel.SafeImage(g.image)
-    img.alt = ""
-    img.style.cssText = "width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none"
-    img.addEventListener("error", ()=>{ img.src = "/_logo.svg" })
-
-    let texts = document.createElement("div")
-    texts.setAttribute("flex-y","")
-    texts.style.cssText = "min-width:0;line-height:1.2"
-
-    let name = document.createElement("b")
-    name.style.cssText = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
-    name.textContent = String(g.name || "")
-
-    let meta = document.createElement("span")
-    meta.setAttribute("muted","")
-    meta.style.fontSize = ".75em"
-    meta.textContent = "● " + (g.actives || 0) + " çevrimiçi · " + (g.readonly_member_count || 0) + " üye"
-
-    texts.append(name, meta)
-    a.append(img, texts)
-    box.appendChild(a)
-  }
+  box.innerHTML = list.map(g => {
+    let img = g.image || "/_logo.svg"
+    return '<a class="context-menu-item" role="menuitem" href="/' + g.nick + '" onclick="Components.Book.hide()">'
+      + '<img src="' + img + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
+      + '<div flex-y style="min-width:0;line-height:1.2">'
+      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (g.name || "") + '</b>'
+      + '<span muted style="font-size:.75em">● ' + (g.actives || 0) + ' çevrimiçi · ' + (g.readonly_member_count || 0) + ' üye</span>'
+      + '</div></a>'
+  }).join("")
   if(list.length == 0){
     // Bos arama ile "sonuc yok" durumunu ayir
-    let message = query ? "Topluluk bulunamadı" : "Aramak için yazmaya başla"
-    let empty = document.createElement("div")
-    empty.className = "muted"
-    empty.setAttribute("padding","")
-    empty.style.fontSize = ".85em"
-    empty.setAttribute("role","status")
-    empty.textContent = message
-    box.appendChild(empty)
+    let message = query ? "Sunucu bulunamadı" : "Aramak için yazmaya başla"
+    box.innerHTML = '<div muted padding style="font-size:.85em" role="status">' + message + '</div>'
   }
 }
 
@@ -1142,17 +999,16 @@ Components.ServersPanel.AuthUpdate = function(){
   if(!area) return
   if($Base.get("#logined")){
     area.innerHTML =
-      '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();App.Menu.ShowOwnProfile($(\'#user-profile\'))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>Profil</div>'
-      + '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();User.logout()"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>Çıkış Yap</div>'
+      '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();App.Menu.ShowOwnProfile($(\'#user-profile\'))"><div documenter-icon="profile"></div>Profil</div>'
+      + '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();User.logout()"><div documenter-icon="power"></div>Çıkış Yap</div>'
   } else {
-    area.innerHTML = '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>Giriş Yap / Kayıt Ol</div>'
+    area.innerHTML = '<div class="context-menu-item" role="menuitem" tabindex="0" onclick="Components.Book.hide();Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()"><div documenter-icon="user"></div>Giriş Yap / Kayıt Ol</div>'
   }
 }
 
 // ESC: acik olan menu/kitap kapanir
 document.addEventListener("keydown", function(e){
   if(e.key == "Escape" && typeof Components.Book != "undefined" && Components.Book.book){
-    e.preventDefault()
     Components.Book.hide()
   }
 })
@@ -1263,7 +1119,10 @@ documenter.on("ready", function(){
   documenter.when('#button-message, [event="group/new"]', Components.KeyActivatable)
 
   // Sunucu tarafinda Lang() yok; statik etiketleri istemci tarafinda yerellestir.
-  App.LocalizeLabels()
+  $$('[data-lang-aria-label]').forEach(function(element){
+    let label = Lang(element.getAttribute('data-lang-aria-label'))
+    if(label) element.setAttribute('aria-label', label)
+  })
 })
 
 

@@ -1049,11 +1049,25 @@ $Base.on("-groups._.$member._",function(source,parameters,oldValue,newValue){
 })
 
 $Base.on("user",function(){
-  $Base.set("#logined",$Base.get("user") ? true : false)
-  if($Base.get("user",false)==false) $Base.set("mygroups",$Base.get("populars"))
-  if($Base.get("user",false)!=false) $Base.set("user.address", "/@"+$Base.get('user.nick'))
+  const logged = !!$Base.get("user")
+  $Base.set("#logined", logged)
+  document.body.classList.toggle("logged-in", logged)
+  document.body.classList.toggle("logged-out", !logged)
+  document.body.classList.remove("app-loading")
+  const splash = document.getElementById("app-splash")
+  if (splash) splash.classList.toggle("hide", true)
+  // Discord-benzeri yol: giris yapinca /channels/@me
+  try {
+    if (logged) {
+      if (location.pathname === '/' || location.pathname === '/app') history.replaceState({}, '', '/channels/@me');
+    } else {
+      if (location.pathname.startsWith('/channels/')) history.replaceState({}, '', '/');
+    }
+  } catch(e) {}
+  if(!logged) $Base.set("mygroups",$Base.get("populars"))
+  if(logged) $Base.set("user.address", "/@"+$Base.get('user.nick'))
   // profil resmi yoksa varsayilan logoyu kullan (/null istegini onler)
-  if($Base.get("user",false)!=false && !$Base.get("user.image")) $Base.set("user.image","/_logo.svg")
+  if(logged && !$Base.get("user.image")) $Base.set("user.image","/_logo.svg")
 })
 
 //+ using when join group, role setted, leave and kick
