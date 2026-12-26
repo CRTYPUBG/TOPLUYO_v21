@@ -134,6 +134,9 @@ func main() {
 	// Eski @mod yetkisini rol tablosuna aktar (idempotent)
 	go Migrate_Legacy_Moderator()
 
+	// Topluluk rol tablolarini kur (idempotent)
+	go Ensure_Community_Tables()
+
 	Init_Svg_Policy()
 
 	mux := http.NewServeMux()
@@ -249,6 +252,87 @@ func main() {
 			return
 		}
 		AnswerResponse(w, Route_Admin_Roles_Audit(r, request))
+	})
+	mux.HandleFunc("/!api/community/members/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Members_List(r, request))
+	})
+	mux.HandleFunc("/!api/community/members/restrict", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Members_Restrict(r, request))
+	})
+	mux.HandleFunc("/!api/community/roles/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Roles_List(r, request))
+	})
+	mux.HandleFunc("/!api/community/roles/assign", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Roles_Assign(r, request))
+	})
+	mux.HandleFunc("/!api/community/roles/revoke", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Roles_Revoke(r, request))
+	})
+	mux.HandleFunc("/!api/community/ownership/transfer", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Ownership_Transfer(r, request))
+	})
+	mux.HandleFunc("/!api/community/audit/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Audit_List(r, request))
+	})
+	mux.HandleFunc("/!api/community/channel/permission", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Channel_Permission(r, request))
+	})
+	mux.HandleFunc("/!api/community/moderation/abuse/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Moderation_Abuse_List(r, request))
 	})
 	mux.HandleFunc("/!api/badge/add", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1512,6 +1596,24 @@ func main() {
 				response[index] = Route_Admin_Roles_Revoke(r, req.Data)
 			} else if req.API == "/!api/admin/roles/audit" {
 				response[index] = Route_Admin_Roles_Audit(r, req.Data)
+			} else if req.API == "/!api/community/members/list" {
+				response[index] = Route_Community_Members_List(r, req.Data)
+			} else if req.API == "/!api/community/members/restrict" {
+				response[index] = Route_Community_Members_Restrict(r, req.Data)
+			} else if req.API == "/!api/community/roles/list" {
+				response[index] = Route_Community_Roles_List(r, req.Data)
+			} else if req.API == "/!api/community/roles/assign" {
+				response[index] = Route_Community_Roles_Assign(r, req.Data)
+			} else if req.API == "/!api/community/roles/revoke" {
+				response[index] = Route_Community_Roles_Revoke(r, req.Data)
+			} else if req.API == "/!api/community/ownership/transfer" {
+				response[index] = Route_Community_Ownership_Transfer(r, req.Data)
+			} else if req.API == "/!api/community/audit/list" {
+				response[index] = Route_Community_Audit_List(r, req.Data)
+			} else if req.API == "/!api/community/channel/permission" {
+				response[index] = Route_Community_Channel_Permission(r, req.Data)
+			} else if req.API == "/!api/community/moderation/abuse/list" {
+				response[index] = Route_Community_Moderation_Abuse_List(r, req.Data)
 			} else if req.API == "/!api/badge/add" {
 				response[index] = Route_Badge_Add(r, req.Data)
 			} else if req.API == "/!api/badge/all" {
@@ -4619,6 +4721,7 @@ func Route_Group_Leave(r *http.Request, param map[string]interface{}) Response {
 	power := Func_Permission_Power(group_id, user_id)
 	if power.Block == 0 {
 		res, err := db.Exec("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", user_id, group_id)
+		db.Exec("DELETE FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=?", group_id, user_id)
 		if err != nil {
 			return Error(nil, "a problem occurred")
 		}
@@ -6067,6 +6170,9 @@ type Struct_List_Member struct {
 	RoleIDS    string `db:"role_ids" json:"role_ids"`
 	CrewIDS    string `db:"crew_ids" json:"crew_ids"`
 	Block      int    `db:"block" json:"block"`
+	// Topluluktaki sabit rol (owner/admin/moderator/member). Yalnizca bilgi
+	// amacli alan; yetkiler sunucuda denetlenir.
+	CommunityRole string `db:"-" json:"community_role"`
 }
 
 func List_Member(group_id int) []Struct_List_Member {
@@ -6107,6 +6213,7 @@ func List_Member(group_id int) []Struct_List_Member {
 			&s.Block,
 		)
 		if err == nil {
+			s.CommunityRole = Get_Community_Role(group_id, s.ID)
 			l = append(l, s)
 		}
 	}
@@ -6125,6 +6232,7 @@ type Struct_Model_Member struct {
 	RoleIDS    string `db:"role_ids" json:"role_ids"`
 	CrewIDS    string `db:"crew_ids" json:"crew_ids"`
 	Block      int    `db:"block" json:"block"`
+	CommunityRole string `db:"-" json:"community_role"`
 }
 
 func Model_Member(group_id int, user_id int) *Struct_Model_Member {
@@ -6161,6 +6269,7 @@ func Model_Member(group_id int, user_id int) *Struct_Model_Member {
 		}
 		return nil
 	}
+	s.CommunityRole = Get_Community_Role(group_id, user_id)
 	return &s
 }
 
@@ -6271,7 +6380,15 @@ func Route_Member_Kick(r *http.Request, param map[string]interface{}) Response {
 		return Error(nil, "the group founder cannot leave the group")
 	}
 
+	// Hiyerarsi: esit veya yuksek siradaki uye atilamaz.
+	actor_role := Get_Community_Role(group_id, user_id)
+	target_role := Get_Community_Role(group_id, member_id)
+	if target_role != "" && Community_Role_Rank(target_role) >= Community_Role_Rank(actor_role) {
+		return Error(0, "permission error")
+	}
+
 	response := Delete("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", member_id, group_id)
+	Delete("DELETE FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=?", group_id, member_id)
 	go Signal(group_id, 0, 0, "-groups."+IntegerToString(group_id)+".$member."+IntegerToString(member_id))
 	go Signal(0, 0, member_id, "?mygroups /!api/group/list {} idfy")
 	go Signal(0, 0, member_id, "?groups."+IntegerToString(group_id)+".>permission /!api/permission/power {\"group_id\":"+IntegerToString(group_id)+"} setify")
@@ -6287,6 +6404,10 @@ func Route_Member_List(r *http.Request, param map[string]interface{}) Response {
 
 	if group_id < 1 {
 		return Error(nil, "group not found")
+	}
+
+	if !Can_View_Community(group_id, Func_User_ID(r)) {
+		return Error(nil, "permission denied")
 	}
 
 	return Success(List_Member(group_id), "members")
@@ -6318,6 +6439,16 @@ func Route_Member_Role_Set(r *http.Request, param map[string]interface{}) Respon
 
 	power := Func_Permission_Power(group_id, user_id)
 	if power.Member == 0 {
+		return Error(0, "permission error")
+	}
+
+	// Eski ozel rol atama yolu: kullanici kendisine rol atayamaz ve yalnizca
+	// ozel rol yonetimi yetkisi (power_role) olanlar veya topluluk
+	// sahibi/yöneticileri bu ucu kullanabilir.
+	if member_id == user_id {
+		return Error(0, "permission error")
+	}
+	if power.Role == 0 && !Is_Community_Admin(group_id, user_id) {
 		return Error(0, "permission error")
 	}
 
@@ -7605,6 +7736,10 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 		return 7
 	}
 
+	// Topluluk sabit rolu: admin tum yetkileri, moderator okuma+kontrolu alir.
+	// Acik yasak (minus) listeleri asagida yine de uygulanir.
+	fixedRole := Get_Community_Role(group_id, user_id)
+
 	// Permission calculation
 	power := 0
 
@@ -7649,6 +7784,12 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 	}
 	//}
 
+	if fixedRole == CommunityRoleAdmin {
+		power = power | 7
+	} else if fixedRole == CommunityRoleModerator {
+		power = power | 5
+	}
+
 	// Explicitly banned
 	for _, uid := range readMinusUsers {
 		if uid == user_id {
@@ -7670,30 +7811,59 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 }
 
 // # Permission/Func_Permission_Power
+// Platform rolleri topluluk yetkisi vermez: platform moderatoru/yöneticisi
+// yalnizca gercekten uye oldugu toplulukta yetki alir. Topluluk sabit rolleri
+// (owner/admin/moderator) eski ozel rol yetkileriyle (role.power_*) birlestirilir.
 func Func_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_Power {
-	if Is_Moderator(user_id) {
-		return &Struct_Model_Permission_Power{IsMember: 1, Post: 1, Group: 1, Role: 1, Member: 1, Channel: 1, Room: 1, Team: 1, Mention: 1}
-	}
-
-	var group_owner_number int
-	if user_id < 1 {
-		return &Struct_Model_Permission_Power{}
+	empty := &Struct_Model_Permission_Power{}
+	if user_id < 1 || group_id < 1 {
+		return empty
 	}
 
 	var blocked int
-	db.QueryRow("SELECT `blocked` FROM `user` WHERE `id` = ? LIMIT 1", user_id).Scan(&blocked)
-	if blocked != 0 {
-		return &Struct_Model_Permission_Power{}
+	if err := db.QueryRow("SELECT `blocked` FROM `user` WHERE `id` = ? LIMIT 1", user_id).Scan(&blocked); err != nil || blocked != 0 {
+		return empty
 	}
 
-	db.QueryRow("SELECT `owner_id` FROM `group` WHERE `id` = ?", group_id).Scan(&group_owner_number)
+	var group_owner_number int
+	if err := db.QueryRow("SELECT `owner_id` FROM `group` WHERE `id` = ?", group_id).Scan(&group_owner_number); err != nil {
+		return empty
+	}
 	if group_owner_number == 0 {
-		return &Struct_Model_Permission_Power{}
+		return empty
 	}
+
+	communityRole := Get_Community_Role(group_id, user_id)
 	if group_owner_number == user_id {
-		return &Struct_Model_Permission_Power{IsMember: 1, Post: 1, Group: 1, Role: 1, Member: 1, Channel: 1, Room: 1, Team: 1, Mention: 1}
+		// Sahip, uye satiri kisitli olsa bile toplulugu yonetir; ancak
+		// kisitli (block!=0) uye satiri Get_Community_Role'da bos doner.
+		if communityRole != CommunityRoleOwner {
+			return empty
+		}
+		return &Struct_Model_Permission_Power{IsMember: 1, Post: 1, Group: 1, Role: 1, Member: 1, Channel: 1, Room: 1, Team: 1, Mention: 1, CommunityRole: CommunityRoleOwner}
 	}
-	return Model_Permission_Power(group_id, user_id)
+
+	base := Model_Permission_Power(group_id, user_id)
+	if base == nil {
+		base = &Struct_Model_Permission_Power{}
+	}
+	base.CommunityRole = communityRole
+
+	switch communityRole {
+	case CommunityRoleAdmin:
+		base.IsMember = 1
+		base.Group = 1
+		base.Member = 1
+		base.Channel = 1
+		base.Post = 1
+		base.Room = 1
+		base.Team = 1
+		base.Mention = 1
+	case CommunityRoleModerator:
+		base.IsMember = 1
+		base.Post = 1
+	}
+	return base
 }
 
 // # Permission/Limiter
@@ -7723,6 +7893,10 @@ type Struct_Model_Permission_Power struct {
 	Team     int `db:"team" json:"team"`
 	Mention  int `db:"mention" json:"mention"`
 	Block    int `db:"block" json:"block"`
+	// CommunityRole, kullanicinin bu topluluktaki sabit roludur
+	// (owner/admin/moderator/member; uye degilse bos). Bilgi amacli alan
+	// frontend gorunurlugu icindir; yetki denetimleri sunucuda yapilir.
+	CommunityRole string `db:"-" json:"community_role"`
 }
 
 func Model_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_Power {
@@ -7764,14 +7938,16 @@ func Model_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_
 }
 
 // # Permission/Route_Permission_Channel
+// Izin yalnizca oturum kullanicisi icin hesaplanir; istemcinin gonderdigi
+// user_id alanina guvenilmez.
 func Route_Permission_Channel(r *http.Request, param map[string]interface{}) Response {
-	return Success(Func_Permission_Channel(Int(param, "channel_id"), Int(param, "user_id")))
+	return Success(Func_Permission_Channel(Int(param, "channel_id"), Func_User_ID(r)))
 }
 
 // # Permission/Route_Permission_Power
 func Route_Permission_Power(r *http.Request, param map[string]interface{}) Response {
 	group_id := Func_Group_ID(param)
-	user_id := Int(param, "user_id", Func_User_ID(r))
+	user_id := Func_User_ID(r)
 	return Success(Func_Permission_Power(group_id, user_id))
 }
 

@@ -411,6 +411,36 @@ CREATE TABLE IF NOT EXISTS `platform_role_audit` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
+CREATE TABLE IF NOT EXISTS `community_user_roles` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `community_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `role` varchar(16) NOT NULL,
+  `assigned_by` int(11) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_community_user_role` (`community_id`,`user_id`),
+  KEY `idx_community_role` (`community_id`,`role`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS `community_role_audit` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `community_id` int(11) NOT NULL,
+  `actor_user_id` int(11) NOT NULL DEFAULT 0,
+  `target_user_id` int(11) NOT NULL,
+  `action` varchar(16) NOT NULL,
+  `old_role` varchar(16) NOT NULL DEFAULT '',
+  `new_role` varchar(16) NOT NULL DEFAULT '',
+  `reason` varchar(255) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_community_audit_created` (`created_at`),
+  KEY `idx_community_audit_target` (`community_id`,`target_user_id`),
+  KEY `idx_community_audit_community` (`community_id`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 CREATE TABLE IF NOT EXISTS `post` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `code` varchar(128) NOT NULL DEFAULT '',

@@ -205,11 +205,10 @@ func Route_Moderation_Abuse_List(r *http.Request, param map[string]interface{}) 
 }
 
 // # Moderation/Route_Moderation_Abuse_Set
+// Platform moderatoru tum kayitlari; topluluk moderatoru yalnizca kendi
+// toplulugundaki gonderi sikayetlerini isleyebilir.
 func Route_Moderation_Abuse_Set(r *http.Request, param map[string]interface{}) Response {
 	user_id := Func_User_ID(r)
-	if !Is_Moderator(user_id) {
-		return Error(nil, "permission denied")
-	}
 	id := Int(param, "id")
 	status := String(param, "status")
 	if id < 1 {
@@ -217,6 +216,21 @@ func Route_Moderation_Abuse_Set(r *http.Request, param map[string]interface{}) R
 	}
 	if !allowedAbuseStatus[status] {
 		return Error(nil, "invalid status")
+	}
+	if !Is_Moderator(user_id) {
+		var abuse_type string
+		var post_id int
+		if err := db.QueryRow("SELECT `type`,`post_id` FROM `abuse` WHERE `id`=? LIMIT 1", id).Scan(&abuse_type, &post_id); err != nil {
+			return Error(nil, "report not found")
+		}
+		allowed := false
+		if abuse_type == "post" {
+			group_id := SelectInt("SELECT c.`group_id` FROM `post` p LEFT JOIN `channel` c ON c.`id`=p.`channel_id` WHERE p.`id`=? LIMIT 1", post_id)
+			allowed = group_id >= 1 && Is_Community_Moderator(group_id, user_id)
+		}
+		if !allowed {
+			return Error(nil, "permission denied")
+		}
 	}
 	if Update("UPDATE `abuse` SET `status`=? WHERE `id`=?", status, id) < 1 {
 		return Error(nil, "report not found")

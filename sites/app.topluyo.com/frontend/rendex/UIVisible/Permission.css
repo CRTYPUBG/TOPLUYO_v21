@@ -37,4 +37,11 @@ body[user="1"] [hide-user-1]{
   display: none;
 }
 
+/* Topluluk moderatörleri ayarlar menusunu yalnizca moderator rolunde gorur.
+   permission-community-role, /!api/permission/power yanitindaki
+   community_role alanindan App.js ile body'e yazilir. */
+body:not([permission-community-role="moderator"]) [hide-community-moderator]{
+  display: none !important;
+}
+
 

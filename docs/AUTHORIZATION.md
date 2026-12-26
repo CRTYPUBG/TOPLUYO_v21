@@ -5,8 +5,9 @@ Engelsiz Meydan platform yetkilendirme modeli (RBAC v1).
 ## Rol modeli
 
 Platform rolleri `platform_user_roles` tablosunda tutulur. Topluluk (grup) rolleri
-ayrı sistemdir (`role`, `member.role_ids`); bu belge yalnızca site geneli
-yetkileri kapsar.
+ayrı ve bağımsız bir sistemdir (`community_user_roles`, türetilen sahiplik ve
+eski `role`/`member.role_ids` katmanı); bu belge yalnızca site geneli
+yetkileri kapsar. Topluluk modeli: [`COMMUNITY-AUTHORIZATION.md`](COMMUNITY-AUTHORIZATION.md).
 
 | Rol | Sabit | Anlamı |
 |---|---|---|
@@ -80,6 +81,10 @@ Eski sabit kimlik kullanımları (`if user_id == 11`) şuralarda merkezi fonksiy
 taşındı: mesaj gönderme kısıtı atlaması, kanal izni (`Func_Permission_Channel`),
 grup yetkisi (`Func_Permission_Power`).
 
+> 6. dilim düzeltmesi: `Func_Permission_Power` daha önce platform moderatörüne
+> her toplulukta tam yetki veriyordu. Bu kaldırıldı — platform rolü artık
+> hiçbir topluluk yetkisi üretmez (bkz. COMMUNITY-AUTHORIZATION.md).
+
 ## Güvenlik kuralları
 
 - Yalnızca `admin` rol değiştirebilir; **kimse kendi rolünü değiştiremez**
@@ -105,7 +110,18 @@ grup yetkisi (`Func_Permission_Power`).
 - Rol değişikliği ve audit kaydı aynı transaction'dadır; audit yazılamazsa işlem geri alınır.
 - `platform_role_audit` tablosu salt okunur API'ye sahiptir; kullanıcı silinse de kayıt korunur (FK yok).
 
+## Topluluk rolleriyle ayrım (6. dilim)
+
+- Platform admin/moderatör olmak, topluluk sahibi/yöneticisi/moderatörü olmak
+  değildir; iki sistem tek tabloda birleştirilmez.
+- Topluluk sabit rolleri: `community_user_roles` (`admin`/`moderator`);
+  sahiplik `group.owner_id`'den türetilir; normal üye kayıt gerektirmez.
+- Platform moderasyon kuyruğu ayrıdır; topluluk kuyruğu yalnızca o topluluğun
+  moderator+ üyelerine açılır. Ayrıntı ve yetki matrisi:
+  [`COMMUNITY-AUTHORIZATION.md`](COMMUNITY-AUTHORIZATION.md).
+
 ## Bilinen sınırlar
 
 - Audit tablosunun değişmezliği uygulama düzeyindedir; veritabanı yetkileri gerçek sınırdır.
-- Topluluk bazlı roller bu kapsam dışıdır.
+- Platform yöneticisinin topluluk içine destek erişimi uygulanmadı (ayrı,
+  gerekçeli ve audit'li bir yol gerekir; bkz. COMMUNITY-AUTHORIZATION.md).

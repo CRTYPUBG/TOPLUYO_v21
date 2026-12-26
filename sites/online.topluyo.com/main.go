@@ -201,6 +201,14 @@ func onlineHandler(w http.ResponseWriter, r *http.Request) {
 		if len(parts) == 2 {
 			_groupID := ToInt(parts[0])
 			_channelID := ToInt(parts[1])
+			// Kanal/gruba abonelik yalnizca yetkili kullaniciya acilir;
+			// kanal kimligini bilmek yetki saglamaz.
+			if _channelID != 0 && !CanSubscribeChannel(userID, _groupID, _channelID) {
+				continue
+			}
+			if _channelID == 0 && _groupID != 0 && !CanViewGroupWS(userID, _groupID) {
+				continue
+			}
 			if groupID != _groupID || _channelID != channelID {
 
 				// online map'teki mevcut client'ı güncelle
@@ -274,6 +282,154 @@ func removeUserOnline(userID int) {
 			onlineUsers[userID]--
 		}
 	}
+}
+
+// ── Topluluk kanal aboneligi yetkilendirmesi ─────────────────────
+// Kurallar direct servisindeki CanSubscribeChannel ile aynidir.
+
+func SplitIntsWS(s string) []int {
+	list := []int{}
+	for _, part := range strings.Split(s, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		if v, err := strconv.Atoi(part); err == nil {
+			list = append(list, v)
+		}
+	}
+	return list
+}
+
+func ContainsIntWS(list []int, value int) bool {
+	for _, item := range list {
+		if item == value {
+			return true
+		}
+	}
+	return false
+}
+
+func IntersectWS(a []int, b []int) bool {
+	for _, x := range a {
+		if ContainsIntWS(b, x) {
+			return true
+		}
+	}
+	return false
+}
+
+func CommunityRoleWS(groupID int, userID int) string {
+	if groupID < 1 || userID < 1 {
+		return ""
+	}
+	var ownerID int
+	if err := db.QueryRow("SELECT `owner_id` FROM `group` WHERE `id`=? LIMIT 1", groupID).Scan(&ownerID); err != nil {
+		return ""
+	}
+	var userBlocked int
+	if err := db.QueryRow("SELECT `blocked` FROM `user` WHERE `id`=? LIMIT 1", userID).Scan(&userBlocked); err != nil || userBlocked != 0 {
+		return ""
+	}
+	var memberBlock int
+	if err := db.QueryRow("SELECT `block` FROM `member` WHERE `group_id`=? AND `user_id`=? LIMIT 1", groupID, userID).Scan(&memberBlock); err != nil || memberBlock != 0 {
+		return ""
+	}
+	if ownerID == userID {
+		return "owner"
+	}
+	var role string
+	err := db.QueryRow("SELECT `role` FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=? LIMIT 1", groupID, userID).Scan(&role)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return "member"
+		}
+		return ""
+	}
+	if role == "admin" || role == "moderator" {
+		return role
+	}
+	return ""
+}
+
+func CanViewGroupWS(userID int, groupID int) bool {
+	if groupID < 1 {
+		return false
+	}
+	var ownerID, everyoneMember, blocked int
+	if err := db.QueryRow("SELECT `owner_id`,`everyone_member`,`blocked` FROM `group` WHERE `id`=? LIMIT 1", groupID).Scan(&ownerID, &everyoneMember, &blocked); err != nil {
+		return false
+	}
+	if blocked != 0 {
+		return userID >= 1 && userID == ownerID
+	}
+	if CommunityRoleWS(groupID, userID) != "" {
+		return true
+	}
+	return everyoneMember == 1
+}
+
+func CanSubscribeChannel(userID int, groupID int, channelID int) bool {
+	if channelID < 1 {
+		return false
+	}
+	var channelGroupID int
+	var readRoles, readPlusUsers, readMinusUsers string
+	if err := db.QueryRow("SELECT `group_id`,`read_role_ids`,`read_plus_user_ids`,`read_minus_user_ids` FROM `channel` WHERE `id`=? LIMIT 1", channelID).
+		Scan(&channelGroupID, &readRoles, &readPlusUsers, &readMinusUsers); err != nil {
+		return false
+	}
+	if groupID != 0 && channelGroupID != groupID {
+		return false
+	}
+	groupID = channelGroupID
+
+	if userID >= 1 {
+		var userBlocked int
+		if err := db.QueryRow("SELECT `blocked` FROM `user` WHERE `id`=? LIMIT 1", userID).Scan(&userBlocked); err != nil || userBlocked != 0 {
+			return false
+		}
+	}
+
+	var ownerID int
+	if err := db.QueryRow("SELECT `owner_id` FROM `group` WHERE `id`=? LIMIT 1", groupID).Scan(&ownerID); err != nil {
+		return false
+	}
+
+	var roleIDs string
+	var memberBlock int
+	memberErr := db.QueryRow("SELECT `role_ids`,`block` FROM `member` WHERE `group_id`=? AND `user_id`=? LIMIT 1", groupID, userID).Scan(&roleIDs, &memberBlock)
+	isMember := memberErr == nil
+	if isMember && memberBlock != 0 {
+		return false
+	}
+
+	if userID >= 1 && ownerID == userID {
+		return true
+	}
+	if ContainsIntWS(SplitIntsWS(readMinusUsers), userID) {
+		return false
+	}
+
+	role := CommunityRoleWS(groupID, userID)
+	if role == "admin" || role == "moderator" {
+		return true
+	}
+	if ContainsIntWS(SplitIntsWS(readPlusUsers), userID) {
+		return true
+	}
+
+	readList := SplitIntsWS(readRoles)
+	if ContainsIntWS(readList, -1) {
+		return true
+	}
+	if isMember && ContainsIntWS(readList, 0) {
+		return true
+	}
+	if isMember && IntersectWS(SplitIntsWS(roleIDs), readList) {
+		return true
+	}
+	return false
 }
 
 func Func_User_IP_Address(r *http.Request) string {

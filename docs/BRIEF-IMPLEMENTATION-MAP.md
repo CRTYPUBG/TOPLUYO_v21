@@ -186,3 +186,22 @@ Testler: `TestParseSafetyInfo`, `TestIsModerator` (go test) + tarayici (mod menu
 | Admin arayuzu | `Main/Admin/Admin.{html,js,css}` + User.Menu "Yonetim" | Mevcut | Tarayici: ozet 5/2/0/1/1, kullanici arama, rol ata, audit listesi |
 | Moderasyon baglantisi | Admin panelindeki dugme | Mevcut | Mevcut modal yeniden kullaniliyor |
 | Yetkisiz erisim | Uye/moderator API ve arayuz | Mevcut | Uye: "permission denied"; menude Yonetim yok |
+
+## 13. Dilim 6 - Community RBAC v1
+
+| Ozellik | Yer | Durum | Kanit |
+|---|---|---|---|
+| Mimari envanter | `docs/COMMUNITY-ARCHITECTURE.md` | Mevcut | group/member/role/channel + WS servisleri kanitlariyla |
+| Sabit rol tablolari | `community_user_roles`, `community_role_audit` (db.sql + canli) | Mevcut | UNIQUE(community,user); owner `group.owner_id`den turetilir, rol uydurulmadi |
+| Merkezi fonksiyonlar | `community_roles.go` (`Get_Community_Role`, `Can_View/Send/Control_Channel`, `Can_Manage_*`) | Mevcut | DB hatasinda fail-closed; testli |
+| Rol degistirme + audit | `Change_Community_Role` (grup satiri FOR UPDATE) | Mevcut | Audit hatasinda rollback testi gecti |
+| Sahiplik devri | `Transfer_Community_Ownership` | Mevcut | Eszamanli iki devirde tam 1 basarili; son sahip korunur |
+| Erisim kisitlama | `Set_Community_Member_Restricted` (`member.block=1`) | Mevcut | Hiyerarsi + audit; tarayicida kisitla/kaldir dogrulandi |
+| God-mode kaldirildi | `Func_Permission_Power` | Mevcut | Platform moderatori artik hicbir toplulugu yonetemiyor (regresyon testi) |
+| Kanal izinleri | `Func_Permission_Channel` override + `Can_*_Channel` | Mevcut | Ozel kanal: uye yok, ozel rol/admin/moderator evet; minus listesi baskin |
+| WS abonelik denetimi | `direct` + `online` (`CanSubscribeChannel`) | Mevcut | direct birim testleri; yetkisiz abonelik reddedilir |
+| Izin uclari duzeltildi | `/!api/permission/{channel,power}` | Mevcut | Istemci user_id yok sayilir, yalnizca oturum kullanicisi |
+| Uye listesi kapali | `/!api/member/list` + `/!api/community/members/list` | Mevcut | Kapali toplulukta disariya permission denied |
+| Topluluk moderasyonu | `/!api/community/moderation/abuse/list` + genisletilmis set | Mevcut | Yalnizca ilgili toplulugun moderator+ uyeleri |
+| Arayuz sekmeleri | `Main/CommunityAdmin/*` + Form.Group (Uyeler/Roller/Kanallar/Moderasyon/Denetim) | Mevcut | Tarayici: uye katildi, moderator atandi, kisitlandi/kaldirildi, audit gorundu |
+| Testler | `community_roles_test.go` (13), direct WS (2), cargo (15) | Mevcut | apis paketi 30/30 PASS; cargo PASS |
