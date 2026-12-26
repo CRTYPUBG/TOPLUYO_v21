@@ -166,11 +166,14 @@ func (r *Redis) Allow(key string, rate float64, burst int) (bool, int) {
 	if n == 1 {
 		_, _ = r.do("PEXPIRE", k, "2000")
 	}
-	remaining := limit - int(n)
-	if remaining < 0 {
-		remaining = 0
+	remaining64 := int64(limit) - n
+	if remaining64 < 0 {
+		remaining64 = 0
 	}
-	return n <= int64(limit), remaining
+	if remaining64 > int64(limit) {
+		remaining64 = int64(limit)
+	}
+	return n <= int64(limit), int(remaining64)
 }
 
 // Close, havuzdaki baglantilari kapatir.

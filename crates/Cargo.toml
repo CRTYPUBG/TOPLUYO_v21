@@ -5,6 +5,30 @@ members = [
   "store",
   "api",
   "server",
+  "safety-engine",
 ]
+
+# Ortak lint politikası; her crate `[lints] workspace = true` ile devralır.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+
+# Performans: tek hedef, tam gömme; üretim/ölçüm için `cargo build --release`.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+panic = "abort"      # unwinding yok: daha küçük/hızlı (catch_unwind kullanmıyoruz)
+strip = "symbols"    # sembolleri ayıkla: daha küçük binary
+debug = false
+
+# Profil çıkarırken sembollü derleme: `cargo build --profile profiling`
+[profile.profiling]
+inherits = "release"
+debug = 1
+strip = "none"
+lto = "thin"
 
 

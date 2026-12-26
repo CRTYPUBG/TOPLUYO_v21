@@ -30,6 +30,11 @@
       {{ Lang('group settings') }}
     </div>
     
+    <div hide-page-main hide-page-user hide-community-moderator flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({text:$Rendex['Form.Group'](),button:false})">
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg> 
+      Topluluk yönetimi
+    </div>
+    
     <div hide-page-main hide-page-user hide-permission-is-member-0 flex-x center gap hover padding style="color:var(--danger-text)" onclick="
       Components.Book.hide();
       Components.Question.alert.action({

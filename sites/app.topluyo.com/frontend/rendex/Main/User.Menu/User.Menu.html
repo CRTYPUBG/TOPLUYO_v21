@@ -158,6 +158,20 @@
   <div class="context-menu-submenu" hidden></div>
   @end
 
+  @if($Base.get('user.is_moderator'))
+  <div class="context-menu-item" onclick="Components.Book.hide();App.Moderation.Open()">
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>
+    Moderasyon
+  </div>
+  @end
+
+  @if($Base.get('user.is_admin'))
+  <div class="context-menu-item" onclick="Components.Book.hide();App.Admin.Open()">
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg>
+    Yönetim
+  </div>
+  @end
+
   <div class="context-menu-item" onclick="Copier(String(App.Menu.Target.id));documenter.alert(Lang('copied'))">
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
     {{ Lang('copy user id') }}
@@ -244,8 +258,9 @@ App.Menu.Target = null
 App.Menu.ShowUser = function(button, user){
   let box = (typeof ContextMenu != 'undefined') ? ContextMenu.Member : null
   if(!box || !user) return
-  box.innerHTML = $Rendex['User.Menu.Header'](user) + $Rendex['User.Menu'](user)
-  Components.Book.show(button, box)
+  box.classList.add('context-menu-member-box')
+  box.innerHTML = '<div class="context-menu" role="menu">' + $Rendex['User.Menu.Header'](user) + $Rendex['User.Menu'](user) + '</div>'
+  Components.Book.show(button, box, "left")
 }
 
 App.Menu.ShowUserCard = function(button, user){

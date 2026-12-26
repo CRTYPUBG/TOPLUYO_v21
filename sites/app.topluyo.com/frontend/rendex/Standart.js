@@ -1,5 +1,6 @@
 function base(...url) {
-  const topluyoServer = location.host.endsWith("topluyo.com")
+  const host = String(location.hostname || "").toLowerCase()
+  const topluyoServer = host === "topluyo.com" || host.endsWith(".topluyo.com")
   let urlStr = url.join("");  
   urlStr = trimSpecial(urlStr, "/");
   const domainName = location.host; 

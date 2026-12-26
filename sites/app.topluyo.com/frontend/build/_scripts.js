@@ -103,7 +103,7 @@ $Base.define = function(data){
     
     let keys = data.split(".").filter(e=>e.trim()!="");
     // Prototype kirletmeyi engelle
-    for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
+    for(let i=0; i<keys.length; i++){ if(keys[i]==="__proto__" || keys[i]==="constructor" || keys[i]==="prototype") return }
     data = keys.join(".")
     let _v = $Data
     for(let i =0 ; i<keys.length-1; i++){
@@ -213,8 +213,7 @@ $Base.match = function (code, pattern = "groups._.$crew._") {
   const paramNames = [];
 
   let regexStr = pattern
-    .replace(/\./g, "\\.")                // dot escape
-    .replace(/\$/g, "\\$")                // $ escape
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&") // tum regex metakarakterlerini kacir (* haric)
     .replace(/\*/g, "(.*)")               // * -> greedy capture
     .replace(/:([a-zA-Z0-9_]+)/g, (_, name) => {
       paramNames.push(name);
@@ -246,7 +245,7 @@ $Base.set = function(data,value,skip=false){
   let is_temp = data[0]=="#" || data[0]=="="
   let keys = data.split(".").filter(e=>e.trim()!="");
   // Prototype kirletmeyi engelle
-  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
+  for(let i=0; i<keys.length; i++){ if(keys[i]==="__proto__" || keys[i]==="constructor" || keys[i]==="prototype") return }
   data = keys.join(".")
 
   let oldValue = $Base.get(data)
@@ -366,7 +365,7 @@ $Base.set = function(data,value,skip=false){
 $Base.remove = function(data,skip=false){
   let keys = data.split(".").filter(e=>e.trim()!="");
   // Prototype kirletmeyi engelle
-  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
+  for(let i=0; i<keys.length; i++){ if(keys[i]==="__proto__" || keys[i]==="constructor" || keys[i]==="prototype") return }
   data = keys.join(".")
 
   let oldValue = $Base.get(data)
@@ -2794,7 +2793,8 @@ function order(arr,key="order"){
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Standart.js
 function base(...url) {
-  const topluyoServer = location.host.endsWith("topluyo.com")
+  const host = String(location.hostname || "").toLowerCase()
+  const topluyoServer = host === "topluyo.com" || host.endsWith(".topluyo.com")
   let urlStr = url.join("");  
   urlStr = trimSpecial(urlStr, "/");
   const domainName = location.host; 
@@ -8416,6 +8416,7 @@ documenter.on("keyup","[footer-search-panel-search-input]",function(){
 
 
 
+
   documenter.on("click","#share-topluyo",function(){
     navigator.share({
       title: "Topluyo",
@@ -8435,6 +8436,11 @@ documenter.on("keyup","[footer-search-panel-search-input]",function(){
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/Form.Group.html <script>
  (function(){ let that=$Rendex['Form.Group'];
+
+
+
+
+
 
 
 
@@ -8559,7 +8565,7 @@ documenter.when("#install-2fa",function(){
 
   let theme = document.createElement("style")
   theme.setAttribute('my_topluyo_theme','my_topluyo_theme')
-  theme.innerHTML = localStorage.getItem("my_topluyo_theme") || ""
+  theme.textContent = localStorage.getItem("my_topluyo_theme") || ""
   document.head.append(theme)
 
 
@@ -8816,6 +8822,158 @@ base.scanner = function(){
 
 
 }).bind($Rendex['UserRightMenu'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html <script>
+ (function(){ let that=$Rendex['Admin'];
+
+
+
+
+
+
+}).bind($Rendex['Admin'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.js
+(function () {
+  "use strict";
+
+  App.Admin = App.Admin || {};
+  App.Admin.tab = "summary";
+  App.Admin.page = 1;
+  App.Admin.search = "";
+  App.Admin.last = {};
+
+  function body() {
+    return document.querySelector("[admin-body]");
+  }
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  App.Admin.Open = function () {
+    Components.Modal({ title: "Yönetim", text: $Rendex["Admin.Panel"](), button: false });
+    App.Admin.Tab("summary");
+  };
+
+  App.Admin.Tab = function (tab) {
+    App.Admin.tab = tab;
+    App.Admin.page = 1;
+    document.querySelectorAll("[admin-tabs] [role=tab]").forEach(function (element) {
+      element.setAttribute("aria-selected", String((element.getAttribute("onclick") || "").includes("'" + tab + "'")));
+    });
+    App.Admin.Load();
+  };
+
+  App.Admin.Load = function (page) {
+    const container = body();
+    if (!container) return;
+    if (page) App.Admin.page = page;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    let request;
+    if (App.Admin.tab === "summary") {
+      request = Route.api({ api: "/!api/admin/summary", data: {} });
+    } else if (App.Admin.tab === "users") {
+      request = Route.api({ api: "/!api/admin/users/list", data: { q: App.Admin.search, page: App.Admin.page, limit: 20 } });
+    } else {
+      request = Route.api({ api: "/!api/admin/roles/audit", data: { page: App.Admin.page, limit: 20 } });
+    }
+
+    request.then(function (response) {
+      const target = body();
+      if (!target) return;
+      if (!response || response.status !== "success") {
+        target.innerHTML = '<div role="alert" admin-error>Yüklenemedi: ' + esc((response && response.message) || "hata") + "</div>";
+        return;
+      }
+      App.Admin.last = response.data || {};
+      App.Admin.Render(response.data || {});
+    }).catch(function () {
+      const target = body();
+      if (target) target.innerHTML = '<div role="alert" admin-error>Yüklenemedi.</div>';
+    });
+  };
+
+  App.Admin.Render = function (data) {
+    const container = body();
+    if (!container) return;
+
+    if (App.Admin.tab === "summary") {
+      container.innerHTML = $Rendex["Admin.Summary"](data);
+    } else if (App.Admin.tab === "users") {
+      const items = data.items || [];
+      container.innerHTML =
+        '<div flex-x center gap wrap admin-search">' +
+        '<label flex-y gap style="flex:1;min-width:12em">' +
+        '<span style="font-size:.8em">Kullanıcı ara</span>' +
+        '<input admin-search-input type="search" placeholder="ad, @nick veya id" aria-label="Kullanıcı ara" value="' + esc(App.Admin.search) + '">' +
+        "</label>" +
+        '<button type="button" class="em-btn em-btn--primary em-btn--sm" onclick="App.Admin.DoSearch()">Ara</button>' +
+        "</div>" +
+        (items.length ? items.map(function (item) { return $Rendex["Admin.User"](item); }).join("") : '<div admin-empty role="status">Kullanıcı bulunamadı.</div>');
+      const input = container.querySelector("[admin-search-input]");
+      if (input) input.addEventListener("keydown", function (event) { if (event.key === "Enter") App.Admin.DoSearch(); });
+    } else {
+      const items = data.items || [];
+      container.innerHTML = items.length
+        ? items.map(function (item) { return $Rendex["Admin.Audit"](item); }).join("")
+        : '<div admin-empty role="status">Denetim kaydı yok.</div>';
+    }
+
+    App.Admin.UpdatePager(data);
+  };
+
+  App.Admin.UpdatePager = function (data) {
+    const pageElement = document.querySelector("[admin-page]");
+    const pager = document.querySelector("[admin-pager]");
+    if (pager) pager.style.display = App.Admin.tab === "summary" ? "none" : null;
+    if (!pageElement) return;
+    const limit = data.limit || 20;
+    const pages = Math.max(1, Math.ceil((data.total || 0) / limit));
+    pageElement.textContent = "Sayfa " + (data.page || 1) + " / " + pages + " · " + (data.total || 0) + " kayıt";
+    const prev = document.querySelector("[admin-prev]");
+    if (prev) prev.disabled = (data.page || 1) <= 1;
+    const next = document.querySelector("[admin-next]");
+    if (next) next.disabled = !data.has_more;
+  };
+
+  App.Admin.DoSearch = function () {
+    const input = document.querySelector("[admin-search-input]");
+    App.Admin.search = input ? input.value.trim() : "";
+    App.Admin.Load(1);
+  };
+
+  App.Admin.Prev = function () { if (App.Admin.page > 1) App.Admin.Load(App.Admin.page - 1); };
+  App.Admin.Next = function () { if (App.Admin.last && App.Admin.last.has_more) App.Admin.Load(App.Admin.page + 1); };
+
+  App.Admin.Role = function (userId, role, assign) {
+    const roleNames = { moderator: "Moderatör", admin: "Admin" };
+    const text =
+      '<div flex-y gap>' +
+      '<div>#' + esc(userId) + ' kullanıcısı için <b>' + esc(roleNames[role] || role) + "</b> rolü " + (assign ? "verilecek" : "kaldırılacak") + ".</div>" +
+      '<label flex-y gap><span style="font-size:.8em">Gerekçe (opsiyonel)</span><textarea admin-reason maxlength="255" style="min-height:4em"></textarea></label>' +
+      "</div>";
+
+    Components.Question({ title: "Rol değişikliği", text: text, button: "Onayla" }, function () {
+      const reasonBox = document.querySelector("[admin-reason]");
+      const reason = reasonBox ? reasonBox.value : "";
+      Button.loader(this, Route.api({
+        api: assign ? "/!api/admin/roles/assign" : "/!api/admin/roles/revoke",
+        data: { user_id: userId, role: role, reason: reason }
+      }).then(function (response) {
+        documenter.alert.status(response);
+        if (response && response.status === "success") {
+          Components.Question.hide();
+          App.Admin.Load();
+        }
+      }));
+    });
+  };
+})();
+
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html <script>
  (function(){ let that=$Rendex['BotHelper'];
@@ -9472,6 +9630,340 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 }).bind($Rendex['Posts'])()
 
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html <script>
+ (function(){ let that=$Rendex['CommunityAdmin'];
+
+
+
+
+
+
+}).bind($Rendex['CommunityAdmin'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.js
+(function () {
+  "use strict";
+
+  App.CommunityAdmin = App.CommunityAdmin || {};
+  App.CommunityAdmin.membersPage = 1;
+  App.CommunityAdmin.membersSearch = "";
+  App.CommunityAdmin.membersHasMore = false;
+  App.CommunityAdmin.myRole = "";
+
+  const roleNames = { owner: "Sahip", admin: "Yönetici", moderator: "Moderatör", member: "Üye" };
+  const rank = { owner: 4, admin: 3, moderator: 2, member: 1 };
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function groupId() {
+    return Route.group_id;
+  }
+
+  function box(selector) {
+    return document.querySelector(selector);
+  }
+
+  function fail(container, response) {
+    container.innerHTML = '<div role="alert" community-error>Yüklenemedi: ' +
+      esc((response && response.message) || "hata") + "</div>";
+  }
+
+  App.CommunityAdmin.LoadSection = function (section) {
+    if (section === "members") App.CommunityAdmin.LoadMembers(App.CommunityAdmin.membersPage || 1);
+    else if (section === "roles") App.CommunityAdmin.LoadRoles();
+    else if (section === "channels") App.CommunityAdmin.LoadChannels();
+    else if (section === "moderation") App.CommunityAdmin.LoadModeration();
+    else if (section === "audit") App.CommunityAdmin.LoadAudit();
+  };
+
+  // ── Üyeler ──────────────────────────────────────────────────────
+
+  App.CommunityAdmin.LoadMembers = function (page) {
+    const container = box("[community-members-body]");
+    if (!container) return;
+    App.CommunityAdmin.membersPage = page || 1;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({
+      api: "/!api/community/members/list",
+      data: { group_id: groupId(), q: App.CommunityAdmin.membersSearch, page: App.CommunityAdmin.membersPage, limit: 20 }
+    }).then(function (response) {
+      const target = box("[community-members-body]");
+      if (!target) return;
+      if (!response || response.status !== "success") { fail(target, response); return; }
+
+      const data = response.data || {};
+      App.CommunityAdmin.myRole = data.my_role || "";
+      App.CommunityAdmin.membersHasMore = !!data.has_more;
+      const items = data.items || [];
+      target.innerHTML = items.length
+        ? items.map(function (item) { return $Rendex["CommunityAdmin.MemberRow"](item); }).join("")
+        : '<div community-empty role="status">Üye bulunamadı.</div>';
+
+      App.CommunityAdmin.AdjustMemberRows(target);
+      App.CommunityAdmin.UpdateMembersPager(data);
+    }).catch(function () {
+      const target = box("[community-members-body]");
+      if (target) target.innerHTML = '<div role="alert" community-error>Yüklenemedi.</div>';
+    });
+  };
+
+  App.CommunityAdmin.UpdateMembersPager = function (data) {
+    const pageElement = box("[community-members-page]");
+    if (pageElement) {
+      const limit = data.limit || 20;
+      const pages = Math.max(1, Math.ceil((data.total || 0) / limit));
+      pageElement.textContent = "Sayfa " + (data.page || 1) + " / " + pages + " · " + (data.total || 0) + " üye";
+    }
+    const prev = box("[community-members-prev]");
+    if (prev) prev.disabled = (data.page || 1) <= 1;
+    const next = box("[community-members-next]");
+    if (next) next.disabled = !data.has_more;
+  };
+
+  App.CommunityAdmin.DoSearch = function () {
+    const input = box("[community-search-input]");
+    App.CommunityAdmin.membersSearch = input ? input.value.trim() : "";
+    App.CommunityAdmin.LoadMembers(1);
+  };
+
+  App.CommunityAdmin.MembersPage = function (delta) {
+    const next = App.CommunityAdmin.membersPage + delta;
+    if (next < 1) return;
+    if (delta > 0 && !App.CommunityAdmin.membersHasMore) return;
+    App.CommunityAdmin.LoadMembers(next);
+  };
+
+  // Satir dugmeleri sunucudaki hiyerarsiyi birebir yansitir; son karar
+  // her zaman API'dedir (buton gizleme yetki yerine gecmez).
+  App.CommunityAdmin.AdjustMemberRows = function (container) {
+    const myRole = App.CommunityAdmin.myRole || "";
+    const myRank = rank[myRole] || 0;
+
+    container.querySelectorAll("[community-member]").forEach(function (row) {
+      const targetRole = row.getAttribute("data-role") || "member";
+      const targetRank = rank[targetRole] || 0;
+      const blocked = row.getAttribute("data-block") === "1";
+
+      const badge = row.querySelector("[community-role-badge]");
+      if (badge) badge.textContent = roleNames[targetRole] || targetRole;
+      const note = row.querySelector("[community-restricted-note]");
+      if (note) note.style.display = blocked ? "" : "none";
+
+      const show = function (act, visible) {
+        const button = row.querySelector('[community-act="' + act + '"]');
+        if (button) button.style.display = visible ? "" : "none";
+      };
+
+      show("assign-admin", myRole === "owner" && targetRole !== "owner" && targetRole !== "admin");
+      show("assign-moderator", (myRole === "owner" || myRole === "admin") && targetRole !== "owner" && targetRole !== "moderator" && targetRole !== "admin");
+      show("revoke", (myRole === "owner" && (targetRole === "admin" || targetRole === "moderator")) ||
+        (myRole === "admin" && targetRole === "moderator"));
+      show("transfer", myRole === "owner" && targetRole !== "owner");
+
+      const restrictButton = row.querySelector('[community-act="restrict"]');
+      if (restrictButton) {
+        const visible = myRank >= 2 && targetRank < myRank && targetRole !== "owner";
+        restrictButton.style.display = visible ? "" : "none";
+        restrictButton.textContent = blocked ? "Kısıtlamayı kaldır" : "Kısıtla";
+        restrictButton.setAttribute("data-restrict", blocked ? "0" : "1");
+      }
+    });
+  };
+
+  function confirmWithReason(title, text, actionLabel, callback) {
+    const body =
+      '<div flex-y gap>' +
+      '<div>' + text + "</div>" +
+      '<label flex-y gap><span style="font-size:.8em">Gerekçe (opsiyonel)</span><textarea community-reason maxlength="255" style="min-height:4em"></textarea></label>' +
+      "</div>";
+    Components.Question({ title: title, text: body, button: actionLabel }, function () {
+      const reasonBox = document.querySelector("[community-reason]");
+      callback.call(this, reasonBox ? reasonBox.value : "");
+    });
+  }
+
+  App.CommunityAdmin.Role = function (userId, role, assign) {
+    const label = role === "member" ? "rol kaldırma" : ((roleNames[role] || role) + " rolü " + (assign ? "atama" : "kaldırma"));
+    confirmWithReason("Topluluk rolü", "#" + esc(userId) + " kullanıcısı için <b>" + esc(label) + "</b> uygulanacak.", "Onayla", function (reason) {
+      Button.loader(this, Route.api({
+        api: assign ? "/!api/community/roles/assign" : "/!api/community/roles/revoke",
+        data: { group_id: groupId(), user_id: userId, role: role === "member" ? "moderator" : role, reason: reason }
+      }).then(function (response) {
+        documenter.alert.status(response);
+        if (response && response.status === "success") {
+          Components.Question.hide();
+          App.CommunityAdmin.LoadMembers(App.CommunityAdmin.membersPage);
+          App.CommunityAdmin.LoadRoles();
+        }
+      }));
+    });
+  };
+
+  App.CommunityAdmin.Transfer = function (userId) {
+    const text = "#" + esc(userId) + " kullanıcısı topluluk sahibi olacak. <b>Bu işlemle birlikte sen normal üye olacaksın.</b> Emin misin?";
+    confirmWithReason("Sahiplik devri", text, "Devret", function (reason) {
+      Button.loader(this, Route.api({
+        api: "/!api/community/ownership/transfer",
+        data: { group_id: groupId(), user_id: userId, reason: reason }
+      }).then(function (response) {
+        documenter.alert.status(response);
+        if (response && response.status === "success") {
+          Components.Question.hide();
+          App.CommunityAdmin.LoadMembers(App.CommunityAdmin.membersPage);
+          App.CommunityAdmin.LoadRoles();
+        }
+      }));
+    });
+  };
+
+  App.CommunityAdmin.RestrictToggle = function (button) {
+    const row = button.closest("[community-member]");
+    if (!row) return;
+    const userId = parseInt(row.getAttribute("data-user-id"), 10);
+    const restrict = button.getAttribute("data-restrict") === "1";
+    const text = restrict
+      ? "#" + esc(userId) + " kullanıcısının topluluk erişimi geçici olarak kısıtlanacak."
+      : "#" + esc(userId) + " kullanıcısının kısıtlaması kaldırılacak.";
+    confirmWithReason(restrict ? "Erişimi kısıtla" : "Kısıtlamayı kaldır", text, "Onayla", function (reason) {
+      Button.loader(this, Route.api({
+        api: "/!api/community/members/restrict",
+        data: { group_id: groupId(), user_id: userId, restrict: restrict ? 1 : 0, reason: reason }
+      }).then(function (response) {
+        documenter.alert.status(response);
+        if (response && response.status === "success") {
+          Components.Question.hide();
+          App.CommunityAdmin.LoadMembers(App.CommunityAdmin.membersPage);
+        }
+      }));
+    });
+  };
+
+  // ── Roller özeti ────────────────────────────────────────────────
+
+  App.CommunityAdmin.LoadRoles = function () {
+    const container = box("[community-roles-body]");
+    if (!container) return;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({ api: "/!api/community/roles/list", data: { group_id: groupId() } })
+      .then(function (response) {
+        const target = box("[community-roles-body]");
+        if (!target) return;
+        if (!response || response.status !== "success") { fail(target, response); return; }
+
+        const data = response.data || {};
+        App.CommunityAdmin.myRole = data.my_role || App.CommunityAdmin.myRole;
+        const one = function (u) {
+          return '<div flex-x center gap wrap>' +
+            '<img community-member-avatar src="' + esc((window.Components && Components.DefaultAvatar) ? Components.DefaultAvatar(u.user_id, u.image) : "") + '" onerror="this.src=\'/_logo.svg\'" alt=""/>' +
+            "<span><b>" + esc(u.name) + "</b> <span muted>@" + esc(u.nick) + " · #" + esc(u.user_id) + "</span></span></div>";
+        };
+        const group = function (title, users) {
+          return '<div flex-y gap><h3 style="margin:0;font-size:1em">' + title + "</h3>" +
+            (users && users.length ? users.map(one).join("") : '<span muted>Yok</span>') + "</div>";
+        };
+        target.innerHTML = '<div flex-y gap>' +
+          group("Sahip", data.owner ? [data.owner] : []) +
+          group("Yöneticiler", data.admins || []) +
+          group("Moderatörler", data.moderators || []) +
+          '<span muted>Normal üyeler sabit rol kaydı taşımaz. Sahip yalnızca sahiplik devriyle değişir.</span>' +
+          "</div>";
+      })
+      .catch(function () {
+        const target = box("[community-roles-body]");
+        if (target) target.innerHTML = '<div role="alert" community-error>Yüklenemedi.</div>';
+      });
+  };
+
+  // ── Kanallar ────────────────────────────────────────────────────
+
+  App.CommunityAdmin.LoadChannels = function () {
+    const container = box("[community-channels-body]");
+    if (!container) return;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({ api: "/!api/channel/list", data: { group_id: groupId() } })
+      .then(function (response) {
+        const target = box("[community-channels-body]");
+        if (!target) return;
+        if (!response || response.status !== "success") { fail(target, response); return; }
+
+        const items = response.data || [];
+        target.innerHTML = items.length
+          ? '<div flex-y gap>' + items.map(function (item) { return $Rendex["CommunityAdmin.ChannelRow"](item); }).join("") + "</div>"
+          : '<div community-empty role="status">Kanal bulunamadı.</div>';
+      })
+      .catch(function () {
+        const target = box("[community-channels-body]");
+        if (target) target.innerHTML = '<div role="alert" community-error>Yüklenemedi.</div>';
+      });
+  };
+
+  // ── Moderasyon ──────────────────────────────────────────────────
+
+  App.CommunityAdmin.LoadModeration = function () {
+    const container = box("[community-moderation-body]");
+    if (!container) return;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({ api: "/!api/community/moderation/abuse/list", data: { group_id: groupId(), page: 1, limit: 20 } })
+      .then(function (response) {
+        const target = box("[community-moderation-body]");
+        if (!target) return;
+        if (!response || response.status !== "success") { fail(target, response); return; }
+
+        const items = (response.data || {}).items || [];
+        target.innerHTML = items.length
+          ? '<div flex-y gap>' + items.map(function (item) { return $Rendex["CommunityAdmin.AbuseRow"](item); }).join("") + "</div>"
+          : '<div community-empty role="status">Bu toplulukta açık şikâyet yok.</div>';
+      })
+      .catch(function () {
+        const target = box("[community-moderation-body]");
+        if (target) target.innerHTML = '<div role="alert" community-error>Yüklenemedi.</div>';
+      });
+  };
+
+  App.CommunityAdmin.SetAbuse = function (select, id) {
+    Button.loader(select, Route.api({
+      api: "/!api/moderation/abuse/set",
+      data: { id: id, status: select.value }
+    }).then(function (response) {
+      documenter.alert.status(response);
+      if (!response || response.status !== "success") App.CommunityAdmin.LoadModeration();
+    }));
+  };
+
+  // ── Denetim geçmişi ─────────────────────────────────────────────
+
+  App.CommunityAdmin.LoadAudit = function () {
+    const container = box("[community-audit-body]");
+    if (!container) return;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({ api: "/!api/community/audit/list", data: { group_id: groupId(), page: 1, limit: 20 } })
+      .then(function (response) {
+        const target = box("[community-audit-body]");
+        if (!target) return;
+        if (!response || response.status !== "success") { fail(target, response); return; }
+
+        const items = (response.data || {}).items || [];
+        target.innerHTML = items.length
+          ? '<div flex-y gap>' + items.map(function (item) { return $Rendex["CommunityAdmin.AuditRow"](item); }).join("") + "</div>"
+          : '<div community-empty role="status">Denetim kaydı yok.</div>';
+      })
+      .catch(function () {
+        const target = box("[community-audit-body]");
+        if (target) target.innerHTML = '<div role="alert" community-error>Yüklenemedi.</div>';
+      });
+  };
+})();
+
+
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html <script>
  (function(){ let that=$Rendex['Explore.Index'];
 
@@ -10069,6 +10561,98 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
   })
 }).bind($Rendex['Message.Home'])()
 
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.html <script>
+ (function(){ let that=$Rendex['Moderation'];
+
+
+}).bind($Rendex['Moderation'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.js
+(function () {
+  "use strict";
+
+  App.Moderation = App.Moderation || {};
+  App.Moderation.page = 1;
+
+  function body() {
+    return document.querySelector("[moderation-body]");
+  }
+
+  App.Moderation.Open = function () {
+    Components.Modal({
+      title: "Moderasyon",
+      text: $Rendex["Moderation.Queue"](),
+      button: false,
+    });
+    App.Moderation.Load(1);
+  };
+
+  App.Moderation.Load = function (page) {
+    const target = body();
+    if (!target) return;
+    App.Moderation.page = Math.max(1, parseInt(page, 10) || 1);
+
+    const statusEl = document.querySelector("[moderation-status]");
+    const typeEl = document.querySelector("[moderation-type]");
+    const status = statusEl ? statusEl.value : "open";
+    const type = typeEl ? typeEl.value : "";
+
+    target.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({
+      api: "/!api/moderation/abuse/list",
+      data: { status: status, type: type, page: App.Moderation.page, limit: 20 },
+    }).then((response) => {
+      const container = body();
+      if (!container) return;
+      if (!response || response.status !== "success") {
+        const message = (response && response.message) || "hata";
+        container.innerHTML = '<div role="alert" class="moderation-error">Liste yüklenemedi: ' + message + "</div>";
+        return;
+      }
+      const data = response.data || {};
+      App.Moderation.last = data;
+      const items = data.items || [];
+      container.innerHTML = items.length
+        ? items.map((item) => $Rendex["Moderation.Item"](item)).join("")
+        : '<div class="moderation-empty" role="status">Bekleyen şikâyet yok.</div>';
+
+      const count = document.querySelector("[moderation-count]");
+      if (count) count.textContent = (data.total || 0) + " kayıt";
+      const pageEl = document.querySelector("[moderation-page]");
+      const pages = Math.max(1, Math.ceil((data.total || 0) / (data.limit || 20)));
+      if (pageEl) pageEl.textContent = "Sayfa " + (data.page || 1) + " / " + pages;
+      const prev = document.querySelector("[moderation-prev]");
+      if (prev) prev.disabled = (data.page || 1) <= 1;
+      const next = document.querySelector("[moderation-next]");
+      if (next) next.disabled = !data.has_more;
+    }).catch(() => {
+      const container = body();
+      if (container) container.innerHTML = '<div role="alert" class="moderation-error">Liste yüklenemedi.</div>';
+    });
+  };
+
+  App.Moderation.Prev = function () {
+    if (App.Moderation.page > 1) App.Moderation.Load(App.Moderation.page - 1);
+  };
+
+  App.Moderation.Next = function () {
+    const last = App.Moderation.last || {};
+    if (last.has_more) App.Moderation.Load(App.Moderation.page + 1);
+  };
+
+  App.Moderation.Set = function (id, status) {
+    Route.api({ api: "/!api/moderation/abuse/set", data: { id: id, status: status } }).then((response) => {
+      if (response && response.status === "success") {
+        App.Moderation.Load(App.Moderation.page);
+      } else {
+        documenter.alert.status(response);
+      }
+    });
+  };
+})();
+
+
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html <script>
  (function(){ let that=$Rendex['NotFound'];
 
@@ -10175,6 +10759,8 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 
 
+
+
 App.Menu = App.Menu || {}
 
 // CDN::/ ile saklanan gorsel adreslerini gercek CDN adresine cevirir
@@ -10210,8 +10796,9 @@ App.Menu.Target = null
 App.Menu.ShowUser = function(button, user){
   let box = (typeof ContextMenu != 'undefined') ? ContextMenu.Member : null
   if(!box || !user) return
-  box.innerHTML = $Rendex['User.Menu.Header'](user) + $Rendex['User.Menu'](user)
-  Components.Book.show(button, box)
+  box.classList.add('context-menu-member-box')
+  box.innerHTML = '<div class="context-menu" role="menu">' + $Rendex['User.Menu.Header'](user) + $Rendex['User.Menu'](user) + '</div>'
+  Components.Book.show(button, box, "left")
 }
 
 App.Menu.ShowUserCard = function(button, user){
@@ -10566,7 +11153,7 @@ class BaseSearch extends HTMLElement {
       this.image.src = this.value.image || this.searchICON
     }else{
       this.input.value = ""
-      this.image.src = this.value.image || this.searchICON
+      this.image.src = this.searchICON
     }
 
     if(this.onselected){
@@ -10899,6 +11486,10 @@ App.Image.BestTextColor = function(c) {
  (function(){ let that=$Rendex['ContextMenuMember'];
 }).bind($Rendex['ContextMenuMember'])()
 
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberCard.html <script>
+ (function(){ let that=$Rendex['ContextMenuMemberCard'];
+}).bind($Rendex['ContextMenuMemberCard'])()
+
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.html <script>
  (function(){ let that=$Rendex['ContextMenuMemberInfo'];
 
@@ -11011,6 +11602,221 @@ documenter.on("ready",function(){
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Member.Item.html <script>
  (function(){ let that=$Rendex['Member.Item'];
 }).bind($Rendex['Member.Item'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html <script>
+ (function(){ let that=$Rendex['MemberCard'];
+
+
+}).bind($Rendex['MemberCard'])()
+
+;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.js
+(function () {
+  "use strict";
+
+  App.MemberCard = App.MemberCard || {};
+
+  var SELECTOR = ".right-menu [menu-item][user][one]";
+  var HOVER_QUERY = "(hover: hover) and (pointer: fine)";
+  var OPEN_DELAY = 300;
+  var SWITCH_DELAY = 120;
+  var CLOSE_DELAY = 250;
+
+  var currentRow = null;
+  var pinned = false;
+  var openTimer = null;
+  var closeTimer = null;
+
+  function cardBox() {
+    return typeof ContextMenu !== "undefined" && ContextMenu ? ContextMenu.MemberCard : null;
+  }
+
+  function cardShell() {
+    var box = cardBox();
+    if (!box) return null;
+    return box.querySelector("#context-menu-member-card") || box;
+  }
+
+  function clearTimers() {
+    if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+  }
+
+  function setExpanded(row, value) {
+    var openRows = document.querySelectorAll(SELECTOR + '[aria-expanded="true"]');
+    Array.prototype.forEach.call(openRows, function (r) {
+      if (r !== row) r.setAttribute("aria-expanded", "false");
+    });
+    if (row) row.setAttribute("aria-expanded", value ? "true" : "false");
+  }
+
+  function hideAll() {
+    clearTimers();
+    if (typeof Components !== "undefined" && Components.Book && Components.Book.book) {
+      Components.Book.hide();
+    }
+    var box = cardBox();
+    if (box) box.style.display = "none";
+    if (currentRow) setExpanded(currentRow, false);
+    currentRow = null;
+    pinned = false;
+  }
+
+  function showCard(row, options) {
+    options = options || {};
+    var box = cardBox();
+    var shell = cardShell();
+    if (!box || !shell || !row) return;
+
+    bindCard();
+
+    var user = {};
+    try {
+      user = Object.assign({}, $Base.get(row.getAttribute("one")) || {});
+    } catch (e) {
+      user = {};
+    }
+    var online = row.getAttribute("online");
+    user.online = !!online && online !== "null" && online !== "0";
+
+    if (currentRow && currentRow !== row) setExpanded(currentRow, false);
+
+    shell.innerHTML = $Rendex["Member.Card"](user);
+    box.__user = user;
+    box.__row = row;
+    box.style.margin = "0 8px";
+    box.style.display = null;
+
+    currentRow = row;
+    pinned = !!options.pinned;
+
+    Components.Book.lastHide = null;
+    setExpanded(row, true);
+    Components.Book.show(row, box, "left");
+
+    if (options.focus) {
+      setTimeout(function () {
+        var first = shell.querySelector("button, [tabindex]");
+        if (first) first.focus();
+      }, 30);
+    }
+  }
+
+  function openTimerFor(row, delay) {
+    clearTimers();
+    openTimer = setTimeout(function () {
+      openTimer = null;
+      showCard(row, { pinned: false });
+    }, delay);
+  }
+
+  function closeTimerFor() {
+    clearTimers();
+    closeTimer = setTimeout(function () {
+      closeTimer = null;
+      if (!pinned) hideAll();
+    }, CLOSE_DELAY);
+  }
+
+  function bindRow(row) {
+    if (!row || row.__memberCardBound) return;
+    row.__memberCardBound = true;
+    row.setAttribute("tabindex", "0");
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-haspopup", "dialog");
+    if (!row.hasAttribute("aria-expanded")) row.setAttribute("aria-expanded", "false");
+
+    row.addEventListener("click", function (event) {
+      if (event.target.closest && event.target.closest("[menu-settings]")) return;
+      if (currentRow === row) {
+        pinned = true;
+        return;
+      }
+      showCard(row, { pinned: true });
+    });
+
+    row.addEventListener("contextmenu", function (event) {
+      event.preventDefault();
+      showCard(row, { pinned: true });
+    });
+
+    row.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+        event.preventDefault();
+        showCard(row, { pinned: true, focus: true });
+      }
+    });
+  }
+
+  function bindCard() {
+    var box = cardBox();
+    if (!box || box.__memberCardBound) return;
+    box.__memberCardBound = true;
+
+    box.addEventListener("mouseenter", clearTimers);
+    box.addEventListener("mouseleave", function () {
+      if (!pinned) closeTimerFor();
+    });
+    box.addEventListener("click", function (event) {
+      var actionEl = event.target.closest ? event.target.closest("[member-card-action]") : null;
+      if (actionEl) {
+        var action = actionEl.getAttribute("member-card-action");
+        var user = box.__user || {};
+        if (action === "message") {
+          hideAll();
+          if (typeof $Rendex !== "undefined" && $Rendex["Footer.Message.Panel.Preview"]) {
+            $Rendex["Footer.Message.Panel.Preview"].Show(user.id);
+          }
+        } else if (action === "profile") {
+          if (typeof Components !== "undefined" && Components.Modal) {
+            Components.Modal({ title: Lang("profile"), text: $Rendex["Member.Profile"](user), button: false });
+          }
+        } else if (action === "copy-id") {
+          if (typeof Copier === "function") Copier(String(user.id));
+          if (typeof documenter !== "undefined" && documenter.alert) documenter.alert(Lang("copied"));
+        }
+        return;
+      }
+      pinned = true;
+    });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    if (!currentRow && !(Components.Book && Components.Book.book)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    var row = currentRow;
+    hideAll();
+    if (row && row.focus) row.focus();
+  }, true);
+
+  document.addEventListener("pointerdown", function (event) {
+    if (!currentRow) return;
+    var box = cardBox();
+    var target = event.target;
+    if (box && box.contains(target)) return;
+    if (currentRow.contains(target)) return;
+    if (target.closest && target.closest(".context-menu")) return;
+    hideAll();
+  }, true);
+
+  function boot(root) {
+    root = root || document;
+    var rows = root.querySelectorAll ? root.querySelectorAll(SELECTOR) : [];
+    Array.prototype.forEach.call(rows, bindRow);
+    bindCard();
+  }
+
+  if (typeof documenter !== "undefined" && documenter.when) {
+    documenter.when(SELECTOR, function () { bindRow(this); });
+    documenter.on("ready", function () { boot(document); });
+  } else if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { boot(document); });
+  } else {
+    boot(document);
+  }
+})();
+
 
 ;// D:\crty-topluyo\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Move.Member.js
 (function(){
