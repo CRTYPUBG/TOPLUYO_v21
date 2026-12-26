@@ -1053,14 +1053,18 @@ $Base.on("user",function(){
   $Base.set("#logined", logged)
   document.body.classList.toggle("logged-in", logged)
   document.body.classList.toggle("logged-out", !logged)
-  // Discord-benzeri uygulama yolu (sisteme uyarlanmis): giris yapinca /kanallar/@ben
+  // Uygulama yolu: giris yapinca /app
   try {
     const p = location.pathname;
-    const isAppHome = p === '/' || p === '/app' || p === '/channels/@me' || p === '/channels/me';
+    const isAppHome = p === '/' || p === '/app' || p === '/channels/@me' || p === '/channels/me' || p === '/kanallar/@ben' || p === '/kanallar/@me';
     if (logged) {
-      if (isAppHome) history.replaceState({}, '', '/kanallar/@ben');
+      if (isAppHome || p === '/') history.replaceState({}, '', '/app');
     } else {
       if (p.startsWith('/channels/') || p.startsWith('/kanallar/')) history.replaceState({}, '', '/');
+      if (p === '/app') {
+        history.replaceState({}, '', '/app');
+        if (window.Components && Components.Landing && Components.Landing.ShowAuth) Components.Landing.ShowAuth('login');
+      }
     }
   } catch(e) {}
   if(!logged) $Base.set("mygroups",$Base.get("populars"))
@@ -10355,6 +10359,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html <script>
  (function(){ let that=$Rendex['Explore.Index'];
+
 
 
 

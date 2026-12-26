@@ -4442,6 +4442,11 @@ _ += `      padding:1.5em 1em 3em;\n`;
 _ += `      line-height:1.5;\n`;
 _ += `    }\n`;
 _ += `    #landing-page .lp-shell{ max-width:1100px; margin:0 auto; }\n`;
+_ += `    #landing-page .lp-nav{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:1.1em 0 1.6em;flex-wrap:wrap;}\n`;
+_ += `    #landing-page .lp-nav-brand{display:inline-flex;align-items:center;gap:.7em;color:var(--lp-text);text-decoration:none;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:1.1em;}\n`;
+_ += `    #landing-page .lp-nav-brand img{width:2.2em;height:2.2em;}\n`;
+_ += `    #landing-page .lp-nav-actions{display:flex;align-items:center;gap:.7em;flex-wrap:wrap;}\n`;
+_ += `    @media (max-width:600px){#landing-page .lp-nav{flex-direction:column;align-items:flex-start;}#landing-page .lp-nav-actions{width:100%;}#landing-page .lp-nav-actions .lp-btn{flex:1;}}\n`;
 _ += `    #landing-page h1,#landing-page h2{\n`;
 _ += `      font-family:"Space Grotesk",sans-serif;\n`;
 _ += `      text-transform:uppercase;\n`;
@@ -4667,6 +4672,17 @@ _ += `</style>\n`;
 
 _ += `  <div class="lp-shell" id="landing-marketing">\n`;
 
+_ += `    <nav class="lp-nav" aria-label="Engelsiz Meydan">\n`;
+_ += `      <a class="lp-nav-brand" href="/" aria-label="Engelsiz Meydan ana sayfa">\n`;
+_ += `        <img src="/_logo.svg" alt="" width="36" height="36">\n`;
+_ += `        <span>Engelsiz Meydan</span>\n`;
+_ += `      </a>\n`;
+_ += `      <div class="lp-nav-actions">\n`;
+_ += `        <button type="button" class="em-btn em-btn--ghost lp-btn" onclick="Components.Landing.ShowAuth('login')">Giriş Yap</button>\n`;
+_ += `        <button type="button" class="em-btn em-btn--primary lp-btn" onclick="location.href='/app'">Engelsiz Meydan'a Gir</button>\n`;
+_ += `      </div>\n`;
+_ += `    </nav>\n`;
+
 _ += `    <!-- HERO -->\n`;
 _ += `    ${ $Rendex['Hero']() }\n`;
 
@@ -4783,7 +4799,7 @@ _ += `    <!-- ALT CTA -->\n`;
 _ += `    <section class="lp-cta">\n`;
 _ += `      <h2>Daha fazla kaydıracak bir şey yok.<br>Sohbete başlasan iyi olur.</h2>\n`;
 _ += `      <p>Arkadaşlarınla takılacağın, topluluğunu bulacağın yer hazır.</p>\n`;
-_ += `      <button type="button" class="em-btn em-btn--primary lp-btn lp-btn-primary" onclick="Components.Landing.ShowAuth('register')">Tarayıcıda Engelsiz Meydan'ı Aç</button>\n`;
+_ += `      <button type="button" class="em-btn em-btn--primary lp-btn lp-btn-primary" onclick="location.href='/app'">Tarayıcıda Engelsiz Meydan'ı Aç</button>\n`;
 _ += `    </section>\n`;
 
 _ += `    <!-- ALT BİLGİ -->\n`;
