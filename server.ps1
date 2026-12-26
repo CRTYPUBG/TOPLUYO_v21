@@ -258,7 +258,9 @@ try {
   for ($i = 0; $i -lt 20 -and -not (Test-PortListening 3306); $i++) { Start-Sleep -Milliseconds 500 }
 
   # --- Go servisleri (hepsi gizli pencerede) ---
-  [void](Start-EmProcess -Name 'app'    -FilePath (Join-Path $Bin 'app.exe')    -ArgumentList @('port=3001')  -WorkingDirectory (Join-Path $Root 'sites\app.topluyo.com\backend') -Port 3001)
+  $mysqlDsn = $env:MYSQL_DSN
+  if (-not $mysqlDsn) { $mysqlDsn = 'master:master@tcp(127.0.0.1:3306)/db_crty' }
+  [void](Start-EmProcess -Name 'app'    -FilePath (Join-Path $Bin 'app.exe')    -ArgumentList @('port=3001')  -WorkingDirectory (Join-Path $Root 'sites\app.topluyo.com\backend') -Port 3001 -EnvExtra @{ MYSQL_DSN = $mysqlDsn })
   [void](Start-EmProcess -Name 'apis'   -FilePath (Join-Path $Bin 'apis.exe')   -ArgumentList @('port=30301') -WorkingDirectory (Join-Path $Root 'sites\apis.topluyo.com\Build')    -Port 30301)
   [void](Start-EmProcess -Name 'online' -FilePath (Join-Path $Bin 'online.exe') -ArgumentList @('port=3021')  -WorkingDirectory (Join-Path $Root 'sites\online.topluyo.com')     -Port 3021)
   [void](Start-EmProcess -Name 'access' -FilePath (Join-Path $Bin 'access.exe') -ArgumentList @('port=3031')  -WorkingDirectory (Join-Path $Root 'sites\access.topluyo.com')     -Port 3031)
