@@ -16,7 +16,7 @@
           set-primary-outline="$online.{{$preview['user_id']}}.id"
         >
         <div info-texts space>
-          <div info-title>{{$preview['user_name']}}</div>
+          <div info-title>{{$preview['user_name']}}{{ String($preview['user_id']) == String($Data['user'].id || '') ? ' <span muted style="font-size:.85em;">' + Lang('you') + '</span>' : '' }}</div>
           <div info-text 
             $message-unread="$messages.{{$preview['message_code']}}.message_unread" 
             message-unread="{{$preview['message_unread']}}"
@@ -52,19 +52,19 @@
     
     <div flex-x gap padding style="position:relative;">
       <div post-mention-helper></div>
-      <textarea id="message-panel-text-area" space aria-label="{{Lang('write your message...')}}"
+      <textarea id="post-send-text-area" space 
           message-panel-text-input
           oninput="$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');"
-          onkeyup="if(event.keyCode==13 && event.ctrlKey==false && event.shiftKey==false) $Rendex['Footer.Message.Panel.Preview'].Send({{$_1}}, this);$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: var(--radius-md);resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: var(--surface-2);padding-right:4em;" placeholder="{{Lang('write your message...')}}"></textarea>
-      <textarea id="hidden-message-send-text-area" aria-hidden="true" tabindex="-1" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: var(--radius-md);resize: none;box-shadow: none;background: var(--surface-2);padding-right: 4em;height: 2.5em;" placeholder="{{Lang('write your post...')}}"></textarea>
-      <img ui="textarea-inside-image-selector" over hover id="message-image-selector" image-selector="posts,1080,100" favicon down src="" alt="">
-      <input id="message-send-image-input" type="hidden" name="image" value="">
-      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send({{$_1}}, this)" id="message-panel-send-button" message-panel-send-button down aria-label="Mesajı gönder"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send"/></svg></button>
+          onkeyup="if(event.keyCode==13 && event.ctrlKey==false && event.shiftKey==false) $Rendex['Footer.Message.Panel.Preview'].Send({{$_1}}, this);$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="{{Lang('write your message...')}}"></textarea>
+      <textarea id="hidden-message-send-text-area" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="{{Lang('write your post...')}}"></textarea>
+      <img ui="textarea-inside-image-selector" over hover id="message-image-selector" image-selector="posts,1080,100" favicon down src="">
+      <input id="message-send-image-input" style="display:none" type="text" name="image" value="">
+      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send({{$_1}}, this)" id="post-send-button" message-panel-send-button down documenter-icon="send-message"></button>
     </div>
     <!--
     <div style="padding: .25em;gap: .25em;" flex-cx>
       <input  onkeydown="if(event.keyCode==13) $Rendex['Footer.Message.Panel.Preview'].Send({{$_1}})" placeholder="{{Lang("write your message...")}}" message-panel-text-input class="space" style="font-size:1.2em;user-select:text;cursor:text;">
-      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send({{$_1}})" style="font-size:1.2em;" message-panel-send-button aria-label="Mesajı gönder"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send"/></svg></button>
+      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send({{$_1}})" style="font-size:1.2em;" message-panel-send-button documenter-icon="send"></button>
     </div>
     -->
   </div>
@@ -80,7 +80,7 @@ $> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("mess
   >
     <div message-user>
       <img favicon src="{{ this.users[$_["source_user_id"]].image }}">
-      <b>{{ this.users[$_["source_user_id"]].name }}</b>
+      <b>{{ this.users[$_["source_user_id"]].name }}{{ String($_['source_user_id']) == String($Data['user'].id || '') ? ' <span muted style="font-size:.85em;">' + Lang('you') + '</span>' : '' }}</b>
       <space></space>
       <div muted time-diff="{{$_.created_time}}">{{ TimeDiff($_['created_time']) }}</div>
     </div>
@@ -112,14 +112,14 @@ $> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("mess
   }
   [info]:hover{
     cursor:pointer;
-    background:var(--hover);
+    background:#8882;
   }
   [info] [primary-outline]:not([primary-outline='null']){
-    outline: 2px solid var(--focus-ring);
+    outline: 2px solid var(--primary);
 
   }
   [info-image]{
-    border-radius:25%;
+    border-radius:100%;
     object-fit:cover;
     width:1em;
     height:1em;
@@ -134,7 +134,7 @@ $> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("mess
   }
   [info-text]{
     font-size: .75em;
-    color: var(--text-muted);
+    opacity: .8;
     overflow: hidden;
     white-space: pre;
     width: 100%;
@@ -146,9 +146,9 @@ $> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("mess
     min-width: .6em;
     min-height: .6em;
     overflow: hidden;
-    background: var(--brand);
-    color: var(--brand-contrast);
-    border-radius: var(--radius-pill);
+    background: var(--primary);
+    color: var(--primary-text);
+    border-radius: 1em;
   }
 
   [info][message-seen="1"][message-is-mine="1"] [info-text]:before{
@@ -180,15 +180,15 @@ $> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("mess
 
   [info-text][message-unread]:not([message-unread="0"])[info-text]:before{
     content: attr(message-unread);
-    background: var(--brand);
-    color: var(--brand-contrast);
+    background: var(--primary);
+    color: var(--primary-text);
     justify-content: center;
     align-items: center;
     background-size: cover;
     line-height: 0;
     width: 1.4em;
     height: 1.4em;
-    border-radius: var(--radius-pill);
+    border-radius: 100%;
     display: inline-flex;
     vertical-align: middle;
     margin-right: .5em;
@@ -221,7 +221,7 @@ $> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("mess
   }
 
   [message-direction="me"]{
-    background:var(--light);
+    background:#8881;
   }
   [message-seen-text]{
     text-align:center;
@@ -260,11 +260,7 @@ $> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("mess
 
 $Rendex['Footer.Message.Panel.Preview'].Update = function(){
   $("[footer-message-panel-container]").innerHTML = $Rendex['Footer.Message.Panel.Preview']($Base.get('$messages'))
-  let search = document.createElement("input")
-  search.setAttribute("aria-label", Lang("search"))
-  search.placeholder = Lang("search")
-  search.style.fontSize = ".8em"
-  $("#footer-messages-right-menu").replaceChildren(search)
+  $("#footer-messages-right-menu").innerHTML = "<input placeholder='"+Lang("search")+"' style='font-size:.8em;'/>"
   Orderify( $("[Footer-Message-Panel-Preview]"), "message-created-at")
 }
 
@@ -325,7 +321,7 @@ $Base.on("messages._.messages._",function(source,params,oldValue,newValue){
 /*
 
 $Rendex["Posts"].send = function(channel_id,textarea,imageInput,button){
-    textarea = $("#message-panel-text-area")
+    textarea = $("#post-send-text-area")
     imageInput = $("#post-send-image-input")
     let text = textarea.value
     if(text.trim().length==0 && imageInput.value.trim()=="") return

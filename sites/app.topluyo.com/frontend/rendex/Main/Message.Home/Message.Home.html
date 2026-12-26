@@ -25,9 +25,9 @@
       </div>
       <div message-home-chat-body flex-y>
         <div message-home-chat-head flex-x center gap>
-          <button type="button" message-home-back icon-button down aria-label="Geri" onclick="App.Message.Back()">
+          <div message-home-back icon-button down aria-label="Geri" onclick="App.Message.Back()">
             <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-arrow-left"/></svg>
-          </button>
+          </div>
           <div message-home-chat-user space flex-x center gap></div>
         </div>
         <div space message-home-conversation></div>
@@ -45,12 +45,12 @@
   [message-home-list]{
     width:min(340px,100%);
     min-width:0;
-    border-right:1px solid var(--border);
+    border-right:1px solid #8883;
     overflow:hidden;
   }
   [message-home-list-head]{
     padding:0 .4em;
-    border-bottom:1px solid var(--border);
+    border-bottom:1px solid #8883;
     height:3.2em;
     min-height:3.2em;
   }
@@ -62,8 +62,8 @@
     max-width:50%;
     font-size:.8em;
     padding:.4em .8em;
-    border-radius:var(--radius-sm);
-    background:var(--hover);
+    border-radius:1em;
+    background:#8882;
     box-shadow:none;
     border:none;
   }
@@ -91,7 +91,7 @@
     padding:0 .4em;
     height:3.2em;
     min-height:3.2em;
-    border-bottom:1px solid var(--border);
+    border-bottom:1px solid #8883;
   }
   [message-home-chat-user]{
     overflow:hidden;
@@ -100,7 +100,7 @@
   [message-home-chat-user] img{
     width:2em;
     height:2em;
-    border-radius:25%;
+    border-radius:50%;
     object-fit:cover;
   }
   [message-home-chat-user] a{
@@ -120,8 +120,8 @@
     height:100%;
   }
   [message-home] [message-selected]{
-    background:var(--hover);
-    box-shadow: inset 3px 0 0 var(--brand);
+    background:#8882;
+    box-shadow: inset 3px 0 0 var(--primary);
   }
   @media only screen and (max-width: 600px){
     [message-home-list]{
@@ -203,25 +203,14 @@
     let image = user.user_image || user.image || ""
     let name  = user.user_name  || user.name  || ""
     let nick  = user.user_nick  || user.nick  || ""
-    header.textContent = ""
-    let a = document.createElement("a")
-    a.href = "/@" + encodeURIComponent(String(nick))
-    a.setAttribute("flex-x","")
-    a.setAttribute("center","")
-    a.setAttribute("gap","")
-    a.style.minWidth = "0"
-    let img = document.createElement("img")
-    img.src = Components.SafeUrl(image, "/_logo.svg")
-    img.alt = ""
-    let b = document.createElement("b")
-    b.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap"
-    b.textContent = String(name)
-    let span = document.createElement("span")
-    span.setAttribute("muted","")
-    span.style.fontSize = ".8em"
-    span.textContent = "@" + String(nick)
-    a.append(img, b, span)
-    header.appendChild(a)
+    let isMe  = String(user.user_id || user.id || '') == String(($Data.user && $Data.user.id) || '')
+    let you   = isMe ? " <span muted style='font-size:.85em;'>" + Lang('you') + "</span>" : ""
+    header.innerHTML =
+      "<a href='/@"+nick+"' flex-x center gap style='min-width:0;'>"+
+        "<img src='"+image+"'>"+
+        "<b style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'>"+name+you+"</b>"+
+        "<span muted style='font-size:.8em;'>@"+nick+"</span>"+
+      "</a>"
   }
 
   App.Message.Open = function(id){
