@@ -55,10 +55,15 @@ const MIME = {
   '.pdf': 'application/pdf', '.php': 'text/html; charset=utf-8',
 };
 
-function serveStatic(res, file) {
+function serveStatic(res, file, isCdn) {
   fs.stat(file, (err, st) => {
-    if (err || !st.isFile()) { res.writeHead(404); res.end('not found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
+    if (err || !st.isFile()) {
+      res.writeHead(404, isCdn ? { 'Cache-Control': 'no-store' } : undefined);
+      res.end('not found'); return;
+    }
+    const headers = { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' };
+    if (isCdn) headers['Cache-Control'] = 'no-cache, must-revalidate';
+    res.writeHead(200, headers);
     fs.createReadStream(file).pipe(res);
   });
 }
@@ -78,7 +83,7 @@ const server = http.createServer((req, res) => {
     if (sub.startsWith('cdn.topluyo.com/')) { dirs = [CDN_DIRS[0]]; rest = sub.slice(16); }
     for (const d of dirs) {
       const f = safeJoin(d, rest);
-      if (f && fs.existsSync(f)) return serveStatic(res, f);
+      if (f && fs.existsSync(f)) return serveStatic(res, f, true);
     }
     const category = rest.split('/')[0];
     const fallbackRel = CDN_FALLBACKS[category];
@@ -88,14 +93,14 @@ const server = http.createServer((req, res) => {
         if (f && fs.existsSync(f)) {
           res.writeHead(200, {
             'Content-Type': MIME[path.extname(f).toLowerCase()] || 'image/webp',
-            'Cache-Control': 'public, max-age=300',
+            'Cache-Control': 'no-cache, must-revalidate',
             'X-CDN-Fallback': category,
           });
           return fs.createReadStream(f).pipe(res);
         }
       }
     }
-    res.writeHead(404); res.end('not found'); return;
+    res.writeHead(404, { 'Cache-Control': 'no-store' }); res.end('not found'); return;
   }
 
   if (url.startsWith('/!pro/')) {

@@ -10787,8 +10787,11 @@ Components.ImageKitURL = function(src, options){
 
 Components.CdnUrl = function(src, options){
   if(!src) return ''
-  let url = /^cdn::\//i.test(src) ? CDN_END_POINT + '/' + src.replace(/^cdn::\//i, '') : src
-  return Components.ImageKitURL(url, options)
+  if(/^cdn::\//i.test(src)){
+    let url = CDN_END_POINT + '/' + src.replace(/^cdn::\//i, '')
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=20261226'
+  }
+  return Components.ImageKitURL(src, options)
 }
 
 App.Menu.Target = null
