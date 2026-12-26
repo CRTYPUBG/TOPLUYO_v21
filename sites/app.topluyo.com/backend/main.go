@@ -305,8 +305,8 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		w.Write(pageCache.HTML)
 		return
 
-	} else if path == "channels/@me" || path == "channels/me" || path == "app" {
-		// Discord-benzeri uygulama giris yolu (SPA)
+	} else if path == "channels/@me" || path == "channels/me" || path == "kanallar/@ben" || path == "kanallar/@me" || path == "app" {
+		// Discord-benzeri uygulama giris yolu (SPA, sisteme uyarlanmis)
 		data["Content"] = ""
 	} else if len(parts) > 0 && (strings.HasPrefix(parts[0], "~") || strings.HasPrefix(parts[0], "@~")) {
 		// Istemci tarafindan cizilen statik sayfalar (market, kutuphane, uye ...)

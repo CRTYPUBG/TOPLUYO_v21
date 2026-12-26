@@ -1053,15 +1053,14 @@ $Base.on("user",function(){
   $Base.set("#logined", logged)
   document.body.classList.toggle("logged-in", logged)
   document.body.classList.toggle("logged-out", !logged)
-  document.body.classList.remove("app-loading")
-  const splash = document.getElementById("app-splash")
-  if (splash) splash.classList.toggle("hide", true)
-  // Discord-benzeri yol: giris yapinca /channels/@me
+  // Discord-benzeri uygulama yolu (sisteme uyarlanmis): giris yapinca /kanallar/@ben
   try {
+    const p = location.pathname;
+    const isAppHome = p === '/' || p === '/app' || p === '/channels/@me' || p === '/channels/me';
     if (logged) {
-      if (location.pathname === '/' || location.pathname === '/app') history.replaceState({}, '', '/channels/@me');
+      if (isAppHome) history.replaceState({}, '', '/kanallar/@ben');
     } else {
-      if (location.pathname.startsWith('/channels/')) history.replaceState({}, '', '/');
+      if (p.startsWith('/channels/') || p.startsWith('/kanallar/')) history.replaceState({}, '', '/');
     }
   } catch(e) {}
   if(!logged) $Base.set("mygroups",$Base.get("populars"))

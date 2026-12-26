@@ -111,16 +111,6 @@ $> PROPS := DATA.(map[string]string)
 
 
 <style>
-  /* Uygulama açılış splash (Discord /app benzeri, Anadolu parsı) */
-  #app-splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#131210;color:#F4F1EA;transition:opacity .35s ease,visibility .35s ease;}
-  #app-splash.hide{opacity:0;visibility:hidden;pointer-events:none;}
-  .app-splash-inner{display:flex;flex-direction:column;align-items:center;gap:14px;font-family:"Space Grotesk","Nunito",system-ui,sans-serif;}
-  .app-splash-logo{filter:drop-shadow(0 8px 24px rgba(243,179,53,.25));animation:splashPulse 1.8s ease-in-out infinite;}
-  .app-splash-brand{font-size:1.4rem;font-weight:700;letter-spacing:-.01em;}
-  .app-splash-note{font-size:.9rem;color:rgba(244,241,234,.6);}
-  @keyframes splashPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.96);opacity:.88}}
-  @media (prefers-reduced-motion: reduce){.app-splash-logo{animation:none}#app-splash{transition:none}}
-
   /* Giriş yapılmamışken uygulama kabuğunu gizle (Discord ana sayfa mantığı) */
   body.logged-out > header,
   body.logged-out > footer,
@@ -129,46 +119,19 @@ $> PROPS := DATA.(map[string]string)
   body.logged-out .main > .right-menu { display:none !important; }
   body.logged-out .main { gap:0; }
   body.logged-out .content { width:100%; max-width:100%; }
-  /* Yükleme sırasında kabuk flaşını önle */
-  body.app-loading .groups,
-  body.app-loading .left-menu,
-  body.app-loading .right-menu { visibility:hidden; }
 </style>
 </head>
 <body 
   debug="disabled"
   spellcheck="false" 
-  class="allow-animation theme-dark disable-error opening app-loading" 
+  class="allow-animation theme-dark disable-error opening logged-out" 
   onload='
     document.body.classList.remove("theme-dark");
     document.body.classList.remove("theme-light");
     document.documentElement.classList.add(localStorage._theme=="theme-light"?"theme-light":"theme-dark");
     setTimeout(()=>document.body.classList.remove("opening"),5000);
-    setTimeout(()=>{ if(document.body.classList.contains("app-loading")){ document.body.classList.remove("app-loading"); document.body.classList.add("logged-out"); var sp=document.getElementById("app-splash"); if(sp) sp.classList.add("hide"); } }, 3500);
   '
 >
-<div id="app-splash" aria-label="Engelsiz Meydan yükleniyor" role="status">
-  <div class="app-splash-inner">
-    <svg class="app-splash-logo" viewBox="0 0 128 128" width="96" height="96" aria-hidden="true">
-      <defs>
-        <linearGradient id="parsG" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0%" stop-color="#F6C35D"/>
-          <stop offset="100%" stop-color="#D99218"/>
-        </linearGradient>
-      </defs>
-      <circle cx="64" cy="64" r="60" fill="none" stroke="url(#parsG)" stroke-width="3" opacity=".35"/>
-      <path fill="url(#parsG)" d="M64 18c-10 0-18 5-24 13l-8-4 2 18c-4 6-6 13-6 21 0 20 16 36 36 36s36-16 36-36c0-8-2-15-6-21l2-18-8 4c-6-8-14-13-24-13z"/>
-      <path fill="#1A1815" d="M50 58c0-3 2-5 5-5s5 2 5 5-2 5-5 5-5-2-5-5zm18 0c0-3 2-5 5-5s5 2 5 5-2 5-5 5-5-2-5-5z"/>
-      <path fill="#1A1815" d="M58 74c2 3 4 4 6 4s4-1 6-4" stroke="#1A1815" stroke-width="2" stroke-linecap="round"/>
-      <path fill="none" stroke="#1A1815" stroke-width="2" d="M64 68v5"/>
-      <path fill="#F6C35D" d="M42 46l-10-8 1 14zM86 46l10-8-1 14z" opacity=".9"/>
-      <circle cx="46" cy="69" r="2" fill="#1A1815" opacity=".35"/><circle cx="42" cy="64" r="2" fill="#1A1815" opacity=".35"/><circle cx="46" cy="59" r="2" fill="#1A1815" opacity=".35"/>
-      <circle cx="82" cy="69" r="2" fill="#1A1815" opacity=".35"/><circle cx="86" cy="64" r="2" fill="#1A1815" opacity=".35"/><circle cx="82" cy="59" r="2" fill="#1A1815" opacity=".35"/>
-    </svg>
-    <div class="app-splash-brand">Engelsiz Meydan</div>
-    <div class="app-splash-note">Yükleniyor…</div>
-  </div>
-</div>
 
 <a class="skip-link" href="#main">Ana içeriğe geç</a>
 
