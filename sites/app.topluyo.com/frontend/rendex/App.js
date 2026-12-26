@@ -264,6 +264,10 @@ Route.route = function(url=location){
     $Base.set("#header.name","Engelsiz Meydan")
     Route.onlineWS.send("0,0")
   }else{
+    if(group=="mesajlar" || group=="dm"){
+      Route.view()
+      return
+    }
     if(group.startsWith("@")){
       Route.api({"api":"/!api/user/info",data:{nick:group.substring(1)},setify:"#user"}).then(e=>{
         Route.view()
@@ -314,6 +318,12 @@ Route.route = function(url=location){
           console.log("=ready")
           if(response[0] && response[0].data && response[0].data.id) $Base.set("groups."+response[0].data.id+".=ready",response[0].data.id)
           Cookie.set("lang",$Base.get("user.lang"))
+          if(!action){
+            const gid = Route.group_id || (response[0] && response[0].data && response[0].data.id)
+            const channels = gid ? Object.values($Base.get("groups."+gid+".$channel",{})) : []
+            const def = channels.filter(c=>c && c.nick).sort((a,b)=> (Number(a.sort)||0)-(Number(b.sort)||0) || (a.id||0)-(b.id||0)).find(c=>c.type==1 || c.type==0) || channels.filter(c=>c && c.nick)[0]
+            if(def && def.nick){ Route.go('/'+Route.group_nick+'/'+def.nick); return; }
+          }
           Route.view()
         })
       }
@@ -330,6 +340,10 @@ Route.route = function(url=location){
         })
       }else{
         $Base.remove("#show")
+        const _gid = Route.group_id
+        const _channels = _gid ? Object.values($Base.get("groups."+_gid+".$channel",{})) : []
+        const _def = _channels.filter(c=>c && c.nick).sort((a,b)=> (Number(a.sort)||0)-(Number(b.sort)||0) || (a.id||0)-(b.id||0)).find(c=>c.type==1 || c.type==0) || _channels.filter(c=>c && c.nick)[0]
+        if(_def && _def.nick){ Route.go('/'+group+'/'+_def.nick); return; }
       }
     }
   }
@@ -380,16 +394,27 @@ Route.view = function(hardReset=false){
   if(isHomePath){//@ main
     if($Base.get("populars")){  
       $(".content").innerHTML = $Rendex["Explore.Index"]($Base.get("populars"))
-      $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
-      console.log("Drawing:favorites")
+      $(".left-menu").innerHTML = ""
       $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
     }
     document.body.attr("page","main")
     Route.header()
+  }else if(group=="mesajlar" || group=="dm"){ //@ DM
+    App.Message.Show()
+    if(action){
+      const nick = action.startsWith("@") ? action.substring(1) : action
+      let _u = Route.userByNick(nick)
+      const openById = (id)=>{ if(id) setTimeout(()=>App.Message.Open(id), 100) }
+      if(_u && _u.id){ openById(_u.id) }
+      else {
+        Route.api({"api":"/!api/user/info",data:{nick:nick}}).then(e=>{ if(e && e.status=="success" && e.data) openById(e.data.id) })
+      }
+    }
+    return
   }else if(group.startsWith("@")){  //@ @user
     $(".content").innerHTML = $Rendex['User.Home']( $Base.get('#user') )
     if(Route.firstParameters.group==null){ 
-      $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
+      $(".left-menu").innerHTML = ""
       $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
     }
 

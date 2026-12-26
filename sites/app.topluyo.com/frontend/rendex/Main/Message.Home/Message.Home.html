@@ -161,6 +161,7 @@
     App.Message.active = null
     App.Message.search = ""
     App.Message.UpdateList()
+    if(!location.pathname.startsWith('/mesajlar')) history.pushState({}, '', '/mesajlar')
   }
 
   App.Message.UpdateList = function(){
@@ -223,6 +224,7 @@
 
     let preview = Object.values($Base.get('$messages',{})).find(e=>parseInt(e.user_id)==id)
     App.Message.Header(preview)
+    if(preview && preview.user_nick) history.replaceState({}, '', '/mesajlar/@' + preview.user_nick)
 
     $Base.define("messages.u"+id)
     Route.api({api:"/!api/message/get",data:{user_id:id},setify:"messages.u"+id}).then(e=>{

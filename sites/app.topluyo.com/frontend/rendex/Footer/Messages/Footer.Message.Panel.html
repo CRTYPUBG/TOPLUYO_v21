@@ -269,14 +269,14 @@ documenter.when("[Footer-Message-Panel-Preview]",function(el){
 })
 
 documenter.on("click","#button-message",function(){
-  App.Message.Show()
+  Route.go('/mesajlar')
 })
 
 // Ana DM girişi klavyeyle de açılabilsin (Enter / Space)
 documenter.on("keydown","#button-message",function(event){
   if(event.key == "Enter" || event.key == " "){
     event.preventDefault()
-    App.Message.Show()
+    Route.go('/mesajlar')
   }
 })
 

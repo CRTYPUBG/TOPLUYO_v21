@@ -443,93 +443,93 @@ let _ = "";
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Preview 
 $Rendex["Footer.Message.Panel.Preview"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel.Preview"];
 let _ = "";
-_ += `  <div Footer-Message-Panel-Preview flex-y>\n`;
+_ += `  <div Footer-Message-Panel-Preview flex-y>\n`;
 for (let [$_id , $preview] of Object.entries($_ )) {
-_ += `      <div flex-x center down info gap \n`;
-_ += `        style="order:var(--order);"\n`;
-_ += `        user-id="${ $preview['user_id'] }"\n`;
-_ += `        onclick="$Rendex['Footer.Message.Panel.Preview'].Show(${ $preview['user_id'] })" \n`;
-_ += `        set-message-is-mine="$messages.${ $_id }.message_is_mine"\n`;
-_ += `        set-message-seen="$messages.${ $_id }.message_seen"\n`;
-_ += `        set-message-unread="$messages.${ $_id }.message_unread"\n`;
-_ += `        set-message-created-at="$messages.${ $_id }.message_created_at"\n`;
-_ += `        on-call-1="$messages.${ $_id }.message_created_at -> Orderify( $('[Footer-Message-Panel-Preview]'), 'message-created-at') "\n`;
-_ += `        on-call-2="#test -> alert(1) "\n`;
-_ += `      >\n`;
-_ += `        <img info-image src="${ $preview['user_image'] }" style="font-size:2.4em" icon $primary-outline="$online.${ $preview['user_id'] }.id"\n`;
-_ += `          set-primary-outline="$online.${ $preview['user_id'] }.id"\n`;
-_ += `        >\n`;
-_ += `        <div info-texts space>\n`;
-_ += `          <div info-title>${ $preview['user_name'] }${ String($preview['user_id']) == String($Data['user'].id || '') ? ' <span muted style="font-size:.85em;">' + Lang('you') + '</span>' : '' }</div>\n`;
-_ += `          <div info-text \n`;
-_ += `            $message-unread="$messages.${ $preview['message_code'] }.message_unread" \n`;
-_ += `            message-unread="${ $preview['message_unread'] }"\n`;
-_ += `            on-call="$messages.${ $preview['message_code'] }.message_text -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"\n`;
-_ += `          >${ MARKTOP(MARKTOP.unescapeHtml($preview['message_text'])) }</div>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
+_ += `      <div flex-x center down info gap \n`;
+_ += `        style="order:var(--order);"\n`;
+_ += `        user-id="${ $preview['user_id'] }"\n`;
+_ += `        onclick="$Rendex['Footer.Message.Panel.Preview'].Show(${ $preview['user_id'] })" \n`;
+_ += `        set-message-is-mine="$messages.${ $_id }.message_is_mine"\n`;
+_ += `        set-message-seen="$messages.${ $_id }.message_seen"\n`;
+_ += `        set-message-unread="$messages.${ $_id }.message_unread"\n`;
+_ += `        set-message-created-at="$messages.${ $_id }.message_created_at"\n`;
+_ += `        on-call-1="$messages.${ $_id }.message_created_at -> Orderify( $('[Footer-Message-Panel-Preview]'), 'message-created-at') "\n`;
+_ += `        on-call-2="#test -> alert(1) "\n`;
+_ += `      >\n`;
+_ += `        <img info-image src="${ $preview['user_image'] }" style="font-size:2.4em" icon $primary-outline="$online.${ $preview['user_id'] }.id"\n`;
+_ += `          set-primary-outline="$online.${ $preview['user_id'] }.id"\n`;
+_ += `        >\n`;
+_ += `        <div info-texts space>\n`;
+_ += `          <div info-title>${ $preview['user_name'] }${ String($preview['user_id']) == String($Data['user'].id || '') ? ' <span muted style="font-size:.85em;">' + Lang('you') + '</span>' : '' }</div>\n`;
+_ += `          <div info-text \n`;
+_ += `            $message-unread="$messages.${ $preview['message_code'] }.message_unread" \n`;
+_ += `            message-unread="${ $preview['message_unread'] }"\n`;
+_ += `            on-call="$messages.${ $preview['message_code'] }.message_text -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"\n`;
+_ += `          >${ MARKTOP(MARKTOP.unescapeHtml($preview['message_text'])) }</div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
 }
-_ += `  </div>\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Messages 
 $Rendex["Footer.Message.Panel.Messages"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel.Messages"];
 let _ = "";
  el = { users : idfy($_.users) }
-_ += `  <div footer-message-panel-messages flex-y style="height:100%;font-size:.7em;">\n`;
-_ += `    <div space style="display:flex;flex-direction: column-reverse;overflow-y:auto;" \n`;
-_ += `      $prepend="messages.u${ $_1 }.messages." \n`;
-_ += `      $rendex="Footer.Message.Panel.Messages.Item" \n`;
-_ += `      message-code="messages.u${ $_1 }"\n`;
-_ += `      $message-seen="$messages.u${ $_1 }.message_seen"\n`;
-_ += `      message-seen="${ $Base.get('$messages.u'+$_1+'.message_seen') }"\n`;
-_ += `      $last-message-is-mine="$messages.u${ $_1 }.message_is_mine"\n`;
-_ += `      last-message-is-mine="${ $Base.get('$messages.u'+$_1+'.message_is_mine') }"\n`;
-_ += `    >\n`;
+_ += `  <div footer-message-panel-messages flex-y style="height:100%;font-size:.7em;">\n`;
+_ += `    <div space style="display:flex;flex-direction: column-reverse;overflow-y:auto;" \n`;
+_ += `      $prepend="messages.u${ $_1 }.messages." \n`;
+_ += `      $rendex="Footer.Message.Panel.Messages.Item" \n`;
+_ += `      message-code="messages.u${ $_1 }"\n`;
+_ += `      $message-seen="$messages.u${ $_1 }.message_seen"\n`;
+_ += `      message-seen="${ $Base.get('$messages.u'+$_1+'.message_seen') }"\n`;
+_ += `      $last-message-is-mine="$messages.u${ $_1 }.message_is_mine"\n`;
+_ += `      last-message-is-mine="${ $Base.get('$messages.u'+$_1+'.message_is_mine') }"\n`;
+_ += `    >\n`;
  let diff = Date.now() - new Date($Base.get('$messages.u'+$_1+".message_created_at"))
-_ += `      <div message-unseen style="display:none!important;">${ diff > (1000*3600*24)  ? ' bir gün oldu hala 😔'  : "" }</div>\n`;
-_ += `      <div message-seen-text>${ Lang('message seen') }</div>\n`;
+_ += `      <div message-unseen style="display:none!important;">${ diff > (1000*3600*24)  ? ' bir gün oldu hala 😔'  : "" }</div>\n`;
+_ += `      <div message-seen-text>${ Lang('message seen') }</div>\n`;
 for (let [$i , $message] of Object.entries($_.messages)) {
-_ += `        ${ $Rendex["Footer.Message.Panel.Messages.Item"].bind(el)($message) }\n`;
+_ += `        ${ $Rendex["Footer.Message.Panel.Messages.Item"].bind(el)($message) }\n`;
 }
-_ += `    </div>\n`;
-_ += `    <div flex-x gap padding style="position:relative;">\n`;
-_ += `      <div post-mention-helper></div>\n`;
-_ += `      <textarea id="post-send-text-area" space \n`;
-_ += `          message-panel-text-input\n`;
-_ += `          oninput="$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');"\n`;
-_ += `          onkeyup="if(event.keyCode==13 && event.ctrlKey==false && event.shiftKey==false) $Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 }, this);$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="${ Lang('write your message...') }"></textarea>\n`;
-_ += `      <textarea id="hidden-message-send-text-area" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="${ Lang('write your post...') }"></textarea>\n`;
-_ += `      <img ui="textarea-inside-image-selector" over hover id="message-image-selector" image-selector="posts,1080,100" favicon down src="">\n`;
-_ += `      <input id="message-send-image-input" style="display:none" type="text" name="image" value="">\n`;
-_ += `      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 }, this)" id="post-send-button" message-panel-send-button down documenter-icon="send-message"></button>\n`;
-_ += `    </div>\n`;
-_ += `    <!--\n`;
-_ += `    <div style="padding: .25em;gap: .25em;" flex-cx>\n`;
-_ += `      <input  onkeydown="if(event.keyCode==13) $Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 })" placeholder="${ Lang("write your message...") }" message-panel-text-input class="space" style="font-size:1.2em;user-select:text;cursor:text;">\n`;
-_ += `      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 })" style="font-size:1.2em;" message-panel-send-button documenter-icon="send"></button>\n`;
-_ += `    </div>\n`;
-_ += `    -->\n`;
-_ += `  </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x gap padding style="position:relative;">\n`;
+_ += `      <div post-mention-helper></div>\n`;
+_ += `      <textarea id="post-send-text-area" space \n`;
+_ += `          message-panel-text-input\n`;
+_ += `          oninput="$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');"\n`;
+_ += `          onkeyup="if(event.keyCode==13 && event.ctrlKey==false && event.shiftKey==false) $Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 }, this);$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="${ Lang('write your message...') }"></textarea>\n`;
+_ += `      <textarea id="hidden-message-send-text-area" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="${ Lang('write your post...') }"></textarea>\n`;
+_ += `      <img ui="textarea-inside-image-selector" over hover id="message-image-selector" image-selector="posts,1080,100" favicon down src="">\n`;
+_ += `      <input id="message-send-image-input" style="display:none" type="text" name="image" value="">\n`;
+_ += `      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 }, this)" id="post-send-button" message-panel-send-button down documenter-icon="send-message"></button>\n`;
+_ += `    </div>\n`;
+_ += `    <!--\n`;
+_ += `    <div style="padding: .25em;gap: .25em;" flex-cx>\n`;
+_ += `      <input  onkeydown="if(event.keyCode==13) $Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 })" placeholder="${ Lang("write your message...") }" message-panel-text-input class="space" style="font-size:1.2em;user-select:text;cursor:text;">\n`;
+_ += `      <button onclick="$Rendex['Footer.Message.Panel.Preview'].Send(${ $_1 })" style="font-size:1.2em;" message-panel-send-button documenter-icon="send"></button>\n`;
+_ += `    </div>\n`;
+_ += `    -->\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Messages.Item 
 $Rendex["Footer.Message.Panel.Messages.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel.Messages.Item"];
 let _ = "";
  this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("message-code")).users)
-_ += `  <div message-direction="${ $_['source_user_id']==$Data['user'].id ? 'to' : 'me' }"\n`;
-_ += `    message-user-id="${ $_['source_user_id'] }"\n`;
-_ += `    message-time-diff="${ TimeDiff($_['created_time']) }"\n`;
-_ += `    message-id="${ $_['id'] }"\n`;
-_ += `  >\n`;
-_ += `    <div message-user>\n`;
-_ += `      <img favicon src="${ this.users[$_["source_user_id"]].image }">\n`;
-_ += `      <b>${ this.users[$_["source_user_id"]].name }${ String($_['source_user_id']) == String($Data['user'].id || '') ? ' <span muted style="font-size:.85em;">' + Lang('you') + '</span>' : '' }</b>\n`;
-_ += `      <space></space>\n`;
-_ += `      <div muted time-diff="${ $_.created_time }">${ TimeDiff($_['created_time']) }</div>\n`;
-_ += `    </div>\n`;
-_ += `    <div message-text>${ MARKTOP(MARKTOP.unescapeHtml($_['text'])) }</div>\n`;
-_ += `  </div>\n`;
+_ += `  <div message-direction="${ $_['source_user_id']==$Data['user'].id ? 'to' : 'me' }"\n`;
+_ += `    message-user-id="${ $_['source_user_id'] }"\n`;
+_ += `    message-time-diff="${ TimeDiff($_['created_time']) }"\n`;
+_ += `    message-id="${ $_['id'] }"\n`;
+_ += `  >\n`;
+_ += `    <div message-user>\n`;
+_ += `      <img favicon src="${ this.users[$_["source_user_id"]].image }">\n`;
+_ += `      <b>${ this.users[$_["source_user_id"]].name }${ String($_['source_user_id']) == String($Data['user'].id || '') ? ' <span muted style="font-size:.85em;">' + Lang('you') + '</span>' : '' }</b>\n`;
+_ += `      <space></space>\n`;
+_ += `      <div muted time-diff="${ $_.created_time }">${ TimeDiff($_['created_time']) }</div>\n`;
+_ += `    </div>\n`;
+_ += `    <div message-text>${ MARKTOP(MARKTOP.unescapeHtml($_['text'])) }</div>\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html
@@ -5340,39 +5340,39 @@ let _ = "";
 $Rendex["Message.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.Home"];
 let _ = "";
  let messageList = $Base.get('$messages') || {}
-_ += `  <div message-home flex-x>\n`;
-_ += `    <!-- Sol: sohbet listesi -->\n`;
-_ += `    <div message-home-list flex-y>\n`;
-_ += `      <div message-home-list-head flex-x center gap>\n`;
-_ += `        <b>${ Lang('messages') }</b>\n`;
-_ += `        <space></space>\n`;
-_ += `        <div style="position:relative;min-width:0;flex:1;max-width:14em;">\n`;
-_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>\n`;
-_ += `          <input message-home-search aria-label="${ Lang('search') }" placeholder="${ Lang('search') }" oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;"/>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `      <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>\n`;
-_ += `      <div space style="overflow:auto;min-height:0;" message-home-list-items>\n`;
-_ += `        ${ $Rendex['Footer.Message.Panel.Preview'](messageList) }\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <!-- Sağ: konuşma -->\n`;
-_ += `    <div message-home-chat space flex-y>\n`;
-_ += `      <div message-home-empty flex-cy center gap>\n`;
-_ += `        <svg class="em-icon" aria-hidden="true" style="font-size:3em;opacity:.35;"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
-_ += `        <b muted>${ Lang('select a chat') }</b>\n`;
-_ += `      </div>\n`;
-_ += `      <div message-home-chat-body flex-y>\n`;
-_ += `        <div message-home-chat-head flex-x center gap>\n`;
-_ += `          <div message-home-back icon-button down aria-label="Geri" onclick="App.Message.Back()">\n`;
-_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-arrow-left"/></svg>\n`;
-_ += `          </div>\n`;
-_ += `          <div message-home-chat-user space flex-x center gap></div>\n`;
-_ += `        </div>\n`;
-_ += `        <div space message-home-conversation></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
+_ += `  <div message-home flex-x>\n`;
+_ += `    <!-- Sol: sohbet listesi -->\n`;
+_ += `    <div message-home-list flex-y>\n`;
+_ += `      <div message-home-list-head flex-x center gap>\n`;
+_ += `        <b>${ Lang('messages') }</b>\n`;
+_ += `        <space></space>\n`;
+_ += `        <div style="position:relative;min-width:0;flex:1;max-width:14em;">\n`;
+_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>\n`;
+_ += `          <input message-home-search aria-label="${ Lang('search') }" placeholder="${ Lang('search') }" oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;"/>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>\n`;
+_ += `      <div space style="overflow:auto;min-height:0;" message-home-list-items>\n`;
+_ += `        ${ $Rendex['Footer.Message.Panel.Preview'](messageList) }\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <!-- Sağ: konuşma -->\n`;
+_ += `    <div message-home-chat space flex-y>\n`;
+_ += `      <div message-home-empty flex-cy center gap>\n`;
+_ += `        <svg class="em-icon" aria-hidden="true" style="font-size:3em;opacity:.35;"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
+_ += `        <b muted>${ Lang('select a chat') }</b>\n`;
+_ += `      </div>\n`;
+_ += `      <div message-home-chat-body flex-y>\n`;
+_ += `        <div message-home-chat-head flex-x center gap>\n`;
+_ += `          <div message-home-back icon-button down aria-label="Geri" onclick="App.Message.Back()">\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-arrow-left"/></svg>\n`;
+_ += `          </div>\n`;
+_ += `          <div message-home-chat-user space flex-x center gap></div>\n`;
+_ += `        </div>\n`;
+_ += `        <div space message-home-conversation></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.html
