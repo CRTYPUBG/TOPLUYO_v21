@@ -6704,6 +6704,7 @@ window.addEventListener("resize",function(){
 
 
 Components.Book = function(button,book,direction){
+  if(!button || !book) return
   button.book = book
   book.show = function(_button=button,_book=book){
     Components.Book.show(_button,_book)

@@ -33,7 +33,7 @@
   @end
   <rendex Posts.Single>
     <div class="post" $del="{{$_1}}{{$_.id}}" user-nick="{{$_.nick}}" post-id="{{$_.id}}" style="order:{{$_.id}};position:relative;">
-      <div class="post-more-btn" icon-button down aria-label="Diğer" onclick="App.PostMenu.Open($Rendex['Posts'].EditButton, '{{$_1}}{{$_.id}}'); event.stopPropagation();" style="position:absolute;right:.2em;top:.2em;opacity:.55;font-size:.85em;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>
+      <div class="post-more-btn" icon-button down aria-label="Diğer" onclick="App.PostMenu.Open(this, '{{$_1}}{{$_.id}}'); event.stopPropagation();" style="position:absolute;right:.2em;top:.2em;opacity:.55;font-size:.85em;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>
       <div flex-x center gap posts-user-view style="margin-top:1em">
         <img src="{{$_.image}}" icon style="font-size:1.5em;border-radius:100%;">
         <b style="opacity:.8;font-weight:bold;">{{$_.nick}}</b>
@@ -57,7 +57,7 @@
         on-call="{{$_1}}{{$_.id}}.text -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"
         oncontextmenu="
           event.preventDefault()
-          App.PostMenu.Open($Rendex['Posts'].EditButton, '{{$_1}}{{$_.id}}');
+          App.PostMenu.Open(event.currentTarget, '{{$_1}}{{$_.id}}');
         ">{{mark($_.text)}}</div>
       <div post-reactions $set="{{$_1}}{{$_.id}}.reactions" $parameter="{{$_.id}}" $rendex="Post.Reactions">
         @foreach((($_['reactions']) || {}) ; $emoji ; $users)

@@ -4133,7 +4133,7 @@ _ += `<!-- EDIT AREA --->\n`;
 $Rendex["Posts.Single"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Posts.Single"];
 let _ = "";
 _ += `    <div class="post" $del="${ $_1 }${ $_.id }" user-nick="${ $_.nick }" post-id="${ $_.id }" style="order:${ $_.id };position:relative;">\n`;
-_ += `      <div class="post-more-btn" icon-button down aria-label="Diğer" onclick="App.PostMenu.Open($Rendex['Posts'].EditButton, '${ $_1 }${ $_.id }'); event.stopPropagation();" style="position:absolute;right:.2em;top:.2em;opacity:.55;font-size:.85em;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
+_ += `      <div class="post-more-btn" icon-button down aria-label="Diğer" onclick="App.PostMenu.Open(this, '${ $_1 }${ $_.id }'); event.stopPropagation();" style="position:absolute;right:.2em;top:.2em;opacity:.55;font-size:.85em;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
 _ += `      <div flex-x center gap posts-user-view style="margin-top:1em">\n`;
 _ += `        <img src="${ $_.image }" icon style="font-size:1.5em;border-radius:100%;">\n`;
 _ += `        <b style="opacity:.8;font-weight:bold;">${ $_.nick }</b>\n`;
@@ -4157,7 +4157,7 @@ _ += `      <div post-text="${ $_.id }" \n`;
 _ += `        on-call="${ $_1 }${ $_.id }.text -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"\n`;
 _ += `        oncontextmenu="\n`;
 _ += `          event.preventDefault()\n`;
-_ += `          App.PostMenu.Open($Rendex['Posts'].EditButton, '${ $_1 }${ $_.id }');\n`;
+_ += `          App.PostMenu.Open(event.currentTarget, '${ $_1 }${ $_.id }');\n`;
 _ += `        ">${ mark($_.text) }</div>\n`;
 _ += `      <div post-reactions $set="${ $_1 }${ $_.id }.reactions" $parameter="${ $_.id }" $rendex="Post.Reactions">\n`;
 for (let [$emoji , $users] of Object.entries((($_['reactions']) || {}) )) {
