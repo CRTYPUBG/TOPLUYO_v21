@@ -1632,6 +1632,37 @@ documenter.on("ready", function(){
   
 
 
+App.Emoji = App.Emoji || {}
+App.Emoji.list = ['😀','😃','😄','😁','😅','😂','🤣','😊','😍','🥰','😘','😎','🤔','😮','😢','😭','😡','👍','👎','👏','🙏','💪','🔥','❤️','💯','✅','🎉','✨','⭐','🚀','💬','👀','🤝','🙌','😴','🤯','🥳','😇','🤗','😬','🫡','💀','☕','🌟','🎮','🎵','📌','📷','🧡','🤍']
+App.Emoji.Toggle = function(btn){
+  const picker = btn.parentElement.querySelector('.emoji-picker')
+  if(!picker) return
+  if(!picker.hidden){ picker.hidden = true; return }
+  document.querySelectorAll('.emoji-picker').forEach(p=>p.hidden=true)
+  picker.hidden = false
+  if(picker.dataset.ready) return
+  picker.dataset.ready='1'
+  picker.innerHTML = App.Emoji.list.map(e=>`<button type="button" class="emoji-item">${e}</button>`).join('')
+  picker.addEventListener('click', (ev)=>{
+    const b = ev.target.closest('.emoji-item'); if(!b) return
+    const root = picker.closest('[flex-x][gap][padding]') || picker.closest('div')
+    const ta = root ? root.querySelector('textarea[message-panel-text-input], textarea#post-send-text-area, textarea#post-message-text') : null
+    if(ta){
+      const start = ta.selectionStart ?? ta.value.length
+      const end = ta.selectionEnd ?? ta.value.length
+      ta.value = ta.value.slice(0,start) + b.textContent + ta.value.slice(end)
+      ta.focus()
+      ta.dispatchEvent(new Event('input',{bubbles:true}))
+    }
+    picker.hidden = true
+  })
+}
+document.addEventListener('click', (e)=>{
+  if(e.target.closest('.emoji-wrap')) return
+  document.querySelectorAll('.emoji-picker').forEach(p=>p.hidden=true)
+})
+
+
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/App_Signal.js
 Route.xsignalOnlineWS = function(){
   let token = "NONE";
