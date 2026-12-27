@@ -1,15 +1,15 @@
 <div view="Footer.Notification.Panel" Footer-Notification-Panel style="padding: 0.4em;width: calc(0.4em + 320px);height: 400px;max-width: 100%;max-height: calc(-4em + 100vh);">
   <div book flex-y style="height:100%;padding:0;overflow:hidden;">
-    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid var(--border);height: 3.2em;">
-      <button type="button" muted down soft-button onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',0)">
+    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">
+      <div muted down soft-button onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',0)">
         {{ Lang('notifications') }}
         <div notification-list-badge circle></div>
-      </button>
+      </div>
       <space></space>
-      <button type="button" muted down soft-button flex-x gap onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',1)">
+      <div muted down soft-button flex-x gap onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',1)">
         {{ Lang('friend want list') }}
         <div friend-want-list-badge circle></div>
-      </button>
+      </div>
     </div>
     <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>
     
@@ -30,7 +30,7 @@
 
 <rendex Footer.EnableNotificationRequest>
   @if($Base.get("user/notification/info.notification","off")=="off")
-  <div id="notification-info" style="border-bottom: 1px solid var(--border);font-size: .8em;display: flex;align-items: center;justify-content: space-between;padding: .5em 1em;">
+  <div id="notification-info" style="border-bottom: 1px solid #8884;font-size: .8em;display: flex;align-items: center;justify-content: space-between;padding: .5em 1em;">
     <b muted>{{ Lang('enable notification when offline') }}</b>
     <button down onclick="InitNotification()">{{ Lang('enable notifications') }}</button>
   </div>
@@ -39,9 +39,9 @@
 
 <rendex Footer.Notification.Panel.Preview>
   <div>
-    <div flex-x center style="padding:0 .4em;border-bottom: 1px solid var(--border);height: 3.2em;">
+    <div flex-x center style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">
       <div space></div>
-      <button type="button" down soft-button muted onclick="Route.api({api:'/!api/notification/read/all',data:{}})">{{ Lang('read all notifications') }}</button>
+      <div down soft-button muted onclick="Route.api({api:'/!api/notification/read/all',data:{}})">{{ Lang('read all notifications') }}</div>
     </div>
   </div>
   <div Footer-Notification-Panel-Preview flex-y>
@@ -116,16 +116,16 @@
         <img info-image src="{{$user['image']}}" style="font-size:2.4em" icon 
           set-primary-outline="{{$user['online']}}">
         <div info-texts space>
-          <a underline single href="/@{{$user['nick']}}" info-title>{{$user['name']}} @{{ $user['nick'] }} #{{ $user['id'] }}</a>
+          <div underline single href="/@{{$user['nick']}}" info-title>{{$user['name']}} @{{ $user['nick'] }} #{{ $user['id'] }}</div>
           <div info-text>{{TimeDiff($user['created_at'])}}</div>
         </div>
         <div flex-sx>
           @if($user['direction']==-1)
-            <div menu-settings over aria-label="İsteği reddet" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: {{$user['id']}} }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>
-            <div menu-settings over aria-label="İsteği kabul et" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$user['id']}} }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>
+            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: {{$user['id']}} }}))"></div>
+            <div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$user['id']}} }}))"></div>
           @else
-            <!--<div menu-settings over aria-label="İsteği kabul et" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$user['id']}} }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>-->
-            <div menu-settings over aria-label="İsteği reddet" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: {{$user['id']}} }}))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>
+            <!--<div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: {{$user['id']}} }}))"></div>-->
+            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: {{$user['id']}} }}))"></div>
           @end
         </div>
       </div>
@@ -143,6 +143,17 @@ $Rendex['Footer.Notification.Panel']["#Refresh"] = function(){
   _=documenter.render($Rendex['Footer.Notification.Panel']())
   $Rendex['Footer.Notification.Panel'].Panel = _
   Components.Book($("#button-notification"),_)
+  const btn = document.getElementById('button-notification')
+  const panel = _ && _.nodeType ? _ : document.querySelector('[view="Footer.Notification.Panel"]')
+  if(btn && panel){
+    const r = btn.getBoundingClientRect()
+    panel.style.position = 'fixed'
+    panel.style.top = (r.bottom + 8) + 'px'
+    panel.style.right = Math.max(12, window.innerWidth - r.right) + 'px'
+    panel.style.left = 'auto'
+    panel.style.bottom = 'auto'
+    panel.style.maxWidth = 'calc(100vw - 24px)'
+  }
 }
 documenter.on("ready",function(){
   $Rendex['Footer.Notification.Panel']["#Refresh"]()
@@ -159,6 +170,13 @@ documenter.when("[Footer-Notification-Panel-Preview]",function(el){
 
 documenter.on("click","#button-notification",function(){
   $Rendex['Footer.Notification.Panel.Preview'].Update()
+})
+
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){
+    const p = document.querySelector('[view="Footer.Notification.Panel"]')
+    if(p) p.remove()
+  }
 })
 
 

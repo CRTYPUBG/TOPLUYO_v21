@@ -561,27 +561,28 @@ _ += `  </div>\n`;
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html
 $Rendex["Footer.Notification.Panel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Notification.Panel"];
 let _ = "";
-_ += `<div view="Footer.Notification.Panel" Footer-Notification-Panel style="padding: 0.4em;width: calc(0.4em + 320px);height: 400px;max-width: 100%;max-height: calc(-4em + 100vh);">\n`;
-_ += `  <div book flex-y style="height:100%;padding:0;overflow:hidden;">\n`;
-_ += `    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">\n`;
-_ += `      <div muted down soft-button onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',0)">\n`;
-_ += `        ${ Lang('notifications') }\n`;
-_ += `        <div notification-list-badge circle></div>\n`;
-_ += `      </div>\n`;
-_ += `      <space></space>\n`;
-_ += `      <div muted down soft-button flex-x gap onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',1)">\n`;
-_ += `        ${ Lang('friend want list') }\n`;
-_ += `        <div friend-want-list-badge circle></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>\n`;
+_ += `<div view="Footer.Notification.Panel" Footer-Notification-Panel style="padding: 0.4em;width: calc(0.4em + 320px);height: 400px;max-width: 100%;max-height: calc(-4em + 100vh);">\n`;
+_ += `  <div book flex-y style="height:100%;padding:0;overflow:hidden;">\n`;
+_ += `    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">\n`;
+_ += `      <div muted down soft-button onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',0)">\n`;
+_ += `        ${ Lang('notifications') }\n`;
+_ += `        <div notification-list-badge circle></div>\n`;
+_ += `      </div>\n`;
+_ += `      <space></space>\n`;
+_ += `      <div muted down soft-button flex-x gap onclick="$('[Footer-Notification-Panel] [showing-tab-panel]').attr('showing-tab-panel',1)">\n`;
+_ += `        ${ Lang('friend want list') }\n`;
+_ += `        <div friend-want-list-badge circle></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>\n`;
 
-_ += `    <div showing-tab-panel="0" space style="overflow:auto;">\n`;
-_ += `      <div space use-rendex="$notification -> Footer.Notification.Panel.Preview -> created-at"></div>\n`;
-_ += `      <div space use-rendex="$waiting_list -> Footer-Notification-FriendAcceptList -> created-at"></div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
+_ += `    <div showing-tab-panel="0" space style="overflow:auto;">\n`;
+_ += `      <div space use-rendex="$notification -> Footer.Notification.Panel.Preview -> created-at"></div>\n`;
+_ += `      <div space use-rendex="$waiting_list -> Footer-Notification-FriendAcceptList -> created-at"></div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
 
 
 
@@ -606,105 +607,105 @@ _ += `</div>\n`;
 $Rendex["Footer.EnableNotificationRequest"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.EnableNotificationRequest"];
 let _ = "";
 if ($Base.get("user/notification/info.notification","off")=="off") {
-_ += `  <div id="notification-info" style="border-bottom: 1px solid #8884;font-size: .8em;display: flex;align-items: center;justify-content: space-between;padding: .5em 1em;">\n`;
-_ += `    <b muted>${ Lang('enable notification when offline') }</b>\n`;
-_ += `    <button down onclick="InitNotification()">${ Lang('enable notifications') }</button>\n`;
-_ += `  </div>\n`;
+_ += `  <div id="notification-info" style="border-bottom: 1px solid #8884;font-size: .8em;display: flex;align-items: center;justify-content: space-between;padding: .5em 1em;">\n`;
+_ += `    <b muted>${ Lang('enable notification when offline') }</b>\n`;
+_ += `    <button down onclick="InitNotification()">${ Lang('enable notifications') }</button>\n`;
+_ += `  </div>\n`;
 }
 ;return _; };
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.Notification.Panel.Preview 
 $Rendex["Footer.Notification.Panel.Preview"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Notification.Panel.Preview"];
 let _ = "";
-_ += `  <div>\n`;
-_ += `    <div flex-x center style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">\n`;
-_ += `      <div space></div>\n`;
-_ += `      <div down soft-button muted onclick="Route.api({api:'/!api/notification/read/all',data:{}})">${ Lang('read all notifications') }</div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  <div Footer-Notification-Panel-Preview flex-y>\n`;
+_ += `  <div>\n`;
+_ += `    <div flex-x center style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">\n`;
+_ += `      <div space></div>\n`;
+_ += `      <div down soft-button muted onclick="Route.api({api:'/!api/notification/read/all',data:{}})">${ Lang('read all notifications') }</div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  <div Footer-Notification-Panel-Preview flex-y>\n`;
  let notificationCount = Object.values($Base.get("$notification")).filter(e=>e.readed==0).length
  $('[notification-list-badge]').innerHTML = Components.Badge.Fix( notificationCount )
 for (let [$_id , $preview] of Object.entries($_ )) {
  console.log($preview)
-_ += `      <div flex-x center down info gap \n`;
-_ += `        ${ $preview['readed']==1 ? 'notification-readed' : '' }\n`;
-_ += `        href="${ $preview['link'] }"\n`;
-_ += `        style="order:var(--order);"\n`;
-_ += `        set-created-at="$notification.${ $_id }.created_at"\n`;
-_ += `        json="${ attr(JSON.stringify($preview)) }"\n`;
+_ += `      <div flex-x center down info gap \n`;
+_ += `        ${ $preview['readed']==1 ? 'notification-readed' : '' }\n`;
+_ += `        href="${ $preview['link'] }"\n`;
+_ += `        style="order:var(--order);"\n`;
+_ += `        set-created-at="$notification.${ $_id }.created_at"\n`;
+_ += `        json="${ attr(JSON.stringify($preview)) }"\n`;
 if ($preview["readed"]==0) {
-_ += `        onclick="Route.api({api:'/!api/notification/read',data:{id:${ $preview['id'] } }})"\n`;
+_ += `        onclick="Route.api({api:'/!api/notification/read',data:{id:${ $preview['id'] } }})"\n`;
 }
-_ += `      >\n`;
-_ += `        <img info-image src="${ $preview['image'] }" style="font-size:2.4em" icon>\n`;
-_ += `        <div info-texts space>\n`;
+_ += `      >\n`;
+_ += `        <img info-image src="${ $preview['image'] }" style="font-size:2.4em" icon>\n`;
+_ += `        <div info-texts space>\n`;
 if ($preview['type']=="mention") {
  let parameters = JSON.parse( $preview['parameters'] )
  debugger
-_ += `            <div single info-title>${ marktext($preview['text'].split("\n")[0]) }</div>\n`;
-_ += `            <div single info-text>${ mark(Lang('$0 mentioned you in $1',parameters[0],parameters[1])) }</div>\n`;
-_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
+_ += `            <div single info-title>${ marktext($preview['text'].split("\n")[0]) }</div>\n`;
+_ += `            <div single info-text>${ mark(Lang('$0 mentioned you in $1',parameters[0],parameters[1])) }</div>\n`;
+_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
 }
 if ($preview['type']=="turbo_gift") {
  let parameters = JSON.parse( $preview['parameters'] )
-_ += `            <div single info-title>${ mark(Lang('$0 earned you turbo',parameters[0])) }</div>\n`;
-_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
+_ += `            <div single info-title>${ mark(Lang('$0 earned you turbo',parameters[0])) }</div>\n`;
+_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
 }
 if ($preview['type']=="friend_join") {
  let parameters = JSON.parse( $preview['parameters'] )
-_ += `            <div single info-title>${ mark(Lang('your friend $0 joined',parameters[0])) }</div>\n`;
-_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
+_ += `            <div single info-title>${ mark(Lang('your friend $0 joined',parameters[0])) }</div>\n`;
+_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
 }
 if ($preview['type']=="member_joined") {
  let parameters = JSON.parse( $preview['parameters'] )
-_ += `            <div single info-title>${ mark(Lang('$0 joined your $1 group',parameters[0],parameters[1])) }</div>\n`;
-_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
+_ += `            <div single info-title>${ mark(Lang('$0 joined your $1 group',parameters[0],parameters[1])) }</div>\n`;
+_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
 }
 if ($preview['type']=="turbo_transfer") {
  let parameters = JSON.parse( $preview['parameters'] )
-_ += `            <div single info-title>${ mark($preview['text']) }</div>\n`;
-_ += `            <div single info-text>${ mark(Lang('$0 send you $1 TURBO',parameters[0],parameters[1])) }</div>\n`;
-_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
+_ += `            <div single info-title>${ mark($preview['text']) }</div>\n`;
+_ += `            <div single info-text>${ mark(Lang('$0 send you $1 TURBO',parameters[0],parameters[1])) }</div>\n`;
+_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
 }
 if ($preview['type']=="member_accept") {
  let parameters = JSON.parse( $preview['parameters'] )
-_ += `            <div single info-title>${ mark(parameters[0]) }</div>\n`;
-_ += `            <div single info-text>${ mark(Lang('your membership to group $0 has been accepted',parameters[0])) }</div>\n`;
-_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
+_ += `            <div single info-title>${ mark(parameters[0]) }</div>\n`;
+_ += `            <div single info-text>${ mark(Lang('your membership to group $0 has been accepted',parameters[0])) }</div>\n`;
+_ += `            <div info-text>${ TimeDiff($preview['created_at']) }</div>\n`;
 }
-_ += `        </div>\n`;
-_ += `      </div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
 }
-_ += `  </div>\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer-Notification-FriendAcceptList 
 $Rendex["Footer-Notification-FriendAcceptList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer-Notification-FriendAcceptList"];
 let _ = "";
-_ += `  <div flex-y>\n`;
+_ += `  <div flex-y>\n`;
  let friendWantCount = Object.values($Base.get("$waiting_list")).filter(e=>e.direction==-1).length
  $('[friend-want-list-badge]').innerHTML = Components.Badge.Fix( friendWantCount )
 for (let [$key , $user] of Object.entries($Base.get("$waiting_list",{}))) {
-_ += `      <div flex-x center info gap style="cursor:default;background:transparent;order:var(--order);" created-at="${ $user['created_at'] }">\n`;
-_ += `        <img info-image src="${ $user['image'] }" style="font-size:2.4em" icon \n`;
-_ += `          set-primary-outline="${ $user['online'] }">\n`;
-_ += `        <div info-texts space>\n`;
-_ += `          <div underline single href="/@${ $user['nick'] }" info-title>${ $user['name'] } @${ $user['nick'] } #${ $user['id'] }</div>\n`;
-_ += `          <div info-text>${ TimeDiff($user['created_at']) }</div>\n`;
-_ += `        </div>\n`;
-_ += `        <div flex-sx>\n`;
+_ += `      <div flex-x center info gap style="cursor:default;background:transparent;order:var(--order);" created-at="${ $user['created_at'] }">\n`;
+_ += `        <img info-image src="${ $user['image'] }" style="font-size:2.4em" icon \n`;
+_ += `          set-primary-outline="${ $user['online'] }">\n`;
+_ += `        <div info-texts space>\n`;
+_ += `          <div underline single href="/@${ $user['nick'] }" info-title>${ $user['name'] } @${ $user['nick'] } #${ $user['id'] }</div>\n`;
+_ += `          <div info-text>${ TimeDiff($user['created_at']) }</div>\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-sx>\n`;
 if ($user['direction']==-1) {
-_ += `            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: ${ $user['id'] } }}))"></div>\n`;
-_ += `            <div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $user['id'] } }}))"></div>\n`;
+_ += `            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: ${ $user['id'] } }}))"></div>\n`;
+_ += `            <div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $user['id'] } }}))"></div>\n`;
 } else {
-_ += `            <!--<div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $user['id'] } }}))"></div>-->\n`;
-_ += `            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: ${ $user['id'] } }}))"></div>\n`;
+_ += `            <!--<div menu-settings over documenter-icon="check" onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $user['id'] } }}))"></div>-->\n`;
+_ += `            <div menu-settings over documenter-icon="times" onclick="Button.loader(this,Route.api({api:'/!api/friend/del',data:{user_id: ${ $user['id'] } }}))"></div>\n`;
 }
-_ += `        </div>\n`;
-_ += `      </div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
 }
-_ += `  </div>\n`;
+_ += `  </div>\n`;
 ;return _; };
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.html

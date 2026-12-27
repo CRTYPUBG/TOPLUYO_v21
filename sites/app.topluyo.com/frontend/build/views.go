@@ -495,11 +495,6 @@ CODE.WriteString("</div>\n")
 
 CODE.WriteString("<space class=\"widgets\" flex-x center style=\"height:100%\"></space>\n")
 
-CODE.WriteString("<div icon-button id=\"button-notification\" aria-label=\"Bildirimler\">\n")
-CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-bell\"/></svg>\n")
-CODE.WriteString("<div badge=\"notifications\"></div>\n")
-CODE.WriteString("</div>\n")
-
 CODE.WriteString("<div icon-button id=\"footer-button-members\" aria-label=\"Üyeler\" onclick=\"setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }\">\n")
 CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-users\"/></svg>\n")
 CODE.WriteString("</div>\n")

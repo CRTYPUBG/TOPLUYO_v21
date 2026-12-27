@@ -476,11 +476,6 @@ $> PROPS := DATA.(map[string]string)
 
   <space class="widgets" flex-x center style="height:100%"></space>
 
-  <div icon-button id="button-notification" aria-label="Bildirimler">
-    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-bell"/></svg>
-    <div badge="notifications"></div>
-  </div>
-
   <div icon-button id="footer-button-members" aria-label="Üyeler" onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }">
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-users"/></svg>
   </div>

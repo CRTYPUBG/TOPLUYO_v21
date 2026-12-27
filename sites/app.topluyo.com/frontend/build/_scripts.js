@@ -7088,6 +7088,17 @@ $Rendex['Footer.Notification.Panel']["#Refresh"] = function(){
   _=documenter.render($Rendex['Footer.Notification.Panel']())
   $Rendex['Footer.Notification.Panel'].Panel = _
   Components.Book($("#button-notification"),_)
+  const btn = document.getElementById('button-notification')
+  const panel = _ && _.nodeType ? _ : document.querySelector('[view="Footer.Notification.Panel"]')
+  if(btn && panel){
+    const r = btn.getBoundingClientRect()
+    panel.style.position = 'fixed'
+    panel.style.top = (r.bottom + 8) + 'px'
+    panel.style.right = Math.max(12, window.innerWidth - r.right) + 'px'
+    panel.style.left = 'auto'
+    panel.style.bottom = 'auto'
+    panel.style.maxWidth = 'calc(100vw - 24px)'
+  }
 }
 documenter.on("ready",function(){
   $Rendex['Footer.Notification.Panel']["#Refresh"]()
@@ -7104,6 +7115,13 @@ documenter.when("[Footer-Notification-Panel-Preview]",function(el){
 
 documenter.on("click","#button-notification",function(){
   $Rendex['Footer.Notification.Panel.Preview'].Update()
+})
+
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){
+    const p = document.querySelector('[view="Footer.Notification.Panel"]')
+    if(p) p.remove()
+  }
 })
 
 
