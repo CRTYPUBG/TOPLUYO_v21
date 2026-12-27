@@ -250,12 +250,14 @@ footer{
     height:100%;
     background:var(--back);
     z-index:10;
+    visibility:hidden;
   }
   body.allow-animation .right-menu{
-    transition:right .4s;
+    transition:right .4s, visibility .4s;
   }
   .open-right-menu .right-menu{
     right:0;
+    visibility:visible;
   }
 }
 
@@ -304,9 +306,11 @@ footer{
     top:0;
     height:100%;
     z-index:10;
+    visibility:hidden;
   }
   .open-right-menu .right-menu{
     right:0;
+    visibility:visible;
   }
   .open-right-menu .content{
     right:20em;
@@ -2246,6 +2250,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     max-width: 2em;
     vertical-align: middle;
   }
+
 
 
 

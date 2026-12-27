@@ -6918,10 +6918,13 @@ $Rendex['Footer.Message.Panel.Preview'].Send = function(id, source){
   input.value = ""
   $$("[message-seen]", scope).forEach(e=>e.attr("message-seen",0))
   Button.loading($("[message-panel-send-button]", scope))
+  let reply_to = $Base.get('#dm-reply.id',0)
   Route.api({api:"/!api/message/send",data:{
     "user_id": id,
-    "message": message
+    "message": message,
+    "reply_to": reply_to
   }}).then(e=>{
+    if(e.status=="success") $Base.set('#dm-reply',null)
     if(e.status=="error"){
       documenter.alert.status(e)
     }
@@ -6934,6 +6937,17 @@ $Rendex['Footer.Message.Panel.Preview'].Send = function(id, source){
 setInterval(e=>{
   Route.api({"api": "/!api/message/list/user", "idfy":"$messages::message_code"})
 },1000*60)
+
+App.DMReply = App.DMReply || {}
+App.DMReply.Set = function(msg){
+  $Base.set('#dm-reply', msg)
+  let input = $("[message-panel-text-input]")
+  if(input) input.focus()
+}
+App.DMReply.Scroll = function(id){
+  let el = document.querySelector('[message-id="'+id+'"]')
+  if(el){ el.scrollIntoView({block:'center'}); el.style.outline='2px solid var(--primary)'; setTimeout(()=>el.style.outline='',1200); }
+}
 
 
 window.TimeDiff = function(time){

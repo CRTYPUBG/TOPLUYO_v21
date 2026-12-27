@@ -7235,9 +7235,9 @@ type Struct_Get_Message struct {
 	Info         string `db:"info" json:"info"`
 }
 
-func Add_Message(SourceUserID int, TargetUserID int, Code string, Text string, Info string) int {
-	res, err := db.Exec("INSERT INTO `message` (`source_user_id`,`target_user_id`,`code`,`text`,`info`) VALUES (?,?,?,?,?)",
-		SourceUserID, TargetUserID, Code, Text, Info)
+func Add_Message(SourceUserID int, TargetUserID int, Code string, Text string, Info string, ReplyTo int) int {
+	res, err := db.Exec("INSERT INTO `message` (`source_user_id`,`target_user_id`,`code`,`text`,`info`,`reply_to`) VALUES (?,?,?,?,?,?)",
+		SourceUserID, TargetUserID, Code, Text, Info, ReplyTo)
 
 	if err != nil {
 		log.Println("(Add_Message) #SQL:  ", err)
@@ -7417,12 +7417,13 @@ type Struct_List_User_Message struct {
 	Info         string `db:"info" json:"info"`
 	Seen         int    `db:"seen" json:"seen"`
 	SourceUserID int    `db:"source_user_id" json:"source_user_id"`
+	ReplyTo      int    `db:"reply_to" json:"reply_to"`
 	CreatedTime  int    `db:"created_time" json:"created_time"`
 }
 
 func List_User_Message(code string) []Struct_List_User_Message {
 	var l []Struct_List_User_Message
-	query := "SELECT `id`,`text`, `info`,`seen`,`source_user_id`, UNIX_TIMESTAMP(created_at) as 'created_time' " +
+	query := "SELECT `id`,`text`, `info`,`seen`,`source_user_id`, `reply_to`, UNIX_TIMESTAMP(created_at) as 'created_time' " +
 		"FROM `message`  " +
 		"WHERE code=?  " +
 		"ORDER BY `id` DESC " +
@@ -7441,6 +7442,7 @@ func List_User_Message(code string) []Struct_List_User_Message {
 			&s.Info,
 			&s.Seen,
 			&s.SourceUserID,
+			&s.ReplyTo,
 			&s.CreatedTime,
 		)
 		if err == nil {
@@ -7452,23 +7454,27 @@ func List_User_Message(code string) []Struct_List_User_Message {
 
 // # Message/Model_User_Message
 type Struct_Model_User_Message struct {
+	ID           int    `db:"id" json:"id"`
 	Text         string `db:"text" json:"text"`
 	Info         string `db:"info" json:"info"`
 	Seen         int    `db:"seen" json:"seen"`
 	SourceUserID int    `db:"source_user_id" json:"source_user_id"`
+	ReplyTo      int    `db:"reply_to" json:"reply_to"`
 	CreatedTime  int    `db:"created_time" json:"created_time"`
 }
 
 func Model_User_Message(id int) *Struct_Model_User_Message {
 	var s Struct_Model_User_Message
-	query := "SELECT `text`, `info`,`seen`,`source_user_id`, UNIX_TIMESTAMP(created_at) as 'created_time' " +
+	query := "SELECT `id`,`text`, `info`,`seen`,`source_user_id`, `reply_to`, UNIX_TIMESTAMP(created_at) as 'created_time' " +
 		"FROM `message`  " +
 		"WHERE id=? LIMIT 1"
 	err := db.QueryRow(query, id).Scan(
+		&s.ID,
 		&s.Text,
 		&s.Info,
 		&s.Seen,
 		&s.SourceUserID,
+		&s.ReplyTo,
 		&s.CreatedTime,
 	)
 	if err != nil {
@@ -7604,7 +7610,14 @@ func Route_Message_Send(r *http.Request, param map[string]interface{}) Response 
 		} else {
 			log.Println("(Route_Message_Send) safety engine atlandi:", err)
 		}
-		id := Add_Message(user_id, remote_id, code, message, safety_info)
+		reply_to := Int(param, "reply_to")
+		if reply_to > 0 {
+			rid := SelectInt("SELECT `id` FROM `message` WHERE `id`=? AND `code`=? LIMIT 1", reply_to, code)
+			if rid == 0 {
+				reply_to = 0
+			}
+		}
+		id := Add_Message(user_id, remote_id, code, message, safety_info, reply_to)
 
 		if strings.HasPrefix(target_user.Nick, "bot") || strings.HasSuffix(target_user.Nick, "bot") {
 			go Bot("message/send", 0, remote_id, 0, user_id, 0, message)

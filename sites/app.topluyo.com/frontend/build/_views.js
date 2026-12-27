@@ -439,6 +439,7 @@ let _ = "";
 
 
 
+
 ;return _; };
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Preview 
 $Rendex["Footer.Message.Panel.Preview"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel.Preview"];
@@ -493,8 +494,15 @@ for (let [$i , $message] of Object.entries($_.messages)) {
 _ += `        ${ $Rendex["Footer.Message.Panel.Messages.Item"].bind(el)($message) }\n`;
 }
 _ += `    </div>\n`;
-_ += `    <div flex-x gap padding style="position:relative;">\n`;
+_ += `    <div flex-x gap padding style="position:relative;flex-wrap:wrap;">\n`;
 _ += `      <div post-mention-helper></div>\n`;
+_ += `      <div dm-reply-preview flex-x center gap $visible="#dm-reply.id" visible="false" style="width:100%;padding:.2em .4em;border-left:3px solid var(--primary);background:#8881;border-radius:.4em;">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg>\n`;
+_ += `        <b $on="#dm-reply.nick" $call="this.textContent=$Base.get('#dm-reply.nick')||''" style="font-size:.85em;">•••</b>\n`;
+_ += `        <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;" $on="#dm-reply.text" $call="this.textContent=$Base.get('#dm-reply.text')||''"></span>\n`;
+_ += `        <space></space>\n`;
+_ += `        <div icon-button down aria-label="Kapat" onclick="$Base.set('#dm-reply',null)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>\n`;
+_ += `      </div>\n`;
 _ += `      <textarea id="post-send-text-area" space \n`;
 _ += `          message-panel-text-input\n`;
 _ += `          oninput="$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');"\n`;
@@ -522,11 +530,20 @@ _ += `    message-user-id="${ $_['source_user_id'] }"\n`;
 _ += `    message-time-diff="${ TimeDiff($_['created_time']) }"\n`;
 _ += `    message-id="${ $_['id'] }"\n`;
 _ += `  >\n`;
+if ($_['reply_to']) {
+ let _r = ($Base.get(this.getAttribute("message-code")+".messages")||[]).find(m=>m.id==$_['reply_to']) || {}
+_ += `      <div dm-reply-line flex-x center gap onclick="App.DMReply.Scroll(${ $_['reply_to'] })">\n`;
+_ += `        <div dm-reply-stick></div>\n`;
+_ += `        <b style="font-size:.85em;">${ this.users[_r.source_user_id] ? this.users[_r.source_user_id].name : 'Yanıt' }</b>\n`;
+_ += `        <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;">${ (_r.text||'').replace(/<[^>]*>/g,'').slice(0,80) }</span>\n`;
+_ += `      </div>\n`;
+}
 _ += `    <div message-user>\n`;
 _ += `      <img favicon src="${ this.users[$_["source_user_id"]].image }">\n`;
 _ += `      <b>${ this.users[$_["source_user_id"]].name }${ String($_['source_user_id']) == String($Data['user'].id || '') ? ' <span muted style="font-size:.85em;">' + Lang('you') + '</span>' : '' }</b>\n`;
 _ += `      <space></space>\n`;
 _ += `      <div muted time-diff="${ $_.created_time }">${ TimeDiff($_['created_time']) }</div>\n`;
+_ += `      <div icon-button down aria-label="Yanıtla" onclick="App.DMReply.Set({id:${ $_['id'] },nick:'${ this.users[$_["source_user_id"]].name }',text:\`${ ($_['text']||'').replace(/\`/g,'').replace(/\\/g,'').slice(0,120) }\`})" style="font-size:.8em;opacity:.6;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg></div>\n`;
 _ += `    </div>\n`;
 _ += `    <div message-text>${ MARKTOP(MARKTOP.unescapeHtml($_['text'])) }</div>\n`;
 _ += `  </div>\n`;

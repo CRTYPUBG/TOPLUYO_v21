@@ -29,23 +29,23 @@ button, .button, [button], input:not([type=checkbox]):not([type=radio]), textare
 }
 
 [down]{
-  transition: transform var(--dur-state) var(--ease);
+  transition: all .05s;
 }
 [down]:active{
-  transform: translateY(1px);
+  transform: scale(.95);
 }
 
 [backdrop]{
-  backdrop-filter: blur(4px);
-  background: var(--scrim);
-  box-shadow: none;
+  backdrop-filter: blur(10px) saturate(0.1);
+  background: var(--back-opacity);
+  box-shadow: 0 0 10px #000;
 }
 
 [icon-button]{
-  width: var(--target-min, 44px);
-  height: var(--target-min, 44px);
-  min-width: var(--target-min, 44px);
-  min-height: var(--target-min, 44px);
+  width: 2.5em;
+  height: 2.5em;
+  min-width: 2.5em;
+  min-height: 2.5em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -56,25 +56,24 @@ button, .button, [button], input:not([type=checkbox]):not([type=radio]), textare
   overflow:hidden;
   gap:0!important;
   position:relative;
-  border-radius: var(--radius-sm);
+  border-radius:100%;
 }
 
 header{
-  height: var(--header-h, 56px);
+  height: 3em;
   gap:.5em;
   padding-left:.5em;
   padding-right:.5em;
-  z-index:var(--z-chrome, 30);
+  z-index:11;
   box-shadow: unset;
   background:transparent;
 }
 
 .main{
   position: absolute;
-  height: auto;
+  height: calc(100% - 6em);
   width: 100%;
-  top: var(--header-h, 56px);
-  bottom: var(--footer-h, 56px);
+  top: 3em;
 }
 
 
@@ -84,8 +83,8 @@ footer{
   left: 0;
   bottom: 0;
   width: 100%;
-  height: var(--footer-h, 56px);
-  z-index:var(--z-chrome, 30);
+  height: 3em;
+  z-index:1;
   padding:0 0.5em;
 }
 
@@ -102,61 +101,84 @@ footer{
   left: 0;
   top: 0;
   height:100%;
-  width: var(--rail-w, 64px);
-  transition: left var(--dur-enter) var(--ease);
+  width: 3.5em;
+  transition: all .2s;
   overflow-y:auto;
   direction: rtl;
-  z-index: var(--z-sticky, 10);
+  z-index: 9;
   padding-right: .5em;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
 }
-.groups .group{
-  width: var(--target-min, 44px);
-  height: var(--target-min, 44px);
-  min-width: var(--target-min, 44px);
-  border-radius: var(--radius-md, 12px);
-}
 
 .left-menu{
-  width: var(--sidebar-w, 280px);
+  width: 20em;;
 }
 
 .content{
   overflow:auto; 
   position:relative;
-  min-width:0;
-  flex:1 1 auto;
+  x-display: flex;
+  x-align-items: flex-start;
+  x-justify-content: flex-start;
 }
 
 .right-menu{
-  width: var(--sidebar-w, 280px);
+  width: 20em;
   overflow: hidden;
 }
 
 
 
 
-/* MOBILE + TABLET: drawer */
-@media only screen and (max-width: 1023px) {
+/* MOBILE */
+@media only screen and (max-width: 600px) {
+  .left-menu{
+    width:calc(100% - 3.5em)!important;
+    background: transparent!important;
+  }
+  .groups{
+    left:-1000%;
+  }
+  .open-left-menu .groups{
+    left: 0;
+  }
+  .open-right-menu .groups{
+    left: 0;
+  }
+  .right-menu{
+    width:calc(100% - 3.5em)!important;
+    background: transparent!important;
+  }
+  .content{
+    transition: all .2s;
+  }
+  .open-left-menu .content,.open-right-menu .content{
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* TABLET */
+@media only screen and (max-width: 900px) {
   .left-menu{
     position:absolute;
     left:-100%;
     top:0;
     height:100%;
-    width: min(280px, calc(100% - var(--rail-w, 64px))) !important;
-    background: var(--surface-1) !important;
-    z-index: var(--z-drawer, 40);
-    transition: left var(--dur-enter) var(--ease);
+    background:var(--back);
+    z-index:10;
   }
   .groups{
     left: -1000%;
     background-color: var(--back);
-    transition: left var(--dur-enter) var(--ease);
+  }
+  body.allow-animation .left-menu{
+    transition:left .4s;
   }
   .open-left-menu .left-menu{
-    left: var(--rail-w, 64px);
+    left:3.5em;
   }
   .open-left-menu .groups{
     left: 0;
@@ -166,56 +188,56 @@ footer{
     right:-100%;
     top:0;
     height:100%;
-    width: min(280px, calc(100% - var(--rail-w, 64px))) !important;
-    background: var(--surface-1) !important;
-    z-index: var(--z-drawer, 40);
-    transition: right var(--dur-enter) var(--ease);
+    background:var(--back);
+    z-index:10;
+    visibility:hidden;
+  }
+  body.allow-animation .right-menu{
+    transition:right .4s, visibility .4s;
   }
   .open-right-menu .right-menu{
-    right: 0;
-  }
-  .open-right-menu .groups{
-    left: 0;
-  }
-  .content{
-    transition: opacity var(--dur-enter) var(--ease);
-  }
-  .open-left-menu .content,.open-right-menu .content{
-    opacity: 0;
+    right:0;
+    visibility:visible;
   }
 }
 
 
 /* DESKTOP */
-@media only screen and (min-width: 1024px) {
+@media only screen and (min-width: 900px) {
   .left-menu{
     position:absolute;
     left:-100%;
     top:0;
     height:100%;
-    z-index: var(--z-sticky, 10);
+    z-index:10;
   }
   .groups{
-    left: 0;
+    left: -1000%;
   }
 
   .open-left-menu .left-menu{
-    left: var(--rail-w, 64px);
+    left:3.5em;
   }
+
+  .open-left-menu .groups{
+    left: 0;
+  }
+
 
 
   .content{
     position:absolute;
     top:0;
-    left: var(--rail-w, 64px);
+    left:3.5em;
+    left:0;
     right:0;
     bottom:0;
   }
   body.allow-animation .content{
-    transition:left var(--dur-enter) var(--ease), right var(--dur-enter) var(--ease);
+    transition:all .2s;
   }
   .open-left-menu .content{
-    left: calc(var(--rail-w, 64px) + var(--sidebar-w, 280px));
+    left:23.5em;
   }  
 
   .right-menu{
@@ -223,57 +245,18 @@ footer{
     right:-100%;
     top:0;
     height:100%;
-    z-index: var(--z-sticky, 10);
+    z-index:10;
+    visibility:hidden;
   }
   .open-right-menu .right-menu{
     right:0;
+    visibility:visible;
   }
   .open-right-menu .content{
-    right: var(--sidebar-w, 280px);
+    right:20em;
   }  
 
   body.allow-animation .right-menu,body.allow-animation .left-menu,body.allow-animation .content{
-    transition:left var(--dur-enter) var(--ease), right var(--dur-enter) var(--ease);
-  }
-}
-
-/* documenter calisma zamaninin gomulu `main` etiket kurali
-   (#main landmark'ini left/width ile ekran disina itiyordu) notrlenir.
-   Yerlesim .content sinifindan gelir; #main <main> landmark'i olarak kalir. */
-main#main{
-  width: auto;
-  padding: 0;
-}
-@media only screen and (max-width: 1023px){
-  main#main{
-    left: auto;
-  }
-}
-
-/* ---- DM ve altbilgi ince ayarlari (Design.css'ten tasindi) ---- */
-[message-home]{
-  box-sizing:border-box;
-  padding-bottom:calc(3.2em + .75em);
-}
-#notification-info{
-  font-size:max(.8em, 12px);
-}
-@media (max-width:600px){
-  footer{
-    gap:.5em !important;
-  }
-  #user-profile-dock{
-    position:static !important;
-    width:auto !important;
-    max-width:none !important;
-    height:auto !important;
-    margin-right:.5em;
-  }
-  #notification-info{
-    flex-wrap:wrap;
-  }
-  #footer-actions{
-    gap:0 !important;
-    padding:0 .1em !important;
+    transition:all .2s;
   }
 }

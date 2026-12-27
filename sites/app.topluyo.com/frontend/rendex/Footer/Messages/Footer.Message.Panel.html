@@ -50,8 +50,15 @@
       @end
     </div>
     
-    <div flex-x gap padding style="position:relative;">
+    <div flex-x gap padding style="position:relative;flex-wrap:wrap;">
       <div post-mention-helper></div>
+      <div dm-reply-preview flex-x center gap $visible="#dm-reply.id" visible="false" style="width:100%;padding:.2em .4em;border-left:3px solid var(--primary);background:#8881;border-radius:.4em;">
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg>
+        <b $on="#dm-reply.nick" $call="this.textContent=$Base.get('#dm-reply.nick')||''" style="font-size:.85em;">•••</b>
+        <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;" $on="#dm-reply.text" $call="this.textContent=$Base.get('#dm-reply.text')||''"></span>
+        <space></space>
+        <div icon-button down aria-label="Kapat" onclick="$Base.set('#dm-reply',null)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>
+      </div>
       <textarea id="post-send-text-area" space 
           message-panel-text-input
           oninput="$('#hidden-message-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-message-send-text-area').scrollHeight+'px');"
@@ -78,11 +85,20 @@ $> this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("mess
     message-time-diff="{{ TimeDiff($_['created_time']) }}"
     message-id="{{ $_['id'] }}"
   >
+    @if($_['reply_to'])
+      $> let _r = ($Base.get(this.getAttribute("message-code")+".messages")||[]).find(m=>m.id==$_['reply_to']) || {}
+      <div dm-reply-line flex-x center gap onclick="App.DMReply.Scroll({{ $_['reply_to'] }})">
+        <div dm-reply-stick></div>
+        <b style="font-size:.85em;">{{ this.users[_r.source_user_id] ? this.users[_r.source_user_id].name : 'Yanıt' }}</b>
+        <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;">{{ (_r.text||'').replace(/<[^>]*>/g,'').slice(0,80) }}</span>
+      </div>
+    @end
     <div message-user>
       <img favicon src="{{ this.users[$_["source_user_id"]].image }}">
       <b>{{ this.users[$_["source_user_id"]].name }}{{ String($_['source_user_id']) == String($Data['user'].id || '') ? ' <span muted style="font-size:.85em;">' + Lang('you') + '</span>' : '' }}</b>
       <space></space>
       <div muted time-diff="{{$_.created_time}}">{{ TimeDiff($_['created_time']) }}</div>
+      <div icon-button down aria-label="Yanıtla" onclick="App.DMReply.Set({id:{{$_['id']}},nick:'{{ this.users[$_["source_user_id"]].name }}',text:`{{ ($_['text']||'').replace(/`/g,'').replace(/\\/g,'').slice(0,120) }}`})" style="font-size:.8em;opacity:.6;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg></div>
     </div>
     <div message-text>{{MARKTOP(MARKTOP.unescapeHtml($_['text']))}}</div>
   </div>
@@ -353,10 +369,13 @@ $Rendex['Footer.Message.Panel.Preview'].Send = function(id, source){
   input.value = ""
   $$("[message-seen]", scope).forEach(e=>e.attr("message-seen",0))
   Button.loading($("[message-panel-send-button]", scope))
+  let reply_to = $Base.get('#dm-reply.id',0)
   Route.api({api:"/!api/message/send",data:{
     "user_id": id,
-    "message": message
+    "message": message,
+    "reply_to": reply_to
   }}).then(e=>{
+    if(e.status=="success") $Base.set('#dm-reply',null)
     if(e.status=="error"){
       documenter.alert.status(e)
     }
@@ -369,6 +388,17 @@ $Rendex['Footer.Message.Panel.Preview'].Send = function(id, source){
 setInterval(e=>{
   Route.api({"api": "/!api/message/list/user", "idfy":"$messages::message_code"})
 },1000*60)
+
+App.DMReply = App.DMReply || {}
+App.DMReply.Set = function(msg){
+  $Base.set('#dm-reply', msg)
+  let input = $("[message-panel-text-input]")
+  if(input) input.focus()
+}
+App.DMReply.Scroll = function(id){
+  let el = document.querySelector('[message-id="'+id+'"]')
+  if(el){ el.scrollIntoView({block:'center'}); el.style.outline='2px solid var(--primary)'; setTimeout(()=>el.style.outline='',1200); }
+}
 
 
 window.TimeDiff = function(time){
