@@ -6443,6 +6443,7 @@ body[user="0"] [hide-user-0]{
 
 
 
+body[page="group"]:not([permission-is-member]) [hide-permission-is-member-1],
 body[page="group"][permission-is-member="1"] [hide-permission-is-member-1],
 body[permission-group="1"] [hide-permission-group-1],
 body[permission-role="1"] [hide-permission-role-1],
