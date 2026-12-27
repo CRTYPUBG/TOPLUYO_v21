@@ -75,9 +75,13 @@ Components.Book.show = function(button,book,direction){
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
 
   let bound = button.getBoundingClientRect()
+  if(!bound || [bound.top,bound.left,bound.width,bound.height,bound.bottom,bound.right].some(v=>typeof v!=='number' || Number.isNaN(v))){
+    book.style.display = "none"
+    return
+  }
 
   // Yatay boyut sınırı: dar ekranlarda menü taşmasın
-  book.style.maxWidth = (window.innerWidth - 2 * MARGIN) + "px"
+  book.style.maxWidth = "min(" + (window.innerWidth - 2 * MARGIN) + "px, calc(100vw - 24px))"
   let bookBound = book.getBoundingClientRect()
 
   if (direction == null) {
@@ -101,6 +105,7 @@ Components.Book.show = function(button,book,direction){
   if (direction == "down") availableY = Math.min(availableY, Math.max(96, spaceDown))
   book.style.maxHeight = availableY + "px"
   book.style.overflowY = "auto"
+  bookBound = book.getBoundingClientRect()
 
   if (direction == "up") {
     book.style.bottom = (window.innerHeight - bound.top) + "px"
@@ -140,19 +145,25 @@ Components.Book.show = function(button,book,direction){
 
 }
 
+Components.Book._onRelayout = function(){
+  if(Components.Book.book && Components.Book.book.style && Components.Book.book.style.display !== "none"){
+    Components.Book.hide()
+  }
+}
+window.addEventListener('resize', ()=>Components.Book._onRelayout())
+window.addEventListener('scroll', ()=>Components.Book._onRelayout(), true)
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') Components.Book.hide() })
+
 Components.Book.hide = function(){
   if(Components.Book.book){
     //Components.Book.book.remove()
     let button = Components.Book.book.button
-    let bookEl = Components.Book.book.el || Components.Book.book
-    let hadFocus = !!(bookEl && bookEl.contains && bookEl.contains(document.activeElement))
     Components.Book.lastHide = { button: button, time: Date.now() }
     if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
       button.setAttribute("aria-expanded","false")
     }
     Components.Book.book.style.display="none"
     Components.Book.book = null
-    if(button && document.contains(button) && (hadFocus || document.activeElement===document.body)) button.focus()
   }
 }
 
