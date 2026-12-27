@@ -268,3 +268,5 @@ footer{
 .emoji-item{background:transparent;border:0;cursor:pointer;font-size:1.2em;padding:.25em;border-radius:.35em;line-height:1;min-width:0;}
 .emoji-item:hover{background:#8882;}
 .emoji-btn:hover{background:#8882!important;}
+
+body:not(.open-left-menu) #user-profile-dock{ display:none !important; }
