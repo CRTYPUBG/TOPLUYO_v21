@@ -270,14 +270,12 @@ footer{
 .emoji-item:hover{background:#8882;}
 .emoji-btn:hover{background:#8882!important;}
 
-body.open-left-menu .left-menu:empty,
-body.open-right-menu .right-menu:empty{ display:none !important; }
-
-body.open-left-menu:has(.left-menu:empty) .content{ left:0 !important; }
-body.open-right-menu:has(.right-menu:empty) .content{ right:0 !important; }
-
 @media only screen and (min-width: 901px){
   .groups{ left:0 !important; background: var(--back, #131210); z-index:11; }
-  body .main{ padding-left:64px; box-sizing:border-box; }
-  body .content{ margin-left:0; }
+  body .content{ left:64px !important; width:auto !important; right:0 !important; }
+  body.open-left-menu .left-menu:not(:empty){ left:64px !important; }
+  body.open-left-menu .content{ left:304px !important; }
+  body.open-left-menu:has(.left-menu:empty) .content{ left:64px !important; }
+  body.open-right-menu .content{ right:20em !important; }
+  body.open-right-menu:has(.right-menu:empty) .content{ right:0 !important; }
 }
