@@ -97,8 +97,14 @@ footer{
 
 
 .groups{
-  position: absolute;
+  --sidebar-width: 64px;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
   background: var(--back, #131210);
+  z-index: 11;
   left: 0;
   top: 0;
   height:100%;
@@ -271,11 +277,14 @@ footer{
 .emoji-btn:hover{background:#8882!important;}
 
 @media only screen and (min-width: 901px){
-  .groups{ left:0 !important; background: var(--back, #131210); z-index:11; }
-  body .content{ left:64px !important; width:auto !important; right:0 !important; }
-  body.open-left-menu .left-menu:not(:empty){ left:64px !important; }
-  body.open-left-menu .content{ left:304px !important; }
-  body.open-left-menu:has(.left-menu:empty) .content{ left:64px !important; }
-  body.open-right-menu .content{ right:20em !important; }
+  body{ --sidebar-width:64px; --leftmenu-width:240px; --rightmenu-width:20em; }
+  .groups{ left:0 !important; top:56px !important; bottom:56px !important; width:var(--sidebar-width) !important; background:var(--back, #131210); z-index:11; }
+  body .main{ padding-left:var(--sidebar-width); box-sizing:border-box; }
+  body .content{ left:var(--sidebar-width) !important; right:0 !important; width:auto !important; min-width:0; flex:1 1 0; }
+  body.open-left-menu .left-menu:not(:empty){ left:var(--sidebar-width) !important; width:var(--leftmenu-width) !important; }
+  body.open-left-menu .content{ left:calc(var(--sidebar-width) + var(--leftmenu-width)) !important; }
+  body.open-left-menu:has(.left-menu:empty) .content{ left:var(--sidebar-width) !important; }
+  body.open-right-menu .right-menu:not(:empty){ right:0 !important; width:var(--rightmenu-width) !important; }
+  body.open-right-menu .content{ right:var(--rightmenu-width) !important; }
   body.open-right-menu:has(.right-menu:empty) .content{ right:0 !important; }
 }
