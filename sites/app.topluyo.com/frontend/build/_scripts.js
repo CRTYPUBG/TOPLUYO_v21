@@ -8477,7 +8477,6 @@ customElements.define("base-search", BaseSearch);
 
 
 
-
 function Distance(a, b) {
     const dr = a.r - b.r;
     const dg = a.g - b.g;
@@ -8640,7 +8639,7 @@ App.Image.BestTextColor = function(c) {
     return l > 0.55
         ? "#111"
         : "#fff";
-}}).bind($Rendex['GroupLeftMenu_Content'])()
+}}).bind($Rendex['GroupLeftMenu_Content'])()
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html <script>
  (function(){ let that=$Rendex['ContextMenuCrew'];
@@ -9063,9 +9062,6 @@ documenter.on("ready",function(){
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Content.html <script>
  (function(){ let that=$Rendex['Favorites_Content'];
-
-
-
 
 
 

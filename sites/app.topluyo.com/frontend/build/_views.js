@@ -2434,214 +2434,213 @@ _ += `</div>\n`;
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html
 $Rendex["Form.Channel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Channel"];
 let _ = "";
-_ += `<topluyo-form flex-y padding\n`;
-_ += `  channel-type="${ $_?$_['type']:$_1 }"\n`;
-_ += `  api="/!api/channel/${ $_ ? 'set' : 'add' }" \n`;
-_ += `  ondone="Components.Modal.hide()" \n`;
-_ += `  success-message="${ Lang('channel '+ ($_?'updated':'created') ) }"\n`;
-_ += `  style="max-width: 480px; margin: auto;"\n`;
-_ += `>\n`;
-_ += `  <style>\n`;
-_ += `    .topluyo-modal-container{\n`;
-_ += `      width: 480px!important;\n`;
-_ += `    }\n`;
-_ += `  </style>\n`;
+_ += `<topluyo-form flex-y padding\n`;
+_ += `  channel-type="${ $_?$_['type']:$_1 }"\n`;
+_ += `  api="/!api/channel/${ $_ ? 'set' : 'add' }" \n`;
+_ += `  ondone="Components.Modal.hide()" \n`;
+_ += `  success-message="${ Lang('channel '+ ($_?'updated':'created') ) }"\n`;
+_ += `  style="max-width: 480px; margin: auto;"\n`;
+_ += `>\n`;
+_ += `  <style>\n`;
+_ += `    .topluyo-modal-container{\n`;
+_ += `      width: 480px!important;\n`;
+_ += `    }\n`;
+_ += `  </style>\n`;
 
-_ += `  <style>\n`;
-_ += `    topluyo-form label{\n`;
-_ += `      margin-top:1em;\n`;
-_ += `    }\n`;
+_ += `  <style>\n`;
+_ += `    topluyo-form label{\n`;
+_ += `      margin-top:1em;\n`;
+_ += `    }\n`;
 
-_ += `  </style>\n`;
-_ += `  <input style="display:none" type="number" name="group_id" value="${ $Base.get('group.id') }">\n`;
+_ += `  </style>\n`;
+_ += `  <input style="display:none" type="number" name="group_id" value="${ $Base.get('group.id') }">\n`;
 if ( $_ ) {
-_ += `  <input style="display:none" type="number" name="channel_id" value="${ $_['id'] }">\n`;
+_ += `  <input style="display:none" type="number" name="channel_id" value="${ $_['id'] }">\n`;
 }
-_ += `  <div flex-x gap-1>\n`;
-_ += `    <div flex-cx>\n`;
-_ += `      <img image-selector="channel,128,100" favicon down src="${ $_ ? $_['image'] : '' }">\n`;
-_ += `      <input style="display:none" type="text" name="image" value="${ $_ ? $_['image'] : '' }">\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y space gap>\n`;
-_ += `      <input name="title" slugify="[name=nick]" placeholder="${ Lang('channel name...') }" value="${ $_?$_['title']:'' }">\n`;
-_ += `      <input name="nick" disabled value="#${ $_?$_['nick']:'' }" style="font-size:.7em;">\n`;
-_ += `      <div flex-sx gap topluyo-form-color value="${ $_?$_['color']:'' }">\n`;
-_ += `        <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <input type="color" name="color" style="display:none;">\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
+_ += `  <div flex-x gap-1>\n`;
+_ += `    <div flex-cx>\n`;
+_ += `      <img image-selector="channel,128,100" favicon down src="${ $_ ? $_['image'] : '' }">\n`;
+_ += `      <input style="display:none" type="text" name="image" value="${ $_ ? $_['image'] : '' }">\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-y space gap>\n`;
+_ += `      <input name="title" slugify="[name=nick]" placeholder="${ Lang('channel name...') }" value="${ $_?$_['title']:'' }">\n`;
+_ += `      <input name="nick" disabled value="#${ $_?$_['nick']:'' }" style="font-size:.7em;">\n`;
+_ += `      <div flex-sx gap topluyo-form-color value="${ $_?$_['color']:'' }">\n`;
+_ += `        <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>\n`;
+_ += `      </div>\n`;
+_ += `      <input type="color" name="color" style="display:none;">\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
 
 
-_ += `  <div input-placeholder style="font-size:.8em;">\n`;
-_ += `    <label aria-label="${ Lang('channel description') }">\n`;
-_ += `      <input name="description" placeholder="${ Lang('channel description') }" value="${ $_?$_['description']:'' }">\n`;
-_ += `    </label>\n`;
-_ += `  </div>\n`;
+_ += `  <div input-placeholder style="font-size:.8em;">\n`;
+_ += `    <label aria-label="${ Lang('channel description') }">\n`;
+_ += `      <input name="description" placeholder="${ Lang('channel description') }" value="${ $_?$_['description']:'' }">\n`;
+_ += `    </label>\n`;
+_ += `  </div>\n`;
 
-_ += `  <label muted channel-type-box name="type">${ Lang('channel type:') }</label>\n`;
-_ += `  <select type="number" channel-type-box channel-dropdown-type name="type" value="${ $_?($_['type']==20?10:$_['type']):$_1 }">\n`;
-_ += `    <!-- <div value="-20">📄 market uygulaması</div> -->\n`;
-_ += `    <option value="1">💬 ${ Lang('channel type:message') } </option>\n`;
-_ += `    <option value="2">🔊 ${ Lang('channel type:voice') }</option>\n`;
-_ += `    <option value="10">🖥️ ${ Lang('channel type:website application') }</option>\n`;
-_ += `    <option value="0">📄 ${ Lang('channel type:page') }</option>\n`;
-_ += `    <!--<div value="3">⬆️ soru-cevap [İLERDE]</div>-->\n`;
-_ += `  </select>\n`;
-
-
-_ += `  <style>\n`;
-_ += `    [channel-type="0"] [name=data],\n`;
-_ += `    [channel-type="1"] [name=data],\n`;
-_ += `    [channel-type="2"] [name=data],\n`;
-_ += `    [channel-type="3"] [name=data]{\n`;
-_ += `      display:none!important;\n`;
-_ += `    }\n`;
-
-_ += `    [channel-type="-20"] [name=data],\n`;
-_ += `    [channel-type="-20"] [name=type]{\n`;
-_ += `      display:none!important;\n`;
-_ += `    }\n`;
-_ += `  </style>\n`;
+_ += `  <label muted channel-type-box name="type">${ Lang('channel type:') }</label>\n`;
+_ += `  <select type="number" channel-type-box channel-dropdown-type name="type" value="${ $_?($_['type']==20?10:$_['type']):$_1 }">\n`;
+_ += `    <!-- <div value="-20">📄 market uygulaması</div> -->\n`;
+_ += `    <option value="1">💬 ${ Lang('channel type:message') } </option>\n`;
+_ += `    <option value="10">🖥️ ${ Lang('channel type:website application') }</option>\n`;
+_ += `    <option value="0">📄 ${ Lang('channel type:page') }</option>\n`;
+_ += `    <!--<div value="3">⬆️ soru-cevap [İLERDE]</div>-->\n`;
+_ += `  </select>\n`;
 
 
+_ += `  <style>\n`;
+_ += `    [channel-type="0"] [name=data],\n`;
+_ += `    [channel-type="1"] [name=data],\n`;
+_ += `    [channel-type="2"] [name=data],\n`;
+_ += `    [channel-type="3"] [name=data]{\n`;
+_ += `      display:none!important;\n`;
+_ += `    }\n`;
 
-_ += `  <div name="data" input-placeholder style="font-size:.8em;">\n`;
-_ += `    <label aria-label="${ Lang('source url') }">\n`;
-_ += `      <input name="data" placeholder="${ Lang('source url') }" value="${ $_?$_['data']:'' }">\n`;
-_ += `    </label>\n`;
-_ += `  </div>\n`;
+_ += `    [channel-type="-20"] [name=data],\n`;
+_ += `    [channel-type="-20"] [name=type]{\n`;
+_ += `      display:none!important;\n`;
+_ += `    }\n`;
+_ += `  </style>\n`;
 
 
 
-
-_ += `  <style>\n`;
-_ += `    [topluyo-form-multiple-select]{\n`;
-_ += `      display: flex;\n`;
-_ += `      flex-wrap: wrap;\n`;
-_ += `      gap: .4em;\n`;
-_ += `      font-size: .8em;\n`;
-_ += `      margin-top:2em;\n`;
-_ += `      position:relative;\n`;
-_ += `      min-height:2em;\n`;
-_ += `      min-height: 3.3em;\n`;
-_ += `    }\n`;
-_ += `    [topluyo-form-multiple-select] [label]{\n`;
-_ += `      position: absolute;\n`;
-_ += `      margin: 0;\n`;
-_ += `      top: -1em;\n`;
-_ += `      font-size: .8em;\n`;
-_ += `      background: var(--back);\n`;
-_ += `      padding: 0 .6em;\n`;
-_ += `      left: .6em;\n`;
-_ += `    }\n`;
-
-_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option]{\n`;
-_ += `      border-radius:100px;\n`;
-_ += `      padding:.25em .5em;\n`;
-_ += `    }\n`;
-_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option][auto-color].selected{\n`;
-_ += `      background:var(--color);\n`;
-_ += `      color:var(--color-text);\n`;
-_ += `    }\n`;
-_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option][auto-color]{\n`;
-_ += `      color:var(--color);\n`;
-_ += `    }\n`;
+_ += `  <div name="data" input-placeholder style="font-size:.8em;">\n`;
+_ += `    <label aria-label="${ Lang('source url') }">\n`;
+_ += `      <input name="data" placeholder="${ Lang('source url') }" value="${ $_?$_['data']:'' }">\n`;
+_ += `    </label>\n`;
+_ += `  </div>\n`;
 
 
 
-_ += `    /* CUSTOM CSS */\n`;
-_ += `    [topluyo-form-multiple-select]{\n`;
-_ += `      border:2px solid #8884;\n`;
-_ += `      border-radius:1em;\n`;
-_ += `      padding:.5em;\n`;
-_ += `    }\n`;
 
-_ += `  </style>\n`;
+_ += `  <style>\n`;
+_ += `    [topluyo-form-multiple-select]{\n`;
+_ += `      display: flex;\n`;
+_ += `      flex-wrap: wrap;\n`;
+_ += `      gap: .4em;\n`;
+_ += `      font-size: .8em;\n`;
+_ += `      margin-top:2em;\n`;
+_ += `      position:relative;\n`;
+_ += `      min-height:2em;\n`;
+_ += `      min-height: 3.3em;\n`;
+_ += `    }\n`;
+_ += `    [topluyo-form-multiple-select] [label]{\n`;
+_ += `      position: absolute;\n`;
+_ += `      margin: 0;\n`;
+_ += `      top: -1em;\n`;
+_ += `      font-size: .8em;\n`;
+_ += `      background: var(--back);\n`;
+_ += `      padding: 0 .6em;\n`;
+_ += `      left: .6em;\n`;
+_ += `    }\n`;
+
+_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option]{\n`;
+_ += `      border-radius:100px;\n`;
+_ += `      padding:.25em .5em;\n`;
+_ += `    }\n`;
+_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option][auto-color].selected{\n`;
+_ += `      background:var(--color);\n`;
+_ += `      color:var(--color-text);\n`;
+_ += `    }\n`;
+_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option][auto-color]{\n`;
+_ += `      color:var(--color);\n`;
+_ += `    }\n`;
 
 
-_ += `  <div topluyo-form-multiple-select>\n`;
-_ += `    <div label>${ Lang('channel read roles') } </div>\n`;
-_ += `    <input name="read_role_ids" value="${ $_?$_['read_role_ids']:'' }" style="display:none;">\n`;
-_ += `    <div topluyo-form-multiple-option="-1" class="" hover down auto-color="#000000">${ Lang('role everyone') }</div>\n`;
-_ += `    <div topluyo-form-multiple-option="0" class="" hover down auto-color="#000000">${ Lang('role members') }</div>\n`;
+
+_ += `    /* CUSTOM CSS */\n`;
+_ += `    [topluyo-form-multiple-select]{\n`;
+_ += `      border:2px solid #8884;\n`;
+_ += `      border-radius:1em;\n`;
+_ += `      padding:.5em;\n`;
+_ += `    }\n`;
+
+_ += `  </style>\n`;
+
+
+_ += `  <div topluyo-form-multiple-select>\n`;
+_ += `    <div label>${ Lang('channel read roles') } </div>\n`;
+_ += `    <input name="read_role_ids" value="${ $_?$_['read_role_ids']:'' }" style="display:none;">\n`;
+_ += `    <div topluyo-form-multiple-option="-1" class="" hover down auto-color="#000000">${ Lang('role everyone') }</div>\n`;
+_ += `    <div topluyo-form-multiple-option="0" class="" hover down auto-color="#000000">${ Lang('role members') }</div>\n`;
 
 for (let [$i , $role] of Object.entries($Group.$role)) {
-_ += `      <div \n`;
-_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
-_ += `        class=""\n`;
-_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
-_ += `        style="order:${ $role['order'] };"\n`;
-_ += `      >\n`;
-_ += `        ${ $role['name'] }\n`;
-_ += `      </div>\n`;
+_ += `      <div \n`;
+_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
+_ += `        class=""\n`;
+_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
+_ += `        style="order:${ $role['order'] };"\n`;
+_ += `      >\n`;
+_ += `        ${ $role['name'] }\n`;
+_ += `      </div>\n`;
 }
-_ += `  </div>\n`;
+_ += `  </div>\n`;
 
 
-_ += `  <div topluyo-form-multiple-select>\n`;
-_ += `    <div label>${ Lang('channel write roles') } </div>\n`;
-_ += `    <input name="write_role_ids" value="${ $_?$_['write_role_ids']:'' }" style="display:none;">\n`;
-_ += `    <div topluyo-form-multiple-option="-1" class="" hover down auto-color="#000000">${ Lang('role everyone') }</div>\n`;
-_ += `    <div topluyo-form-multiple-option="0" class="" hover down auto-color="#000000">${ Lang('role members') }</div>\n`;
+_ += `  <div topluyo-form-multiple-select>\n`;
+_ += `    <div label>${ Lang('channel write roles') } </div>\n`;
+_ += `    <input name="write_role_ids" value="${ $_?$_['write_role_ids']:'' }" style="display:none;">\n`;
+_ += `    <div topluyo-form-multiple-option="-1" class="" hover down auto-color="#000000">${ Lang('role everyone') }</div>\n`;
+_ += `    <div topluyo-form-multiple-option="0" class="" hover down auto-color="#000000">${ Lang('role members') }</div>\n`;
 for (let [$i , $role] of Object.entries($Group.$role)) {
-_ += `      <div \n`;
-_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
-_ += `        class=""\n`;
-_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
-_ += `        style="order:${ $role['order'] };"\n`;
-_ += `      >\n`;
-_ += `        ${ $role['name'] }\n`;
-_ += `      </div>\n`;
+_ += `      <div \n`;
+_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
+_ += `        class=""\n`;
+_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
+_ += `        style="order:${ $role['order'] };"\n`;
+_ += `      >\n`;
+_ += `        ${ $role['name'] }\n`;
+_ += `      </div>\n`;
 }
-_ += `  </div>\n`;
+_ += `  </div>\n`;
 
 
 
-_ += `  <div topluyo-form-multiple-select>\n`;
-_ += `    <div label>${ Lang('channel control roles') } </div>\n`;
-_ += `    <input name="control_role_ids" value="${ $_?$_['control_role_ids']:'' }" style="display:none;">\n`;
+_ += `  <div topluyo-form-multiple-select>\n`;
+_ += `    <div label>${ Lang('channel control roles') } </div>\n`;
+_ += `    <input name="control_role_ids" value="${ $_?$_['control_role_ids']:'' }" style="display:none;">\n`;
 for (let [$i , $role] of Object.entries($Group.$role)) {
-_ += `      <div \n`;
-_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
-_ += `        class=""\n`;
-_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
-_ += `        style="order:${ $role['order'] };"\n`;
-_ += `      >\n`;
-_ += `        ${ $role['name'] }\n`;
-_ += `      </div>\n`;
+_ += `      <div \n`;
+_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
+_ += `        class=""\n`;
+_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
+_ += `        style="order:${ $role['order'] };"\n`;
+_ += `      >\n`;
+_ += `        ${ $role['name'] }\n`;
+_ += `      </div>\n`;
 }
-_ += `  </div>\n`;
+_ += `  </div>\n`;
 
 
 
 
 
 
-_ += `  <div topluyo-form-multiple-select>\n`;
-_ += `    <div label>${ Lang('channel readeable users') }</div>\n`;
-_ += `    <div user-list="read_plus_users" name="read_plus_user_ids">${ $Rendex['Components.UserList']({name:"read_plus_user_ids",users:[]}) }</div>\n`;
-_ += `  </div>\n`;
+_ += `  <div topluyo-form-multiple-select>\n`;
+_ += `    <div label>${ Lang('channel readeable users') }</div>\n`;
+_ += `    <div user-list="read_plus_users" name="read_plus_user_ids">${ $Rendex['Components.UserList']({name:"read_plus_user_ids",users:[]}) }</div>\n`;
+_ += `  </div>\n`;
 
-_ += `  <div topluyo-form-multiple-select>\n`;
-_ += `    <div label>${ Lang('channel blocked users') }</div>\n`;
-_ += `    <div user-list="read_minus_users" name="read_minus_user_ids">${ $Rendex['Components.UserList']({name:"read_minus_user_ids",users:[]}) }</div>\n`;
-_ += `  </div>\n`;
+_ += `  <div topluyo-form-multiple-select>\n`;
+_ += `    <div label>${ Lang('channel blocked users') }</div>\n`;
+_ += `    <div user-list="read_minus_users" name="read_minus_user_ids">${ $Rendex['Components.UserList']({name:"read_minus_user_ids",users:[]}) }</div>\n`;
+_ += `  </div>\n`;
 
  that.Details()
 
 
 
-_ += `  <br>\n`;
-_ += `  <button button down topluyo-modal-confirm-button>${ $_ ? Lang('update') : Lang('create') }</button>\n`;
-_ += `</topluyo-form>\n`;
+_ += `  <br>\n`;
+_ += `  <button button down topluyo-modal-confirm-button>${ $_ ? Lang('update') : Lang('create') }</button>\n`;
+_ += `</topluyo-form>\n`;
 
 
 
@@ -2689,26 +2688,26 @@ _ += `</topluyo-form>\n`;
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html -> Components.UserList 
 $Rendex["Components.UserList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Components.UserList"];
 let _ = "";
-_ += `    <div flex-y gap user-list-component>\n`;
-_ += `      <input name="${ $_.name }" value="${ $_.users.map(e=>e.id).join(',') }" style="display:none;">\n`;
-_ += `      <base-search user-search user-search-add-next list="" placeholder="arama" style="--border-radius:.7em;"></base-search>\n`;
-_ += `      <!-- <input placeholder="${ Lang('search') }"> -->\n`;
+_ += `    <div flex-y gap user-list-component>\n`;
+_ += `      <input name="${ $_.name }" value="${ $_.users.map(e=>e.id).join(',') }" style="display:none;">\n`;
+_ += `      <base-search user-search user-search-add-next list="" placeholder="arama" style="--border-radius:.7em;"></base-search>\n`;
+_ += `      <!-- <input placeholder="${ Lang('search') }"> -->\n`;
 for (let [i , user ] of Object.entries($_.users )) {
-_ += `        ${ $Rendex["Components.UserList.Item"](user) }\n`;
+_ += `        ${ $Rendex["Components.UserList.Item"](user) }\n`;
 }
-_ += `    </div>\n`;
+_ += `    </div>\n`;
 ;return _; };
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html -> Components.UserList.Item 
 $Rendex["Components.UserList.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Components.UserList.Item"];
 let _ = "";
-_ += `    <div user-id="${ $_.id }" flex-x center gap>\n`;
-_ += `      <img src="${ $_.image }" style="width: 1.5em;height: 1.5em;border-radius: 10%;object-fit: cover;">\n`;
-_ += `      <space>${ $_.nick }</space>\n`;
-_ += `      <div round over documenter-icon="close" muted padding\n`;
-_ += `        onclick="let parent=this.parent.parent; this.parent.remove();Components.UserList.Update(parent)"\n`;
-_ += `      ></div>\n`;
-_ += `    </div>\n`;
+_ += `    <div user-id="${ $_.id }" flex-x center gap>\n`;
+_ += `      <img src="${ $_.image }" style="width: 1.5em;height: 1.5em;border-radius: 10%;object-fit: cover;">\n`;
+_ += `      <space>${ $_.nick }</space>\n`;
+_ += `      <div round over documenter-icon="close" muted padding\n`;
+_ += `        onclick="let parent=this.parent.parent; this.parent.remove();Components.UserList.Update(parent)"\n`;
+_ += `      ></div>\n`;
+_ += `    </div>\n`;
 ;return _; };
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu.html
@@ -2725,105 +2724,93 @@ let _ = "";
 
 if ($_==null) {
 
-_ += `<div class="loading-box" style="border-radius: .7em;overflow: hidden;">\n`;
-_ += `  <div flex-x center gap>\n`;
-_ += `    <a href="/" class="group-header-link" aria-label="${ Lang('home') }" flex-x center gap space down over>\n`;
-_ += `      <img src="" alt="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">\n`;
-_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>\n`;
-_ += `    </a>\n`;
-_ += `    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
+_ += `<div class="loading-box" style="border-radius: .7em;overflow: hidden;">\n`;
+_ += `  <div flex-x center gap>\n`;
+_ += `    <a href="/" class="group-header-link" aria-label="${ Lang('home') }" flex-x center gap space down over>\n`;
+_ += `      <img src="" alt="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">\n`;
+_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>\n`;
+_ += `    </a>\n`;
+_ += `    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
 
 
-for (let [i , text ] of Object.entries(["application channels","text channels","voice channels"] )) {
-_ += `  <div flex-x center menu-title>\n`;
-_ += `    <div single style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang(text)) } </div>\n`;
-_ += `  </div>\n`;
-_ += `  <div class="loading-box">\n`;
-_ += `    User\n`;
-_ += `  </div>\n`;
+for (let [i , text ] of Object.entries(["application channels","text channels"] )) {
+_ += `  <div flex-x center menu-title>\n`;
+_ += `    <div single style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang(text)) } </div>\n`;
+_ += `  </div>\n`;
+_ += `  <div class="loading-box">\n`;
+_ += `    User\n`;
+_ += `  </div>\n`;
 }
  return _
 }
 
  $_['$channel'] = $_['$channel'] || {}
 
-_ += `<style>\n`;
-_ += `  [channels] [channel-type]{\n`;
-_ += `    display:none;\n`;
-_ += `  }\n`;
-_ += `  [visible-channel-20] [channel-type="20"],\n`;
-_ += `  [visible-channel--20] [channel-type="-20"],\n`;
-_ += `  [visible-channel-10] [channel-type="10"],\n`;
-_ += `  [visible-channel-0] [channel-type="0"],\n`;
-_ += `  [visible-channel-1] [channel-type="1"],\n`;
-_ += `  [visible-channel-2] [channel-type="2"]{\n`;
-_ += `    display:flex;\n`;
-_ += `  }\n`;
-_ += `  .group-header-link:focus-visible{\n`;
-_ += `    outline:3px solid var(--em-focus, var(--primary));\n`;
-_ += `    outline-offset:2px;\n`;
-_ += `    border-radius:.4em;\n`;
-_ += `  }\n`;
+_ += `<style>\n`;
+_ += `  [channels] [channel-type]{\n`;
+_ += `    display:none;\n`;
+_ += `  }\n`;
+_ += `  [visible-channel-20] [channel-type="20"],\n`;
+_ += `  [visible-channel--20] [channel-type="-20"],\n`;
+_ += `  [visible-channel-10] [channel-type="10"],\n`;
+_ += `  [visible-channel-0] [channel-type="0"],\n`;
+_ += `  [visible-channel-1] [channel-type="1"],\n`;
+_ += `  [visible-channel-2] [channel-type="2"]{\n`;
+_ += `    display:flex;\n`;
+_ += `  }\n`;
+_ += `  .group-header-link:focus-visible{\n`;
+_ += `    outline:3px solid var(--em-focus, var(--primary));\n`;
+_ += `    outline-offset:2px;\n`;
+_ += `    border-radius:.4em;\n`;
+_ += `  }\n`;
 
-_ += `</style>\n`;
-
-
+_ += `</style>\n`;
 
 
-_ += `<div\n`;
-_ += `  app_image_get_palette="${ MARKTOP.fixurl($_.image) }"\n`;
-_ += `  style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;">\n`;
-_ += `  <div flex-x center gap>\n`;
-_ += `    <a href="/${ $_.nick }" class="group-header-link" flex-x center gap space down over>\n`;
-_ += `      <img src="${ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">\n`;
-_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;" $html="${ $$GROUP }.name">${ $_.name }</h1>\n`;
-_ += `    </a>\n`;
-_ += `    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları" onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Group'](),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
 
-_ += `<div flex-x gap center menu-title>\n`;
-_ += `  <div single style="opacity: .7;font-size: 0.8em;">${ Lang('application channels') }</div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div hide-permission-channel-0 new-channel-button="20" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,10),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
-_ += `  <div toggle-next-button menu-settings over down aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div $add="${ $GROUP }.$channel." $rendex="Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>\n`;
+
+_ += `<div\n`;
+_ += `  app_image_get_palette="${ MARKTOP.fixurl($_.image) }"\n`;
+_ += `  style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;">\n`;
+_ += `  <div flex-x center gap>\n`;
+_ += `    <a href="/${ $_.nick }" class="group-header-link" flex-x center gap space down over>\n`;
+_ += `      <img src="${ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">\n`;
+_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;" $html="${ $$GROUP }.name">${ $_.name }</h1>\n`;
+_ += `    </a>\n`;
+_ += `    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları" onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Group'](),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+_ += `<div flex-x gap center menu-title>\n`;
+_ += `  <div single style="opacity: .7;font-size: 0.8em;">${ Lang('application channels') }</div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div hide-permission-channel-0 new-channel-button="20" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,10),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
+_ += `  <div toggle-next-button menu-settings over down aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `</div>\n`;
+_ += `<div $add="${ $GROUP }.$channel." $rendex="Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>\n`;
 for (let [$key , $channel] of Object.entries(order(Object.values($_['$channel'])))) {
-_ += `  ${ $Rendex["Channel.Item"]($channel,$_) }\n`;
+_ += `  ${ $Rendex["Channel.Item"]($channel,$_) }\n`;
 }
-_ += `</div>\n`;
+_ += `</div>\n`;
 
 
 
 
-_ += `<div flex-x gap center menu-title>\n`;
-_ += `  <div single style="opacity: .7;font-size: 0.8em;">${ Lang('text channels') }</div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div hide-permission-channel-0 new-channel-button="1" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,1),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
-_ += `  <div toggle-next-button menu-settings over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div $add="${ $GROUP }.$channel." $rendex="Channel.Item" channels visible-channel-1 visible-channel-0>\n`;
+_ += `<div flex-x gap center menu-title>\n`;
+_ += `  <div single style="opacity: .7;font-size: 0.8em;">${ Lang('text channels') }</div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div hide-permission-channel-0 new-channel-button="1" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,1),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
+_ += `  <div toggle-next-button menu-settings over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
+_ += `</div>\n`;
+_ += `<div $add="${ $GROUP }.$channel." $rendex="Channel.Item" channels visible-channel-1 visible-channel-0>\n`;
 for (let [$key , $channel] of Object.entries(order(Object.values($_['$channel'])))) {
-_ += `  ${ $Rendex["Channel.Item"]($channel,$_) }\n`;
+_ += `  ${ $Rendex["Channel.Item"]($channel,$_) }\n`;
 }
-_ += `</div>\n`;
+_ += `</div>\n`;
 
 
-
-_ += `<div flex-x gap center menu-title>\n`;
-_ += `  <div single style="opacity: .7;font-size: 0.8em;">${ Lang("voice channels") }</div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div hide-permission-channel-0 new-channel-button="2" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,2),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
-_ += `  <div toggle-next-button menu-settings over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div $add="${ $GROUP }.$channel." $rendex="Channel.Item" channels visible-channel-2>\n`;
-for (let [$key , $channel] of Object.entries(order(Object.values($_['$channel'])))) {
-_ += `  ${ $Rendex["Channel.Item"]($channel,$_) }\n`;
-}
-_ += `</div>\n`;
 
 
 
@@ -3738,56 +3725,43 @@ _ += `</div>\n`;;return _; };
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Content.html
 $Rendex["Favorites_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Favorites_Content"];
 let _ = "";
-_ += `<style>\n`;
-_ += `  [channels] [channel-type]{\n`;
-_ += `    display:none;\n`;
-_ += `  }\n`;
-_ += `  [visible-channel-20] [channel-type="20"],\n`;
-_ += `  [visible-channel--20] [channel-type="-20"],\n`;
-_ += `  [visible-channel-10] [channel-type="10"],\n`;
-_ += `  [visible-channel-0] [channel-type="0"],\n`;
-_ += `  [visible-channel-1] [channel-type="1"],\n`;
-_ += `  [visible-channel-2] [channel-type="2"]{\n`;
-_ += `    display:flex;\n`;
-_ += `  }\n`;
+_ += `<style>\n`;
+_ += `  [channels] [channel-type]{\n`;
+_ += `    display:none;\n`;
+_ += `  }\n`;
+_ += `  [visible-channel-20] [channel-type="20"],\n`;
+_ += `  [visible-channel--20] [channel-type="-20"],\n`;
+_ += `  [visible-channel-10] [channel-type="10"],\n`;
+_ += `  [visible-channel-0] [channel-type="0"],\n`;
+_ += `  [visible-channel-1] [channel-type="1"],\n`;
+_ += `  [visible-channel-2] [channel-type="2"]{\n`;
+_ += `    display:flex;\n`;
+_ += `  }\n`;
 
-_ += `</style>\n`;
+_ += `</style>\n`;
 
-_ += `<div flex-x gap center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('application channels') }</div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>\n`;
-_ += `</div>\n`;
-_ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>\n`;
+_ += `<div flex-x gap center menu-title>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('application channels') }</div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>\n`;
+_ += `</div>\n`;
+_ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>\n`;
 for (let [$key , $channel] of Object.entries($_)) {
-_ += `  ${ $Rendex["Favorites_Channel.Item"]($channel,$_) }\n`;
+_ += `  ${ $Rendex["Favorites_Channel.Item"]($channel,$_) }\n`;
 }
-_ += `</div>\n`;
+_ += `</div>\n`;
 
 
 
 
-_ += `<div flex-x gap center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('text channels') }</div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-1 visible-channel-0>\n`;
+_ += `<div flex-x gap center menu-title>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('text channels') }</div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
+_ += `</div>\n`;
+_ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-1 visible-channel-0>\n`;
 for (let [$key , $channel] of Object.entries($_)) {
-_ += `  ${ $Rendex["Favorites_Channel.Item"]($channel,$_) }\n`;
-}
-_ += `</div>\n`;
-
-
-
-_ += `<div flex-x gap center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('voice channels') }</div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-2>\n`;
-for (let [$key , $channel] of Object.entries($_)) {
-_ += `  ${ $Rendex["Favorites_Channel.Item"]($channel,$_) }\n`;
+_ += `  ${ $Rendex["Favorites_Channel.Item"]($channel,$_) }\n`;
 }
 _ += `</div>\n`;;return _; };
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html

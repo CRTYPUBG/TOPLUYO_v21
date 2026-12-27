@@ -28,7 +28,7 @@
     </div>
     <div flex-y space gap>
       <input name="title" slugify="[name=nick]" placeholder="{{ Lang('channel name...') }}" value="{{$_?$_['title']:''}}">
-      <input name="nick" aria-label="{{ Lang('channel nick') }}" disabled value="#{{$_?$_['nick']:''}}" style="font-size:.7em;">
+      <input name="nick" disabled value="#{{$_?$_['nick']:''}}" style="font-size:.7em;">
       <div flex-sx gap topluyo-form-color value="{{$_?$_['color']:''}}">
         <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>
         <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>
@@ -54,7 +54,6 @@
   <select type="number" channel-type-box channel-dropdown-type name="type" value="{{ $_?($_['type']==20?10:$_['type']):$_1 }}">
     <!-- <div value="-20">📄 market uygulaması</div> -->
     <option value="1">💬 {{ Lang('channel type:message')}} </option>
-    <option value="2">🔊 {{ Lang('channel type:voice')}}</option>
     <option value="10">🖥️ {{ Lang('channel type:website application')}}</option>
     <option value="0">📄 {{ Lang('channel type:page')}}</option>
     <!--<div value="3">⬆️ soru-cevap [İLERDE]</div>-->
@@ -128,7 +127,7 @@
     
     /* CUSTOM CSS */
     [topluyo-form-multiple-select]{
-      border:2px solid var(--border);
+      border:2px solid #8884;
       border-radius:1em;
       padding:.5em;
     }
@@ -206,9 +205,9 @@
     <div user-id="{{$_.id}}" flex-x center gap>
       <img src="{{$_.image}}" style="width: 1.5em;height: 1.5em;border-radius: 10%;object-fit: cover;">
       <space>{{$_.nick}}</space>
-      <div round over muted padding aria-label="Kullanıcıyı listeden çıkar"
+      <div round over documenter-icon="close" muted padding
         onclick="let parent=this.parent.parent; this.parent.remove();Components.UserList.Update(parent)"
-      ><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>
+      ></div>
     </div>
   </rendex>
   
@@ -444,12 +443,8 @@ customElements.define("base-search", BaseSearch);
     background: transparent!important;
     box-shadow: none!important;
     width:100%;
-    border: 2px solid var(--border) !important;
+    border: 2px solid #8882 !important;
     border-radius: 0 !important;
-  }
-  base-search input:focus-visible{
-    outline: 2px solid var(--focus-ring) !important;
-    outline-offset: 2px;
   }
   base-search-container{
     position: absolute;
@@ -482,7 +477,7 @@ customElements.define("base-search", BaseSearch);
     border-radius: 0 0 var(--border-radius,0) var(--border-radius,0) !important;
   }
   base-search[focus=true] input{
-    border: 2px solid var(--accent-text) !important;
+    border: 2px solid var(--primary,#8882) !important;
   }
   base-search[position=down] input{
     border-radius: var(--border-radius,0) var(--border-radius,0) 0 0 !important
@@ -499,7 +494,7 @@ customElements.define("base-search", BaseSearch);
     user-select:none;
   }
   base-search-item[base-search-item-over]{
-    background:var(--hover);
+    background:#8884;
   }
   base-search img{
     width:2em;
@@ -512,7 +507,7 @@ customElements.define("base-search", BaseSearch);
     left:.25em;top:.25em;
   }
   base-search-item:hover{
-    background:var(--hover);
+    background:#8881;
   }
 </css>
 
