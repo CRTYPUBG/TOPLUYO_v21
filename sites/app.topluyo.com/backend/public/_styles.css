@@ -5349,6 +5349,8 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
 /* D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html <css>*/
 
 
+
+
   [message-home]{
     height:100%;
     overflow:hidden;
@@ -5361,10 +5363,7 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     overflow:hidden;
   }
   [message-home-list-head]{
-    padding:0 .4em;
     border-bottom:1px solid #8883;
-    height:3.2em;
-    min-height:3.2em;
   }
   [message-home-list-head] b{
     font-size:.95em;
@@ -5379,6 +5378,16 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
     box-shadow:none;
     border:none;
   }
+  .dm-tab{
+    background:#8882;
+    border:0;
+    color:inherit;
+    padding:.35em .7em;
+    border-radius:1em;
+    font-size:.75em;
+    cursor:pointer;
+  }
+  .dm-tab.active{ background:var(--primary); color:var(--ink, #131210); }
   [message-home-chat]{
     min-width:0;
     min-height:0;
@@ -5453,6 +5462,8 @@ body .em-kod-satiri .em-btn{ height:40px; min-height:40px; margin:0; align-self:
       display:inline-flex;
     }
   }
+
+
 
 
 

@@ -5326,6 +5326,10 @@ let _ = "";
 
 
 
+
+
+
+
 ;return _; };
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.Home 
 $Rendex["Message.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.Home"];
@@ -5334,17 +5338,30 @@ let _ = "";
 _ += `  <div message-home flex-x>\n`;
 _ += `    <!-- Sol: sohbet listesi -->\n`;
 _ += `    <div message-home-list flex-y>\n`;
-_ += `      <div message-home-list-head flex-x center gap>\n`;
-_ += `        <b>${ Lang('messages') }</b>\n`;
-_ += `        <space></space>\n`;
-_ += `        <div style="position:relative;min-width:0;flex:1;max-width:14em;">\n`;
-_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>\n`;
-_ += `          <input message-home-search aria-label="${ Lang('search') }" placeholder="${ Lang('search') }" oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;"/>\n`;
+_ += `      <div message-home-list-head flex-y gap style="height:auto;min-height:3.2em;padding:.5em .4em;">\n`;
+_ += `        <div flex-x center gap>\n`;
+_ += `          <b>${ Lang('messages') }</b>\n`;
+_ += `          <space></space>\n`;
+_ += `          <div style="position:relative;min-width:0;flex:1;max-width:14em;">\n`;
+_ += `            <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>\n`;
+_ += `            <input message-home-search aria-label="${ Lang('search') }" placeholder="${ Lang('search') }" oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;"/>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-x gap style="padding-top:.2em;">\n`;
+_ += `          <button type="button" class="dm-tab active" data-dm-tab="messages" onclick="App.Message.SwitchTab('messages')">Mesajlar</button>\n`;
+_ += `          <button type="button" class="dm-tab" data-dm-tab="friends" onclick="App.Message.SwitchTab('friends')">Arkadaşlar</button>\n`;
+_ += `          <button type="button" class="dm-tab" data-dm-tab="requests" onclick="App.Message.SwitchTab('requests')">İstekler</button>\n`;
 _ += `        </div>\n`;
 _ += `      </div>\n`;
 _ += `      <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>\n`;
-_ += `      <div space style="overflow:auto;min-height:0;" message-home-list-items>\n`;
+_ += `      <div space style="overflow:auto;min-height:0;" message-home-list-items data-dm-panel="messages">\n`;
 _ += `        ${ $Rendex['Footer.Message.Panel.Preview'](messageList) }\n`;
+_ += `      </div>\n`;
+_ += `      <div space style="overflow:auto;min-height:0;display:none;padding:0 .5em;" data-dm-panel="friends">\n`;
+_ += `        ${ $Rendex['Message.FriendsPanel']($Base.get('friends') || {}) }\n`;
+_ += `      </div>\n`;
+_ += `      <div space style="overflow:auto;min-height:0;display:none;padding:0 .5em;" data-dm-panel="requests">\n`;
+_ += `        ${ $Rendex['Message.RequestsPanel']($Base.get('friends') || {}) }\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `    <!-- Sağ: konuşma -->\n`;
@@ -5363,6 +5380,46 @@ _ += `        </div>\n`;
 _ += `        <div space message-home-conversation></div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.FriendsPanel 
+$Rendex["Message.FriendsPanel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.FriendsPanel"];
+let _ = "";
+_ += `  <div flex-x center menu-title>\n`;
+_ += `    <div style="opacity:.7;font-size:.8em;">ÇEVRİMİÇİ</div>\n`;
+_ += `  </div>\n`;
+_ += `  <div>\n`;
+for (let [$k , $f] of Object.entries($_ )) {
+if ($f.accept==1 && $f.online) {
+_ += `        ${ $Rendex['Friend.Item']($f) }\n`;
+}
+}
+_ += `  </div>\n`;
+_ += `  <div flex-x center menu-title>\n`;
+_ += `    <div style="opacity:.7;font-size:.8em;">ÇEVRİMDIŞI</div>\n`;
+_ += `  </div>\n`;
+_ += `  <div>\n`;
+for (let [$k , $f] of Object.entries($_ )) {
+if ($f.accept==1 && !$f.online) {
+_ += `        ${ $Rendex['Friend.Item']($f) }\n`;
+}
+}
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.RequestsPanel 
+$Rendex["Message.RequestsPanel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.RequestsPanel"];
+let _ = "";
+_ += `  <div flex-x center menu-title>\n`;
+_ += `    <div style="opacity:.7;font-size:.8em;">ARKADAŞLIK İSTEKLERİ</div>\n`;
+_ += `  </div>\n`;
+_ += `  <div>\n`;
+for (let [$k , $f] of Object.entries($_ )) {
+if ($f.accept!=1) {
+_ += `        ${ $Rendex['Friend.Item']($f) }\n`;
+}
+}
 _ += `  </div>\n`;
 ;return _; };
 

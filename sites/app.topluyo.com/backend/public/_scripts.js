@@ -864,8 +864,9 @@ Route.view = function(hardReset=false){
     if($Base.get("populars")){  
       $(".content").innerHTML = $Rendex["Explore.Index"]($Base.get("populars"))
       $(".left-menu").innerHTML = ""
-      $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
+      $(".right-menu").innerHTML = ""
     }
+    document.body.classList.remove("open-left-menu","open-right-menu")
     document.body.attr("page","main")
     Route.header()
   }else if(group=="mesajlar" || group=="dm"){ //@ DM
@@ -10874,10 +10875,27 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 
 
+
+
   App.Message = App.Message || {}
 
   App.Message.isOpen = function(){
     return $("[message-home]") != null
+  }
+
+  App.Message.SwitchTab = function(tab){
+    App.Message.tab = tab
+    $$("[data-dm-tab]").forEach(b=>b.classList.toggle("active", b.getAttribute("data-dm-tab")==tab))
+    $$("[data-dm-panel]").forEach(p=>p.style.display = p.getAttribute("data-dm-panel")==tab ? null : "none")
+    if(tab=="friends" || tab=="requests") App.Message.RefreshFriends()
+  }
+
+  App.Message.RefreshFriends = function(){
+    let f = $Base.get('friends') || {}
+    let friendsEl = $("[data-dm-panel='friends']")
+    let reqEl = $("[data-dm-panel='requests']")
+    if(friendsEl) friendsEl.innerHTML = $Rendex['Message.FriendsPanel'](f)
+    if(reqEl) reqEl.innerHTML = $Rendex['Message.RequestsPanel'](f)
   }
 
   App.Message.Show = function(){
@@ -10974,6 +10992,9 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
   $Base.on("$messages,$messages._", function(){
     if(App.Message.isOpen()) App.Message.UpdateList()
+  })
+  $Base.on("friends,friends._", function(){
+    if(App.Message.isOpen()) App.Message.RefreshFriends()
   })
 }).bind($Rendex['Message.Home'])()
 
