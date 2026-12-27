@@ -268,3 +268,9 @@ footer{
 .emoji-item{background:transparent;border:0;cursor:pointer;font-size:1.2em;padding:.25em;border-radius:.35em;line-height:1;min-width:0;}
 .emoji-item:hover{background:#8882;}
 .emoji-btn:hover{background:#8882!important;}
+
+body.open-left-menu .left-menu:empty,
+body.open-right-menu .right-menu:empty{ display:none !important; }
+
+body.open-left-menu:has(.left-menu:empty) .content{ left:0 !important; }
+body.open-right-menu:has(.right-menu:empty) .content{ right:0 !important; }

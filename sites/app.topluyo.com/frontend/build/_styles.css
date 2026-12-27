@@ -329,6 +329,12 @@ footer{
 .emoji-item:hover{background:#8882;}
 .emoji-btn:hover{background:#8882!important;}
 
+body.open-left-menu .left-menu:empty,
+body.open-right-menu .right-menu:empty{ display:none !important; }
+
+body.open-left-menu:has(.left-menu:empty) .content{ left:0 !important; }
+body.open-right-menu:has(.right-menu:empty) .content{ right:0 !important; }
+
 
 /* D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Scrollbar.css */
 /* webkit-scrollbar */
