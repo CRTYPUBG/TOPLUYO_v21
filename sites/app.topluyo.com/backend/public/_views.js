@@ -528,17 +528,19 @@ _ += `  </div>\n`;
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Messages.Item 
 $Rendex["Footer.Message.Panel.Messages.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel.Messages.Item"];
 let _ = "";
- this.users = this.users ? this.users : idfy($Base.get(this.getAttribute("message-code")).users)
+ let _mc2 = (this && this.getAttribute) ? this.getAttribute("message-code") : null
+ this.users = this.users ? this.users : (_mc2 ? idfy($Base.get(_mc2).users) : {})
 _ += `  <div message-direction="${ $_['source_user_id']==$Data['user'].id ? 'to' : 'me' }"\n`;
 _ += `    message-user-id="${ $_['source_user_id'] }"\n`;
 _ += `    message-time-diff="${ TimeDiff($_['created_time']) }"\n`;
 _ += `    message-id="${ $_['id'] }"\n`;
 _ += `  >\n`;
 if ($_['reply_to']) {
- let _r = ($Base.get(this.getAttribute("message-code")+".messages")||[]).find(m=>m.id==$_['reply_to']) || {}
+ let _mc = (this && this.getAttribute) ? this.getAttribute("message-code") : null
+ let _r = (_mc ? ($Base.get(_mc+".messages")||[]) : []).find(m=>m.id==$_['reply_to']) || {}
 _ += `      <div dm-reply-line flex-x center gap onclick="App.DMReply.Scroll(${ $_['reply_to'] })">\n`;
 _ += `        <div dm-reply-stick></div>\n`;
-_ += `        <b style="font-size:.85em;">${ this.users[_r.source_user_id] ? this.users[_r.source_user_id].name : 'Yanıt' }</b>\n`;
+_ += `        <b style="font-size:.85em;">${ (this.users && this.users[_r.source_user_id]) ? this.users[_r.source_user_id].name : 'Yanıt' }</b>\n`;
 _ += `        <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;">${ (_r.text||'').replace(/<[^>]*>/g,'').slice(0,80) }</span>\n`;
 _ += `      </div>\n`;
 }
