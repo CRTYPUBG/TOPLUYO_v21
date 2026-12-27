@@ -1163,32 +1163,57 @@ documenter.on("ready", function(){
   
 
 
+
 App.Emoji = App.Emoji || {}
-App.Emoji.list = ['😀','😃','😄','😁','😅','😂','🤣','😊','😍','🥰','😘','😎','🤔','😮','😢','😭','😡','👍','👎','👏','🙏','💪','🔥','❤️','💯','✅','🎉','✨','⭐','🚀','💬','👀','🤝','🙌','😴','🤯','🥳','😇','🤗','😬','🫡','💀','☕','🌟','🎮','🎵','📌','📷','🧡','🤍']
+App.Emoji.list = [
+  ['😀','gülümse smile happy mutlu'],['😃','gül smile'],['😄','gül smile'],['😁','sırıt grin'],['😆','kahkaha laugh'],['😅','ter gül sweat'],['😂','kahkaha laugh cry'],['🤣','kahkaha lol'],['😊','mutlu blush'],['🙂','smile'],
+  ['😉','göz kırp wink'],['😍','aşk love heart'],['🥰','aşk love'],['😘','öpücük kiss'],['😋','lezzet yum'],['😎','havalı cool'],['🤩','yıldız star'],['🥳','parti party'],['🤔','düşün think'],['🤨','şüphe'],
+  ['😐','nötr neutral'],['😴','uyku sleep'],['😪','uykulu tired'],['😮','şaşkın wow'],['😲','şaşkın surprised'],['😢','üzgün sad cry'],['😭','ağla cry'],['😡','kızgın angry'],['😤','sinir'],['🤯','şok mindblown'],
+  ['😱','korku scream'],['🤗','sarıl hug'],['🤭','giggle'],['🤫','sus shh'],['🤫','sessiz quiet'],['😬','grimace'],['🫡','selam salute'],['😇','melek angel'],['🥺','yalvar please'],['😤','öfke'],
+  ['👍','beğen like ok'],['👎','beğenme dislike'],['👏','alkış clap'],['🙏','rica thanks dua'],['🤝','el sıkış handshake'],['💪','güç strong'],['🙌','kutla celebrate'],['👌','tamam ok'],['✌️','zafer peace'],['🤞','şans luck'],
+  ['👋','merhaba wave hi'],['🫶','kalp love'],['❤️','kalp heart love'],['🧡','turuncu heart'],['💛','sarı heart'],['💚','yeşil heart'],['💙','mavi heart'],['💜','mor heart'],['🖤','siyah heart'],['🤍','beyaz heart'],
+  ['💔','kırık kalp broken'],['💯','yüz hundred'],['✅','tamam check'],['❌','hayır x'],['⚠️','uyarı warning'],['🔥','ateş fire'],['✨','parıltı sparkle'],['⭐','yıldız star'],['🌟','yıldız glow'],['🎉','kutlama party'],
+  ['🎊','kutlama confetti'],['🎈','balon balloon'],['🎁','hediye gift'],['🎮','oyun game'],['🎵','müzik music'],['🎶','müzik notes'],['📌','sabitle pin'],['📷','foto photo'],['📎','dosya clip'],['🔗','link'],
+  ['💬','mesaj chat'],['👀','göz look'],['🧠','beyin brain'],['💡','fikir idea'],['☕','kahve coffee'],['🍕','pizza'],['🍔','burger'],['🍎','elma apple'],['🌙','ay moon'],['☀️','güneş sun'],
+  ['🌈','gökkuşağı rainbow'],['⚡','şimşek lightning'],['❄️','kar snow'],['🌸','çiçek flower'],['🐱','kedi cat'],['🐶','köpek dog'],['🦊','tilki fox'],['🐻','ayı bear'],['🦁','aslan lion'],['🐼','panda'],
+  ['🚀','roket rocket'],['✈️','uçak plane'],['🚗','araba car'],['🏠','ev home'],['📱','telefon phone'],['💻','bilgisayar computer'],['⌚','saat watch'],['🔔','zil bell'],['🔒','kilit lock'],['🛠️','ayar tool']
+]
 App.Emoji.Toggle = function(btn){
   const picker = btn.parentElement.querySelector('.emoji-picker')
   if(!picker) return
   if(!picker.hidden){ picker.hidden = true; return }
   document.querySelectorAll('.emoji-picker').forEach(p=>p.hidden=true)
   picker.hidden = false
-  if(picker.dataset.ready) return
-  picker.dataset.ready='1'
-  picker.innerHTML = App.Emoji.list.map(e=>`<button type="button" class="emoji-item">${e}</button>`).join('')
-  picker.addEventListener('click', (ev)=>{
-    const b = ev.target.closest('.emoji-item'); if(!b) return
-    const root = picker.closest('[flex-x][gap][padding]') || picker.closest('div')
-    const ta = root ? root.querySelector('textarea[message-panel-text-input], textarea#post-send-text-area, textarea#post-message-text') : null
-    if(ta){
-      const start = ta.selectionStart ?? ta.value.length
-      const end = ta.selectionEnd ?? ta.value.length
-      ta.value = ta.value.slice(0,start) + b.textContent + ta.value.slice(end)
-      ta.focus()
-      ta.dispatchEvent(new Event('input',{bubbles:true}))
-    }
-    picker.hidden = true
-  })
+  picker.innerHTML = '<input class="emoji-search" type="text" placeholder="Emoji ara..." aria-label="Emoji ara"><div class="emoji-grid"></div>'
+  const grid = picker.querySelector('.emoji-grid')
+  const render = (q='') => {
+    const qq = q.trim().toLowerCase()
+    const items = App.Emoji.list.filter(([e,n]) => !qq || e.includes(qq) || n.toLowerCase().includes(qq)).slice(0,120)
+    grid.innerHTML = items.map(([e])=>`<button type="button" class="emoji-item" title="${e}">${e}</button>`).join('') || '<div style="padding:.5em;opacity:.7;font-size:.8em;">Bulunamadı</div>'
+  }
+  render()
+  const search = picker.querySelector('.emoji-search')
+  search.addEventListener('input', ()=>render(search.value))
+  if(!picker.dataset.ready){
+    picker.dataset.ready='1'
+    picker.addEventListener('click', (ev)=>{
+      const b = ev.target.closest('.emoji-item'); if(!b) return
+      const root = picker.closest('[flex-x][gap][padding]') || picker.closest('div')
+      const ta = root ? root.querySelector('textarea[message-panel-text-input], textarea#post-send-text-area, textarea#post-message-text') : null
+      if(ta){
+        const start = ta.selectionStart ?? ta.value.length
+        const end = ta.selectionEnd ?? ta.value.length
+        ta.value = ta.value.slice(0,start) + b.textContent + ta.value.slice(end)
+        ta.focus()
+        ta.dispatchEvent(new Event('input',{bubbles:true}))
+      }
+      picker.hidden = true
+    })
+  }
+  setTimeout(()=>search.focus(), 0)
 }
 document.addEventListener('click', (e)=>{
   if(e.target.closest('.emoji-wrap')) return
   document.querySelectorAll('.emoji-picker').forEach(p=>p.hidden=true)
 })
+
