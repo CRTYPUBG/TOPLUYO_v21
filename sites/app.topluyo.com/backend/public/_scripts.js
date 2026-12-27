@@ -873,11 +873,16 @@ Route.view = function(hardReset=false){
     App.Message.Show()
     if(action){
       const nick = action.startsWith("@") ? action.substring(1) : action
+      const openById = (id)=>{
+        if(!id) return
+        setTimeout(()=>App.Message.Open(id), 120)
+      }
       let _u = Route.userByNick(nick)
-      const openById = (id)=>{ if(id) setTimeout(()=>App.Message.Open(id), 100) }
       if(_u && _u.id){ openById(_u.id) }
       else {
-        Route.api({"api":"/!api/user/info",data:{nick:nick}}).then(e=>{ if(e && e.status=="success" && e.data) openById(e.data.id) })
+        Route.api({"api":"/!api/user/info",data:{nick:nick}}).then(e=>{
+          if(e && e.status=="success" && e.data && e.data.id) openById(e.data.id)
+        })
       }
     }
     return
@@ -1094,12 +1099,17 @@ $Base.on("user",function(){
     const p = location.pathname;
     const isAppHome = p === '/' || p === '/app' || p === '/channels/@me' || p === '/channels/me' || p === '/kanallar/@ben' || p === '/kanallar/@me';
     if (logged) {
+      const next = localStorage.getItem('post_next') || sessionStorage.getItem('post_next')
+      if(next){ localStorage.removeItem('post_next'); sessionStorage.removeItem('post_next'); if(location.pathname + location.hash !== next) { location.href = next; return; } }
       if (isAppHome || p === '/') history.replaceState({}, '', '/app');
     } else {
       if (p.startsWith('/channels/') || p.startsWith('/kanallar/')) history.replaceState({}, '', '/');
       if (p === '/app') {
-        history.replaceState({}, '', '/app');
-        if (window.Components && Components.Landing && Components.Landing.ShowAuth) Components.Landing.ShowAuth('login');
+        const next = localStorage.getItem('post_next') || sessionStorage.getItem('post_next')
+        if(!next){
+          history.replaceState({}, '', '/app');
+          if (window.Components && Components.Landing && Components.Landing.ShowAuth) Components.Landing.ShowAuth('login');
+        }
       }
     }
   } catch(e) {}
@@ -9921,6 +9931,24 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
       }
     },500)
   })
+  App.PostHash = App.PostHash || {}
+  App.PostHash.Apply = function(){
+    const m = (location.hash||'').match(/^#post-(\d+)$/)
+    if(!m) return
+    const id = m[1]
+    let tries = 0
+    const t = setInterval(()=>{
+      tries++
+      const el = document.querySelector('[post-id="'+id+'"]')
+      if(el){
+        clearInterval(t)
+        el.scrollIntoView({block:'center'})
+        el.classList.add('post-highlight')
+        setTimeout(()=>el.classList.remove('post-highlight'), 1800)
+      } else if(tries>20){ clearInterval(t) }
+    }, 250)
+  }
+  setTimeout(()=>App.PostHash.Apply(), 100)
 
 
 
@@ -11169,6 +11197,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
   App.Message.Open = function(id){
     let home = $("[message-home]")
+    if(!home){ App.Message.Show(); home = $("[message-home]"); }
     if(!home) return
     id = parseInt(id)
     App.Message.active = id
@@ -11176,8 +11205,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     App.Message.MarkActive(id)
 
     let preview = Object.values($Base.get('$messages',{})).find(e=>parseInt(e.user_id)==id)
-    App.Message.Header(preview)
-    if(preview && preview.user_nick) history.replaceState({}, '', '/mesajlar/@' + preview.user_nick)
+    if(preview) App.Message.Header(preview)
 
     $Base.define("messages.u"+id)
     Route.api({api:"/!api/message/get",data:{user_id:id},setify:"messages.u"+id}).then(e=>{
@@ -11187,8 +11215,13 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
         if(conversation){
           conversation.innerHTML = $Rendex["Footer.Message.Panel.Messages"](e.data,id)
         }
-        let remoteUSER = idfy(e.data.users)[id]
-        if(remoteUSER) App.Message.Header(remoteUSER)
+        let remoteUSER = e.data && e.data.users ? idfy(e.data.users)[id] : null
+        if(remoteUSER){
+          App.Message.Header(remoteUSER)
+          if(remoteUSER.nick) history.replaceState({}, '', '/mesajlar/@' + remoteUSER.nick)
+        } else if(preview && preview.user_nick){
+          history.replaceState({}, '', '/mesajlar/@' + preview.user_nick)
+        }
       }
       let input = $("[message-home] [message-panel-text-input]")
       if(input) input.focus()

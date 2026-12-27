@@ -3993,6 +3993,18 @@ _ += `    </div>\n`;
 $Rendex["Posts"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Posts"];
 let _ = "";
 _ += `<div page="posts" app="posts" view="posts" flex-y style="width:100%;height:100%;" channel-type="${ $_.channel.type }">\n`;
+if (!$Data['#logined']) {
+_ += `  <div class="post-link-bar" flex-x center gap style="padding:.7em 1em;margin:.5em;border:1px solid #8883;border-radius:.8em;background:#8881;">\n`;
+_ += `    <span style="flex:1;">Bu mesaja erişmek için giriş yap.</span>\n`;
+_ += `    <button type="button" class="em-btn em-btn--primary" onclick="sessionStorage.setItem('post_next', location.pathname + location.hash); location.href='/app'">Giriş Yap</button>\n`;
+_ += `  </div>\n`;
+}
+if ($Data['#logined'] && $Base.get('group.id') && !$Base.get('groups.' + $Base.get('group.id') + '.$member.' + ($Data.user && $Data.user.id))) {
+_ += `  <div class="post-link-bar" flex-x center gap style="padding:.7em 1em;margin:.5em;border:1px solid #8883;border-radius:.8em;background:#8881;">\n`;
+_ += `    <span style="flex:1;">Bu mesajı görmek için sunucuya katıl.</span>\n`;
+_ += `    <button type="button" class="em-btn em-btn--primary" onclick="Route.api({api:'/!api/group/join',data:{group_id:$Base.get('group.id')}}).then(e=>{ if(e && (e.status=='success' || e.status=='ok')) location.reload(); else documenter.alert.status(e); })">Sunucuya Katıl</button>\n`;
+_ += `  </div>\n`;
+}
 _ += `<div flex-x padding gap class="title-bar" style="font-weight:bold;">\n`;
 _ += `  <div flex-y space>\n`;
 _ += `    <div flex-x center gap>${ $_.channel.title } <div muted>#${ $_.channel.id }</div></div>\n`;
@@ -5354,12 +5366,11 @@ _ += `  <div message-home flex-x>\n`;
 _ += `    <!-- Sol: sohbet listesi -->\n`;
 _ += `    <div message-home-list flex-y>\n`;
 _ += `      <div message-home-list-head flex-y gap style="height:auto;min-height:3.2em;padding:.5em .4em;">\n`;
-_ += `        <div flex-x center gap>\n`;
-_ += `          <b>${ Lang('messages') }</b>\n`;
-_ += `          <space></space>\n`;
-_ += `          <div style="position:relative;min-width:0;flex:1;max-width:14em;">\n`;
+_ += `        <div flex-x center gap style="min-width:0;">\n`;
+_ += `          <b style="flex:0 0 auto;">${ Lang('messages') }</b>\n`;
+_ += `          <div style="position:relative;min-width:0;flex:1 1 8em;">\n`;
 _ += `            <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>\n`;
-_ += `            <input message-home-search aria-label="${ Lang('search') }" placeholder="${ Lang('search') }" oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;"/>\n`;
+_ += `            <input message-home-search aria-label="${ Lang('search') }" placeholder="Ara..." oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;min-width:0;box-sizing:border-box;"/>\n`;
 _ += `          </div>\n`;
 _ += `        </div>\n`;
 _ += `        <div flex-x gap style="padding-top:.2em;">\n`;

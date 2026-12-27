@@ -404,11 +404,16 @@ Route.view = function(hardReset=false){
     App.Message.Show()
     if(action){
       const nick = action.startsWith("@") ? action.substring(1) : action
+      const openById = (id)=>{
+        if(!id) return
+        setTimeout(()=>App.Message.Open(id), 120)
+      }
       let _u = Route.userByNick(nick)
-      const openById = (id)=>{ if(id) setTimeout(()=>App.Message.Open(id), 100) }
       if(_u && _u.id){ openById(_u.id) }
       else {
-        Route.api({"api":"/!api/user/info",data:{nick:nick}}).then(e=>{ if(e && e.status=="success" && e.data) openById(e.data.id) })
+        Route.api({"api":"/!api/user/info",data:{nick:nick}}).then(e=>{
+          if(e && e.status=="success" && e.data && e.data.id) openById(e.data.id)
+        })
       }
     }
     return
@@ -625,12 +630,17 @@ $Base.on("user",function(){
     const p = location.pathname;
     const isAppHome = p === '/' || p === '/app' || p === '/channels/@me' || p === '/channels/me' || p === '/kanallar/@ben' || p === '/kanallar/@me';
     if (logged) {
+      const next = localStorage.getItem('post_next') || sessionStorage.getItem('post_next')
+      if(next){ localStorage.removeItem('post_next'); sessionStorage.removeItem('post_next'); if(location.pathname + location.hash !== next) { location.href = next; return; } }
       if (isAppHome || p === '/') history.replaceState({}, '', '/app');
     } else {
       if (p.startsWith('/channels/') || p.startsWith('/kanallar/')) history.replaceState({}, '', '/');
       if (p === '/app') {
-        history.replaceState({}, '', '/app');
-        if (window.Components && Components.Landing && Components.Landing.ShowAuth) Components.Landing.ShowAuth('login');
+        const next = localStorage.getItem('post_next') || sessionStorage.getItem('post_next')
+        if(!next){
+          history.replaceState({}, '', '/app');
+          if (window.Components && Components.Landing && Components.Landing.ShowAuth) Components.Landing.ShowAuth('login');
+        }
       }
     }
   } catch(e) {}

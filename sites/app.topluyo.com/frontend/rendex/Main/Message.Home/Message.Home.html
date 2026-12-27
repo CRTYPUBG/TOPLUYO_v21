@@ -4,12 +4,11 @@
     <!-- Sol: sohbet listesi -->
     <div message-home-list flex-y>
       <div message-home-list-head flex-y gap style="height:auto;min-height:3.2em;padding:.5em .4em;">
-        <div flex-x center gap>
-          <b>{{ Lang('messages') }}</b>
-          <space></space>
-          <div style="position:relative;min-width:0;flex:1;max-width:14em;">
+        <div flex-x center gap style="min-width:0;">
+          <b style="flex:0 0 auto;">{{ Lang('messages') }}</b>
+          <div style="position:relative;min-width:0;flex:1 1 8em;">
             <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>
-            <input message-home-search aria-label="{{ Lang('search') }}" placeholder="{{ Lang('search') }}" oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;"/>
+            <input message-home-search aria-label="{{ Lang('search') }}" placeholder="Ara..." oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;min-width:0;box-sizing:border-box;"/>
           </div>
         </div>
         <div flex-x gap style="padding-top:.2em;">
@@ -287,6 +286,7 @@
 
   App.Message.Open = function(id){
     let home = $("[message-home]")
+    if(!home){ App.Message.Show(); home = $("[message-home]"); }
     if(!home) return
     id = parseInt(id)
     App.Message.active = id
@@ -294,8 +294,7 @@
     App.Message.MarkActive(id)
 
     let preview = Object.values($Base.get('$messages',{})).find(e=>parseInt(e.user_id)==id)
-    App.Message.Header(preview)
-    if(preview && preview.user_nick) history.replaceState({}, '', '/mesajlar/@' + preview.user_nick)
+    if(preview) App.Message.Header(preview)
 
     $Base.define("messages.u"+id)
     Route.api({api:"/!api/message/get",data:{user_id:id},setify:"messages.u"+id}).then(e=>{
@@ -305,8 +304,13 @@
         if(conversation){
           conversation.innerHTML = $Rendex["Footer.Message.Panel.Messages"](e.data,id)
         }
-        let remoteUSER = idfy(e.data.users)[id]
-        if(remoteUSER) App.Message.Header(remoteUSER)
+        let remoteUSER = e.data && e.data.users ? idfy(e.data.users)[id] : null
+        if(remoteUSER){
+          App.Message.Header(remoteUSER)
+          if(remoteUSER.nick) history.replaceState({}, '', '/mesajlar/@' + remoteUSER.nick)
+        } else if(preview && preview.user_nick){
+          history.replaceState({}, '', '/mesajlar/@' + preview.user_nick)
+        }
       }
       let input = $("[message-home] [message-panel-text-input]")
       if(input) input.focus()

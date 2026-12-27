@@ -4310,6 +4310,7 @@ option::checkmark {
     height: 2.5em;
     align-self: end;
   }
+.post-highlight{outline:2px solid var(--primary); border-radius:.5em; background:#8881;}
 
 
   .post[same-user=true] [posts-user-view]{
