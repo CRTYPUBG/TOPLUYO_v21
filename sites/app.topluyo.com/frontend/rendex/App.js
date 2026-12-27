@@ -1228,12 +1228,72 @@ document.addEventListener('click', (e)=>{
 
 
 App.Search = App.Search || {}
+App.Search._debounce = null
 App.Search.Show = function(){
   const content = $('.content'); if(!content) return;
   Components.Book.hide();
   document.body.classList.remove("open-left-menu","open-right-menu");
   document.body.attr("page","main");
-  const panel = (typeof $Rendex!=='undefined' && $Rendex['Footer.Search.Panel']) ? $Rendex['Footer.Search.Panel']() : '<div style="padding:1em;">Arama hazır değil.</div>';
-  content.innerHTML = `<div style="padding:1em;max-width:900px;margin:0 auto;min-height:100%;"><h2 style="margin:0 0 .8em 0;">Ara</h2><div id="search-page-root">${panel}</div></div>`;
+  content.innerHTML = `
+  <div class="search-page" style="padding:1.2em;max-width:48rem;margin:0 auto;min-height:100%;box-sizing:border-box;">
+    <h2 style="margin:0 0 .8em 0;font-family:'Space Grotesk',sans-serif;">Ara</h2>
+    <div style="position:relative;">
+      <svg class="em-icon" aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>
+      <input id="search-page-input" type="search" autocomplete="off" placeholder="Sunucu, kanal veya kullanıcı ara..." aria-label="Ara"
+        style="width:100%;padding:.8em 2.6em .8em 2.4em;border-radius:.8em;border:1px solid #8883;background:#8881;color:inherit;font-size:1em;box-sizing:border-box;">
+      <button type="button" id="search-page-clear" aria-label="Temizle" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:inherit;cursor:pointer;opacity:.7;display:none;">✕</button>
+    </div>
+    <div id="search-page-tabs" style="display:flex;gap:.5em;margin:.9em 0 .6em;flex-wrap:wrap;">
+      <button type="button" class="dm-tab active" data-stab="all">Tümü</button>
+      <button type="button" class="dm-tab" data-stab="groups">Sunucular</button>
+      <button type="button" class="dm-tab" data-stab="users">Kullanıcılar</button>
+    </div>
+    <div id="search-page-status" muted style="font-size:.85em;opacity:.75;min-height:1.2em;margin:.2em 0 .6em;">Aramak için yazmaya başla.</div>
+    <div id="search-page-results" style="display:flex;flex-direction:column;gap:.35em;min-height:4em;"></div>
+  </div>`;
   if(!location.pathname.startsWith('/ara')) history.pushState({},'','/ara');
+
+  const input = document.getElementById('search-page-input');
+  const clear = document.getElementById('search-page-clear');
+  const status = document.getElementById('search-page-status');
+  const results = document.getElementById('search-page-results');
+  App.Search._tab = 'all';
+
+  const render = (items) => {
+    const q = (input.value||'').trim();
+    if(!q){ results.innerHTML=''; status.textContent='Aramak için yazmaya başla.'; return; }
+    const list = Array.isArray(items) ? items : [];
+    if(!list.length){ results.innerHTML=''; status.textContent='Sonuç bulunamadı.'; return; }
+    status.textContent = list.length + ' sonuç';
+    if(typeof $Rendex!=='undefined' && $Rendex['Footer.Search.Users']){
+      results.innerHTML = $Rendex['Footer.Search.Users'](list);
+      return;
+    }
+    results.innerHTML = list.map(u=>`<a href="/@${u.nick||''}" style="display:flex;gap:.6em;align-items:center;padding:.5em;border-radius:.6em;text-decoration:none;color:inherit;background:#8881;"><img src="${(u.image||'').replace(/^CDN::\//,(typeof CDN_END_POINT!=='undefined'?CDN_END_POINT:'')+'/')}" style="width:2em;height:2em;border-radius:50%;object-fit:cover;"><div><div>${u.name||''}</div><div style="opacity:.7;font-size:.85em">@${u.nick||''}</div></div></a>`).join('');
+  };
+
+  const run = () => {
+    const q = (input.value||'').trim();
+    clear.style.display = q ? 'block' : 'none';
+    if(!q){ render([]); return; }
+    status.textContent = 'Aranıyor...';
+    Route.api({api:"/!api/public/search",data:{text:q}}).then(e=>{
+      if((input.value||'').trim() !== q) return;
+      if(e && e.status=="success") render(e.data||[]);
+      else { results.innerHTML=''; status.textContent='Sonuç bulunamadı.'; }
+    }).catch(()=>{ status.textContent='Arama sırasında hata oluştu.'; });
+  };
+
+  input.addEventListener('input', ()=>{
+    clear.style.display = (input.value||'').trim() ? 'block' : 'none';
+    clearTimeout(App.Search._debounce);
+    App.Search._debounce = setTimeout(run, 280);
+  });
+  clear.addEventListener('click', ()=>{ input.value=''; clear.style.display='none'; render([]); input.focus(); });
+  document.querySelectorAll('[data-stab]').forEach(b=>b.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-stab]').forEach(x=>x.classList.toggle('active', x===b));
+    App.Search._tab = b.getAttribute('data-stab');
+    run();
+  }));
+  input.focus();
 }
