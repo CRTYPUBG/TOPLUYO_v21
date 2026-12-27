@@ -142,7 +142,7 @@ $> PROPS := DATA.(map[string]string)
 
 <header body-class="show-menu theme-dark tab-system disable-error">
   
-  <div icon-button down aria-label="Menü" onclick="setTimeout(e=>AttachElement.update(),250);const lm=document.querySelector('.left-menu'); if(!document.body.classList.contains('open-left-menu')){ if(!lm || !lm.innerHTML.trim()) return; if(window.innerWidth<900) document.body.classList.remove('open-right-menu');document.body.classList.add('open-left-menu'); }else{ document.body.classList.remove('open-left-menu'); }" desktop-style="x-display:none">
+  <div icon-button down aria-label="Menü" onclick="setTimeout(e=>AttachElement.update(),250);const lm=document.querySelector('.left-menu'); if(!document.body.classList.contains('open-left-menu')){ if(window.innerWidth>=900 && (!lm || !lm.innerHTML.trim())) return; if(window.innerWidth<900) document.body.classList.remove('open-right-menu');document.body.classList.add('open-left-menu'); }else{ document.body.classList.remove('open-left-menu'); }" desktop-style="x-display:none">
     <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-menu"/></svg>
   </div>
   

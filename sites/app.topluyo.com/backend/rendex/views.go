@@ -161,7 +161,7 @@ CODE.WriteString("<a class=\"skip-link\" href=\"#main\">Ana içeriğe geç</a>\n
 
 CODE.WriteString("<header body-class=\"show-menu theme-dark tab-system disable-error\">\n")
 
-CODE.WriteString("<div icon-button down aria-label=\"Menü\" onclick=\"setTimeout(e=>AttachElement.update(),250);const lm=document.querySelector('.left-menu'); if(!document.body.classList.contains('open-left-menu')){ if(!lm || !lm.innerHTML.trim()) return; if(window.innerWidth<900) document.body.classList.remove('open-right-menu');document.body.classList.add('open-left-menu'); }else{ document.body.classList.remove('open-left-menu'); }\" desktop-style=\"x-display:none\">\n")
+CODE.WriteString("<div icon-button down aria-label=\"Menü\" onclick=\"setTimeout(e=>AttachElement.update(),250);const lm=document.querySelector('.left-menu'); if(!document.body.classList.contains('open-left-menu')){ if(window.innerWidth>=900 && (!lm || !lm.innerHTML.trim())) return; if(window.innerWidth<900) document.body.classList.remove('open-right-menu');document.body.classList.add('open-left-menu'); }else{ document.body.classList.remove('open-left-menu'); }\" desktop-style=\"x-display:none\">\n")
 CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-menu\"/></svg>\n")
 CODE.WriteString("</div>\n")
 
