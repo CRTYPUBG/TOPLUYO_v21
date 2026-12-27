@@ -86,7 +86,7 @@ documenter.on("ready", function() {
 
     let optimized = src
     if(/^cdn::\//i.test(src)){
-      optimized = Components.CdnUrl ? Components.CdnUrl(src) : src.replace(/^cdn::\//i,CDN_END_POINT+"/")
+      optimized = Components.CdnUrl ? Components.CdnUrl(src) : CDN_END_POINT + '/' + src.replace(/^cdn::\//i,'')
     } else if(typeof Components !== "undefined" && Components.ImageKitURL){
       optimized = Components.ImageKitURL(src)
     }
