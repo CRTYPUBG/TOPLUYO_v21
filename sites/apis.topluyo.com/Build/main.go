@@ -5060,14 +5060,13 @@ func Model_Group_JoinListUser(group_id int, user_id int) *Struct_Model_Group_Joi
 
 // # Group/Route_Group_Add
 var default_home_text = `
-# Merhaba yeni sunucumuza hoşgeldin 🤩
-+ Varsayılan olarak, #Beraber-izle  #📜-Kurallar , #📢-Duyurular , #😂-Paylasimlar metin kanalları #🦜-Muhabbet , #🎮-Oyun sesli kanallarını senin için oluşturduk.
-+ Sol taraftan yeni kanal oluşturabilirsin, kanalları değiştirebilirsin
-+ Bu karşılama metnini sağ üst "Ana Sayfayı Düzenle" butonundan değiştirebilirsin.
-+ Sunucuna ait kısa bir metin oluşturursan, sunucun daha çok takipçi alır.
-+ @millet ifadesi ile gurubunun üyelerine bildirim gönderebilirsin.
-+ İyi eğlenceler
-
+# Merhaba, yeni sunucuna hoş geldin!
++ Varsayılan olarak #Kurallar, #Duyurular, #Paylaşımlar ve #Sohbet metin kanallarını senin için oluşturduk.
++ Sol taraftan yeni kanal oluşturabilir, kanalları düzenleyebilirsin.
++ Bu karşılama metnini sağ üstten "Ana Sayfayı Düzenle" butonuyla değiştirebilirsin.
++ Sunucuna kısa bir açıklama eklersen daha çok kişi seni bulabilir.
++ @millet yazarak topluluk üyelerine bildirim gönderebilirsin.
++ İyi eğlenceler!
 
 Engelsiz Meydan Ekibi =)
 `
@@ -5094,15 +5093,11 @@ func Route_Group_Add(r *http.Request, param map[string]interface{}) Response {
 	nick := random_hex(32)
 	id := Add_Group(name, nick, description, user_id, default_home_text)
 	if id != 0 {
-		Add_Channel("beraber-izle", "Beraber İzle", "Bu kanalda youtube videolarını beraber izleriz", "#000000", "", -20, id, "143", "0", "", "", "", "", "", "", "", "")
-
 		Add_Channel("kurallar", "📜 Kurallar", "Sunucunun kuralları", "#000000", "", 0, id, "", "-1", "", "", "", "", "", "", "", "")
 		Add_Channel("duyurular", "📢 Duyurular", "Sunucunun duyuruları", "#000000", "", 1, id, "", "-1", "", "", "", "", "", "", "", "")
 		Add_Channel("paylasimlar", "😂 Paylaşımlar", "Sunucunun Paylaşımları", "#000000", "", 1, id, "", "-1", "0", "", "", "", "", "", "", "")
 		Add_Channel("sohbet", "💬 Sohbet", "Sohbet muhabbet Paylaşımları", "#000000", "", 1, id, "", "-1", "0", "", "", "", "", "", "", "")
 
-		Add_Channel("muhabbet", "🦜 Muhabbet", "Bu seslide muhabbet edilir", "#000000", "", 2, id, "", "0", "", "", "", "", "", "", "", "")
-		Add_Channel("oyun", "🎮 Oyun", "Bu kanalda oyun oynanır", "#000000", "", 2, id, "", "0", "", "", "", "", "", "", "", "")
 
 		Add_Member(id, user_id, "", "")
 	}
