@@ -41,11 +41,11 @@ CODE.WriteString("<link rel=\"mask-icon\" href=\"/icons/safari-pinned-tab.svg\" 
 CODE.WriteString("<link rel=\"manifest\" href=\"/icons/site.webmanifest\">\n")
 CODE.WriteString("<meta name=\"msapplication-config\" content=\"/icons/browserconfig.xml\">\n")
 CODE.WriteString("<meta name=\"theme-color\" content=\"#131210\">\n")
-CODE.WriteString("<meta property=\"og:image\" content=\"/icons/og-image.png\">\n")
+CODE.WriteString("<meta property=\"og:image\" content=\"/icons/og-image.png?v=20261227\">\n")
 CODE.WriteString("<meta property=\"og:image:width\" content=\"1200\">\n")
 CODE.WriteString("<meta property=\"og:image:height\" content=\"630\">\n")
 CODE.WriteString("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
-CODE.WriteString("<meta name=\"twitter:image\" content=\"/icons/og-image.png\">\n")
+CODE.WriteString("<meta name=\"twitter:image\" content=\"/icons/og-image.png?v=20261227\">\n")
 CODE.WriteString("<link rel=\"stylesheet\" href=\"/icons/ui/icons.css\">\n")
 
 CODE.WriteString("<script> const API_END_POINT = "+ PROPS["API_END_POINT"] +"</script>\n")
