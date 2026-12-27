@@ -413,8 +413,12 @@ Route.view = function(hardReset=false){
     }
     return
   }else if(group=="ara"){ //@ SEARCH
-    App.Search = App.Search || {}
-    if(App.Search.Show) { App.Search.Show() } else { Components.Search && Components.Search.Open ? Components.Search.Open() : Route.go('/app') }
+    Route.group_nick = null
+    $Base.remove("#show")
+    $Base.set("#header.image","/_logo.svg")
+    $Base.set("#header.name","Ara")
+    Route.onlineWS.send("0,0")
+    if(App.Search && App.Search.Show) { App.Search.Show() }
     return
   }else if(group.startsWith("@")){  //@ @user
     $(".content").innerHTML = $Rendex['User.Home']( $Base.get('#user') )
@@ -1221,3 +1225,15 @@ document.addEventListener('click', (e)=>{
   document.querySelectorAll('.emoji-picker').forEach(p=>p.hidden=true)
 })
 
+
+
+App.Search = App.Search || {}
+App.Search.Show = function(){
+  const content = $('.content'); if(!content) return;
+  Components.Book.hide();
+  document.body.classList.remove("open-left-menu","open-right-menu");
+  document.body.attr("page","main");
+  const panel = (typeof $Rendex!=='undefined' && $Rendex['Footer.Search.Panel']) ? $Rendex['Footer.Search.Panel']() : '<div style="padding:1em;">Arama hazır değil.</div>';
+  content.innerHTML = `<div style="padding:1em;max-width:900px;margin:0 auto;min-height:100%;"><h2 style="margin:0 0 .8em 0;">Ara</h2><div id="search-page-root">${panel}</div></div>`;
+  if(!location.pathname.startsWith('/ara')) history.pushState({},'','/ara');
+}

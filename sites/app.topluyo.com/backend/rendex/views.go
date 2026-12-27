@@ -479,7 +479,7 @@ CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons
 CODE.WriteString("<div badge=\"messages\"></div>\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("<!-- Ara -->\n")
-CODE.WriteString("<div down over class=\"group\" id=\"button-search-rail\" role=\"button\" tabindex=\"0\" title=\"Ara\" aria-label=\"Ara\" onclick=\"Route.go('/ara')\">\n")
+CODE.WriteString("<div down over class=\"group\" id=\"button-search-rail\" role=\"button\" tabindex=\"0\" title=\"Ara\" aria-label=\"Ara\" onclick=\"event.stopPropagation(); Route.go('/ara')\">\n")
 CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-search\"/></svg>\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("<div class=\"groups-separator\"></div>\n")

@@ -460,7 +460,7 @@ $> PROPS := DATA.(map[string]string)
         <div badge="messages"></div>
       </div>
       <!-- Ara -->
-      <div down over class="group" id="button-search-rail" role="button" tabindex="0" title="Ara" aria-label="Ara" onclick="Route.go('/ara')">
+      <div down over class="group" id="button-search-rail" role="button" tabindex="0" title="Ara" aria-label="Ara" onclick="event.stopPropagation(); Route.go('/ara')">
         <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-search"/></svg>
       </div>
       <div class="groups-separator"></div>
