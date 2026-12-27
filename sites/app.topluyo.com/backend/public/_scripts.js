@@ -6965,6 +6965,7 @@ documenter.when("[tab-panel]",function(el){
 
 
 
+
   documenter.when("[footer-message-panel-messages]",function(el){
     let list = $$("[message-direction]").reverse();
     let last = null
@@ -7119,33 +7120,12 @@ App.DMReply.Scroll = function(id){
   let el = document.querySelector('[message-id="'+id+'"]')
   if(el){ el.scrollIntoView({block:'center'}); el.style.outline='2px solid var(--primary)'; setTimeout(()=>el.style.outline='',1200); }
 }
-App.DMReply.CloseMenu = function(){
-  document.querySelectorAll('.dm-msg-menu.show').forEach(m=>m.classList.remove('show'))
+App.DMMenu = App.DMMenu || {}
+App.DMMenu.Open = function(button, msg){
+  App.DMMenu.msg = msg || {}
+  if(!Components.Book || !Components.Book.show) return
+  Components.Book.show(button, $Rendex['DM.Message.Menu'](App.DMMenu.msg))
 }
-App.DMReply.ToggleMenu = function(btn){
-  const menu = btn.nextElementSibling
-  if(!menu) return
-  const was = menu.classList.contains('show')
-  App.DMReply.CloseMenu()
-  if(was) return
-  const r = btn.getBoundingClientRect()
-  if(!r || [r.top,r.left,r.right,r.bottom].some(v=>Number.isNaN(v))) return
-  menu.classList.add('show')
-  menu.style.position='fixed'
-  menu.style.zIndex='50'
-  const mw = menu.offsetWidth || 140
-  const mh = menu.offsetHeight || 44
-  let left = Math.min(window.innerWidth - mw - 12, Math.max(12, r.right - mw))
-  let top = r.bottom + 6
-  if(top + mh > window.innerHeight - 12) top = Math.max(12, r.top - mh - 6)
-  menu.style.left = left + 'px'
-  menu.style.top = top + 'px'
-  menu.style.right = 'auto'
-}
-window.addEventListener('resize', ()=>App.DMReply.CloseMenu())
-document.addEventListener('scroll', ()=>App.DMReply.CloseMenu(), true)
-document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') App.DMReply.CloseMenu() })
-document.addEventListener('click', (e)=>{ if(!e.target.closest('.dm-msg-actions')) App.DMReply.CloseMenu() })
 
 
 window.TimeDiff = function(time){

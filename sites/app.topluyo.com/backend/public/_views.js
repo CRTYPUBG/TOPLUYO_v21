@@ -440,6 +440,7 @@ let _ = "";
 
 
 
+
 ;return _; };
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Preview 
 $Rendex["Footer.Message.Panel.Preview"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel.Preview"];
@@ -550,13 +551,28 @@ _ += `      <b>${ this.users[$_["source_user_id"]].name }${ String($_['source_us
 _ += `      <space></space>\n`;
 _ += `      <div muted time-diff="${ $_.created_time }">${ TimeDiff($_['created_time']) }</div>\n`;
 _ += `      <div style="position:relative;" class="dm-msg-actions">\n`;
-_ += `        <div icon-button down aria-label="Diğer" onclick="App.DMReply.ToggleMenu(this)" style="font-size:.85em;opacity:.7;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
-_ += `        <div class="dm-msg-menu">\n`;
-_ += `          <button type="button" down onclick="App.DMReply.Set({id:${ $_['id'] },nick:'${ this.users[$_["source_user_id"]].name }',text:\`${ ($_['text']||'').replace(/\`/g,'').replace(/\\/g,'').slice(0,120) }\`});App.DMReply.CloseMenu()">Yanıtla</button>\n`;
-_ += `        </div>\n`;
+_ += `        <div icon-button down aria-label="Diğer" onclick="App.DMMenu.Open(this, {id:${ $_['id'] },nick:'${ (this.users && this.users[$_["source_user_id"]] ? this.users[$_["source_user_id"]].name : '') }',text:\`${ ($_['text']||'').replace(/\`/g,'').replace(/\\/g,'').slice(0,200) }\`}); event.stopPropagation();" style="font-size:.85em;opacity:.7;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `    <div message-text>${ MARKTOP(MARKTOP.unescapeHtml($_['text'])) }</div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> DM.Message.Menu 
+$Rendex["DM.Message.Menu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["DM.Message.Menu"];
+let _ = "";
+ let m = $_ || {}
+_ += `  <div id="dm-message-menu" padding>\n`;
+_ += `    <div book flex-y style="padding:.4em 0;font-size:0.9em;overflow:hidden;min-width:180px;max-width:calc(100vw - 1em);">\n`;
+_ += `      <div class="context-menu-item" onclick="App.DMReply.Set(App.DMMenu.msg);Components.Book.hide();">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg>\n`;
+_ += `        Yanıtla\n`;
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="Copier((App.DMMenu.msg && App.DMMenu.msg.text) || '');Components.Book.hide();documenter.alert.success(Lang('copied'))">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
+_ += `        Mesajı Kopyala\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 

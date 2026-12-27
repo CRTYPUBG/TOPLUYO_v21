@@ -105,16 +105,29 @@ $> this.users = this.users ? this.users : (_mc2 ? idfy($Base.get(_mc2).users) : 
       <space></space>
       <div muted time-diff="{{$_.created_time}}">{{ TimeDiff($_['created_time']) }}</div>
       <div style="position:relative;" class="dm-msg-actions">
-        <div icon-button down aria-label="Diğer" onclick="App.DMReply.ToggleMenu(this)" style="font-size:.85em;opacity:.7;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>
-        <div class="dm-msg-menu">
-          <button type="button" down onclick="App.DMReply.Set({id:{{$_['id']}},nick:'{{ this.users[$_["source_user_id"]].name }}',text:`{{ ($_['text']||'').replace(/`/g,'').replace(/\\/g,'').slice(0,120) }}`});App.DMReply.CloseMenu()">Yanıtla</button>
-        </div>
+        <div icon-button down aria-label="Diğer" onclick="App.DMMenu.Open(this, {id:{{$_['id']}},nick:'{{ (this.users && this.users[$_["source_user_id"]] ? this.users[$_["source_user_id"]].name : '') }}',text:`{{ ($_['text']||'').replace(/`/g,'').replace(/\\/g,'').slice(0,200) }}`}); event.stopPropagation();" style="font-size:.85em;opacity:.7;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>
       </div>
     </div>
     <div message-text>{{MARKTOP(MARKTOP.unescapeHtml($_['text']))}}</div>
   </div>
 </rendex>
 
+
+<rendex DM.Message.Menu>
+  $> let m = $_ || {}
+  <div id="dm-message-menu" padding>
+    <div book flex-y style="padding:.4em 0;font-size:0.9em;overflow:hidden;min-width:180px;max-width:calc(100vw - 1em);">
+      <div class="context-menu-item" onclick="App.DMReply.Set(App.DMMenu.msg);Components.Book.hide();">
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-reply"/></svg>
+        Yanıtla
+      </div>
+      <div class="context-menu-item" onclick="Copier((App.DMMenu.msg && App.DMMenu.msg.text) || '');Components.Book.hide();documenter.alert.success(Lang('copied'))">
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>
+        Mesajı Kopyala
+      </div>
+    </div>
+  </div>
+</rendex>
 <script>
   documenter.when("[footer-message-panel-messages]",function(el){
     let list = $$("[message-direction]").reverse();
@@ -417,33 +430,12 @@ App.DMReply.Scroll = function(id){
   let el = document.querySelector('[message-id="'+id+'"]')
   if(el){ el.scrollIntoView({block:'center'}); el.style.outline='2px solid var(--primary)'; setTimeout(()=>el.style.outline='',1200); }
 }
-App.DMReply.CloseMenu = function(){
-  document.querySelectorAll('.dm-msg-menu.show').forEach(m=>m.classList.remove('show'))
+App.DMMenu = App.DMMenu || {}
+App.DMMenu.Open = function(button, msg){
+  App.DMMenu.msg = msg || {}
+  if(!Components.Book || !Components.Book.show) return
+  Components.Book.show(button, $Rendex['DM.Message.Menu'](App.DMMenu.msg))
 }
-App.DMReply.ToggleMenu = function(btn){
-  const menu = btn.nextElementSibling
-  if(!menu) return
-  const was = menu.classList.contains('show')
-  App.DMReply.CloseMenu()
-  if(was) return
-  const r = btn.getBoundingClientRect()
-  if(!r || [r.top,r.left,r.right,r.bottom].some(v=>Number.isNaN(v))) return
-  menu.classList.add('show')
-  menu.style.position='fixed'
-  menu.style.zIndex='50'
-  const mw = menu.offsetWidth || 140
-  const mh = menu.offsetHeight || 44
-  let left = Math.min(window.innerWidth - mw - 12, Math.max(12, r.right - mw))
-  let top = r.bottom + 6
-  if(top + mh > window.innerHeight - 12) top = Math.max(12, r.top - mh - 6)
-  menu.style.left = left + 'px'
-  menu.style.top = top + 'px'
-  menu.style.right = 'auto'
-}
-window.addEventListener('resize', ()=>App.DMReply.CloseMenu())
-document.addEventListener('scroll', ()=>App.DMReply.CloseMenu(), true)
-document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') App.DMReply.CloseMenu() })
-document.addEventListener('click', (e)=>{ if(!e.target.closest('.dm-msg-actions')) App.DMReply.CloseMenu() })
 
 
 window.TimeDiff = function(time){
