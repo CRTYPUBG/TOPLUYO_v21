@@ -464,40 +464,6 @@ CODE.WriteString("#user-profile-dock #user-profile favicon img{ width:100%; heig
 CODE.WriteString("</style>\n")
 CODE.WriteString("</div>\n")
 
-CODE.WriteString("<div id=\"footer-actions\" flex-x center gap>\n")
-
-CODE.WriteString("<div enable-on-debug icon-button onclick=\"\n")
-CODE.WriteString("Components.Modal({\n")
-CODE.WriteString("text:'<button onclick=Components.Icons()>Components.Icons()</button><pre padding style=cursor:text;user-select:text; >'+Route.messages+'</pre>'\n")
-CODE.WriteString("})\n")
-CODE.WriteString("\">\n")
-CODE.WriteString("<div aria-hidden=\"true\"><svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-info\"/></svg></div>\n")
-CODE.WriteString("</div>\n")
-
-CODE.WriteString("<div enable-on-debug icon-button onclick=\"\n")
-CODE.WriteString("Components.Modal({\n")
-CODE.WriteString("text:$Rendex['Api'](),\n")
-CODE.WriteString("button:false\n")
-CODE.WriteString("})\n")
-CODE.WriteString("\">\n")
-CODE.WriteString("<div documenter-icon=\"help\"></div>\n")
-CODE.WriteString("</div>\n")
-
-CODE.WriteString("<div enable-on-debug icon-button onclick=\"\n")
-CODE.WriteString("Components.Modal({\n")
-CODE.WriteString("text:$Rendex['Base'](),\n")
-CODE.WriteString("button:false\n")
-CODE.WriteString("})\n")
-CODE.WriteString("\">\n")
-CODE.WriteString("<div documenter-icon=\"help\"></div>\n")
-CODE.WriteString("</div>\n")
-
-
-CODE.WriteString("<space class=\"widgets\" flex-x center style=\"height:100%\"></space>\n")
-
-CODE.WriteString("<div icon-button id=\"footer-button-members\" aria-label=\"Üyeler\" onclick=\"setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }\">\n")
-CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-users\"/></svg>\n")
-CODE.WriteString("</div>\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("</footer>\n")
 

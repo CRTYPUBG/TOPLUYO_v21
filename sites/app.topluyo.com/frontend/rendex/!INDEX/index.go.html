@@ -445,40 +445,6 @@ $> PROPS := DATA.(map[string]string)
     </style>
   </div>
 
-  <div id="footer-actions" flex-x center gap>
-
-<div enable-on-debug icon-button onclick="
-    Components.Modal({
-      text:'<button onclick=Components.Icons()>Components.Icons()</button><pre padding style=cursor:text;user-select:text; >'+Route.messages+'</pre>'
-    })
-  ">
-    <div aria-hidden="true"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-info"/></svg></div>
-  </div>
-
-  <div enable-on-debug icon-button onclick="
-    Components.Modal({
-      text:$Rendex['Api'](),
-      button:false
-    })
-  ">
-    <div documenter-icon="help"></div>
-  </div>
-
-  <div enable-on-debug icon-button onclick="
-    Components.Modal({
-      text:$Rendex['Base'](),
-      button:false
-    })
-  ">
-    <div documenter-icon="help"></div>
-  </div>
-
-
-  <space class="widgets" flex-x center style="height:100%"></space>
-
-  <div icon-button id="footer-button-members" aria-label="Üyeler" onclick="setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }">
-    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-users"/></svg>
-  </div>
   </div>
 </footer>
 

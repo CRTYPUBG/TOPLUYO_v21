@@ -276,6 +276,8 @@ footer{
 .emoji-item:hover{background:#8882;}
 .emoji-btn:hover{background:#8882!important;}
 
+html, body{ overflow-x: clip; background: var(--back, #131210); }
+body{ min-height: 100dvh; }
 @media only screen and (min-width: 901px){
   body{ --sidebar-width:64px; --leftmenu-width:240px; --rightmenu-width:20em; }
   .groups{ left:0 !important; top:56px !important; bottom:56px !important; width:var(--sidebar-width) !important; background:var(--back, #131210); z-index:11; }
