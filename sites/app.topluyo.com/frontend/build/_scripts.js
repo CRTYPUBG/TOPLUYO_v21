@@ -8097,6 +8097,7 @@ documenter.when("#install-2fa",function(){
 
 
 
+
   let theme = document.createElement("style")
   theme.setAttribute('my_topluyo_theme','my_topluyo_theme')
   theme.textContent = localStorage.getItem("my_topluyo_theme") || ""

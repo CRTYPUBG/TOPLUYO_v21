@@ -1472,6 +1472,8 @@ _ += `    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#de
 _ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-bell"/></svg>${ Lang('notifications') }</div>\n`;
 _ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-keyboard"/></svg>${ Lang('shortcuts') }</div>\n`;
 _ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-palette"/></svg>${ Lang('theme') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-puzzle"/></svg>Widgetlar</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-globe"/></svg>Diller</div>\n`;
 _ += `  </div>\n`;
 _ += `  <div tab-areas>\n`;
 _ += `    <div tab-area>\n`;
@@ -1684,7 +1686,22 @@ _ += `        onkeydown="if (event.key === 'Tab') { event.preventDefault(); };"\
 _ += `        onkeyup="localStorage.setItem('my_topluyo_theme',this.value);$('[my_topluyo_theme]').innerHTML=this.value"\n`;
 _ += `        style="font-family:monospace;width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">${ localStorage.getItem("my_topluyo_theme") || "" }</textarea>\n`;
 _ += `    </div>\n`;
-_ += `  </div>\n`;
+
+_ += `    <div tab-area>\n`;
+_ += `      <h2>Widgetlar</h2>\n`;
+_ += `      <p muted>Uygulama widgetlarını buradan açıp yönetebilirsin.</p>\n`;
+_ += `      <div style="margin-top:1em;">\n`;
+_ += `        <button type="button" class="em-btn em-btn--primary" onclick="document.getElementById('button-widget') && document.getElementById('button-widget').click()">Widgetları Aç</button>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-area>\n`;
+_ += `      <h2>Diller</h2>\n`;
+_ += `      <p muted>Uygulama dilini buradan değiştirebilirsin.</p>\n`;
+_ += `      <div style="margin-top:1em;">\n`;
+_ += `        <button type="button" class="em-btn em-btn--primary" onclick="(document.querySelector('[button-language-selector]')||{}).click && document.querySelector('[button-language-selector]').click()">Dil Seç</button>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `</div>\n`;
 _ += `</div>\n`;
 
 
