@@ -548,9 +548,9 @@ _ += `      <b>${ this.users[$_["source_user_id"]].name }${ String($_['source_us
 _ += `      <space></space>\n`;
 _ += `      <div muted time-diff="${ $_.created_time }">${ TimeDiff($_['created_time']) }</div>\n`;
 _ += `      <div style="position:relative;" class="dm-msg-actions">\n`;
-_ += `        <div icon-button down aria-label="Diğer" onclick="this.nextElementSibling.classList.toggle('show')" style="font-size:.85em;opacity:.7;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
+_ += `        <div icon-button down aria-label="Diğer" onclick="App.DMReply.ToggleMenu(this)" style="font-size:.85em;opacity:.7;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
 _ += `        <div class="dm-msg-menu">\n`;
-_ += `          <button type="button" down onclick="App.DMReply.Set({id:${ $_['id'] },nick:'${ this.users[$_["source_user_id"]].name }',text:\`${ ($_['text']||'').replace(/\`/g,'').replace(/\\/g,'').slice(0,120) }\`});this.parentElement.classList.remove('show')">Yanıtla</button>\n`;
+_ += `          <button type="button" down onclick="App.DMReply.Set({id:${ $_['id'] },nick:'${ this.users[$_["source_user_id"]].name }',text:\`${ ($_['text']||'').replace(/\`/g,'').replace(/\\/g,'').slice(0,120) }\`});App.DMReply.CloseMenu()">Yanıtla</button>\n`;
 _ += `        </div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
