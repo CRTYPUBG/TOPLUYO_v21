@@ -7124,7 +7124,9 @@ App.DMMenu = App.DMMenu || {}
 App.DMMenu.Open = function(button, msg){
   App.DMMenu.msg = msg || {}
   if(!Components.Book || !Components.Book.show) return
-  Components.Book.show(button, $Rendex['DM.Message.Menu'](App.DMMenu.msg))
+  const html = $Rendex['DM.Message.Menu'](App.DMMenu.msg)
+  const el = (typeof documenter !== 'undefined' && documenter.render) ? documenter.render(html) : (()=>{ const d=document.createElement('div'); d.innerHTML=html; return d.firstElementChild; })()
+  Components.Book.show(button, el)
 }
 
 
