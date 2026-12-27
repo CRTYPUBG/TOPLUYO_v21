@@ -38,14 +38,6 @@
   .marktop-bumote:hover{
     background:#8884;
   }
-  .marktop-mention--everyone{
-    background: var(--brand-soft);
-    color: var(--accent-text);
-    border-radius: .35em;
-    padding: 0 .3em;
-    font-weight: 700;
-    cursor: default;
-  }
   .marktop-bumote:active{
     transform:scale(.9);
   }
@@ -109,7 +101,7 @@
     top:0;
     height:100%;
     width:var(--progress-percent);
-    background:var(--progress-background,var(--brand));
+    background:var(--progress-background,var(--primary));
     border-radius:.5em;
   }
   .marktop-progress > * {
@@ -223,12 +215,12 @@
     border-radius:.2em;
   }
   li[marktop-list="+"]:before{
-    color: var(--brand);
-    background: var(--brand);
+    color: var(--primary);
+    background: var(--primary);
   }
   li[marktop-list="+"]:after{
     content: "";
-    color: var(--brand-contrast);
+    color: var(--primary-text);
     border-right: .15em solid;
     border-bottom: .15em solid;
     display: inline-block;
@@ -305,7 +297,7 @@
 
   .marktop-code-multiline{
     background: #8882;
-    border-left: .4em solid var(--brand);
+    border-left: .4em solid var(--primary);
     padding: .5em;
     border-radius: .5em;
     font-size:.85em;
@@ -327,7 +319,7 @@
   }
 
   .marktop-mention:hover{
-    background:var(--hover);
+    background:#8881;
   }
 
   .marktop-button{
@@ -347,7 +339,7 @@
   }
 
   .markdown-strong{
-    color:var(--text);
+    color:var(--primary);
   }
 
   /* BR OPTIMIZATION */
@@ -360,7 +352,10 @@
 })();
 
 const MARKTOP = function(code){
-
+  if (typeof code === "string" && code.indexOf("CDN::/") !== -1) {
+    const _cdn = (typeof CDN_END_POINT !== "undefined" ? CDN_END_POINT : "");
+    code = code.replace(/CDN::\//g, _cdn + "/");
+  }
   let parts = MARKTOP.PARSE(code)
 
   for(let i in parts){
@@ -423,18 +418,8 @@ MARKTOP.escapeHtml = function(code) {
     //.split("`").join("&#96;");
 }
 
-// Yalnizca guvenli CSS degerleri: token, hex, rgb/hsl, basit renk adi.
-MARKTOP.safeCssValue = function(value){
-  if(value==null) return ""
-  value = String(value).trim()
-  if(/^var\(--[a-zA-Z0-9_-]+(, ?(#[0-9a-fA-F]{3,8}|[a-zA-Z]+))?\)$/.test(value)) return value
-  if(/^#[0-9a-fA-F]{3,8}$/.test(value)) return value
-  if(/^(rgb|rgba|hsl|hsla)\([0-9.,%\s/]+\)$/.test(value)) return value
-  if(/^[a-zA-Z]{3,20}$/.test(value)) return value
-  return ""
-}
-
-MARKTOP.unescapeHtml = function(code) {  if(!code) code = ""
+MARKTOP.unescapeHtml = function(code) {
+  if(!code) code = ""
   const map = {
     "&lt;": "<",
     "&gt;": ">",
@@ -552,7 +537,7 @@ MARKTOP.fixurl = function(input) {
   // Control characters engelle (CRLF vs)
   if (/[\u0000-\u001F\u007F]/.test(input)) return null;
 
-  input = input.replace(/^cdn::\//i, `${CDN_END_POINT}/`);
+  input = input.replace(/CDN::\//g, `${CDN_END_POINT}/`);
 
   try {
     const url = new URL(input, window.location.origin);
@@ -658,13 +643,11 @@ MARKTOP.JTML = function (node) {
   }
 
   if(node.color){
-    let color = MARKTOP.safeCssValue(node.color)
-    if(color) element.style.color = color
+    element.style.color = node.color
   }
 
   if(node.background){
-    let background = MARKTOP.safeCssValue(node.background)
-    if(background) element.style.background = background
+    element.style.background = node.background
   }
 
   if(node.gap){
@@ -685,12 +668,10 @@ MARKTOP.JTML = function (node) {
   if(node.progress){
     element.classList.add("marktop-progress")
     let val = node.progress.split(";")
-    let percent = String(val[0] || "").trim()
-    let background = MARKTOP.safeCssValue(val.length>1 ? val[1] : "")
-
-    if(/^\d{1,3}(\.\d+)?%$/.test(percent)){
-      element.style.setProperty("--progress-percent",percent)
-    }
+    let percent = val[0]
+    let background   = val.length>1 ? val[1] : ""
+    
+    element.style.setProperty("--progress-percent",percent)
     if(background){
       element.style.setProperty("--progress-background",background)
     }
@@ -932,15 +913,6 @@ MARKTOP.RULES = {
   "@":{
     pattern: /(^|\s)@([a-zA-Z0-9_\-]+)/gm,
     replacement: function(matched, before, username) {
-
-      // Discord'daki @everyone gibi sistem etiketleri: profil baglantisi degil
-      if(["millet","everyone","here","herkes"].includes(username.toLowerCase())){
-        let mark = document.createElement("mark")
-        mark.className = "marktop-mention marktop-mention--everyone"
-        mark.textContent = "@" + username
-        mark.title = "Herkesi etiketler"
-        return before + mark.outerHTML
-      }
 
       let element = "a"
       let attribute = "href"

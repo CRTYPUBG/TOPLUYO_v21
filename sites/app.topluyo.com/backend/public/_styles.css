@@ -2250,6 +2250,13 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
     max-width: 2em;
     vertical-align: middle;
   }
+  [dm-reply-line]{font-size:.75em;opacity:.85;padding:.15em .4em;margin-bottom:.2em;cursor:pointer;border-left:3px solid var(--primary);border-radius:.2em;background:#8881;}
+  [dm-reply-stick]{display:none;}
+  [dm-reply-preview][visible=false]{display:none!important;}
+  .dm-msg-menu{display:none;position:absolute;right:0;top:100%;background:var(--surface-1,#1A1815);border:1px solid #8883;border-radius:.5em;padding:.2em;z-index:20;min-width:8em;}
+  .dm-msg-menu.show{display:block;}
+  .dm-msg-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:.45em .7em;border-radius:.35em;cursor:pointer;}
+  .dm-msg-menu button:hover{background:#8882;}
 
 
 
