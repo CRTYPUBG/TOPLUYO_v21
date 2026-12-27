@@ -7214,8 +7214,11 @@ setInterval(e=>{
 
 
 
-
-
+App.Inbox = App.Inbox || {}
+App.Inbox.Tab = function(tab){
+  document.querySelectorAll('[data-ntab]').forEach(b=>b.classList.toggle('active', b.getAttribute('data-ntab')===tab))
+  document.querySelectorAll('[data-npanel]').forEach(p=>p.style.display = p.getAttribute('data-npanel')===tab ? null : 'none')
+}
 
 $Rendex['Footer.Notification.Panel']["#Refresh"] = function(){
   $('[view="Footer.Notification.Panel"]')?.remove()
@@ -7238,6 +7241,7 @@ documenter.on("ready",function(){
   $Rendex['Footer.Notification.Panel']["#Refresh"]()
 })
 
+$Rendex['Footer.Notification.Panel.Preview'] = $Rendex['Footer.Notification.Panel.Preview'] || {}
 $Rendex['Footer.Notification.Panel.Preview'].Update = function(){
   //$("[footer-notification-panel-container]").innerHTML = $Rendex['Footer.Notification.Panel.Preview']($Base.get('$notification'))
   //Orderify( $("[Footer-Notification-Panel-Preview]"), "created-at")
@@ -7258,11 +7262,11 @@ document.addEventListener('keydown', (e)=>{
   }
 })
 
-
 function UpdateBadges(){
-  let notificationCount = Object.values($Base.get("$notification",[])).filter(e=>e.readed==0).length
-  let friendWantCount = Object.values($Base.get("$waiting_list",[])).filter(e=>e.direction==-1).length
+  let notificationCount = Object.values($Base.get("$notification",{})).filter(e=>e.readed==0).length
+  let friendWantCount = Object.values($Base.get("$waiting_list",{})).filter(e=>e.direction==-1).length
   if($('[notification-list-badge]')) $('[notification-list-badge]').innerHTML = Components.Badge.Fix( notificationCount )
+  if($('[inbox-unread-badge]')) $('[inbox-unread-badge]').innerHTML = Components.Badge.Fix( notificationCount )
   if($('[friend-want-list-badge]')) $('[friend-want-list-badge]').innerHTML = Components.Badge.Fix( friendWantCount )
   if($('[badge="notifications"]')) $('[badge="notifications"]').innerHTML = Components.Badge.Fix( friendWantCount + notificationCount )
 }
@@ -7276,8 +7280,6 @@ $Base.ondel("$notification*,$waiting_list*", function(){
 $Base.on("all_notification_readed",function(){
   $Base.list("$notification._").map((e)=>$Base.set(e[0]+".readed",1))
 })
-
-
 }).bind($Rendex['Footer.Notification.Panel'])()
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.html <script>

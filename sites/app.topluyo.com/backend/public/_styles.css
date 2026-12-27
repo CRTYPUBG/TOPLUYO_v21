@@ -2329,14 +2329,7 @@ button.loading:after, .button.loading:after, [button].loading:after,.loading:aft
   [showing-tab-panel="1"] > :not(:nth-child(2)) { display: none; }
   [showing-tab-panel="2"] > :not(:nth-child(3)) { display: none; }
   [showing-tab-panel="3"] > :not(:nth-child(4)) { display: none; }
-
-
-
-
-  [notification-readed]{
-    opacity:.3;
-  }
-
+  [notification-readed]{ opacity:.45; }
 
 
 
