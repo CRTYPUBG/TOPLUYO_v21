@@ -733,7 +733,7 @@ Route.route = function(url=location){
     $Base.set("#header.name","Engelsiz Meydan")
     Route.onlineWS.send("0,0")
   }else{
-    if(group=="mesajlar" || group=="dm"){
+    if(group=="mesajlar" || group=="dm" || group=="ara"){
       Route.view()
       return
     }
@@ -880,6 +880,10 @@ Route.view = function(hardReset=false){
         Route.api({"api":"/!api/user/info",data:{nick:nick}}).then(e=>{ if(e && e.status=="success" && e.data) openById(e.data.id) })
       }
     }
+    return
+  }else if(group=="ara"){ //@ SEARCH
+    App.Search = App.Search || {}
+    if(App.Search.Show) { App.Search.Show() } else { Components.Search && Components.Search.Open ? Components.Search.Open() : Route.go('/app') }
     return
   }else if(group.startsWith("@")){  //@ @user
     $(".content").innerHTML = $Rendex['User.Home']( $Base.get('#user') )

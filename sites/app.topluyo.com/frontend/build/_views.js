@@ -1443,251 +1443,248 @@ _ += `</div>\n`;
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html
 $Rendex["Form.Profile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Profile"];
 let _ = "";
-_ += `<div tab-panel style="border-top: 1.5px solid var(--light);">\n`;
-_ += `  <div tab-title></div>\n`;
-_ += `  <div tab-menus>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
+_ += `<div tab-panel style="border-top: 1.5px solid var(--light);">\n`;
+_ += `  <div tab-title></div>\n`;
+_ += `  <div tab-menus>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
 
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ Lang('my profile') }</div>\n`;
-_ += `        <div muted>${ Lang('image,name,nick,about_me') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-at-sign"/></svg>\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ Lang('accounts') }</div>\n`;
-_ += `        <div muted>${ Lang('social accounts') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round-key"/></svg>\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ Lang('security') }</div>\n`;
-_ += `        <div muted>${ Lang('email,2fa,password') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>${ Lang('permissions') }</div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-circle-x"/></svg>${ Lang('blocked users') }</div>\n`;
-_ += `    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor-smartphone"/></svg>${ Lang('devices' ) }</div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-bell"/></svg>${ Lang('notifications') }</div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-keyboard"/></svg>${ Lang('shortcuts') }</div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-palette"/></svg>${ Lang('theme') }</div>\n`;
-_ += `  </div>\n`;
-_ += `  <div tab-areas>\n`;
-_ += `    <div tab-area>\n`;
-_ += `      <topluyo-form \n`;
-_ += `        api="/!api/user/set/profile" \n`;
-_ += `        ondone="$Base.set('user.image',response.data.image);$Base.set('user.name',response.data.name);$Base.set('user.nick',response.data.nick);$Base.set('user.about_us',response.data.about_us);$Base.set('user.background',response.data.background);" \n`;
-_ += `        success-message="${ Lang('profile updated' ) }" \n`;
-_ += `        style="font-size:1em;"\n`;
-_ += `      >\n`;
-_ += `        <div flex-x center gap-1 flex-y-on-mobile>\n`;
-_ += `          <div flex-cx favicon down style="font-size:6em;">\n`;
-_ += `            <img image-selector="profile,256,20" src="${ Components.CdnUrl($Base.get('user.image') || '', {w:256,h:256,q:80}) }" style="min-width: unset;">\n`;
-_ += `            <input style="display:none" type="text" aria-label="Profil görseli" name="image" value="${ $Base.get('user.image') }">\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-y space gap-1 style="width:100%;">\n`;
-_ += `            <div input-placeholder>\n`;
-_ += `              <label aria-label="${ Lang('user name') }">\n`;
-_ += `                <input name="name" placeholder="${ Lang('user name') }" value="${ $Base.get('user.name') }">\n`;
-_ += `              </label>\n`;
-_ += `            </div>\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ Lang('my profile') }</div>\n`;
+_ += `        <div muted>${ Lang('image,name,nick,about_me') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-at-sign"/></svg>\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ Lang('accounts') }</div>\n`;
+_ += `        <div muted>${ Lang('social accounts') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round-key"/></svg>\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ Lang('security') }</div>\n`;
+_ += `        <div muted>${ Lang('email,2fa,password') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>${ Lang('permissions') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-circle-x"/></svg>${ Lang('blocked users') }</div>\n`;
+_ += `    <div tab-menu onclick="Route.api({'api':'/!api/user/devices',idfy:'#devices'})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor-smartphone"/></svg>${ Lang('devices' ) }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-bell"/></svg>${ Lang('notifications') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-keyboard"/></svg>${ Lang('shortcuts') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-palette"/></svg>${ Lang('theme') }</div>\n`;
+_ += `  </div>\n`;
+_ += `  <div tab-areas>\n`;
+_ += `    <div tab-area>\n`;
+_ += `      <topluyo-form \n`;
+_ += `        api="/!api/user/set/profile" \n`;
+_ += `        ondone="$Base.set('user.image',response.data.image);$Base.set('user.name',response.data.name);$Base.set('user.nick',response.data.nick);$Base.set('user.about_us',response.data.about_us);$Base.set('user.background',response.data.background);" \n`;
+_ += `        success-message="${ Lang('profile updated' ) }" \n`;
+_ += `        style="font-size:1em;"\n`;
+_ += `      >\n`;
+_ += `        <div flex-x center gap-1 flex-y-on-mobile>\n`;
+_ += `          <div flex-cx favicon down style="font-size:6em;">\n`;
+_ += `            <img image-selector="profile,256,20" src="${ Components.CdnUrl($Base.get('user.image') || '', {w:256,h:256,q:80}) }" style="min-width: unset;">\n`;
+_ += `            <input style="display:none" type="text" aria-label="Profil görseli" name="image" value="${ $Base.get('user.image') }">\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-y space gap-1 style="width:100%;">\n`;
+_ += `            <div input-placeholder>\n`;
+_ += `              <label aria-label="${ Lang('user name') }">\n`;
+_ += `                <input name="name" placeholder="${ Lang('user name') }" value="${ $Base.get('user.name') }">\n`;
+_ += `              </label>\n`;
+_ += `            </div>\n`;
 
-_ += `            <div input-placeholder>\n`;
-_ += `              <label name="nick" aria-label="${ Lang('user nick') }">\n`;
-_ += `                <input name="nick" placeholder="${ Lang('user nick') }" value="${ $Base.get('user.nick') }" oninput="user_nick_name_debounce();this.parent.removeAttribute('status')">\n`;
-_ += `              </label>\n`;
-_ += `            </div>\n`;
+_ += `            <div input-placeholder>\n`;
+_ += `              <label name="nick" aria-label="${ Lang('user nick') }">\n`;
+_ += `                <input name="nick" placeholder="${ Lang('user nick') }" value="${ $Base.get('user.nick') }" oninput="user_nick_name_debounce();this.parent.removeAttribute('status')">\n`;
+_ += `              </label>\n`;
+_ += `            </div>\n`;
 
  let nickChangeTime = ($Data['user'] || {}).nick_name_change_time || 0
 if ( +(new Date())/1000 - nickChangeTime > 60*60*24*15 ) {
-_ += `              <div flex-x center gap>\n`;
-_ += `                <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>\n`;
-_ += `                <div flex-y>\n`;
-_ += `                  <div muted>${ Lang('last nick name change') }: ${ nickChangeTime ? TimeDiff(nickChangeTime) : 'Daha önce değiştirilmedi' }</div>\n`;
-_ += `                  <div muted>${ Lang('you can change your username') }</div>\n`;
-_ += `                </div>\n`;
-_ += `              </div>\n`;
+_ += `              <div flex-x center gap>\n`;
+_ += `                <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>\n`;
+_ += `                <div flex-y>\n`;
+_ += `                  <div muted>${ Lang('last nick name change') }: ${ nickChangeTime ? TimeDiff(nickChangeTime) : 'Daha önce değiştirilmedi' }</div>\n`;
+_ += `                  <div muted>${ Lang('you can change your username') }</div>\n`;
+_ += `                </div>\n`;
+_ += `              </div>\n`;
 } else {
-_ += `              <div flex-x center gap>\n`;
-_ += `                <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
-_ += `                <div flex-y>\n`;
-_ += `                  <div muted>${ Lang('last nick name change') }: ${ TimeDiff(nickChangeTime) }</div>\n`;
-_ += `                  <div muted>${ Lang('you can change your username on $0',TimeDiff(nickChangeTime+60*60*24*15)) }</div>\n`;
-_ += `                </div>\n`;
-_ += `              </div>\n`;
+_ += `              <div flex-x center gap>\n`;
+_ += `                <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
+_ += `                <div flex-y>\n`;
+_ += `                  <div muted>${ Lang('last nick name change') }: ${ TimeDiff(nickChangeTime) }</div>\n`;
+_ += `                  <div muted>${ Lang('you can change your username on $0',TimeDiff(nickChangeTime+60*60*24*15)) }</div>\n`;
+_ += `                </div>\n`;
+_ += `              </div>\n`;
 }
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-_ += `        <br>\n`;
-_ += `        <div flex-y gap-1 style="width:100%;margin:.4em 0 1.4em;">\n`;
-_ += `          <div muted style="font-size:.8em;">Afiş (banner)</div>\n`;
-_ += `          <div flex-cx down style="width:100%;border-radius:.6em;overflow:hidden;background:linear-gradient(120deg,var(--primary),#c98a1e);">\n`;
-_ += `            <img image-selector="banner,1360,110" src="${ Components.CdnUrl($Base.get('user.background') || '', {w:960,h:339,q:80}) }" onerror="this.removeAttribute('src')" style="width:100%;display:block;aspect-ratio:17/6;max-height:12em;object-fit:cover;min-width:unset;">\n`;
-_ += `            <input style="display:none" type="text" aria-label="Afiş görseli" name="background" value="${ $Base.get('user.background') }">\n`;
-_ += `          </div>\n`;
-_ += `          <div muted style="font-size:.75em;">Görsele tıklayarak afiş seçebilirsin (en fazla 110KB).</div>\n`;
-_ += `        </div>\n`;
-_ += `        <div input-placeholder>\n`;
-_ += `          <label aria-label="${ Lang('user about') }">\n`;
-_ += `            <textarea name="about_me" placeholder="${ Lang('user about') }" style="padding-top:1em;height: 7em;">${ $Base.get('user.about_me') }</textarea>\n`;
-_ += `          </label>\n`;
-_ += `        </div>\n`;
-_ += `        <div flex-x style="font-size:.9em">\n`;
-_ += `          <space></space>\n`;
-_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
-_ += `        </div>\n`;
-_ += `      </topluyo-form>    \n`;
-_ += `    </div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `        <br>\n`;
+_ += `        <div flex-y gap-1 style="width:100%;margin:.4em 0 1.4em;">\n`;
+_ += `          <div muted style="font-size:.8em;">Afiş (banner)</div>\n`;
+_ += `          <div flex-cx down style="width:100%;border-radius:.6em;overflow:hidden;background:linear-gradient(120deg,var(--primary),#c98a1e);">\n`;
+_ += `            <img image-selector="banner,1360,110" src="${ Components.CdnUrl($Base.get('user.background') || '', {w:960,h:339,q:80}) }" onerror="this.removeAttribute('src')" style="width:100%;display:block;aspect-ratio:17/6;max-height:12em;object-fit:cover;min-width:unset;">\n`;
+_ += `            <input style="display:none" type="text" aria-label="Afiş görseli" name="background" value="${ $Base.get('user.background') }">\n`;
+_ += `          </div>\n`;
+_ += `          <div muted style="font-size:.75em;">Görsele tıklayarak afiş seçebilirsin (en fazla 110KB).</div>\n`;
+_ += `        </div>\n`;
+_ += `        <div input-placeholder>\n`;
+_ += `          <label aria-label="${ Lang('user about') }">\n`;
+_ += `            <textarea name="about_me" placeholder="${ Lang('user about') }" style="padding-top:1em;height: 7em;">${ $Base.get('user.about_me') }</textarea>\n`;
+_ += `          </label>\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-x style="font-size:.9em">\n`;
+_ += `          <space></space>\n`;
+_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
+_ += `        </div>\n`;
+_ += `      </topluyo-form>    \n`;
+_ += `    </div>\n`;
 
 
-_ += `    <div tab-area>\n`;
-_ += `      <topluyo-form flex-y gap\n`;
-_ += `        api="/!api/user/set/socials" \n`;
-_ += `        ondone="Route.api({api:'/!api/user/info','setify':'user'})"\n`;
-_ += `        success-message="${ Lang('profile updated' ) }" \n`;
-_ += `      >\n`;
+_ += `    <div tab-area>\n`;
+_ += `      <topluyo-form flex-y gap\n`;
+_ += `        api="/!api/user/set/socials" \n`;
+_ += `        ondone="Route.api({api:'/!api/user/info','setify':'user'})"\n`;
+_ += `        success-message="${ Lang('profile updated' ) }" \n`;
+_ += `      >\n`;
  let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_steam","social_github","social_linkedin","social_website"]
 for (let [$i , $social ] of Object.entries(socials )) {
-_ += `          <div flex-x center gap>\n`;
-_ += `            <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
-_ += `            <div muted>${ App.Header.socialLinkStarts[$social.split('_')[1]] }</div>\n`;
-_ += `            <input space type="text" aria-label="${ $social.split('_')[1] }" name="${ $social }" value="${ $Base.get('user.'+$social) }" style="min-width: 100px;" placeholder="${ $social.split('_')[1] }">\n`;
-_ += `          </div>\n`;
+_ += `          <div flex-x center gap>\n`;
+_ += `            <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
+_ += `            <div muted>${ App.Header.socialLinkStarts[$social.split('_')[1]] }</div>\n`;
+_ += `            <input space type="text" aria-label="${ $social.split('_')[1] }" name="${ $social }" value="${ $Base.get('user.'+$social) }" style="min-width: 100px;" placeholder="${ $social.split('_')[1] }">\n`;
+_ += `          </div>\n`;
 }
-_ += `        <div flex-x style="font-size:.9em">\n`;
-_ += `          <space></space>\n`;
-_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
-_ += `        </div>\n`;
-_ += `      </topluyo-form>\n`;
-_ += `    </div>\n`;
+_ += `        <div flex-x style="font-size:.9em">\n`;
+_ += `          <space></space>\n`;
+_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
+_ += `        </div>\n`;
+_ += `      </topluyo-form>\n`;
+_ += `    </div>\n`;
 
-_ += `    <div tab-area>\n`;
-_ += `      <div flex-y gap>\n`;
+_ += `    <div tab-area>\n`;
+_ += `      <div flex-y gap>\n`;
 
-_ += `        <br>\n`;
-_ += `        <form flex-x center gap onsubmit="return false">\n`;
-_ += `          <div input-placeholder space>\n`;
-_ += `            <label aria-label="${ Lang('email address') }">\n`;
-_ += `              <input space readonly type="password" value="${ attr($Base.get('user.email')) }">\n`;
-_ += `            </label>\n`;
-_ += `          </div>\n`;
-_ += `          <div padding over down role="button" aria-label="Göster/Gizle" style="opacity:.8;font-size:.9em;" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>Hide/Show</div>\n`;
-_ += `        </form>\n`;
-_ += `        <br>\n`;
+_ += `        <br>\n`;
+_ += `        <form flex-x center gap onsubmit="return false">\n`;
+_ += `          <div input-placeholder space>\n`;
+_ += `            <label aria-label="${ Lang('email address') }">\n`;
+_ += `              <input space readonly type="password" value="${ attr($Base.get('user.email')) }">\n`;
+_ += `            </label>\n`;
+_ += `          </div>\n`;
+_ += `          <div padding over down role="button" aria-label="Göster/Gizle" style="opacity:.8;font-size:.9em;" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>Hide/Show</div>\n`;
+_ += `        </form>\n`;
+_ += `        <br>\n`;
 if ($Base.get("user.2fa_verify")==0) {
-_ += `          <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?'none':null" flex-y gap>  \n`;
-_ += `            <div flex-x center gap>\n`;
-_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-info"/></svg>\n`;
-_ += `              ${ Lang('your account has not 2fa') }\n`;
-_ += `            </div>\n`;
-_ += `            <div muted style="font-size:.9em;">\n`;
-_ += `              Google Authenticator, Microsoft Authenticator, Authy, Aegis, FreeOTP, 1Password, Bitwarden\n`;
-_ += `              gibi TOTP destekli tüm doğrulama uygulamalarıyla kullanılabilir.\n`;
-_ += `            </div>\n`;
+_ += `          <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?'none':null" flex-y gap>  \n`;
+_ += `            <div flex-x center gap>\n`;
+_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-info"/></svg>\n`;
+_ += `              ${ Lang('your account has not 2fa') }\n`;
+_ += `            </div>\n`;
+_ += `            <div muted style="font-size:.9em;">\n`;
+_ += `              Google Authenticator, Microsoft Authenticator, Authy, Aegis, FreeOTP, 1Password, Bitwarden\n`;
+_ += `              gibi TOTP destekli tüm doğrulama uygulamalarıyla kullanılabilir.\n`;
+_ += `            </div>\n`;
 
 
-_ += `            <div button down onclick="Route.api({api:'/!api/user/2fa/get',setify:'#2facode'}).then(e=>{\n`;
-_ += `              let question = Components.Question({text:$Rendex['2FAInstall'](e.data)})\n`;
-_ += `              $('.topluyo-modal-footer',question).remove()\n`;
+_ += `            <div button down onclick="Route.api({api:'/!api/user/2fa/get',setify:'#2facode'}).then(e=>{\n`;
+_ += `              let question = Components.Question({text:$Rendex['2FAInstall'](e.data)})\n`;
+_ += `              $('.topluyo-modal-footer',question).remove()\n`;
 
-_ += `            })">${ Lang('install 2fa') }</div>\n`;
-_ += `          </div>\n`;
+_ += `            })">${ Lang('install 2fa') }</div>\n`;
+_ += `          </div>\n`;
 }
 
 
-_ += `        <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?null:'none'" flex-x center gap style="${ $Base.get('user.2fa_verify')?'':'display:none' }">\n`;
-_ += `          <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>\n`;
-_ += `          ${ Lang('your account have 2fa') }\n`;
-_ += `        </div>\n`;
+_ += `        <div $on="user.2fa_verify" $call="this.style.display=$Base.get('user.2fa_verify')?null:'none'" flex-x center gap style="${ $Base.get('user.2fa_verify')?'':'display:none' }">\n`;
+_ += `          <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>\n`;
+_ += `          ${ Lang('your account have 2fa') }\n`;
+_ += `        </div>\n`;
 
-_ += `      </div>\n`;
-_ += `    </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
 
-_ += `    <div tab-area>\n`;
+_ += `    <div tab-area>\n`;
 
-_ += `      <h2>${ Lang('permissions') }</h2>\n`;
+_ += `      <h2>${ Lang('permissions') }</h2>\n`;
 
-_ += `      <topluyo-form grid-form="" \n`;
-_ += `        api="/!api/user/set/privacy"\n`;
-_ += `        ondone="Route.api({api:'/!api/user/info','setify':'user'})"\n`;
-_ += `        success-message="${ Lang('profile updated' ) }" \n`;
-_ += `      >\n`;
-_ += `        <label>arama ayarları:</label>\n`;
-_ += `        <select type="number" aria-label="Arama ayarları" name="everyone_call" value="${ $Base.get('user.everyone_call') }">\n`;
-_ += `          <option value="0">arkadaşlarım arayabilir</option>\n`;
-_ += `          <option value="1">herkes arayabilir</option>\n`;
-_ += `        </select>\n`;
+_ += `      <topluyo-form grid-form="" \n`;
+_ += `        api="/!api/user/set/privacy"\n`;
+_ += `        ondone="Route.api({api:'/!api/user/info','setify':'user'})"\n`;
+_ += `        success-message="${ Lang('profile updated' ) }" \n`;
+_ += `      >\n`;
+_ += `        <label>arama ayarları:</label>\n`;
+_ += `        <select type="number" aria-label="Arama ayarları" name="everyone_call" value="${ $Base.get('user.everyone_call') }">\n`;
+_ += `          <option value="0">arkadaşlarım arayabilir</option>\n`;
+_ += `          <option value="1">herkes arayabilir</option>\n`;
+_ += `        </select>\n`;
 
-_ += `        <label>mesaj ayarları:</label>\n`;
-_ += `        <select type="number" aria-label="Mesaj ayarları" name="everyone_message" value="${ $Base.get('user.everyone_message') }">\n`;
-_ += `          <option value="0">arkadaşlarım mesaj atabilir</option>\n`;
-_ += `          <option value="1">herkes mesaj atabilir</option>\n`;
-_ += `        </select>\n`;
-
-
-_ += `        <label></label>\n`;
-_ += `        <div flex-x style="font-size:.9em">\n`;
-_ += `          <space></space>\n`;
-_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
-_ += `        </div>\n`;
-
-_ += `      </topluyo-form>\n`;
-
-_ += `    </div>\n`;
-
-_ += `    <div tab-area>\n`;
-_ += `      <div flex-y gap $set="blocked" $rendex="Form.Profile_BlockedUsers">\n`;
-_ += `        ${ $Rendex['Form.Profile_BlockedUsers']() }\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-
-_ += `    <div tab-area style="position:relative;">\n`;
-
-_ += `      <!--<h2>${ Lang('devices') }</h2>-->\n`;
-_ += `      <div $set="#devices" $rendex="Form.ProfileDevices">\n`;
-_ += `        <div class="loading" style="font-size:2em;opacity:.8;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"></div>\n`;
-_ += `      </div>\n`;
-
-_ += `    </div>\n`;
+_ += `        <label>mesaj ayarları:</label>\n`;
+_ += `        <select type="number" aria-label="Mesaj ayarları" name="everyone_message" value="${ $Base.get('user.everyone_message') }">\n`;
+_ += `          <option value="0">arkadaşlarım mesaj atabilir</option>\n`;
+_ += `          <option value="1">herkes mesaj atabilir</option>\n`;
+_ += `        </select>\n`;
 
 
+_ += `        <label></label>\n`;
+_ += `        <div flex-x style="font-size:.9em">\n`;
+_ += `          <space></space>\n`;
+_ += `          <div button down topluyo-modal-confirm-button>${ Lang('save') }</div>\n`;
+_ += `        </div>\n`;
+
+_ += `      </topluyo-form>\n`;
+
+_ += `    </div>\n`;
+
+_ += `    <div tab-area>\n`;
+_ += `      <div flex-y gap $set="blocked" $rendex="Form.Profile_BlockedUsers">\n`;
+_ += `        ${ $Rendex['Form.Profile_BlockedUsers']() }\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+
+_ += `    <div tab-area style="position:relative;">\n`;
+
+_ += `      <!--<h2>${ Lang('devices') }</h2>-->\n`;
+_ += `      <div $set="#devices" $rendex="Form.ProfileDevices">\n`;
+_ += `        <div class="loading" style="font-size:2em;opacity:.8;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"></div>\n`;
+_ += `      </div>\n`;
+
+_ += `    </div>\n`;
 
 
-_ += `    <div tab-area use-rendex="user -> Form.Profile.Notification">\n`;
-
-_ += `    </div>\n`;
 
 
-_ += `    <div tab-area>\n`;
-_ += `      <h2>${ Lang('shortcuts') }</h2>\n`;
+_ += `    <div tab-area use-rendex="user -> Form.Profile.Notification">\n`;
+
+_ += `    </div>\n`;
+
+
+_ += `    <div tab-area>\n`;
+_ += `      <h2>${ Lang('shortcuts') }</h2>\n`;
 if ( window.Electron ) {
-_ += `      <div flex-x gap>\n`;
-_ += `        <div flex-y style="flex:4;">\n`;
-_ += `          <div>${ Lang('in app toggle microphone') }</div>\n`;
-_ += `          <div muted>${ Lang('its working in only Win,Mac,Linux') }</div>\n`;
-_ += `        </div>\n`;
-_ += `        <div tabindex="0" style="flex:1;border: 2px solid #8882;display: flex;align-items: center;justify-content: center;border-radius: 1em;" \n`;
-_ += `          onclick="this.innerHTML='<b muted style=\`text-align:center;\`>'+Lang('click a key')+'</b>';" \n`;
-_ += `          onkeydown="localStorage.setItem('Electron.SetPTTKey.Value',event.keyCode);this.textContent=KeyToString(event.keyCode);this.blur();event.preventDefault();Electron.SetPTTKey(event.keyCode);return false;">\n`;
-_ += `          ${ KeyToString(parseInt(localStorage.getItem('Electron.SetPTTKey.Value') || 71)).toUpperCase() }\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
+_ += `      <div flex-x gap>\n`;
+_ += `        <div flex-y style="flex:4;">\n`;
+_ += `          <div>${ Lang('in app toggle microphone') }</div>\n`;
+_ += `          <div muted>${ Lang('its working in only Win,Mac,Linux') }</div>\n`;
+_ += `        </div>\n`;
+_ += `        <div tabindex="0" style="flex:1;border: 2px solid #8882;display: flex;align-items: center;justify-content: center;border-radius: 1em;" \n`;
+_ += `          onclick="this.innerHTML='<b muted style=\`text-align:center;\`>'+Lang('click a key')+'</b>';" \n`;
+_ += `          onkeydown="localStorage.setItem('Electron.SetPTTKey.Value',event.keyCode);this.textContent=KeyToString(event.keyCode);this.blur();event.preventDefault();Electron.SetPTTKey(event.keyCode);return false;">\n`;
+_ += `          ${ KeyToString(parseInt(localStorage.getItem('Electron.SetPTTKey.Value') || 71)).toUpperCase() }\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
 }
-_ += `    </div>\n`;
+_ += `    </div>\n`;
 
 
-_ += `    <div tab-area>\n`;
-_ += `      <h2>Özel Tema</h2>\n`;
-_ += `      <textarea aria-label="Özel tema"\n`;
-_ += `        onkeydown="if (event.key === 'Tab') { event.preventDefault(); };"\n`;
-_ += `        onkeyup="localStorage.setItem('my_topluyo_theme',this.value);$('[my_topluyo_theme]').innerHTML=this.value"\n`;
-_ += `        style="font-family:monospace;width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">${ localStorage.getItem("my_topluyo_theme") || "" }</textarea>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-
-
-
+_ += `    <div tab-area>\n`;
+_ += `      <h2>Özel Tema</h2>\n`;
+_ += `      <textarea aria-label="Özel tema"\n`;
+_ += `        onkeydown="if (event.key === 'Tab') { event.preventDefault(); };"\n`;
+_ += `        onkeyup="localStorage.setItem('my_topluyo_theme',this.value);$('[my_topluyo_theme]').innerHTML=this.value"\n`;
+_ += `        style="font-family:monospace;width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">${ localStorage.getItem("my_topluyo_theme") || "" }</textarea>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
 
 
 
@@ -1704,136 +1701,139 @@ _ += `</div>\n`;
 
 
 
-_ += `<style>\n`;
-_ += `  /* ---- Ayarlar penceresi duzenlemeleri ---- */\n`;
 
-_ += `  /* Genis ekran: daha genis modal */\n`;
-_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-container{\n`;
-_ += `    max-width:900px;\n`;
-_ += `    width:min(94vw, 900px);\n`;
-_ += `    height:min(88vh, 760px);\n`;
-_ += `    display:flex;\n`;
-_ += `    flex-direction:column;\n`;
-_ += `    -webkit-backdrop-filter:none;\n`;
-_ += `    backdrop-filter:none;\n`;
-_ += `  }\n`;
-_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{\n`;
-_ += `    flex:1;\n`;
-_ += `    min-height:0;\n`;
-_ += `    overflow:hidden;\n`;
-_ += `    display:flex;\n`;
-_ += `    flex-direction:column;\n`;
-_ += `    padding:0;\n`;
-_ += `  }\n`;
-_ += `  [tab-panel]{ min-width:0; overflow:hidden; flex:1; }\n`;
-_ += `  @media (min-width:651px){\n`;
-_ += `    [tab-menus]{ width:260px; min-width:220px; flex:0 0 auto; }\n`;
-_ += `  }\n`;
-_ += `  [tab-areas]{ min-width:0; display:flex; flex-direction:column; overflow:hidden; }\n`;
-_ += `  [tab-area]{ min-width:0; overflow-x:hidden; flex:1; }\n`;
 
-_ += `  /* Kaydet butonu: icerik kayar, buton altta sabit kalir */\n`;
-_ += `  [tab-area] div:has(> [topluyo-modal-confirm-button]){\n`;
-_ += `    position:sticky;\n`;
-_ += `    bottom:-1em;\n`;
-_ += `    z-index:3;\n`;
-_ += `    background:var(--surface-1, #131210);\n`;
-_ += `    padding:.6em 0;\n`;
-_ += `  }\n`;
 
-_ += `  /* Kaydirma cubuklari: ince ve koyu temaya uygun */\n`;
-_ += `  [tab-menus], [tab-area],\n`;
-_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{\n`;
-_ += `    scrollbar-width:thin;\n`;
-_ += `    scrollbar-color: rgba(255,255,255,.18) transparent;\n`;
-_ += `  }\n`;
-_ += `  [tab-menus]::-webkit-scrollbar, [tab-area]::-webkit-scrollbar{\n`;
-_ += `    width:6px; height:6px;\n`;
-_ += `  }\n`;
-_ += `  [tab-menus]::-webkit-scrollbar-track, [tab-area]::-webkit-scrollbar-track{\n`;
-_ += `    background:transparent;\n`;
-_ += `  }\n`;
-_ += `  [tab-menus]::-webkit-scrollbar-thumb, [tab-area]::-webkit-scrollbar-thumb{\n`;
-_ += `    background:rgba(255,255,255,.18); border-radius:3px;\n`;
-_ += `  }\n`;
-_ += `  [tab-menus]::-webkit-scrollbar-thumb:hover, [tab-area]::-webkit-scrollbar-thumb:hover{\n`;
-_ += `    background:rgba(255,255,255,.3);\n`;
-_ += `  }\n`;
+_ += `<style>\n`;
+_ += `  /* ---- Ayarlar penceresi duzenlemeleri ---- */\n`;
 
-_ += `  /* Orta genislik: formlar daralmasin */\n`;
-_ += `  [tab-area] [input-placeholder]{ min-width:0; margin-top:.9em; }\n`;
-_ += `  [tab-area] input, [tab-area] textarea, [tab-area] select{\n`;
-_ += `    min-width:0; max-width:100%; box-sizing:border-box;\n`;
-_ += `  }\n`;
-_ += `  [tab-area] form > div,\n`;
-_ += `  [tab-area] [topluyo-form] > div{\n`;
-_ += `    min-width:0;\n`;
-_ += `    flex-wrap:wrap;\n`;
-_ += `  }\n`;
-_ += `  [tab-area] form > div > div:first-child,\n`;
-_ += `  [tab-area] [topluyo-form] > div > div:first-child{\n`;
-_ += `    flex:0 1 auto;\n`;
-_ += `    min-width:0;\n`;
-_ += `  }\n`;
-_ += `  [tab-area] form > div > div:last-child,\n`;
-_ += `  [tab-area] [topluyo-form] > div > div:last-child{\n`;
-_ += `    flex:1 1 12em;\n`;
-_ += `    min-width:0;\n`;
-_ += `  }\n`;
+_ += `  /* Genis ekran: daha genis modal */\n`;
+_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-container{\n`;
+_ += `    max-width:900px;\n`;
+_ += `    width:min(94vw, 900px);\n`;
+_ += `    height:min(88vh, 760px);\n`;
+_ += `    display:flex;\n`;
+_ += `    flex-direction:column;\n`;
+_ += `    -webkit-backdrop-filter:none;\n`;
+_ += `    backdrop-filter:none;\n`;
+_ += `  }\n`;
+_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{\n`;
+_ += `    flex:1;\n`;
+_ += `    min-height:0;\n`;
+_ += `    overflow:hidden;\n`;
+_ += `    display:flex;\n`;
+_ += `    flex-direction:column;\n`;
+_ += `    padding:0;\n`;
+_ += `  }\n`;
+_ += `  [tab-panel]{ min-width:0; overflow:hidden; flex:1; }\n`;
+_ += `  @media (min-width:651px){\n`;
+_ += `    [tab-menus]{ width:260px; min-width:220px; flex:0 0 auto; }\n`;
+_ += `  }\n`;
+_ += `  [tab-areas]{ min-width:0; display:flex; flex-direction:column; overflow:hidden; }\n`;
+_ += `  [tab-area]{ min-width:0; overflow-x:hidden; flex:1; }\n`;
 
-_ += `  /* Mobil / dar ekran: neredeyse tam ekran modal */\n`;
-_ += `  @media (max-width:650px){\n`;
-_ += `    .topluyo-modal:has([tab-panel]){\n`;
-_ += `      overflow-x:hidden;\n`;
-_ += `    }\n`;
-_ += `    .topluyo-modal:has([tab-panel]) .topluyo-modal-container{\n`;
-_ += `      width:100vw;\n`;
-_ += `      max-width:100vw;\n`;
-_ += `      height:100dvh;\n`;
-_ += `      max-height:100dvh;\n`;
-_ += `      border-radius:0;\n`;
-_ += `      border:none;\n`;
-_ += `    }\n`;
-_ += `    [tab-menu]{ padding:.8em; }\n`;
-_ += `  }\n`;
-_ += `</style>\n`;
+_ += `  /* Kaydet butonu: icerik kayar, buton altta sabit kalir */\n`;
+_ += `  [tab-area] div:has(> [topluyo-modal-confirm-button]){\n`;
+_ += `    position:sticky;\n`;
+_ += `    bottom:-1em;\n`;
+_ += `    z-index:3;\n`;
+_ += `    background:var(--surface-1, #131210);\n`;
+_ += `    padding:.6em 0;\n`;
+_ += `  }\n`;
+
+_ += `  /* Kaydirma cubuklari: ince ve koyu temaya uygun */\n`;
+_ += `  [tab-menus], [tab-area],\n`;
+_ += `  .topluyo-modal:has([tab-panel]) .topluyo-modal-content{\n`;
+_ += `    scrollbar-width:thin;\n`;
+_ += `    scrollbar-color: rgba(255,255,255,.18) transparent;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar, [tab-area]::-webkit-scrollbar{\n`;
+_ += `    width:6px; height:6px;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar-track, [tab-area]::-webkit-scrollbar-track{\n`;
+_ += `    background:transparent;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar-thumb, [tab-area]::-webkit-scrollbar-thumb{\n`;
+_ += `    background:rgba(255,255,255,.18); border-radius:3px;\n`;
+_ += `  }\n`;
+_ += `  [tab-menus]::-webkit-scrollbar-thumb:hover, [tab-area]::-webkit-scrollbar-thumb:hover{\n`;
+_ += `    background:rgba(255,255,255,.3);\n`;
+_ += `  }\n`;
+
+_ += `  /* Orta genislik: formlar daralmasin */\n`;
+_ += `  [tab-area] [input-placeholder]{ min-width:0; margin-top:.9em; }\n`;
+_ += `  [tab-area] input, [tab-area] textarea, [tab-area] select{\n`;
+_ += `    min-width:0; max-width:100%; box-sizing:border-box;\n`;
+_ += `  }\n`;
+_ += `  [tab-area] form > div,\n`;
+_ += `  [tab-area] [topluyo-form] > div{\n`;
+_ += `    min-width:0;\n`;
+_ += `    flex-wrap:wrap;\n`;
+_ += `  }\n`;
+_ += `  [tab-area] form > div > div:first-child,\n`;
+_ += `  [tab-area] [topluyo-form] > div > div:first-child{\n`;
+_ += `    flex:0 1 auto;\n`;
+_ += `    min-width:0;\n`;
+_ += `  }\n`;
+_ += `  [tab-area] form > div > div:last-child,\n`;
+_ += `  [tab-area] [topluyo-form] > div > div:last-child{\n`;
+_ += `    flex:1 1 12em;\n`;
+_ += `    min-width:0;\n`;
+_ += `  }\n`;
+
+_ += `  /* Mobil / dar ekran: neredeyse tam ekran modal */\n`;
+_ += `  @media (max-width:650px){\n`;
+_ += `    .topluyo-modal:has([tab-panel]){\n`;
+_ += `      overflow-x:hidden;\n`;
+_ += `    }\n`;
+_ += `    .topluyo-modal:has([tab-panel]) .topluyo-modal-container{\n`;
+_ += `      width:100vw;\n`;
+_ += `      max-width:100vw;\n`;
+_ += `      height:100dvh;\n`;
+_ += `      max-height:100dvh;\n`;
+_ += `      border-radius:0;\n`;
+_ += `      border:none;\n`;
+_ += `    }\n`;
+_ += `    [tab-menu]{ padding:.8em; }\n`;
+_ += `  }\n`;
+_ += `</style>\n`;
 ;return _; };
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html -> Form.Profile.Notification 
 $Rendex["Form.Profile.Notification"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Profile.Notification"];
 let _ = "";
-_ += `  <!--\n`;
-_ += `  <div flex-x center gap checkbox-group>\n`;
-_ += `    <input value="${ $Base.get('user.enable_notification_') }" name="power_group" type="checkbox" switch>\n`;
-_ += `    <label style="cursor:pointer;">${ Lang('enable notifications') }</label>\n`;
-_ += `  </div>\n`;
-_ += `  -->\n`;
-_ += `  <div flex-sx center>\n`;
-_ += `    <b muted>${ Lang('if you not get notification') }</b>\n`;
-_ += `    <button down onclick="InitNotification()">${ Lang('reactive notifications') }</button>\n`;
-_ += `  </div>\n`;
-_ += `  <br>\n`;
-_ += `  <topluyo-form view="Form.Profile.Notification">\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $Base.get('user.enable_notification_mention') }" name="mention" type="checkbox" switch>\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('enable notifications mention') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $Base.get('user.enable_notification_message') }" name="message" type="checkbox" switch>\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('enable notifications message') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $Base.get('user.enable_notification_turbo') }" name="turbo" type="checkbox" switch>\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('enable notifications turbo') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $Base.get('user.enable_notification_friendship') }" name="friendship" type="checkbox" switch>\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('enable notifications friendship') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $Base.get('user.enable_notification_news') }" name="news" type="checkbox" switch>\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('enable notifications news') }</label>\n`;
-_ += `    </div>\n`;
-_ += `  </topluyo-form>\n`;
+_ += `  <!--\n`;
+_ += `  <div flex-x center gap checkbox-group>\n`;
+_ += `    <input value="${ $Base.get('user.enable_notification_') }" name="power_group" type="checkbox" switch>\n`;
+_ += `    <label style="cursor:pointer;">${ Lang('enable notifications') }</label>\n`;
+_ += `  </div>\n`;
+_ += `  -->\n`;
+_ += `  <div flex-sx center>\n`;
+_ += `    <b muted>${ Lang('if you not get notification') }</b>\n`;
+_ += `    <button down onclick="InitNotification()">${ Lang('reactive notifications') }</button>\n`;
+_ += `  </div>\n`;
+_ += `  <br>\n`;
+_ += `  <topluyo-form view="Form.Profile.Notification">\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input value="${ $Base.get('user.enable_notification_mention') }" name="mention" type="checkbox" switch>\n`;
+_ += `      <label style="cursor:pointer;">${ Lang('enable notifications mention') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input value="${ $Base.get('user.enable_notification_message') }" name="message" type="checkbox" switch>\n`;
+_ += `      <label style="cursor:pointer;">${ Lang('enable notifications message') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input value="${ $Base.get('user.enable_notification_turbo') }" name="turbo" type="checkbox" switch>\n`;
+_ += `      <label style="cursor:pointer;">${ Lang('enable notifications turbo') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input value="${ $Base.get('user.enable_notification_friendship') }" name="friendship" type="checkbox" switch>\n`;
+_ += `      <label style="cursor:pointer;">${ Lang('enable notifications friendship') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input value="${ $Base.get('user.enable_notification_news') }" name="news" type="checkbox" switch>\n`;
+_ += `      <label style="cursor:pointer;">${ Lang('enable notifications news') }</label>\n`;
+_ += `    </div>\n`;
+_ += `  </topluyo-form>\n`;
 ;return _; };
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.ProfileDevices.html

@@ -491,30 +491,17 @@ CODE.WriteString("</div>\n")
 
 CODE.WriteString("<space class=\"widgets\" flex-x center style=\"height:100%\"></space>\n")
 
-
-CODE.WriteString("<div icon-button id=\"footer-button-members\" aria-label=\"Üyeler\" onclick=\"setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }\">\n")
-CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-users\"/></svg>\n")
-CODE.WriteString("</div>\n")
-
-CODE.WriteString("<div icon-button button-language-selector aria-label=\"Dil\">\n")
-CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-globe\"/></svg>\n")
-CODE.WriteString("</div>\n")
-
-CODE.WriteString("<div icon-button id=\"button-widget\" aria-label=\"Widgetlar\">\n")
-CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-plus\"/></svg>\n")
-CODE.WriteString("<div badge=\"widget\"></div>\n")
-CODE.WriteString("</div>\n")
-
-
-CODE.WriteString("<div icon-button id=\"button-search\" aria-label=\"Ara\">\n")
+CODE.WriteString("<div icon-button id=\"button-search\" aria-label=\"Ara\" onclick=\"Route.go('/ara')\">\n")
 CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-search\"/></svg>\n")
 CODE.WriteString("</div>\n")
-
-
 
 CODE.WriteString("<div icon-button id=\"button-notification\" aria-label=\"Bildirimler\">\n")
 CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-bell\"/></svg>\n")
 CODE.WriteString("<div badge=\"notifications\"></div>\n")
+CODE.WriteString("</div>\n")
+
+CODE.WriteString("<div icon-button id=\"footer-button-members\" aria-label=\"Üyeler\" onclick=\"setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }\">\n")
+CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-users\"/></svg>\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("</footer>\n")
