@@ -9853,19 +9853,27 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     let id = App.PostMenu.Current().id
     Components.Modal({
       title: Lang('report message'),
-      text: '<div flex-y gap style="min-width:16em;">'
+      text: '<div flex-y gap style="min-width:18em;">'
         + '<div muted>' + Lang('report reason') + '</div>'
-        + '<textarea report-reason style="min-height:5em;"></textarea>'
+        + '<label flex-x gap center><input type="radio" name="report_reason_pick" value="Taciz veya zorbalama"> <span>Taciz veya zorbalama</span></label>'
+        + '<label flex-x gap center><input type="radio" name="report_reason_pick" value="Nefret söylemi"> <span>Nefret söylemi</span></label>'
+        + '<label flex-x gap center><input type="radio" name="report_reason_pick" value="Spam"> <span>Spam</span></label>'
+        + '<label flex-x gap center><input type="radio" name="report_reason_pick" value="Uygunsuz içerik"> <span>Uygunsuz içerik</span></label>'
+        + '<label flex-x gap center><input type="radio" name="report_reason_pick" value="Diğer"> <span>Diğer</span></label>'
+        + '<textarea report-reason style="min-height:5em;" placeholder="Ek açıklama (isteğe bağlı)"></textarea>'
         + '<div flex-x><space></space><button down onclick="App.PostMenu.ReportSend(' + id + ', this)">' + Lang('send report') + '</button></div>'
         + '</div>',
       button: false
     })
   }
   App.PostMenu.ReportSend = function(id, button){
-    let reason = $('[report-reason]') ? $('[report-reason]').value : ''
+    let pick = document.querySelector('[name="report_reason_pick"]:checked')
+    let extra = $('[report-reason]') ? $('[report-reason]').value.trim() : ''
+    let reason = (pick ? pick.value : '') + (extra ? (pick ? ' - ' : '') + extra : '')
+    if(!reason){ documenter.alert.error('Lütfen bir neden seçin veya açıklama yazın.'); return; }
     Button.loader(button, Route.api({api:'/!api/abuse/post', data:{post_id:id, reason_text:reason}}).then(e=>{
       documenter.alert.status(e)
-      Components.Modal.hide()
+      if(e && (e.status=='success' || e.status=='ok')) Components.Modal.hide()
     }))
   }
 
