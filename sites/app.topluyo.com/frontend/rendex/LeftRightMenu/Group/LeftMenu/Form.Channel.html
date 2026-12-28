@@ -440,6 +440,10 @@ customElements.define("base-search", BaseSearch);
     margin: 0!important;
     border: none!important;
     outline: none!important;
+  }
+  base-search input:focus-visible{
+    outline: 2px solid var(--primary, #F3B335)!important;
+    outline-offset: 2px;
     background: transparent!important;
     box-shadow: none!important;
     width:100%;
