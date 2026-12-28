@@ -1,40 +1,70 @@
-let modalReturnFocus = null
-
 Components.Modal = function(data={}, onConfirm = () => {}) {
   if (data.button==null) data.button = "Kapat";
   if (data.title==null) data.title = "Bilgi";
   if (data.text==null) data.text = "Bilgi";
   if (data.fullscreen==null) data.fullscreen = false;
   if (data.id==null) data.id = "";
-  
+
+  // onceki odagi sakla
+  Components.Modal._lastFocus = document.activeElement;
+
   $$(".topluyo-window").map(e=>e.remove())
 
   const modalHTML = $Rendex["Modal"](data)
   const modal = documenter.render(modalHTML);
-  modalReturnFocus = document.activeElement
   document.body.appendChild(modal)
-  $(".topluyo-modal-content",modal).innerHTML = $Base.sanitizeHTML(data.text, {trustedTemplate:true})
+  $(".topluyo-modal-content",modal).innerHTML = data.text
 
-  const container = $(".topluyo-modal-container",modal)
-  const confirm = $(".topluyo-modal-confirm-button",modal)
-  if(confirm) confirm.onclick = onConfirm
-  const first = $("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])", container)
-  if(first) first.focus()
+  // focus trap + esc
+  const getFocusables = () => Array.from(modal.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  )).filter(el => !el.disabled && el.offsetParent !== null);
 
-  container.addEventListener("keydown", function(e){
-    if(e.key === "Escape"){ Components.Modal.hide(); return }
-    if(e.key !== "Tab") return
-    let items = $$("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])", container).filter(el=>!el.disabled && el.offsetParent!==null)
-    if(!items.length) return
-    let ilk = items[0], son = items[items.length-1]
-    if(e.shiftKey && document.activeElement === ilk){ e.preventDefault(); son.focus() }
-    else if(!e.shiftKey && document.activeElement === son){ e.preventDefault(); ilk.focus() }
-  })
+  const focusFirst = () => {
+    const items = getFocusables();
+    (items[0] || modal).focus && (items[0] || modal).focus();
+  };
+
+  modal._keyHandler = function(e){
+    if(e.key === 'Escape' || e.key === 'Esc'){
+      e.preventDefault();
+      Components.Modal.hide();
+      return;
+    }
+    if(e.key === 'Tab'){
+      const items = getFocusables();
+      if(items.length === 0){ e.preventDefault(); return; }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if(e.shiftKey){
+        if(document.activeElement === first || document.activeElement === modal){ e.preventDefault(); last.focus(); }
+      } else {
+        if(document.activeElement === last){ e.preventDefault(); first.focus(); }
+      }
+    }
+    // Enter/Space on role=button divs
+    if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button'){
+      if(e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A'){
+        e.preventDefault();
+        e.target.click();
+      }
+    }
+  };
+  modal.addEventListener('keydown', modal._keyHandler);
+  // backdrop click closes? keep existing behavior (none) - do not add.
+  setTimeout(focusFirst, 0);
 };
 
 
 Components.Modal.hide = function(){
-  $$(".topluyo-window").map(e=>e.remove())
-  if(modalReturnFocus && document.contains(modalReturnFocus)) modalReturnFocus.focus()
-  modalReturnFocus = null
+  const modals = $$(".topluyo-window");
+  modals.map(e=>{
+    if(e._keyHandler) e.removeEventListener('keydown', e._keyHandler);
+    e.remove();
+  });
+  const last = Components.Modal._lastFocus;
+  Components.Modal._lastFocus = null;
+  if(last && last.focus && document.contains(last)){
+    try{ last.focus(); }catch(_){ }
+  }
 }

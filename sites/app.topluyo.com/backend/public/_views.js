@@ -883,16 +883,16 @@ _ += `</div>\n`;
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Forms/Modal.html
 $Rendex["Modal"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Modal"];
 let _ = "";
-_ += `<div class="topluyo-modal topluyo-window ${ $_.fullscreen ? "fullscreen-modal" : "w-80-modal" }" id="${ $_.id }">\n`;
+_ += `<div class="topluyo-modal topluyo-window ${ $_.fullscreen ? "fullscreen-modal" : "w-80-modal" }" id="${ $_.id }" role="dialog" aria-modal="true" aria-label="${ $_.title }">\n`;
 _ += `  <div class="topluyo-modal-container">\n`;
 _ += `    <div class="topluyo-modal-header">\n`;
 _ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
-_ += `      <div down over topluyo-modal-close-button  onclick="Components.Modal.hide()" documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
+_ += `      <div down over topluyo-modal-close-button role="button" tabindex="0" aria-label="Kapat" onclick="Components.Modal.hide()" documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
 _ += `    </div>\n`;
 _ += `    <div class="topluyo-modal-content"></div>\n`;
 if ($_.button!=false) {
 _ += `      <div class="topluyo-modal-footer">\n`;
-_ += `        <div down over topluyo-modal-confirm-button style="padding:.33em .66em;background:var(--primary);color:var(--primary-text);--front:var(--primary-text);">${ $_.button }</div>\n`;
+_ += `        <div down over topluyo-modal-confirm-button role="button" tabindex="0" style="padding:.33em .66em;background:var(--primary);color:var(--primary-text);--front:var(--primary-text);">${ $_.button }</div>\n`;
 _ += `      </div>\n`;
 }
 _ += `  </div>\n`;
