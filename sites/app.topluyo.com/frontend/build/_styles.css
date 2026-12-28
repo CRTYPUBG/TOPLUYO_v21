@@ -351,6 +351,15 @@ body{ min-height: 100dvh; }
   body.open-right-menu:has(.right-menu:empty) .content{ right:0 !important; }
 }
 
+/* Global focus-visible (erisilebilirlik) */
+:where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible{
+  outline: 2px solid var(--primary, #F3B335);
+  outline-offset: 2px;
+}
+:where(a, button, input, select, textarea, [role="button"], [tabindex]):focus:not(:focus-visible){
+  outline: none;
+}
+
 
 /* D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Scrollbar.css */
 /* webkit-scrollbar */
