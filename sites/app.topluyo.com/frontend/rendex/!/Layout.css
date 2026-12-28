@@ -290,3 +290,31 @@ body{ min-height: 100dvh; }
   body.open-right-menu .content{ right:var(--rightmenu-width) !important; }
   body.open-right-menu:has(.right-menu:empty) .content{ right:0 !important; }
 }
+
+/* --- Mesaj hover arac cubugu (paylasilan) --- */
+.msg-row{ position:relative; }
+.msg-row:hover,
+.msg-row:focus-within,
+.msg-row[data-actions-open="1"],
+.msg-row.touch-actions-open{ background: var(--hover); }
+.msg-toolbar{
+  position:absolute; top:-1rem; right:1rem; display:inline-flex; align-items:center; gap:.15em;
+  padding:.2em; border-radius:.6em; background:var(--surface-1, #1A1815);
+  border:1px solid var(--border, #2C2924); box-shadow:0 4px 12px #0004;
+  opacity:0; pointer-events:none; z-index:50; transition:opacity .08s ease;
+}
+.msg-row:hover > .msg-toolbar,
+.msg-row:focus-within > .msg-toolbar,
+.msg-row[data-actions-open="1"] > .msg-toolbar{ opacity:1; pointer-events:auto; }
+.msg-toolbar-btn{
+  width:2rem; height:2rem; display:inline-flex; align-items:center; justify-content:center;
+  border:0; background:transparent; color:inherit; border-radius:.4em; cursor:pointer; padding:0; font-size:1rem; line-height:1;
+}
+.msg-toolbar-btn:hover{ background:var(--hover); }
+.msg-toolbar-btn:focus-visible{ outline:2px solid var(--primary, #F3B335); outline-offset:1px; }
+.msg-toolbar-sep{ width:1px; height:1.2rem; background:var(--border, #2C2924); margin:0 .1em; flex:0 0 auto; }
+.msg-toolbar-emoji{ font-size:1rem; }
+@media (hover: none){
+  .msg-toolbar{ opacity:0; pointer-events:none; }
+  .msg-row.touch-actions-open > .msg-toolbar{ opacity:1; pointer-events:auto; }
+}

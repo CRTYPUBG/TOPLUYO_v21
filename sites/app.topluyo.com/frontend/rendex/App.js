@@ -1307,3 +1307,19 @@ App.Search.Show = function(){
   }));
   input.focus();
 }
+
+
+// Mesaj arac cubugu mobil dokunma
+document.addEventListener('click', function(e){
+  if(!window.matchMedia || !window.matchMedia('(hover: none)').matches) return;
+  var toolbar = e.target.closest('.msg-toolbar');
+  if(toolbar) return;
+  var row = e.target.closest('.msg-row');
+  if(row){
+    var was = row.classList.contains('touch-actions-open');
+    document.querySelectorAll('.msg-row.touch-actions-open').forEach(function(n){ n.classList.remove('touch-actions-open'); });
+    if(!was) row.classList.add('touch-actions-open');
+  } else {
+    document.querySelectorAll('.msg-row.touch-actions-open').forEach(function(n){ n.classList.remove('touch-actions-open'); });
+  }
+}, true);

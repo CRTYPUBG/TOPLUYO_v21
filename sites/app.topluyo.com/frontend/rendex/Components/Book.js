@@ -58,6 +58,12 @@ Components.Book.show = function(button,book,direction){
   }
   Components.Book.book = book
   book.isBook = true
+  try {
+    document.querySelectorAll('.msg-row[data-actions-open="1"]').forEach(function(n){ n.removeAttribute('data-actions-open'); });
+    var _msgRow = button && button.closest ? button.closest('.msg-row') : null;
+    if(_msgRow){ _msgRow.setAttribute('data-actions-open','1'); Components.Book._activeMsgRow = _msgRow; }
+    else { Components.Book._activeMsgRow = null; }
+  } catch(e){}
 
   // aria-expanded destegi
   if(button && button.setAttribute && button.hasAttribute("aria-haspopup")){
@@ -184,4 +190,10 @@ documenter.when("[book-target]",function(el){
   Components.Book(el,target)
   //target.remove()
   target.style.display="none"
-})
+
+  try {
+    document.querySelectorAll('.msg-row[data-actions-open="1"]').forEach(function(n){ n.removeAttribute('data-actions-open'); });
+    Components.Book._activeMsgRow = null;
+  } catch(e){}
+}
+)
