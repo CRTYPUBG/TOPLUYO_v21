@@ -299,3 +299,11 @@ body{ min-height: 100dvh; }
 :where(a, button, input, select, textarea, [role="button"], [tabindex]):focus:not(:focus-visible){
   outline: none;
 }
+
+/* Uzun mesaj/metin tasmasini onle */
+[post-text], [message-text], .post, [message-direction]{
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+[post-text] img, [message-text] img{ max-width:100%; height:auto; }
+[post-text] pre, [message-text] pre{ white-space:pre-wrap; overflow-wrap:anywhere; }

@@ -360,6 +360,14 @@ body{ min-height: 100dvh; }
   outline: none;
 }
 
+/* Uzun mesaj/metin tasmasini onle */
+[post-text], [message-text], .post, [message-direction]{
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+[post-text] img, [message-text] img{ max-width:100%; height:auto; }
+[post-text] pre, [message-text] pre{ white-space:pre-wrap; overflow-wrap:anywhere; }
+
 
 /* D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Scrollbar.css */
 /* webkit-scrollbar */
