@@ -1307,3 +1307,38 @@ App.Search.Show = function(){
   }));
   input.focus();
 }
+
+window.AppDrawer = window.AppDrawer || {
+  toggle(which, trigger){
+    const left='open-left-menu', right='open-right-menu';
+    const cls = which==='right'?right:left;
+    const other = which==='right'?left:right;
+    const open = !document.body.classList.contains(cls);
+    if(open){
+      if(window.innerWidth<900) document.body.classList.remove(other);
+      document.body.classList.add(cls);
+      this._trigger = trigger || document.activeElement;
+      setTimeout(()=>this.focusFirst(cls),50);
+    } else {
+      document.body.classList.remove(cls);
+      this.restore();
+    }
+  },
+  closeAll(){ document.body.classList.remove('open-left-menu'); document.body.classList.remove('open-right-menu'); this.restore(); },
+  current(){ return document.body.classList.contains('open-right-menu')?'.right-menu':(document.body.classList.contains('open-left-menu')?'.left-menu':null); },
+  focusFirst(cls){ const sel = cls==='open-right-menu'?'.main .right-menu':'.main .left-menu'; const c=document.querySelector(sel); if(!c) return; const items=this.items(c); (items[0]||c).focus&& (items[0]||c).focus(); },
+  items(c){ return Array.from(c.querySelectorAll('a,button,input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]')).filter(el=>!el.disabled && el.offsetParent!==null && getComputedStyle(el).visibility!=='hidden'); },
+  restore(){ const t=this._trigger; this._trigger=null; if(t&&t.focus&&document.contains(t)) try{t.focus();}catch(_){} }
+};
+document.addEventListener('keydown',function(e){
+  const cur = AppDrawer.current(); if(!cur) return;
+  if(window.innerWidth>=900) return;
+  if(e.key==='Escape'){ e.preventDefault(); AppDrawer.closeAll(); return; }
+  if(e.key==='Tab'){
+    const c=document.querySelector('.main '+cur); if(!c) return;
+    const items=AppDrawer.items(c); if(!items.length){ e.preventDefault(); c.focus&&c.focus(); return; }
+    const first=items[0], last=items[items.length-1];
+    if(e.shiftKey){ if(document.activeElement===first||!c.contains(document.activeElement)){ e.preventDefault(); last.focus(); } }
+    else { if(document.activeElement===last){ e.preventDefault(); first.focus(); } }
+  }
+});

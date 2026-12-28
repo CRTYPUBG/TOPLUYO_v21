@@ -4303,10 +4303,6 @@ option::checkmark {
     box-shadow: none!important;
     border: none!important;
     outline: none!important;
-  }
-  [ui="textarea-inside-image-selector"]:focus-visible{
-    outline: 2px solid var(--primary, #F3B335)!important;
-    outline-offset: 2px;
     background: transparent!important;
     border-radius: 1.25rem!important;
     width: 3.5em!important;
@@ -4316,6 +4312,10 @@ option::checkmark {
     position: absolute!important;
     right: 3.5em!important;
     bottom: .5em!important;
+  }
+  [ui="textarea-inside-image-selector"]:focus-visible{
+    outline: 2px solid var(--primary, #F3B335)!important;
+    outline-offset: 2px;
   }
   [ui="textarea-inside-image-selector"][over]:hover{
     background:#8884!important;
