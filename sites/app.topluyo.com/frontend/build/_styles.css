@@ -559,8 +559,8 @@ body{
   --border: rgba(26,24,21,.10);
   --border-strong: rgba(26,24,21,.18);
   --text: #1A1815;
-  --text-muted: rgba(26,24,21,.6);
-  --hover: rgba(26,24,21,.05);
+  --text-muted: rgba(26,24,21,.72);
+  --hover: rgba(26,24,21,.06);
   --front: var(--text);
   --back: var(--bg);
   --back-opacity: rgba(246,243,236,.8);
@@ -576,8 +576,8 @@ body{
   --border: rgba(244,240,230,.09);
   --border-strong: rgba(244,240,230,.18);
   --text: #F4F1EA;
-  --text-muted: rgba(244,241,234,.6);
-  --hover: rgba(244,240,230,.06);
+  --text-muted: rgba(244,241,234,.72);
+  --hover: rgba(244,240,230,.08);
   --front: var(--text);
   --back: var(--bg);
   --back-opacity: rgba(19,18,16,.8);
