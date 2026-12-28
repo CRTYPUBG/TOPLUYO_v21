@@ -789,7 +789,7 @@ _ += `  </a>\n`;
 $Rendex["Widget"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Widget"];
 let _ = "";
  let code = $_.code
-_ += `<div widget="${ code }" icon-button xonclick="Components.Book.show(this,$('[widget-panel=${ code }]'));Components.Book.book = null">\n`;
+_ += `<div widget="${ code }" icon-button role="button" tabindex="0" aria-label="Widget" xonclick="Components.Book.show(this,$('[widget-panel=${ code }]'));Components.Book.book = null">\n`;
 _ += `  <div widget-icon flex-cx>\n`;
 _ += `    <div class="loading" style="width:1em;height:1em;"></div>\n`;
 _ += `  </div>\n`;
@@ -7359,7 +7359,7 @@ _ += `  <h2>Profil</h2>\n`;
 _ += `  <div flex-x gap>\n`;
 _ += `    <input style="font-size:18px" value="topluyo.com/@${ $_['user_nick'] }">\n`;
 _ += `    <div onclick="Copier( 'topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button style="border-radius:.5em">\n`;
+_ += `      <div light icon-button role="button" tabindex="0" aria-label="Kopyala" style="border-radius:.5em">\n`;
 _ += `        <div documenter-icon="copy"></div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
@@ -7377,7 +7377,7 @@ _ += `  </div>\n`;
 _ += `  <div flex-x gap>\n`;
 _ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }">\n`;
 _ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button style="border-radius:.5em">\n`;
+_ += `      <div light icon-button role="button" tabindex="0" aria-label="Kopyala" style="border-radius:.5em">\n`;
 _ += `        <div documenter-icon="copy"></div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
@@ -7390,14 +7390,15 @@ _ += `  </div>\n`;
 _ += `  <div flex-x gap>\n`;
 _ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }">\n`;
 _ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button style="border-radius:.5em">\n`;
+_ += `      <div light icon-button role="button" tabindex="0" aria-label="Kopyala" style="border-radius:.5em">\n`;
 _ += `        <div documenter-icon="copy"></div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
 
 
-_ += `</div>\n`;;return _; };
+_ += `</div>\n`;
+;return _; };
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html
 $Rendex["Alfa.Info"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Alfa.Info"];
 let _ = "";

@@ -382,11 +382,11 @@ $> PROPS := DATA.(map[string]string)
     <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="currentColor"><path d="M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z"/></svg>
   </div>
   
-  <div down electron-app-button icon-button onclick="location.reload()">
+  <div down electron-app-button icon-button aria-label="Yenile" onclick="location.reload()">
     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z"/></svg>
   </div>
 
-  <div down electron-app-button icon-button onclick="(()=>{ 
+  <div down electron-app-button icon-button aria-label="Küçült" onclick="(()=>{ 
         if (typeof minimizeWindow === 'function') minimizeWindow(); 
         if (window.electronAPI && typeof window.electronAPI.minimizeWindow === 'function') window.electronAPI.minimizeWindow(); 
     })()">
@@ -394,7 +394,7 @@ $> PROPS := DATA.(map[string]string)
   </div>
 
 
-  <div down electron-app-button icon-button onclick="(()=>{ 
+  <div down electron-app-button icon-button aria-label="Büyüt" onclick="(()=>{ 
         if (typeof maximizeWindow === 'function') maximizeWindow(); 
         if (window.electronAPI && typeof window.electronAPI.maximizeWindow === 'function') window.electronAPI.maximizeWindow(); 
     })()">
@@ -402,7 +402,7 @@ $> PROPS := DATA.(map[string]string)
   </div>
 
   
-  <div down electron-app-button icon-button      onclick="(()=>{ 
+  <div down electron-app-button icon-button aria-label="Kapat" onclick="(()=>{ 
          if (typeof closeWindow === 'function') closeWindow(); 
          if (window.electronAPI && typeof window.electronAPI.closeWindow === 'function') window.electronAPI.closeWindow(); 
      })()">

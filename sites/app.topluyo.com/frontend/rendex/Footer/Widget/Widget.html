@@ -1,5 +1,5 @@
 $> let code = $_.code
-<div widget="{{code}}" icon-button xonclick="Components.Book.show(this,$('[widget-panel={{code}}]'));Components.Book.book = null">
+<div widget="{{code}}" icon-button role="button" tabindex="0" aria-label="Widget" xonclick="Components.Book.show(this,$('[widget-panel={{code}}]'));Components.Book.book = null">
   <div widget-icon flex-cx>
     <div class="loading" style="width:1em;height:1em;"></div>
   </div>
@@ -8,11 +8,11 @@ $> let code = $_.code
     <div book bam flex-y style="overflow: hidden;padding: 0;width: 100%;height: 100%;">
       <div style="padding: .25em;gap: .25em;" flex-x gap>
         <div widget-title space></div> 
-        <div over hover role="button" tabindex="0" aria-label="Widget'ı küçült" onclick="this.parent.parent.parent.style.display='none'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.parent.parent.parent.style.display='none'}"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-minus"/></svg></div>
-        <div over hover role="button" tabindex="0" aria-label="Widget'ı kapat" onclick="this.parent.parent.parent.remove();$('[widget={{code}}]').remove();$Rendex.Widget.Remove('{{code}}');" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>
+        <div over hover onclick="this.parent.parent.parent.style.display='none'"  documenter-icon="minimize"></div>
+        <div over hover onclick="this.parent.parent.parent.remove();$('[widget={{code}}]').remove();$Rendex.Widget.Remove('{{code}}');" documenter-icon="close"></div>
       </div>
       <div widget-container space flex-x>
-        <iframe widget-iframe="{{code}}" src="{{ Components.SafeUrl($_.url, 'about:blank') }}" 
+        <iframe widget-iframe="{{code}}" src="{{$_.url}}" 
           style="width: 100%;height: 100%;background: transparent;"
           allowtransparency="true"
           frameborder="0"></iframe>
@@ -22,15 +22,16 @@ $> let code = $_.code
 </div>
 
 <rendex AddWidgetMenu>
-  <div class="context-menu" id="widget-add-menu" role="menu" aria-label="Widgetlar">
-    <div class="context-menu-item" role="menuitem" tabindex="0" onclick="$Rendex.Widget.Add()">Bağlantı ekle</div>
-    <div class="context-menu-item" role="menuitem" tabindex="0" onclick="$Rendex.Widget.Add('https://rapor.topluyo.com/')">Rapor</div>
-    <div class="context-menu-item" role="menuitem" tabindex="0" onclick="$Rendex.Widget.Add('https://app.kodluyo.com/85aee418366eea141af9d922cf741e51/chat/')">Kick Chat</div>
-    @if(Object.keys(window.widgets || {}).length==0)
-      <div class="context-menu-separator"></div>
-      <div class="context-menu-item" aria-disabled="true" style="color:var(--text-muted)">Henüz widget yok</div>
-    @end
+  <div>
+    <div class="context-menu">
+      <div class="context-menu-item" onclick="$Rendex.Widget.Add()"> Link </div>
+      <div class="context-menu-item" onclick="$Rendex.Widget.Add('https://rapor.topluyo.com/')"> Rapor </div>
+      <div class="context-menu-item" onclick="$Rendex.Widget.Add('https://app.kodluyo.com/85aee418366eea141af9d922cf741e51/chat/')"> Kick Chat </div>
+    </div>
   </div>
+</div>
+
+</div>
 </rendex>
 
 <css>
@@ -44,23 +45,24 @@ $> let code = $_.code
     position: absolute;
     right: 0;
     bottom: 0;
-    border-radius: var(--radius-pill);
-    font-size: var(--text-label-md);
-    min-width: 20px;
-    min-height: 20px;
-    padding: 0 4px;
+    border-radius: .5em;
+    background: var(--primary);
+    color: var(--primary-text);
+    font-size: .6em;
+    font-weight: 500;
+    min-width: 1.4em;
+    min-height: 1.4em;
     display: flex;
     align-items: center;
     justify-content: center;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
+    line-height: 0;
   }
   [widget-badge]:empty{
-    display: none;
+    opacity:0
   }
   [widget-panel]{
     position: fixed;
-    z-index: var(--z-menu);
+    z-index: 100;
   }
   [widget-title]{
     font-weight: bold;
@@ -78,10 +80,9 @@ $> let code = $_.code
 
   
   window.addEventListener('message', function(event) {
-    if(!Components.IsTrustedMessage(event)) return
     let data = event.data
-    if(!data || typeof data !== "object") return
     let iframe = Components.IframeMessaging.FindIframe(event)
+    console.log(data)
     if(iframe && iframe.hasAttribute('widget-iframe')){
       let icon = $("[widget='"+iframe.attr('widget-iframe') +"']")
       let panel  = $("[widget-panel='"+iframe.attr('widget-iframe') +"']")
@@ -177,10 +178,7 @@ $> let code = $_.code
   })
 
   
-  window.widgets = (function(){
-    try{ return JSON.parse( localStorage.getItem("widgets") || "{}" ) || {} }
-    catch(e){ console.warn("widgets verisi okunamadi", e); return {} }
-  })()
+  window.widgets = JSON.parse( localStorage.getItem("widgets") || "{}" )
 
 
 

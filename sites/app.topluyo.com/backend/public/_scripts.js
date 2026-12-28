@@ -11798,6 +11798,7 @@ window.addEventListener('message', function(event) {
 
 
 
+
 }).bind($Rendex['Profile.Share'])()
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html <script>
