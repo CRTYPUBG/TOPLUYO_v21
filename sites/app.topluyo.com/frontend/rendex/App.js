@@ -1310,17 +1310,22 @@ App.Search.Show = function(){
 
 window.AppDrawer = window.AppDrawer || {
   toggle(which, trigger){
+    const now = Date.now();
+    if(this._last && this._last.which===which && (now-this._last.t)<350) return;
+    this._last = {which, t: now};
     const left='open-left-menu', right='open-right-menu';
     const cls = which==='right'?right:left;
     const other = which==='right'?left:right;
-    const open = !document.body.classList.contains(cls);
-    if(open){
-      if(window.innerWidth<900) document.body.classList.remove(other);
+    const isOpen = document.body.classList.contains(cls);
+    if(!isOpen){
+      document.body.classList.remove(left);
+      document.body.classList.remove(right);
       document.body.classList.add(cls);
       this._trigger = trigger || document.activeElement;
       setTimeout(()=>this.focusFirst(cls),50);
     } else {
-      document.body.classList.remove(cls);
+      document.body.classList.remove(left);
+      document.body.classList.remove(right);
       this.restore();
     }
   },
