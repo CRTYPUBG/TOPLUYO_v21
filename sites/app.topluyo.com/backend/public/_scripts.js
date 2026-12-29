@@ -1,5 +1,5 @@
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/$Data.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/$Data.js
 
 const $Data = {
   "$favorite": {}
@@ -129,60 +129,12 @@ $Base.ondel = function(patterns,func){
 }
 
 
-// Guvenli URL: goreli (/ , ./ , # , ? , ad) veya http(s).
-$Base.isSafeUrl = function(value){
-  if(value==null) return true
-  let url = String(value).trim()
-  if(url=="") return true
-  if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) return true
-  return /^https?:/i.test(url)
-}
-
-// Beyaz liste: yalnizca metin/gezinme icin guvenli oznitelikler.
-$Base.SAFE_HTML_ATTRS = ["href","src","alt","title","class","id","name","role","type","value","placeholder","for","disabled","checked","readonly","required","min","max","step","target","rel","colspan","rowspan","width","height","tabindex","lang","dir","hidden","datetime","cite","start","reversed","download","hreflang","media","sizes","loading","decoding","referrerpolicy","autocomplete","inputmode","minlength","maxlength","pattern","multiple","selected","accept"]
-
-// Icerik akisi icin HTML temizligi.
-// trustedTemplate: yalnizca kendi rendex sablon ciktimiz icin; olay oznitelikleri korunur.
-$Base.sanitizeHTML = function(html, options){
-  options = options || {}
-  let trusted = options.trustedTemplate === true
-  let tpl = document.createElement("template")
-  tpl.innerHTML = String(html == null ? "" : html)
-  tpl.content.querySelectorAll("script,object,embed,link,meta,base").forEach(e=>e.remove())
-  tpl.content.querySelectorAll("*").forEach(el=>{
-    for(let attr of Array.from(el.attributes)){
-      let name = attr.name.toLowerCase()
-      let value = String(attr.value || "")
-      if(name.startsWith("on")){
-        if(!trusted) el.removeAttribute(attr.name)
-        continue
-      }
-      if(name=="style"){
-        if(!trusted) el.removeAttribute(attr.name)
-        continue
-      }
-      if(name=="href"||name=="src"||name=="xlink:href"||name=="action"||name=="formaction"||name=="poster"){
-        if(!$Base.isSafeUrl(value)) el.removeAttribute(attr.name)
-        continue
-      }
-      if(trusted) continue
-      let allowed = $Base.SAFE_HTML_ATTRS.indexOf(name) >= 0 || name.startsWith("aria-") || name.startsWith("data-")
-      if(!allowed) el.removeAttribute(attr.name)
-    }
-    if(!trusted && el.getAttribute("target")=="_blank" && !el.getAttribute("rel")){
-      el.setAttribute("rel","noopener noreferrer")
-    }
-  })
-  return tpl.innerHTML
-}
-
 $Base.tidySet = function(e){
   var el = e.el, key = e.attr, val = e.val
   if(key=="on-call"){
     (new Function("value", e.call )).call(e.el,$Base.get(val))
   }else if(key=="html"){
-    // set-html metin dugumu icin kullanilir; kullanici verisi asla innerHTML'e girmez.
-    el.textContent = $Base.get( el.attr("set-"+key) )
+    el.innerHTML = $Base.get( el.attr("set-"+key) )
   }else{
     el.setAttribute(key,$Base.get( el.attr("set-"+key) ))
   }
@@ -191,11 +143,7 @@ $Base.tidySet = function(e){
 $Base.tidyUse = function(e){
   var el = e.el, key = e.attr, val = e.val
   if(key=="use-rendex"){
-    // Not: ciktinin tamami kendi rendex sablonlarimizdan gelir (guvenilir kaynak).
-    // Sablonlar kullanici verisini kacissiz basmamali; burada script ve tehlikeli URL'ler temizlenir.
-    let tpl = document.createElement("template")
-    tpl.innerHTML = $Base.sanitizeHTML($Rendex[e.call]($Base.get(e.val)), {trustedTemplate:true})
-    e.el.replaceChildren(tpl.content.cloneNode(true))
+    e.el.innerHTML = $Rendex[e.call]($Base.get(e.val))
     if(e.order){
       Orderify(e.el,e.order)
     }
@@ -316,9 +264,7 @@ $Base.set = function(data,value,skip=false){
       let parameter = e.el.getAttribute("$parameter") || e.val
       e.el.innerHTML = $Rendex[rendex].bind(e.el)($Base.get(e.val),parameter)
     }else if(e.attr=="html"){
-      // $html yalnizca metin icerigi icin: kullanici verisi innerHTML'e girmez.
-      let deger = $Base.get(e.val)
-      e.el.textContent = deger == null ? "" : deger
+      e.el.innerHTML = $Base.get(e.val)
     }else if(e.attr=="visible"){
       e.el.attr("visible", $Base.get(e.val) ? 'true' : 'false')
     }else if(e.attr=="unvisible"){
@@ -498,15 +444,13 @@ documenter.when("*",function(){
   }
 })
 
-// Bagli olmayan ogeleri periyodik olarak temizle (dusuk maliyet: 2 sn, bos listede erken cikis)
 setInterval(e=>{
-  if($Base.$.length==0) return
   for(let i=$Base.$.length-1; i>-1; i--){
     if($Base.$[i].el.isConnected==false){
       $Base.$.splice(i,1)
     }
   }
-},2000)
+},100)
 
 
 
@@ -522,7 +466,7 @@ const Orderify = function(parent,attribute){
   sorted.map((e,i)=>{ e.style.setProperty("--order",i); })
 }
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/App.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/App.js
 const App = {}
 const Route = {
   get group_id (){
@@ -1341,26 +1285,97 @@ Route.set = function(message){
 //-------------- Direct Socket ---------------//
 
 Route._wsState = Route._wsState || {}
+Route._wsStatus = function(name, status){
+  const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
+  s.status = status
+  try{
+    document.body.dataset['ws'+name.charAt(0).toUpperCase()+name.slice(1)] = status
+  }catch(e){}
+  try{
+    let el = document.getElementById('ws-status-bar')
+    if(!el){
+      el = document.createElement('div')
+      el.id = 'ws-status-bar'
+      el.setAttribute('role','status')
+      el.setAttribute('aria-live','polite')
+      el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:99999;padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.2;background:#1f1f1f;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);display:none;max-width:calc(100vw - 24px);text-align:center;'
+      document.body.appendChild(el)
+    }
+    const states = Route._wsState
+    const vals = ['direct','online'].map(k => (states[k]&&states[k].status) || 'unknown')
+    const bad = vals.some(v => v==='connecting' || v==='reconnecting' || v==='closed' || v==='error')
+    if(bad){
+      const reconnecting = vals.some(v=>v==='reconnecting' || v==='connecting')
+      el.textContent = reconnecting ? 'Bağlantı kopuk, yeniden bağlanıyor…' : 'Bağlantı koptu.'
+      el.style.display = 'block'
+    } else {
+      if(el.dataset.showConnected === '1'){
+        el.textContent = 'Bağlantı yeniden kuruldu.'
+        el.style.display = 'block'
+        clearTimeout(el._hideT)
+        el._hideT = setTimeout(()=>{ el.style.display='none'; el.dataset.showConnected='0' }, 2000)
+      } else {
+        el.style.display = 'none'
+      }
+    }
+  }catch(e){}
+}
+Route._wsResync = function(name){
+  try{
+    if(name === 'direct' && Route.group_id){
+      if(Route.direct && Route.direct.readyState===1){
+        Route.direct.send(Route.group_id+","+0)
+      }
+    }
+    if(name === 'online' && Route.group_id){
+      if(Route.onlineWS && Route.onlineWS.readyState===1){
+        Route.onlineWS.send(Route.group_id+","+0)
+      }
+    }
+  }catch(e){ console.warn('ws resubscribe failed', name, e) }
+  // soft state refresh (debounced)
+  try{
+    clearTimeout(Route._wsResyncTimer)
+    Route._wsResyncTimer = setTimeout(()=>{
+      try{
+        if(document.visibilityState !== 'visible') return
+        if(typeof Route.refresh === 'function') Route.refresh()
+      }catch(e){ console.warn('ws resync refresh failed', e) }
+    }, 800)
+  }catch(e){}
+}
 Route._wsReconnect = function(name, connectFn){
   const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
   if(s.timer){ clearTimeout(s.timer); s.timer=null }
   if(s.manual) return
-  if(typeof navigator !== 'undefined' && navigator.onLine === false) return
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){ Route._wsStatus(name,'closed'); return }
   const attempt = Math.min(s.attempt || 0, 6)
   const delay = Math.min(30000, 1000 * Math.pow(2, attempt)) + Math.floor(Math.random()*400)
   s.attempt = attempt + 1
-  s.timer = setTimeout(()=>{ s.timer=null; if(!s.manual) connectFn() }, delay)
+  Route._wsStatus(name,'reconnecting')
+  s.timer = setTimeout(()=>{ s.timer=null; if(!s.manual) { Route._wsStatus(name,'connecting'); connectFn() } }, delay)
 }
 Route._wsOpened = function(name){
   const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
+  const wasReconnect = (s.attempt||0) > 0
   s.attempt = 0
   if(s.timer){ clearTimeout(s.timer); s.timer=null }
+  // mark connected; show brief "reconnected" when this was a reconnect
+  try{
+    const el = document.getElementById('ws-status-bar')
+    if(wasReconnect && el) el.dataset.showConnected = '1'
+  }catch(e){}
+  Route._wsStatus(name,'connected')
+  if(wasReconnect){
+    Route._wsResync(name)
+  }
 }
 
 Route.connectDirect = function(){
   let token = "NONE";
   const state = Route._wsState.direct = Route._wsState.direct || {attempt:0,timer:null,manual:false}
   state.manual = false
+  Route._wsStatus('direct','connecting')
 
   if(Route.direct){
     try{ Route.direct.onclose=null; Route.direct.onerror=null; Route.direct.close() }catch(e){}
@@ -1415,7 +1430,8 @@ Route.connectDirect = function(){
 
   ws.onclose = (event) => {
     console.log("Disconnected, reconnecting...", event.code, event.reason);
-    if(!state.manual) Route._wsReconnect('direct', Route.connectDirect)
+    if(!state.manual) { Route._wsStatus('direct','reconnecting'); Route._wsReconnect('direct', Route.connectDirect) }
+    else { Route._wsStatus('direct','closed') }
   };
 
   ws.onerror = (err) => {
@@ -1433,6 +1449,7 @@ Route.connectOnlineWS = function(){
   let token = "NONE";
   const state = Route._wsState.online = Route._wsState.online || {attempt:0,timer:null,manual:false}
   state.manual = false
+  Route._wsStatus('online','connecting')
 
   if(Route.onlineWS){
     try{ Route.onlineWS.onclose=null; Route.onlineWS.onerror=null; Route.onlineWS.close() }catch(e){}
@@ -1483,7 +1500,8 @@ Route.connectOnlineWS = function(){
 
   ws.onclose = (event) => {
     console.log("Disconnected onlineWS, reconnecting...", event.code, event.reason);
-    if(!state.manual) Route._wsReconnect('online', Route.connectOnlineWS)
+    if(!state.manual) { Route._wsStatus('online','reconnecting'); Route._wsReconnect('online', Route.connectOnlineWS) }
+    else { Route._wsStatus('online','closed') }
   };
 
   ws.onerror = (err) => {
@@ -1949,7 +1967,7 @@ document.addEventListener('keydown',function(e){
 });
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/App_Signal.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/App_Signal.js
 Route.xsignalOnlineWS = function(){
   let token = "NONE";
 
@@ -1995,7 +2013,7 @@ Route.xsignalOnlineWS = function(){
     console.log("Disconnected signalWS, retrying in 3s...", event.code, event.reason);
     setTimeout(()=>{
       if(Route.signalWS) Route.signalWS.close()
-      Route.xsignalOnlineWS()
+      Route.signalOnlineWS()
     }, 3000);
   };
 
@@ -2008,7 +2026,7 @@ Route.xsignalOnlineWS = function(){
 
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Base.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Base.html <script>
  (function(){ let that=$Rendex['Base'];
 
 
@@ -2040,7 +2058,7 @@ Route.xsignalOnlineWS = function(){
 
 }).bind($Rendex['Base'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Decoder.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Decoder.js
 const Decoder = {}
 
 
@@ -2050,7 +2068,7 @@ Decoder.HTML = function(val){
   return textarea.textContent
 }
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/FCM.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/FCM.js
 function InitNotification() {
 
   /* ---------- Helpers ---------- */
@@ -2142,7 +2160,7 @@ function InitNotification() {
 }
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Login.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Login.js
 documenter.on("ready",function(){
 
   // ref yoksa "null" string'i yazma; varsa yaz, yoksa temizle (number input "null" hatasini onler).
@@ -2183,7 +2201,7 @@ window.addEventListener("message", (event) => {
   }
 });
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Sevgi.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Sevgi.js
 const Renderer = function (html, on) {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
@@ -2567,8 +2585,6 @@ Baser.ondel = function(patterns,func){
 
 Baser.set = function(data,value,skip=false){
   let keys = data.split(".").filter(e=>e.trim()!="");
-  // Prototype kirletmeyi engelle ($Data.js ile ayni kural)
-  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
   data = keys.join(".")
   let oldValue = Baser.get(data)
   let is_new = true
@@ -2865,7 +2881,7 @@ Elementer.then = function(selector, process, order = 0, type = "on") {
   });
 };
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Sorts.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Sorts.js
 //@ Sort Text Channels
 Sortable(
   ".left-menu [visible-channel-1]",
@@ -2942,7 +2958,7 @@ function order(arr,key="order"){
   return arr.sort((a,b)=>a[key]>b[key]?1:-1)
 }
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Standart.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Standart.js
 function base(...url) {
   const host = String(location.hostname || "").toLowerCase()
   const topluyoServer = host === "topluyo.com" || host.endsWith(".topluyo.com")
@@ -3073,64 +3089,15 @@ documenter.when("[one]",function(){
   }
 })
 
-/* Tema tercihi: tek kaynak. localStorage._theme + html data-theme.
-   Kullanim: Theme.apply('theme-dark'|'theme-light'|'theme-contrast') */
-var Theme = {
-  values: ['theme-dark', 'theme-light', 'theme-contrast'],
-  get: function(){ return localStorage._theme || 'theme-dark' },
-  apply: function(value){
-    var v = Theme.values.indexOf(value) >= 0 ? value : 'theme-dark';
-    localStorage._theme = v;
-    var root = document.documentElement;
-    root.classList.toggle('theme-dark', v != 'theme-light');
-    root.classList.toggle('theme-light', v == 'theme-light');
-    root.classList.toggle('theme-contrast', v == 'theme-contrast');
-    root.setAttribute('data-theme', v == 'theme-light' ? 'light' : (v == 'theme-contrast' ? 'contrast' : 'dark'));
-    var choices = document.querySelectorAll('[theme-choice]');
-    for (var i = 0; i < choices.length; i++) {
-      choices[i].setAttribute('aria-checked', choices[i].getAttribute('theme-choice') == v ? 'true' : 'false');
-    }
-  }
-};
 
-// --- iframe mesaj guvenligi: origin + source dogrulamasi ---
-Components.MessageOrigin = function(iframe){
-  try{
-    if(!iframe || !iframe.src) return null
-    let url = new URL(iframe.src, location.href)
-    if(url.protocol !== "http:" && url.protocol !== "https:") return null
-    return url.origin
-  }catch(e){ return null }
-}
-
-Components.IsTrustedMessage = function(event){
-  if(!event || !event.source) return false
-  if(event.origin === location.origin) return true
-  let iframes = document.getElementsByTagName("iframe")
-  for(let iframe of iframes){
-    try{
-      if(iframe.contentWindow === event.source){
-        let origin = Components.MessageOrigin(iframe)
-        return origin != null && event.origin === origin
-      }
-    }catch(e){}
-  }
-  return false
-}
-
-Components.IframeOrigin = function(iframe){
-  return Components.MessageOrigin(iframe) || location.origin
-}
-
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Topluyo.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Topluyo.js
 const Topluyo = {}
 window.Topluyo = Topluyo
 
 //@ Electron dan gelen Mikrofon açma isteği
 Topluyo.Microphone = function(enabled){
   $$("iframe[channel-id]").forEach(iframe=>{
-    iframe.contentWindow.postMessage({action:">topluyo/push-to-talk",parameters: {data:enabled,source:"TOPLUYO"}},Components.IframeOrigin(iframe))
+    iframe.contentWindow.postMessage({action:">topluyo/push-to-talk",parameters: {data:enabled,source:"TOPLUYO"}},iframe.src)
   }) 
 }
 
@@ -3141,14 +3108,10 @@ Topluyo.NotificationResponse = function(obj){
 
 Topluyo.ExitVoiceChannel =  function(){
   $$("iframe[page='meet']").forEach(iframe=>{
-    // channel-id iframe kaldirilmadan once okunmali; channel_id burada tanimli degildi.
-    const channel_id = iframe.getAttribute("channel-id")
     iframe.src = "about:blank"
     iframe.remove()
     document.body.classList.remove("mobile-attach")
-    if(channel_id && Cable.channels[channel_id]){
-      Cable.channels[channel_id].close()
-    }
+    Cable.channels[channel_id].close()
   })
 }
 
@@ -3195,7 +3158,7 @@ Flutter.EnableInBackgroundMicrophone( bool )
 
 */
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/App.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/App.html <script>
  (function(){ let that=$Rendex['App'];
 setTimeout(e=>{
   if(window.IS_APP) document.body.classList("IS_APP");
@@ -3217,7 +3180,7 @@ documenter.on("ready",function(){
 })
 }).bind($Rendex['App'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/AttachElement.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/AttachElement.js
 function AttachElement(element,parent) {
   if(!parent){
     parent = $(element.attr("attach-target")) || element.attachTarget;
@@ -3292,7 +3255,7 @@ documenter.when("[page]",function(el){
 
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/Color.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Color.js
 const Color = {
   hexToRgb(hex) {
     hex = hex.replace(/^#/, "");
@@ -3338,7 +3301,7 @@ const Color = {
   }
 };
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/Input.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Input.js
 const Input = {};
 
 
@@ -3358,7 +3321,7 @@ Input.copyToClipboard = function(input) {
   });
 }
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/Markdown.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Markdown.js
 /*
 function socialify(text) {
   // Replace YouTube links with iframe
@@ -3427,7 +3390,7 @@ documenter.when("[markdown]",function(el){
   el.innerHTML = marked
 })
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/Sortable.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Sortable.js
 function Sortable(parentSelector,itemSelector,cursorSelector,callback,enabled){
   if(enabled == null) enabled = function(){return true}; 
   let pointerdown = null;
@@ -3525,7 +3488,7 @@ function Sortable(parentSelector,itemSelector,cursorSelector,callback,enabled){
 
 //Sortable("[sortable]",".role","[sort-icon]",console.log)
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/Time.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Time.js
 function time_string(unix_time) {
   const now = Date.now() / 1000; // Current time in Unix timestamp (seconds)
   const diff = now - unix_time; // Time difference in seconds
@@ -3570,7 +3533,7 @@ function time_string(unix_time) {
   return date.toLocaleString('tr-TR', options); // Format for Turkish
 }
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/countdown.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/countdown.js
 documenter.when("[countdown-second]",function(el){
   if(el["countdown-second"] == true) return
   el["countdown-second"] = true
@@ -3588,7 +3551,7 @@ documenter.when("[countdown-second]",function(el){
   },1000)
 })
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/icons.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/icons.js
 documenter.icons["email"] = `<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#B7B7B7"><path d="M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm640-480L501-453q-5 3-10.5 4.5T480-447q-5 0-10.5-1.5T459-453L160-640v400h640v-400ZM480-520l320-200H160l320 200ZM160-640v10-59 1-32 32-.5 58.5-10 400-400Z"/></svg>`
 documenter.icons["call"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="currentColor"><path d="M798-120q-125 0-247-54.5T329-329Q229-429 174.5-551T120-798q0-18 12-30t30-12h162q14 0 25 9.5t13 22.5l26 140q2 16-1 27t-11 19l-97 98q20 37 47.5 71.5T387-386q31 31 65 57.5t72 48.5l94-94q9-9 23.5-13.5T670-390l138 28q14 4 23 14.5t9 23.5v162q0 18-12 30t-30 12ZM241-600l66-66-17-94h-89q5 41 14 81t26 79Zm358 358q39 17 79.5 27t81.5 13v-88l-94-19-67 67ZM241-600Zm358 358Z"></path></svg>'
 documenter.icons["call-reject"] = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#F3B335"><path d="M792-52 570-274q-89 72-193.5 113T162-120q-24 0-33-12t-9-30v-162q0-14 9-24.5t23-13.5l138-28q11-2 27.5 3t24.5 13l94 94q18-11 39-25t37-27L56-788l56-56 736 736-56 56ZM360-244l-66-66-94 20v88q41-3 81-14t79-28Zm322-144-56-56q15-17 30.5-39t24.5-41l-97-98q-8-8-11-22.5t-1-23.5l26-140q3-14 13.5-23t24.5-9h162q18 0 30 12t12 30q0 110-42 214.5T682-388Zm36-212q17-39 26-79t14-81h-88l-18 94 66 66Zm0 0ZM360-244Z"/></svg>'
@@ -3716,8 +3679,7 @@ documenter.when("[documenter-icon]",function(el){
   if(documenter.icons[el.getAttribute("documenter-icon")]!=null){
     el.innerHTML = documenter.icons[el.getAttribute("documenter-icon")].split("<svg").join('<svg fill="currentColor" style="width:1.5em;height:1.5em" ');
   }else{
-    // Bilinmeyen ikon adi HTML olarak yorumlanmaz.
-    el.textContent = el.getAttribute("documenter-icon")
+    el.innerHTML = el.attr("documenter-icon")
   }
 })
 /*
@@ -3731,7 +3693,7 @@ documenter.when("[documenter-path]",function(el){
 */
 
 Components.Icon = function(code){
-  if(!code || documenter.icons[code] == null) return ""
+  if(!code) return ""
   return documenter.icons[code].split("<svg").join('<svg fill="currentColor" style="width:1.5em;height:1.5em" ');
 }
 
@@ -3779,48 +3741,386 @@ Components.Icons = function(){
   }
 })()
 
-// ---- Dinamik ikon eslemesi ----
-// Disaridan gelen ad (sosyal ag, tarayici, cihaz) yalnizca bu whitelist ile
-// sabit bir sprite id'sine cevrilir; bilinmeyen ad HTML olarak basilamaz.
-Components.IconAliases = {
-  social: {
-    instagram: "i-brand-instagram",
-    youtube: "i-brand-youtube",
-    x: "i-brand-x",
-    twitter: "i-brand-x",
-    kick: "i-brand-kick",
-    twitch: "i-brand-twitch",
-    linkedin: "i-brand-linkedin",
-    tiktok: "i-brand-tiktok",
-    steam: "i-brand-steam",
-    github: "i-brand-github",
-    website: "i-globe",
-    facebook: "i-globe"
-  },
-  device: {
-    // tarayicilar
-    chrome: "i-globe", chromium: "i-globe", edge: "i-globe", firefox: "i-globe",
-    opera: "i-globe", brave: "i-globe", vivaldi: "i-globe", safari: "i-compass",
-    // cihazlar
-    android: "i-smartphone", iphone: "i-smartphone", phone: "i-smartphone", mobile: "i-smartphone",
-    ipad: "i-tablet", tablet: "i-tablet",
-    desktop: "i-monitor", windows: "i-monitor", mac: "i-laptop", macos: "i-laptop",
-    linux: "i-terminal", electron: "i-app-window", tv: "i-tv", watch: "i-watch",
-    gamepad: "i-gamepad", console: "i-gamepad-2"
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Button/Button.js
+const Button = {}
+
+
+Button.loader = function(el,action){
+  Button.loading(el)
+  if(action){
+    action.then(e=>{
+      Button.success(el)
+    })
   }
 }
 
-Components.IconId = function(kind, name){
-  var map = Components.IconAliases[kind] || {}
-  var key = String(name == null ? "" : name).trim().toLowerCase()
-  if (Object.prototype.hasOwnProperty.call(map, key)) return map[key]
-  return kind === "device" ? "i-monitor-smartphone" : "i-globe"
+Button.loading = function(button){
+  if(button._innerHTML==null) button._innerHTML = button.innerHTML
+  button.classList.add("loading")
 }
 
-Components.SocialIcon = function(name){ return Components.IconId("social", name) }
-Components.DeviceIcon = function(name){ return Components.IconId("device", name) }
+Button.loaded = function(button){
+  if(button._innerHTML==null) button.innerHTML = button._innerHTML
+  button.classList.remove("loading")
+}
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Api/Api.html <script>
+Button.success = function(el){
+  if(!el._innerHTML) el._innerHTML = el.innerHTML;
+  el.style.width = el.offsetWidth + "px";
+  el.style.height = el.offsetHeight + "px";
+  el._textAlign = el.style.textAlign
+  el.style.textAlign = "center"
+  el.innerHTML = "✔"
+  el.classList.remove("loading")
+  setTimeout(e=>{
+    el.innerHTML = el._innerHTML
+    el.style.width = null;
+    el.style.height = null;
+    el.style.textAlign = el._textAlign
+  },1000)
+}
+
+Button.error = function(el){
+  if(!el._innerHTML) el._innerHTML = el.innerHTML;
+  el.style.width = el.offsetWidth + "px";
+  el.style.height = el.offsetHeight + "px";
+  el._textAlign = el.style.textAlign
+  el.style.textAlign = "center"
+  el.innerHTML = "✕"
+  el.classList.remove("loading")
+  setTimeout(e=>{
+    el.innerHTML = el._innerHTML
+    el.style.width = null;
+    el.style.height = null;
+    el.style.textAlign = el._textAlign
+  },1000)
+}
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Copier/Copier.js
+function Copier(text) { 
+  const t = document.createElement('textarea'); 
+  t.value = text; 
+  document.body.appendChild(t); 
+  t.select(); 
+  t.setSelectionRange(0, 99999); 
+  try { 
+    document.execCommand('copy'); 
+    console.log('Text copied to clipboard!'); 
+  } catch (e) { 
+    console.error('Failed to copy text:', e); 
+  } 
+  document.body.removeChild(t); 
+}
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Image/image-not-found.js
+Components.Image_empty = 'data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgc3R5bGU9IndpZHRoOiAxMDAlO2hlaWdodDoxMDAlIj4KICA8cGF0aCBpZD0ibGVmdC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTIxMCwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9ImxlZnQtZXllLWRvd24iIGNsYXNzPSJleWUiIGQ9Im0yMTAsMTc4IGwgMCw2OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CgogIDxwYXRoIGlkPSJyaWdodC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTMwMiwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9InJpZ2h0LWV5ZS1kb3duIiBjbGFzcz0iZXllIiBkPSJtMzAyLDE3OCBsIDAsNjgiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgoKICA8cGF0aCBjbGFzcz0ibW91bnRoIiBpZD0ibW91bnRoLXJpZ2h0IiBkPSJNIDI1NS4yOSA0MTEuOTI0NSBDIDI3Ni43NzMgNDExLjkyNDUgMjkzLjQzODYgNDA2LjYwNDkgMjk5Ljg1NTYgNDA0LjIwNTUgQyAzNDkuNzU5NCAzODUuNTEyNSAzODQuNjA2NSAzMzQuNjQxNSAzODguNjQyNyAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgogIDxwYXRoIGNsYXNzPSJtb3VudGgiIGlkPSJtb3VudGgtbGVmdCIgZD0iTTI1Ni42MTA2IDQxMS45MjQ1QzIzNS4xMjc2IDQxMS45MjQ1IDIxOC40NjIgNDA2LjYwNDkgMjEyLjA0NSA0MDQuMjA1NSAxNjIuMTQxMiAzODUuNTEyNSAxMjcuMjk0MSAzMzQuNjQxNSAxMjMuMjU3OSAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgo8L3N2Zz4KCgo='
+/*
+documenter.when("img",function(){
+  let src = this.getAttribute("src");
+  console.log("img src",src)
+  if(src.startsWith("CDN::/")){
+    this.setAttribute("src", src.replace("CDN::/",CDN_END_POINT+"/"))
+  }
+})
+*/
+
+function watchAllImageSrcChanges(root = document.body, onSrcChange) {
+  if (!root || typeof onSrcChange !== 'function') {
+    return () => {};
+  }
+
+  // Aynı img için aynı newSrc değerini tekrar tekrar işlememek için son işlenen değeri tutar
+  const lastHandledSrc = new WeakMap();
+
+  const notifyIfChanged = (img, oldSrc, mutation = null) => {
+    if (!(img instanceof HTMLImageElement)) return;
+
+    const newSrc = img.getAttribute('src');
+    const prevKnownSrc = lastHandledSrc.get(img);
+
+    // Daha önce işlenmiş aynı değerle tekrar tetiklenmeyi engeller
+    if (prevKnownSrc === newSrc) return;
+
+    lastHandledSrc.set(img, newSrc);
+    onSrcChange({ img, oldSrc, newSrc, mutation });
+  };
+
+  // 1. Gözlemci başlamadan önce DOM'da mevcut olan tüm <img> elemanlarını işle
+  if (root instanceof HTMLImageElement) {
+    notifyIfChanged(root, null);
+  }
+  root.querySelectorAll?.('img').forEach((img) => {
+    notifyIfChanged(img, null);
+  });
+
+  // 2. Sonradan eklenen elemanları ve src öznitelik değişikliklerini izle
+  const observer = new MutationObserver((mutationsList) => {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'attributes' && mutation.attributeName === 'src') {
+        notifyIfChanged(mutation.target, mutation.oldValue, mutation);
+      } else if (mutation.type === 'childList') {
+        for (const node of mutation.addedNodes) {
+          if (node instanceof HTMLImageElement) {
+            notifyIfChanged(node, null, mutation);
+          } else if (node.nodeType === Node.ELEMENT_NODE) {
+            node.querySelectorAll('img').forEach((img) => {
+              notifyIfChanged(img, null, mutation);
+            });
+          }
+        }
+      }
+    }
+  });
+
+  observer.observe(root, {
+    subtree: true,
+    childList: true,       // Yeni eklenen düğümleri yakala
+    attributes: true,
+    attributeFilter: ['src'],
+    attributeOldValue: true
+  });
+
+  return () => observer.disconnect();
+}
+
+
+documenter.on("ready", function() {
+
+  watchAllImageSrcChanges(document.body, ({ img, oldSrc, newSrc }) => {
+    let src = newSrc
+    if(!src) return
+
+    // lazysizes'in yukledigi adresi tekrar isleme sokma
+    if(img.dataset.lazySrc && src === img.dataset.lazySrc) return
+    if(img.dataset.lazySrc){
+      // Uygulama gorseli sonradan degistirdi; eski lazy kaydini temizle
+      delete img.dataset.lazySrc
+      img.removeAttribute("data-src")
+      img.classList.remove("lazyload")
+    }
+
+    let optimized = src
+    if(/^cdn::\//i.test(src)){
+      optimized = Components.CdnUrl ? Components.CdnUrl(src) : CDN_END_POINT + '/' + src.replace(/^cdn::\//i,'')
+    } else if(typeof Components !== "undefined" && Components.ImageKitURL){
+      optimized = Components.ImageKitURL(src)
+    }
+
+    let finalSrc = src
+    if(optimized && optimized !== src){
+      let safe = MARKTOP.fixurl(optimized)
+      if(!safe) return
+      finalSrc = safe
+    }
+
+    // Gorsel ekranin epey disindaysa gercek yuklemeyi lazysizes'e birak.
+    // Gorunur alandakiler eskisi gibi hemen yuklenir.
+    if(typeof lazySizes === "object" && /^https?:\/\//.test(finalSrc)){
+      let rect = img.getBoundingClientRect()
+      let near = rect.bottom > -400 && rect.top < (window.innerHeight || 800) + 400
+      if(!near){
+        img.dataset.lazySrc = finalSrc
+        img.setAttribute("data-src", finalSrc)
+        img.classList.add("lazyload")
+        img.removeAttribute("src")
+        return
+      }
+    }
+
+    if(finalSrc !== src) img.setAttribute("src", finalSrc)
+  });
+})
+
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Image/image-selector.js
+documenter.when("img[image-selector][src='']",function(){
+  this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4Ij48cGF0aCBkPSJNNDgwLTI2MHE3NSAwIDEyNy41LTUyLjVUNjYwLTQ0MHEwLTc1LTUyLjUtMTI3LjVUNDgwLTYyMHEtNzUgMC0xMjcuNSA1Mi41VDMwMC00NDBxMCA3NSA1Mi41IDEyNy41VDQ4MC0yNjBabTAtODBxLTQyIDAtNzEtMjl0LTI5LTcxcTAtNDIgMjktNzF0NzEtMjlxNDIgMCA3MSAyOXQyOSA3MXEwIDQyLTI5IDcxdC03MSAyOVpNMTYwLTEyMHEtMzMgMC01Ni41LTIzLjVUODAtMjAwdi00ODBxMC0zMyAyMy41LTU2LjVUMTYwLTc2MGgxMjZsNzQtODBoMjQwbDc0IDgwaDEyNnEzMyAwIDU2LjUgMjMuNVQ4ODAtNjgwdjQ4MHEwIDMzLTIzLjUgNTYuNVQ4MDAtMTIwSDE2MFptMC04MGg2NDB2LTQ4MEg2MzhsLTczLTgwSDM5NWwtNzMgODBIMTYwdjQ4MFptMzIwLTI0MFoiLz48L3N2Zz4='
+})
+
+documenter.on("click","[image-selector]",function(){
+  let el = this
+  let type = el.attr("image-selector")
+  let size = type.split(",")[1]
+  let max = type.split(",")[2]
+  type = type.split(",")[0]
+
+  function upload(base64){
+    if( base64.length/1024 > max ){
+      el.parent.classList.remove("loading")
+      return documenter.alert.error(Lang("file size great than $0kb",max))
+    }
+    //this.src = e
+    Components.Image.fetch({group_id:Route.group_id,type:type}, Components.Image.base64ToBlob(base64) ).then(e=>{
+      el.parent.classList.remove("loading")
+      if(e.status=="success"){
+        el.next.value = e.data
+        let preview = (type == "banner")
+          ? Components.CdnUrl(e.data, {w:960,h:339,q:80})
+          : Components.CdnUrl(e.data, {w:parseInt(size, 10) || 128,h:parseInt(size, 10) || 128,q:80})
+        el.src  = preview
+      }else{
+        documenter.alert.error(Lang(e.message))
+      }
+    })
+  }
+
+  documenter.readImage().then(src=>{
+    el.parent.classList.add("loading")
+
+    if(type == "banner"){
+      // Banner: 17:6 oranina getir; oran uymuyorsa kullanici onayi ile kirp
+      Components.Image.bannerCrop(src, 1360, 480, max).then(result=>{
+        el.parent.classList.remove("loading")
+        if(result.correct){
+          upload(result.data)
+        }else{
+          Components.Question({
+            title: "Afişi kırp",
+            text: '<div flex-y gap style="max-width:26em;"><img src="'+result.data+'" style="width:100%;border-radius:.5em;"/><div muted style="font-size:.85em;">Yüklediğin görsel 17:6 oranına uymuyor. Onaylarsan kırpılıp 1360×480 olarak yüklenecek.</div></div>',
+            button: "Onayla"
+          }, function(){
+            Components.Question.hide()
+            el.parent.classList.add("loading")
+            upload(result.data)
+          })
+        }
+      }).catch(error=>{
+        el.parent.classList.remove("loading")
+        if(error && error.message == "min-size"){
+          documenter.alert.error("Afiş için en az 680×240 piksel görsel seç")
+        }
+      })
+    }else{
+      Components.Image.resizeBase64Image(src,size).then(e=>{
+        el.parent.classList.remove("loading")
+        upload(e)
+      })
+    }
+  })
+})
+
+
+Components.Image = {}
+
+// Banner gorselini 17:6 oranina getirir (1360x480).
+// Oran zaten uygunsa correct=true doner (dogrudan yuklenebilir).
+// maxKb verilirse kaliteyi otomatik dusurerek limitin altina inmeye calisir.
+Components.Image.bannerCrop = function(base64, targetWidth, targetHeight, maxKb) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      if (img.width < 680 || img.height < 240) {
+        reject(new Error("min-size"));
+        return;
+      }
+      const ratio = targetWidth / targetHeight;
+      const imgRatio = img.width / img.height;
+      const correct = Math.abs(imgRatio - ratio) / ratio < 0.02;
+
+      let sw = img.width;
+      let sh = img.height;
+      if (sw / sh > ratio) {
+        sw = Math.round(sh * ratio);
+      } else {
+        sh = Math.round(sw / ratio);
+      }
+      const sx = Math.round((img.width - sw) / 2);
+      const sy = Math.round((img.height - sh) / 2);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
+
+      const qualities = [0.85, 0.7, 0.55, 0.4];
+      let out = canvas.toDataURL("image/webp", qualities[0]);
+      for (let i = 1; maxKb && out.length / 1024 > maxKb && i < qualities.length; i++) {
+        out = canvas.toDataURL("image/webp", qualities[i]);
+      }
+      resolve({ data: out, correct: correct });
+    };
+    img.onerror = reject;
+    img.src = base64;
+  });
+}
+
+Components.Image.resizeBase64Image = function(base64, maxSize) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      let { width, height } = img;
+
+      // Keep aspect ratio
+      if (width > height) {
+        if (width > maxSize) {
+          height *= maxSize / width;
+          width = maxSize;
+        }
+      } else {
+        if (height > maxSize) {
+          width *= maxSize / height;
+          height = maxSize;
+        }
+      }
+
+      // Draw to canvas
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      // Return base64
+      resolve(canvas.toDataURL("image/webp", 0.85));
+    };
+    img.onerror = reject;
+    img.src = base64;
+  });
+}
+
+Components.Image.base64ToBlob = function(base64, contentType = "image/webp") {
+  const byteString = atob(base64.split(",")[1]);
+  const ab = new ArrayBuffer(byteString.length);
+  const ia = new Uint8Array(ab);
+  for (let i = 0; i < byteString.length; i++) {
+    ia[i] = byteString.charCodeAt(i);
+  }
+  return new Blob([ab], { type: contentType });
+}
+
+
+Components.Image.fetch = function(data,blob) {
+  const formData = new FormData();
+  formData.append("file", blob, "file.webp");
+  for(let key in data){
+    formData.append(key,data[key])
+  }
+
+  return fetch(API_END_POINT+"!upload", {
+    method: "POST",
+    headers: {
+      'X-CSRF-Token': Cookie.get("csrf_token") || ''
+    },
+    body: formData,
+  }).then(e=>e.json())
+}
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/Tooltip/Tooltip.js
+function Tooltip(text,element){
+  const t=document.createElement('div');
+  t.setAttribute("tooltip-ui-up","tooltip-ui-up");
+  t.textContent=text;
+  
+  const r=element.getBoundingClientRect();
+  t.style.left=`${r.left+(r.width-t.offsetWidth)/2}px`;
+  t.style.transform="translate(-50%)";
+  t.style.top=`${r.bottom+window.scrollY+5}px`;
+  document.body.appendChild(t);
+  setTimeout(()=>{t.remove();},2000);
+
+}
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Api/Api.html <script>
  (function(){ let that=$Rendex['Api'];
 
 
@@ -3857,7 +4157,7 @@ Components.DeviceIcon = function(name){ return Components.IconId("device", name)
 
 }).bind($Rendex['Api'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Api/Cable.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Api/Cable.js
 function Cable(url, payload) {
   let base = {}
   let ws = null;
@@ -4085,16 +4385,19 @@ function Cable(url, payload) {
 
 Cable.channels = {}
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Api/Messaging.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Api/Messaging.js
 Components.IframeMessaging = Components.IframeMessaging || {}
 
 Components.IframeMessaging.FindIframe = function(event){
   const iframes = document.getElementsByTagName('iframe');
+  const url = event.data.url
   for (let iframe of iframes) {
     try {
-      // Yalnizca gercek kaynak pencere eslesmesi; event.data.url guvenilmez.
       if (iframe.contentWindow === event.source) {
         return iframe;
+      }
+      if(iframe.src==url){
+        return iframe
       }
     } catch (error) {
       return null
@@ -4103,9 +4406,9 @@ Components.IframeMessaging.FindIframe = function(event){
   return null
 }
 window.addEventListener('message', function(event) {
-  if(!Components.IsTrustedMessage(event)) return
+  //var allowedOrigins = ['https://market.topluyo.com','https://room.topluyo.com', 'https://meet.topluyo.com','https://alfa.topluyo.com','https://topluyo.com'];
+  //if (!allowedOrigins.includes(event.origin)) return;
   let data = event.data
-  if(!data || typeof data !== "object") return
   let iframe = Components.IframeMessaging.FindIframe(event)
   //console.log(data,iframe)
   console.log(data)
@@ -4115,10 +4418,10 @@ window.addEventListener('message', function(event) {
 
   if(iframe){
     var channel_id = parseInt(iframe.getAttribute("channel-id"));
-    let AppAccess = (iframe.getAttribute("app-access")||"").split(",").map(e=>e.trim()).filter(e=>e)
+    let AppAccess = iframe.getAttribute("app-access")?.split(",").map(e=>e.trim()).filter(e=>e)
     if(data.action=="<auth" && AppAccess.includes("auth") ){
       debugger
-      event.source.postMessage( {">auth":iframe.getAttribute("auth")},Components.IframeOrigin(iframe));
+      event.source.postMessage( {">auth":iframe.getAttribute("auth")},iframe.src);
     }
 
     //! Add access 
@@ -4126,14 +4429,14 @@ window.addEventListener('message', function(event) {
     if( data.action=="<post/list" ){
       data.parameters = data.parameters||{}; data.parameters.group_nick=Route.parameters().group; data.parameters.channel_nick=Route.parameters().action;
       Route.api({api:'/!api/post/list',data:data.parameters}).then(e=>{
-        //event.source.postMessage({action:">post/list",parameters:e.data || []}, Components.IframeOrigin(iframe))
+        //event.source.postMessage({action:">post/list",parameters:e.data || []}, iframe.src)
         if(e.data){
           for(let post of e.data){
-            iframe.contentWindow.postMessage({action:">post/list+",parameters: {data:post, source:"TOPLUYO"}  } , Components.IframeOrigin(iframe))
+            iframe.contentWindow.postMessage({action:">post/list+",parameters: {data:post, source:"TOPLUYO"}  } , iframe.src)
           }
         }
 
-        iframe.contentWindow.postMessage({action:">post/list",parameters: {data:e.data,source:"TOPLUYO"}},Components.IframeOrigin(iframe))
+        iframe.contentWindow.postMessage({action:">post/list",parameters: {data:e.data,source:"TOPLUYO"}},iframe.src)
       })
     }
     if( data.action=="<post/add" ){
@@ -4155,7 +4458,7 @@ window.addEventListener('message', function(event) {
       data.parameters = data.parameters||{}; 
       data.parameters.channel_id = channel_id;
       Route.api({api:'/!api/park/list',data:data.parameters}).then(e=>{
-        //event.source.postMessage({action:">post/list",parameters:e.data || []}, Components.IframeOrigin(iframe))
+        //event.source.postMessage({action:">post/list",parameters:e.data || []}, iframe.src)
         let mycsv = ParseMyCSV(e.data)
         for(let index in mycsv){
           let park = mycsv[index]
@@ -4163,7 +4466,7 @@ window.addEventListener('message', function(event) {
           $Base.set("$park."+channel_id+"."+park.id, park)
         }
         //$Data["$park"][channel_id]=idfy(mycsv)
-        //iframe.contentWindow.postMessage({action:">park/list",parameters: {data:mycsv,source:"TOPLUYO"}},Components.IframeOrigin(iframe))
+        //iframe.contentWindow.postMessage({action:">park/list",parameters: {data:mycsv,source:"TOPLUYO"}},iframe.src)
       })
     }
     if( data.action=="<park/set" ){
@@ -4180,7 +4483,7 @@ window.addEventListener('message', function(event) {
     //+ Pass API
     if( data.action=="<pass/get" ){
       Route.api({api:'/!api/pass/get',data:{}}).then(e=>{
-        iframe.contentWindow.postMessage({action:">pass/get",parameters: {data:e.data,source:"TOPLUYO"}},Components.IframeOrigin(iframe))
+        iframe.contentWindow.postMessage({action:">pass/get",parameters: {data:e.data,source:"TOPLUYO"}},iframe.src)
       })
     }
 
@@ -4206,37 +4509,37 @@ window.addEventListener('message', function(event) {
       //!! HERE WILL UPDATE
       // Signal broadcast
       Cable.channels[channel_id].on("message",function(data,source){
-        iframe.contentWindow.postMessage({action:">signal/message",parameters: {data,source}},Components.IframeOrigin(iframe))
+        iframe.contentWindow.postMessage({action:">signal/message",parameters: {data,source}},iframe.src)
       })
 
       Cable.channels[channel_id].on("room",function(data,source){
         data.map(e=>e.image=MARKTOP.fixurl(e.image))
-        iframe.contentWindow.postMessage({action:">signal/room",parameters: {data,source}},Components.IframeOrigin(iframe))
+        iframe.contentWindow.postMessage({action:">signal/room",parameters: {data,source}},iframe.src)
       })
 
       Cable.channels[channel_id].on("user",function(data,source){
         data.image=MARKTOP.fixurl(data.image)
-        iframe.contentWindow.postMessage({action:">signal/user",parameters: {data,source}},Components.IframeOrigin(iframe))
+        iframe.contentWindow.postMessage({action:">signal/user",parameters: {data,source}},iframe.src)
       })
       
       Cable.channels[channel_id].on("user",function(data,source){
         data.image=MARKTOP.fixurl(data.image)
-        iframe.contentWindow.postMessage({action:">signal/user",parameters: {data,source}},Components.IframeOrigin(iframe))
+        iframe.contentWindow.postMessage({action:">signal/user",parameters: {data,source}},iframe.src)
       })
       
       Cable.channels[channel_id].on("connected",function(data,source){
         data.image=MARKTOP.fixurl(data.image)
-        iframe.contentWindow.postMessage({action:">signal/connected",parameters: {data,source}},Components.IframeOrigin(iframe))
+        iframe.contentWindow.postMessage({action:">signal/connected",parameters: {data,source}},iframe.src)
       })
 
       Cable.channels[channel_id].on("disconnected",function(data,source){
         data.image=MARKTOP.fixurl(data.image)
-        iframe.contentWindow.postMessage({action:">signal/disconnected",parameters: {data,source}},Components.IframeOrigin(iframe))
+        iframe.contentWindow.postMessage({action:">signal/disconnected",parameters: {data,source}},iframe.src)
       })
       
       Cable.channels[channel_id].on("kicked",function(data,source){
         data.image=MARKTOP.fixurl(data.image)
-        iframe.contentWindow.postMessage({action:">signal/kicked",parameters: {data,source}},Components.IframeOrigin(iframe))
+        iframe.contentWindow.postMessage({action:">signal/kicked",parameters: {data,source}},iframe.src)
       })
       
 
@@ -4283,7 +4586,7 @@ window.addEventListener('message', function(event) {
 
     if(data.kick && AppAccess.includes("kick")){
       documenter.post(base("!api/room/kick",Parameters.group_nick,Parameters.channel_nick),{member_nick:data.kick}).then(e=>e.json()).then(e=>{
-        event.source.postMessage( {kick:data.kick,response:e.data} , Components.IframeOrigin(iframe) );
+        event.source.postMessage( {kick:data.kick,response:e.data} ,iframe.src );
       })
     }
     if(data.del && AppAccess.includes("del")){
@@ -4323,7 +4626,7 @@ documenter.when("iframe[channel-id]", function (iframe) {
       "Electron": window.Electron != null,
       "Flutter": window.Flutter != null,
       "Browser": !window.Electron && window.Flutter,
-    },source:"TOPLUYO"}},Components.IframeOrigin(iframe))
+    },source:"TOPLUYO"}},iframe.src)
   }, { once: true });
 });
 
@@ -4351,7 +4654,7 @@ $Base.on("$post._._",function(source,parameters,oldValue,newValue){
   let post_id    = parseInt(parameters[1])
   let iframe     = $("iframe[channel-id='"+channel_id+"']")
   if(iframe){
-    iframe.contentWindow.postMessage({action:">post/list+",parameters: {data:$Base.get('$post.'+channel_id+'.'+post_id), source:"TOPLUYO"}  } , Components.IframeOrigin(iframe))
+    iframe.contentWindow.postMessage({action:">post/list+",parameters: {data:$Base.get('$post.'+channel_id+'.'+post_id), source:"TOPLUYO"}  } , iframe.src)
   }
 })
 $Base.ondel("$post._._",function(source,parameters,oldValue){
@@ -4359,7 +4662,7 @@ $Base.ondel("$post._._",function(source,parameters,oldValue){
   let post_id    = parseInt(parameters[1])
   let iframe     = $("iframe[channel-id='"+channel_id+"']")
   if(iframe){
-    iframe.contentWindow.postMessage({action:">post/list-",parameters: {data:post_id,source:"TOPLUYO"}} , Components.IframeOrigin(iframe))
+    iframe.contentWindow.postMessage({action:">post/list-",parameters: {data:post_id,source:"TOPLUYO"}} , iframe.src)
   }
 })
 
@@ -4377,7 +4680,7 @@ $Base.on("$park._._",function(source,parameters,oldValue,newValue){
   }
   
   if(iframe){
-    iframe.contentWindow.postMessage({action:">park/list+",parameters: {data:mycsv, source:"TOPLUYO"}  } , Components.IframeOrigin(iframe))
+    iframe.contentWindow.postMessage({action:">park/list+",parameters: {data:mycsv, source:"TOPLUYO"}  } , iframe.src)
   }
 })
 $Base.ondel("$park._._",function(source,parameters,oldValue){
@@ -4387,7 +4690,7 @@ $Base.ondel("$park._._",function(source,parameters,oldValue){
   if(iframe){
     let val = oldValue || {id:park_id}
     
-    iframe.contentWindow.postMessage({action:">park/list-",parameters: {data:val,source:"TOPLUYO"}} , Components.IframeOrigin(iframe))
+    iframe.contentWindow.postMessage({action:">park/list-",parameters: {data:val,source:"TOPLUYO"}} , iframe.src)
   }
 })
 
@@ -4418,7 +4721,7 @@ function ParseMyCSV(text){
 
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Language/LanguageSelector.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Language/LanguageSelector.html <script>
  (function(){ let that=$Rendex['LanguageSelector'];
 
 
@@ -4432,8 +4735,6 @@ function ParseMyCSV(text){
 
   documenter.on("click","[data-set-lang]",function(){
     Lang.lang = this.attr("data-set-lang")
-    document.documentElement.attr("lang",Lang.lang)
-    if(typeof App !== "undefined" && App.LocalizeLabels) App.LocalizeLabels()
     Route.api({api:"/!api/user/lang/set",data:{lang:Lang.lang}}).then(e=>{documenter.alert.status(e)})
     Components.Modal.hide()
   })
@@ -4441,49 +4742,34 @@ function ParseMyCSV(text){
   $Base.on("user.lang",function(){
     Lang.lang = $Base.get("user.lang")
     document.documentElement.attr("lang",Lang.lang)
-    if(typeof App !== "undefined" && App.LocalizeLabels) App.LocalizeLabels()
     Route.refresh()
     ContextMenu["#Refresh"]()
     $Rendex['Footer.Notification.Panel']["#Refresh"]()
     Cookie.set("lang",Lang.lang)
-  })
-}).bind($Rendex['LanguageSelector'])()
+  })}).bind($Rendex['LanguageSelector'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Language/_.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Language/_.js
 const Lang = function (data, ...args) {
   let responses = []
   for(let key of data.split(";;").filter(e=>e.trim())){
     let text = Lang[Lang.lang]?.[key];
     if (!text) {
-      responses.push(`{{Lang(${Lang.escape(key)})}}`);
+      responses.push(`{{Lang(${key})}}`);
       continue
     }
     text = text.replace(/\$(\d+)/g, (match, index) => {
-      let arg = args[parseInt(index)]
-      return typeof arg !== "undefined" ? Lang.escape(arg) : match;
+      return typeof args[parseInt(index)] !== "undefined" ? args[parseInt(index)] : match;
     });
     responses.push(text);
   }
   return responses.join("\n")
 };
 
-// Kullanici/API verisi ceviri metnine gomulurken kacislanir.
-Lang.escape = function(value){
-  return String(value==null ? "" : value)
-    .split("&").join("&amp;")
-    .split("<").join("&lt;")
-    .split(">").join("&gt;")
-    .split('"').join("&quot;")
-    .split("'").join("&#39;")
-}
-
 Lang.lang = (typeof Cookie !== "undefined" && Cookie.get) ? Cookie.get("lang") || "tr" : "tr";
 if(Lang.lang=="null") Lang.lang = "tr";
 
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Language/az.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Language/az.js
 Lang.az = {
-  "mention everyone helper":"Bütün server üzvlərinə bildiriş göndərir",
   "group not found": "Server tapılmadı.",
   "api not found": "API tapılmadı!",
   "rate limit error": "Sürət limiti xətası, bu IP ünvanından çox sayda əməliyyat aparılır.",
@@ -4935,7 +5221,7 @@ Lang.az = {
 }
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Language/tr.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Language/tr.js
 Lang.tr = {
   "group not found" : "Sunucu bulunamadı.",
   "api not found": "Api Bulunamadı!",
@@ -5468,12 +5754,12 @@ Lang.tr = {
   "audit failed": "Denetim kaydı yazılamadı."
 }
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Libs/lazysizes.min.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Libs/lazysizes.min.js
 /*! lazysizes - v5.3.2 */
 
 !function(e){var t=function(u,D,f){"use strict";var k,H;if(function(){var e;var t={lazyClass:"lazyload",loadedClass:"lazyloaded",loadingClass:"lazyloading",preloadClass:"lazypreload",errorClass:"lazyerror",autosizesClass:"lazyautosizes",fastLoadedClass:"ls-is-cached",iframeLoadMode:0,srcAttr:"data-src",srcsetAttr:"data-srcset",sizesAttr:"data-sizes",minSize:40,customMedia:{},init:true,expFactor:1.5,hFac:.8,loadMode:2,loadHidden:true,ricTimeout:0,throttleDelay:125};H=u.lazySizesConfig||u.lazysizesConfig||{};for(e in t){if(!(e in H)){H[e]=t[e]}}}(),!D||!D.getElementsByClassName){return{init:function(){},cfg:H,noSupport:true}}var O=D.documentElement,i=u.HTMLPictureElement,P="addEventListener",$="getAttribute",q=u[P].bind(u),I=u.setTimeout,U=u.requestAnimationFrame||I,o=u.requestIdleCallback,j=/^picture$/i,r=["load","error","lazyincluded","_lazyloaded"],a={},G=Array.prototype.forEach,J=function(e,t){if(!a[t]){a[t]=new RegExp("(\\s|^)"+t+"(\\s|$)")}return a[t].test(e[$]("class")||"")&&a[t]},K=function(e,t){if(!J(e,t)){e.setAttribute("class",(e[$]("class")||"").trim()+" "+t)}},Q=function(e,t){var a;if(a=J(e,t)){e.setAttribute("class",(e[$]("class")||"").replace(a," "))}},V=function(t,a,e){var i=e?P:"removeEventListener";if(e){V(t,a)}r.forEach(function(e){t[i](e,a)})},X=function(e,t,a,i,r){var n=D.createEvent("Event");if(!a){a={}}a.instance=k;n.initEvent(t,!i,!r);n.detail=a;e.dispatchEvent(n);return n},Y=function(e,t){var a;if(!i&&(a=u.picturefill||H.pf)){if(t&&t.src&&!e[$]("srcset")){e.setAttribute("srcset",t.src)}a({reevaluate:true,elements:[e]})}else if(t&&t.src){e.src=t.src}},Z=function(e,t){return(getComputedStyle(e,null)||{})[t]},s=function(e,t,a){a=a||e.offsetWidth;while(a<H.minSize&&t&&!e._lazysizesWidth){a=t.offsetWidth;t=t.parentNode}return a},ee=function(){var a,i;var t=[];var r=[];var n=t;var s=function(){var e=n;n=t.length?r:t;a=true;i=false;while(e.length){e.shift()()}a=false};var e=function(e,t){if(a&&!t){e.apply(this,arguments)}else{n.push(e);if(!i){i=true;(D.hidden?I:U)(s)}}};e._lsFlush=s;return e}(),te=function(a,e){return e?function(){ee(a)}:function(){var e=this;var t=arguments;ee(function(){a.apply(e,t)})}},ae=function(e){var a;var i=0;var r=H.throttleDelay;var n=H.ricTimeout;var t=function(){a=false;i=f.now();e()};var s=o&&n>49?function(){o(t,{timeout:n});if(n!==H.ricTimeout){n=H.ricTimeout}}:te(function(){I(t)},true);return function(e){var t;if(e=e===true){n=33}if(a){return}a=true;t=r-(f.now()-i);if(t<0){t=0}if(e||t<9){s()}else{I(s,t)}}},ie=function(e){var t,a;var i=99;var r=function(){t=null;e()};var n=function(){var e=f.now()-a;if(e<i){I(n,i-e)}else{(o||r)(r)}};return function(){a=f.now();if(!t){t=I(n,i)}}},e=function(){var v,m,c,h,e;var y,z,g,p,C,b,A;var n=/^img$/i;var d=/^iframe$/i;var E="onscroll"in u&&!/(gle|ing)bot/.test(navigator.userAgent);var _=0;var w=0;var M=0;var N=-1;var L=function(e){M--;if(!e||M<0||!e.target){M=0}};var x=function(e){if(A==null){A=Z(D.body,"visibility")=="hidden"}return A||!(Z(e.parentNode,"visibility")=="hidden"&&Z(e,"visibility")=="hidden")};var W=function(e,t){var a;var i=e;var r=x(e);g-=t;b+=t;p-=t;C+=t;while(r&&(i=i.offsetParent)&&i!=D.body&&i!=O){r=(Z(i,"opacity")||1)>0;if(r&&Z(i,"overflow")!="visible"){a=i.getBoundingClientRect();r=C>a.left&&p<a.right&&b>a.top-1&&g<a.bottom+1}}return r};var t=function(){var e,t,a,i,r,n,s,o,l,u,f,c;var d=k.elements;if((h=H.loadMode)&&M<8&&(e=d.length)){t=0;N++;for(;t<e;t++){if(!d[t]||d[t]._lazyRace){continue}if(!E||k.prematureUnveil&&k.prematureUnveil(d[t])){R(d[t]);continue}if(!(o=d[t][$]("data-expand"))||!(n=o*1)){n=w}if(!u){u=!H.expand||H.expand<1?O.clientHeight>500&&O.clientWidth>500?500:370:H.expand;k._defEx=u;f=u*H.expFactor;c=H.hFac;A=null;if(w<f&&M<1&&N>2&&h>2&&!D.hidden){w=f;N=0}else if(h>1&&N>1&&M<6){w=u}else{w=_}}if(l!==n){y=innerWidth+n*c;z=innerHeight+n;s=n*-1;l=n}a=d[t].getBoundingClientRect();if((b=a.bottom)>=s&&(g=a.top)<=z&&(C=a.right)>=s*c&&(p=a.left)<=y&&(b||C||p||g)&&(H.loadHidden||x(d[t]))&&(m&&M<3&&!o&&(h<3||N<4)||W(d[t],n))){R(d[t]);r=true;if(M>9){break}}else if(!r&&m&&!i&&M<4&&N<4&&h>2&&(v[0]||H.preloadAfterLoad)&&(v[0]||!o&&(b||C||p||g||d[t][$](H.sizesAttr)!="auto"))){i=v[0]||d[t]}}if(i&&!r){R(i)}}};var a=ae(t);var S=function(e){var t=e.target;if(t._lazyCache){delete t._lazyCache;return}L(e);K(t,H.loadedClass);Q(t,H.loadingClass);V(t,B);X(t,"lazyloaded")};var i=te(S);var B=function(e){i({target:e.target})};var T=function(e,t){var a=e.getAttribute("data-load-mode")||H.iframeLoadMode;if(a==0){e.contentWindow.location.replace(t)}else if(a==1){e.src=t}};var F=function(e){var t;var a=e[$](H.srcsetAttr);if(t=H.customMedia[e[$]("data-media")||e[$]("media")]){e.setAttribute("media",t)}if(a){e.setAttribute("srcset",a)}};var s=te(function(t,e,a,i,r){var n,s,o,l,u,f;if(!(u=X(t,"lazybeforeunveil",e)).defaultPrevented){if(i){if(a){K(t,H.autosizesClass)}else{t.setAttribute("sizes",i)}}s=t[$](H.srcsetAttr);n=t[$](H.srcAttr);if(r){o=t.parentNode;l=o&&j.test(o.nodeName||"")}f=e.firesLoad||"src"in t&&(s||n||l);u={target:t};K(t,H.loadingClass);if(f){clearTimeout(c);c=I(L,2500);V(t,B,true)}if(l){G.call(o.getElementsByTagName("source"),F)}if(s){t.setAttribute("srcset",s)}else if(n&&!l){if(d.test(t.nodeName)){T(t,n)}else{t.src=n}}if(r&&(s||l)){Y(t,{src:n})}}if(t._lazyRace){delete t._lazyRace}Q(t,H.lazyClass);ee(function(){var e=t.complete&&t.naturalWidth>1;if(!f||e){if(e){K(t,H.fastLoadedClass)}S(u);t._lazyCache=true;I(function(){if("_lazyCache"in t){delete t._lazyCache}},9)}if(t.loading=="lazy"){M--}},true)});var R=function(e){if(e._lazyRace){return}var t;var a=n.test(e.nodeName);var i=a&&(e[$](H.sizesAttr)||e[$]("sizes"));var r=i=="auto";if((r||!m)&&a&&(e[$]("src")||e.srcset)&&!e.complete&&!J(e,H.errorClass)&&J(e,H.lazyClass)){return}t=X(e,"lazyunveilread").detail;if(r){re.updateElem(e,true,e.offsetWidth)}e._lazyRace=true;M++;s(e,t,r,i,a)};var r=ie(function(){H.loadMode=3;a()});var o=function(){if(H.loadMode==3){H.loadMode=2}r()};var l=function(){if(m){return}if(f.now()-e<999){I(l,999);return}m=true;H.loadMode=3;a();q("scroll",o,true)};return{_:function(){e=f.now();k.elements=D.getElementsByClassName(H.lazyClass);v=D.getElementsByClassName(H.lazyClass+" "+H.preloadClass);q("scroll",a,true);q("resize",a,true);q("pageshow",function(e){if(e.persisted){var t=D.querySelectorAll("."+H.loadingClass);if(t.length&&t.forEach){U(function(){t.forEach(function(e){if(e.complete){R(e)}})})}}});if(u.MutationObserver){new MutationObserver(a).observe(O,{childList:true,subtree:true,attributes:true})}else{O[P]("DOMNodeInserted",a,true);O[P]("DOMAttrModified",a,true);setInterval(a,999)}q("hashchange",a,true);["focus","mouseover","click","load","transitionend","animationend"].forEach(function(e){D[P](e,a,true)});if(/d$|^c/.test(D.readyState)){l()}else{q("load",l);D[P]("DOMContentLoaded",a);I(l,2e4)}if(k.elements.length){t();ee._lsFlush()}else{a()}},checkElems:a,unveil:R,_aLSL:o}}(),re=function(){var a;var n=te(function(e,t,a,i){var r,n,s;e._lazysizesWidth=i;i+="px";e.setAttribute("sizes",i);if(j.test(t.nodeName||"")){r=t.getElementsByTagName("source");for(n=0,s=r.length;n<s;n++){r[n].setAttribute("sizes",i)}}if(!a.detail.dataAttr){Y(e,a.detail)}});var i=function(e,t,a){var i;var r=e.parentNode;if(r){a=s(e,r,a);i=X(e,"lazybeforesizes",{width:a,dataAttr:!!t});if(!i.defaultPrevented){a=i.detail.width;if(a&&a!==e._lazysizesWidth){n(e,r,i,a)}}}};var e=function(){var e;var t=a.length;if(t){e=0;for(;e<t;e++){i(a[e])}}};var t=ie(e);return{_:function(){a=D.getElementsByClassName(H.autosizesClass);q("resize",t)},checkElems:t,updateElem:i}}(),t=function(){if(!t.i&&D.getElementsByClassName){t.i=true;re._();e._()}};return I(function(){H.init&&t()}),k={cfg:H,autoSizer:re,loader:e,init:t,uP:Y,aC:K,rC:Q,hC:J,fire:X,gW:s,rAF:ee}}(e,e.document,Date);e.lazySizes=t,"object"==typeof module&&module.exports&&(module.exports=t)}("undefined"!=typeof window?window:{});
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Libs/qr-creator.min.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Libs/qr-creator.min.js
 /*
  jquery-qrcode v0.14.0 - https://larsjung.de/jquery-qrcode/ */
 'use strict';let G=null;class H{}H.render=function(w,B){G(w,B)};self.QrCreator=H;
@@ -5504,7 +5790,7 @@ typeof e)throw Error("bad rs block @ typeNumber:"+b+"/errorCorrectLevel:"+a);b=e
 
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Libs/qr-scanner.umd.min.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Libs/qr-scanner.umd.min.js
 'use strict';(function(d,a){"object"===typeof exports&&"undefined"!==typeof module?module.exports=a():"function"===typeof define&&define.amd?define(a):(d=d||self,d.QrScanner=a())})(this,function(){class d{static hasCamera(){return navigator.mediaDevices?navigator.mediaDevices.enumerateDevices().then(a=>a.some(a=>"videoinput"===a.kind)).catch(()=>!1):Promise.resolve(!1)}constructor(a,b,c=this._onDecodeError.bind(this),e=d.DEFAULT_CANVAS_SIZE,g="environment"){this.$video=a;this.$canvas=document.createElement("canvas");
 this._onDecode=b;this._preferredFacingMode=g;this._flashOn=this._paused=this._active=!1;"number"===typeof c?(e=c,console.warn("You're using a deprecated version of the QrScanner constructor which will be removed in the future")):this._onDecodeError=c;this.$canvas.width=e;this.$canvas.height=e;this._sourceRect={x:0,y:0,width:e,height:e};this._updateSourceRect=this._updateSourceRect.bind(this);this._onPlay=this._onPlay.bind(this);this._onVisibilityChange=this._onVisibilityChange.bind(this);this.$video.playsInline=
 !0;this.$video.muted=!0;this.$video.disablePictureInPicture=!0;this.$video.addEventListener("loadedmetadata",this._updateSourceRect);this.$video.addEventListener("play",this._onPlay);document.addEventListener("visibilitychange",this._onVisibilityChange);this._qrEnginePromise=d.createQrEngine()}hasFlash(){if(!("ImageCapture"in window))return Promise.resolve(!1);let a=this.$video.srcObject?this.$video.srcObject.getVideoTracks()[0]:null;return a?(new ImageCapture(a)).getPhotoCapabilities().then(a=>a.fillLightMode.includes("flash")).catch(a=>
@@ -5523,7 +5809,7 @@ c)=>{if(a.complete&&0!==a.naturalWidth)b();else{let e,d;e=()=>{a.removeEventList
 return d})
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!MARKTOP/#marktop.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!MARKTOP/#marktop.js
 (function(){
   let style = document.createElement("style");
   style.innerHTML = `
@@ -6469,7 +6755,7 @@ MARKTOP.MARK = function(text) {
 }
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!MARKTOP/JTML.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!MARKTOP/JTML.html <script>
  (function(){ let that=$Rendex['JTML'];
   documenter.on("click",".marktop-bumote", function(){
     let code = this.getAttribute("value")
@@ -6525,13 +6811,12 @@ MARKTOP.MARK = function(text) {
 
 }).bind($Rendex['JTML'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html <script>
  (function(){ let that=$Rendex['Apps'];
-
 
 }).bind($Rendex['Apps'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Audio/Audio.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Audio/Audio.js
 const AudioManager = {
   audios: {},
   initialized: false,
@@ -6587,12 +6872,12 @@ $Base.on("$messages._",function(source,params,oldValue,newValue){
   }
 })
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Basic/ImageUserText.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Basic/ImageUserText.html <script>
  (function(){ let that=$Rendex['ImageUserText'];
 
 }).bind($Rendex['ImageUserText'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Components/Book.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Components/Book.js
 Object.defineProperty(PointerEvent.prototype, "elements", {
   get: function () {
     return this.composedPath().filter(el => el instanceof HTMLElement);
@@ -6781,7 +7066,7 @@ documenter.when("[book-target]",function(el){
   target.style.display="none"
 })
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Components/ContextMenu.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Components/ContextMenu.js
 const ContextMenu = {}
 ContextMenu["#Refresh"] = function(){
   Object.keys($Rendex).filter(e=>e.startsWith("ContextMenu")).map(e=>{
@@ -6797,43 +7082,29 @@ documenter.on("ready",function(){
   ContextMenu["#Refresh"]()
 })
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Components/DocumenterAlert.js
-documenter.alert = function(text, options){
-  options = options || {}
-  let div = documenter.alert.element
-  if(!div) div = documenter.alert.element = documenter.render("<div documenter-alert flex-x gap center role='status'></div>")
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Components/DocumenterAlert.js
+documenter.alert = function(text){
+  let div = documenter.alert.element 
+  if(!div) div = documenter.alert.element = documenter.render("<div documenter-alert flex-x gap center></div>")
   div.remove()
 
-  div.textContent = ""
-  if(options.icon){
-    let svg = document.createElementNS("http://www.w3.org/2000/svg","svg")
-    svg.setAttribute("class","em-icon " + (options.iconClass || ""))
-    svg.setAttribute("aria-hidden","true")
-    let use = document.createElementNS("http://www.w3.org/2000/svg","use")
-    use.setAttribute("href","/icons/ui/sprite.svg#i-" + options.icon)
-    svg.appendChild(use)
-    div.appendChild(svg)
-  }
-  let span = document.createElement("span")
-  span.textContent = String(text == null ? "" : text)
-  div.appendChild(span)
-
+  div.innerHTML = text
   div.style.opacity = 1
   if(documenter.alert.timeout){ clearTimeout(documenter.alert.timeout) }
   documenter.alert.timeout = setTimeout(e=>{
     documenter.alert.timeout = setTimeout(e=>div.remove(),1000)
     div.style.opacity = "0";
-  },6000)
+  },6000) 
   document.body.appendChild(div)
   return div;
 }
 
 documenter.alert.success = function(text){
-  documenter.alert(text, {icon:"circle-check", iconClass:"em-icon--success"})
+  documenter.alert("<div documenter-icon='success' style='color:#2C2'></div>" + text)
 }
 
 documenter.alert.error = function(text){
-  documenter.alert(text, {icon:"circle-x", iconClass:"em-icon--danger"})
+  documenter.alert("<div documenter-icon='close' style='color:#C22'></div>" + text)
 }
 
 documenter.alert.status = function(data){
@@ -6846,8 +7117,7 @@ documenter.alert.status = function(data){
   }
 }
 
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Components/tab-panel.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Components/tab-panel.js
 documenter.on("click","[tab-menu]",function(){
   $$("[tab-menu]", this.parent.parent).map(e=>{
     if(this.index==e.index) e.classList.add("active"); else e.classList.remove("active");
@@ -6856,9 +7126,9 @@ documenter.on("click","[tab-menu]",function(){
     e.style.display = this.index==e.index ? "block" : "none";
   })
   this.parent.parent.setAttribute("tab-panel-position","right")
-  $("[tab-title]",this.parent.parent).innerHTML = "<button type='button' class='em-icon-btn' aria-label='Geri' tab-back><svg class='em-icon' aria-hidden='true'><use href='/icons/ui/sprite.svg#i-arrow-left'/></svg></button> " + this.innerHTML
+  $("[tab-title]",this.parent.parent).innerHTML = "<div icon-button documenter-icon='arrow-left'></div> " + this.innerHTML
 })
-documenter.on("click","[tab-title] [tab-back]",function(){
+documenter.on("click","[tab-title] [documenter-icon='arrow-left']",function(){
   this.parent.parent.setAttribute("tab-panel-position","left")
 })
 
@@ -6866,7 +7136,7 @@ documenter.when("[tab-panel]",function(el){
   $("[tab-area]",el).style.display="block"
 })
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Badge.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Badge.html <script>
  (function(){ let that=$Rendex['Badge'];
 
   Components.Badge  = Components.Badge || {}
@@ -6879,1120 +7149,13 @@ documenter.when("[tab-panel]",function(el){
       if(number>9) number = "9+";  
     }
     return number
-  }
-}).bind($Rendex['Badge'])()
+  }}).bind($Rendex['Badge'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Main.Footer.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Main.Footer.html <script>
  (function(){ let that=$Rendex['Main.Footer'];
 }).bind($Rendex['Main.Footer'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Forms/Modal.html <script>
- (function(){ let that=$Rendex['Modal'];
-}).bind($Rendex['Modal'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Forms/Modal.js
-Components.Modal = function(data={}, onConfirm = () => {}) {
-  if (data.button==null) data.button = "Kapat";
-  if (data.title==null) data.title = "Bilgi";
-  if (data.text==null) data.text = "Bilgi";
-  if (data.fullscreen==null) data.fullscreen = false;
-  if (data.id==null) data.id = "";
-
-  // onceki odagi sakla
-  Components.Modal._lastFocus = document.activeElement;
-
-  $$(".topluyo-window").map(e=>e.remove())
-
-  const modalHTML = $Rendex["Modal"](data)
-  const modal = documenter.render(modalHTML);
-  document.body.appendChild(modal)
-  $(".topluyo-modal-content",modal).innerHTML = data.text
-
-  // focus trap + esc
-  const getFocusables = () => Array.from(modal.querySelectorAll(
-    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-  )).filter(el => !el.disabled && el.offsetParent !== null);
-
-  const focusFirst = () => {
-    const items = getFocusables();
-    (items[0] || modal).focus && (items[0] || modal).focus();
-  };
-
-  modal._keyHandler = function(e){
-    if(e.key === 'Escape' || e.key === 'Esc'){
-      e.preventDefault();
-      Components.Modal.hide();
-      return;
-    }
-    if(e.key === 'Tab'){
-      const items = getFocusables();
-      if(items.length === 0){ e.preventDefault(); return; }
-      const first = items[0];
-      const last = items[items.length - 1];
-      if(e.shiftKey){
-        if(document.activeElement === first || document.activeElement === modal){ e.preventDefault(); last.focus(); }
-      } else {
-        if(document.activeElement === last){ e.preventDefault(); first.focus(); }
-      }
-    }
-    // Enter/Space on role=button divs
-    if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button'){
-      if(e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A'){
-        e.preventDefault();
-        e.target.click();
-      }
-    }
-  };
-  modal.addEventListener('keydown', modal._keyHandler);
-  // backdrop click closes? keep existing behavior (none) - do not add.
-  setTimeout(focusFirst, 0);
-};
-
-
-Components.Modal.hide = function(){
-  const modals = $$(".topluyo-window");
-  modals.map(e=>{
-    if(e._keyHandler) e.removeEventListener('keydown', e._keyHandler);
-    e.remove();
-  });
-  const last = Components.Modal._lastFocus;
-  Components.Modal._lastFocus = null;
-  if(last && last.focus && document.contains(last)){
-    try{ last.focus(); }catch(_){ }
-  }
-}
-
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Forms/Question.html <script>
- (function(){ let that=$Rendex['Question'];
-}).bind($Rendex['Question'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Forms/Question.js
-let questionReturnFocus = null
-Components.Question = function(data={},onConfirm= ()=>{},onClose=()=>{}){
-  if (!data.button) data.button = Lang("confirm");
-  if (!data.title) data.title = Lang("info");
-  if (!data.text) data.text = Lang("info");
-  if (!data.id) data.id = "topluyo-modal";
-  if (data.footer===undefined) data.footer=true
-  
-  Components.Question.hide()
-  questionReturnFocus = document.activeElement
-  modal = documenter.render( $Rendex["Question"](data) )
-  $(".topluyo-modal-content",modal).innerHTML = $Base.sanitizeHTML(data.text, {trustedTemplate:true})
-  confirm_button = $("[topluyo-modal-confirm-button]",modal)
-  if(confirm_button) confirm_button.onclick = onConfirm
-  $$("[topluyo-modal-close-button]",modal).map(e=>e.onclick=onClose)
-  document.body.appendChild(modal);
-  let first = $("[topluyo-modal-confirm-button]",modal) || $("button",modal)
-  if(first) first.focus()
-  modal.addEventListener("keydown", function(e){
-    if(e.key !== "Tab") return
-    let items = $$("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])", modal).filter(el=>!el.disabled && el.offsetParent!==null)
-    if(!items.length) return
-    let ilk = items[0], son = items[items.length-1]
-    if(e.shiftKey && document.activeElement === ilk){ e.preventDefault(); son.focus() }
-    else if(!e.shiftKey && document.activeElement === son){ e.preventDefault(); ilk.focus() }
-  })
-}
-
-Components.Question.info = function(data={},onConfirm=()=>{}){
-  if (!data.button) data.button = Lang("confirm");
-  if (!data.title) data.title = Lang("info");
-  if (!data.text) data.text = Lang("info");
-  if (!data.id) data.id = "topluyo-modal";
-  Components.Question(data,onConfirm)
-}
-Components.Question.alert = function(data={},onConfirm=()=>{}){
-  if (!data.button) data.button = Lang("confirm");
-  if (!data.title) data.title = Lang("warning");
-  if (!data.text) data.text = Lang("warning");
-  if (!data.id) data.id = "topluyo-modal";
-  if (!data.tone) data.tone = "danger";
-  Components.Question(data,onConfirm)
-}
-
-Components.Question.hide = function(){
-  let open = $$(".topluyo-question")
-  open.map(e=>e.remove())
-  if(open.length && questionReturnFocus && document.contains(questionReturnFocus)){
-    questionReturnFocus.focus()
-  }
-  questionReturnFocus = null
-}
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    Components.Question.hide()
-  }
-});
-documenter.on("click","[topluyo-modal-close-button]",()=>{
-  Components.Question.hide()
-})
-
-
-
-Components.Question.action = function(data){
-  Components.Question(data, function(){
-    if( typeof(data.data)=="function" ){
-      data.data = data.data()
-    }
-    Button.loader(this,Route.api({'api':data.api,'data':data.data}).then(response=>{
-      if(response.status=="success"){
-        documenter.alert.success(Lang(response.message))
-      }else{
-        documenter.alert.error(Lang(response.message))
-      }
-      setTimeout(e=>Components.Question.hide(),500)
-    }))
-  })
-} 
-
-Components.Question.alert.action = function(data){
-  Components.Question.alert(data, function(){
-    if( typeof(data.data)=="function" ){
-      data.data = data.data()
-    }
-    Button.loader(this,Route.api({'api':data.api,'data':data.data}).then(response=>{
-      if(response.status=="success"){
-        documenter.alert.success(Lang(response.message))
-      }else{
-        documenter.alert.error(Lang(response.message))
-      }
-      setTimeout(e=>Components.Question.hide(),500)
-    }))
-  })
-}
-
-
-
-/*
-      USAGE
-=================
-
-Components.Question.alert({title:"Başlık",text:"Metin içeriği","button":"Onayla"},console.log)
-
-
-Components.Question.alert({title:"Kanalı Sil",text:"Kanalı silmek istediğinizden emin misiniz?","button":"Onayla"},console.log)
-
- */
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Forms/TopluyoForm.js
-documenter.when("[checkbox-group]",function(el){
-  var random = (Math.random() * 100000).toString(16)
-  $("label",el).setAttribute("for","checkbox-"+random)
-  $("input",el).setAttribute("id","checkbox-"+random)
-})
-
-documenter.when("select[value]",function(){
-  this.value=this.getAttribute("value")
-})
-
-
-documenter.when("[topluyo-form-color]",function(){
-  $$("[value]",this).map(el=>{
-    if(el.attr("value").toLowerCase()==this.attr("value").toLowerCase()){
-      el.classList.add("topluyo-form-color-active")
-    }else{
-      el.classList.remove("topluyo-form-color-active")
-    }
-  })
-  if($("[value].topluyo-form-color-active",this)==null){
-    $("[value='#000000']",this).classList.add("topluyo-form-color-active")
-  }
-  $("input[name=color]",this.parent).value = this.attr("value")
-})
-
-
-documenter.when("input[type=checkbox][value='1']",function(){
-  this.checked=1
-})
-
-
-documenter.on("click","[topluyo-form-color] [value]",function(){
-  $$("[value]",this.parent).map(e=>{e.classList.remove("topluyo-form-color-active")})
-  this.classList.add("topluyo-form-color-active")
-  $("input[name=color]",this.parent.parent).value = this.attr("value")
-})
-
-
-const TopluyoForm = function(element){
-  return Object.fromEntries( $$("input[name], textarea[name], select[name]",element).map(e=>{
-    if(e.attr("type")=="checkbox")
-      return [e.name,e.checked?1:0]
-    if(e.attr("type")=="number")
-      return [e.name,parseFloat(e.value)]
-    return [e.name,e.value]
-  }))
-}
-
-
-/*
-<topluyo-form api="/!api/turbo/transfer">
-
-</topluyo-form>
-*/
-
-documenter.on("click",".topluyo-modal [topluyo-modal-confirm-button], [topluyo-form-confirm-button]",function(e){  
-  e.preventDefault();
-
-  let topluyo_modal = documenter.parent(this,".topluyo-modal")
-  let topluyo_form  = documenter.parent(this,"topluyo-form")
-  if(topluyo_form instanceof HTMLHtmlElement) topluyo_form = documenter.parent(this,"[topluyo-form]")
-  if(topluyo_form instanceof HTMLHtmlElement) topluyo_form = $("topluyo-form",topluyo_modal)
-  
-  if(topluyo_form instanceof HTMLHtmlElement) documenter.alert.error("UI ERROR : Form Not Found")
-  if(topluyo_form==null) return
-
-  // api tanimli degilse istek atma (orn. baska bir modal'in onay butonu)
-  let topluyo_form_api = topluyo_form.attr("api")
-  if(!topluyo_form_api) return
-
-  Button.loader( this, Route.api({'api':topluyo_form_api,'data':TopluyoForm(topluyo_form)}).then(e=>{
-    //Route.api({'api':'/!api/role/list','data':{}})
-    
-    if(e.status=="error"){
-      documenter.alert.error(Lang(e.message))
-    }else{
-      let message = Lang(e.message)
-      if(!message) message = topluyo_form.attr("success-message")
-      if(!message) message = Lang('success')
-      documenter.alert.success(message)
-      setTimeout(e=>{
-        Components.Question.hide()
-      },500)
-    }
-
-    let response = e;
-    const ondone = topluyo_form.getAttribute("ondone")
-    if(ondone){
-      try{
-        new Function("response", "topluyo_form", ondone).call(this, response, topluyo_form)
-      }catch(error){
-        console.error("Failed to execute topluyo-form ondone handler:", error)
-      }
-    }
-  }))
-})
-
-
-
-
-
-documenter.on("input","[slugify]",function(){    
-  var input = this
-  let value = input.value;
-  let target = $(this.attr('slugify'), this.closest("topluyo-form,form") ) 
-  value = value.replace(/\s+/g, '-');
-  value = value.replace(/\//g, '-');
-  value = slugify(value)
-  target.value = value;
-})
-
-function slugify(str) {
-  const charMap = {
-    // Turkish
-    'İ': 'I', 'ı': 'i', 'Ş': 'S', 'ş': 's', 'Ç': 'C', 'ç': 'c',
-    'Ö': 'O', 'ö': 'o', 'Ü': 'U', 'ü': 'u', 'Ğ': 'G', 'ğ': 'g',
-    // extras
-    'ß': 'ss', 'Æ': 'AE', 'æ': 'ae', 'Œ': 'OE', 'œ': 'oe',
-    'Þ': 'th', 'þ': 'th', 'Ł': 'L', 'ł': 'l'
-  };
-
-  // build safe regex to replace only mapped chars
-  const chars = Object.keys(charMap).map(c => c.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')).join('');
-  const reMap = new RegExp('[' + chars + ']', 'g');
-
-  // 1) apply explicit mapping (fixes 'ı' etc.)
-  let s = str.replace(reMap, ch => charMap[ch]);
-
-  // 2) decompose accents (NFD) and strip diacritics
-  s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-
-  // 3) lowercase, replace non-alnum with '-', trim
-  s = s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-
-  return s;
-}
-
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Groups/ContextMenuGroup.html <script>
- (function(){ let that=$Rendex['ContextMenuGroup'];
-}).bind($Rendex['ContextMenuGroup'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Groups/Form.NewGroup.html <script>
- (function(){ let that=$Rendex['Form.NewGroup'];
-
-
-
-
-
-}).bind($Rendex['Form.NewGroup'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Groups/MyGroupsList.html <script>
- (function(){ let that=$Rendex['MyGroupsList'];
-
-
-}).bind($Rendex['MyGroupsList'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/Header.js
-App.Header = {}
-App.Header.socialLinkStarts = {
-  "instagram" : "https://instagram.com/",
-  "x"         : "https://x.com/",
-  "youtube"   : "https://youtube.com/@",
-  "tiktok"    : "https://tiktok.com/@",
-  "kick"      : "https://kick.com/",
-  "twitch"    : "https://twitch.tv/",
-  "steam"     : "",
-  "github"    : "https://github.com/",
-  "linkedin"  : "",
-  "website"   : "",
-}
-
-// Mobil/tablet drawer ac/kapa; tetikleyicinin aria-expanded durumunu gunceller.
-App.Header.ToggleDrawer = function(button, side){
-  let cls = side=="left" ? "open-left-menu" : "open-right-menu"
-  let other = side=="left" ? "open-right-menu" : "open-left-menu"
-  let open = !document.body.classList.contains(cls)
-  if(open && window.innerWidth<1024) document.body.classList.remove(other)
-  document.body.classList.toggle(cls, open)
-  if(button && button.setAttribute) button.setAttribute("aria-expanded", open ? "true" : "false")
-  if(open){
-    let panel = side=="left" ? $("#left-menu") : $("#right-menu")
-    if(panel && panel.focus) panel.focus()
-  }
-}
-
-document.addEventListener("keydown", function(e){
-  if(e.key !== "Escape" || window.innerWidth >= 1024) return
-  let cls = document.body.classList.contains("open-right-menu") ? "open-right-menu"
-    : (document.body.classList.contains("open-left-menu") ? "open-left-menu" : null)
-  if(!cls) return
-  document.body.classList.remove(cls)
-  let trigger = $(cls=="open-left-menu" ? "#button-menu" : "#footer-button-members") || $(cls=="open-left-menu" ? "#button-menu" : "#button-members")
-  if(trigger){
-    trigger.setAttribute("aria-expanded","false")
-    trigger.focus()
-  }
-})
-
-App.Header.update = function(){  for(let social of ["instagram","youtube","x","twitch","kick","linkedin","tiktok","steam","github"]){
-    let src = App.Header.socialLinkStarts
-    let el = $("[\\$data-source=\"group."+social+"\"]")
-    if(el==null) continue;
-    let data = $Base.get("groups."+Route.group_id+".social_"+social)
-    if(data){
-      el.style.display = null
-      el.href = src[social] + data
-    }else{
-      el.style.display = "none"
-    }
-  }
-
-  if($("#header-join-button")){
-    $("#header-join-button").innerHTML = Lang('join') + '<svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg>'
-  }
-  /*
-  if($Base.get("user")==null){
-    $("#header-join-button").innerHTML = "<a button href='https://auth.topluyo.com/'>"+Lang("join")+"</a>";
-  }else if($Base.get("group.>permission.is_member",-1)==0){
-    $("#header-join-button").innerHTML = "<div button event-data='"+$Base.get("group.id")+"' event='group/join'>"+Lang("join")+"</div>";
-  }
-  */
-}
-
-
-
-
-    
-documenter.on("click","[share-link]",function(){
-  function AddParameterCurrentLink(param,value){const url=new URL(window.location);url.searchParams.set(param,value);return url.toString();}
-  let ref = $Data.user ? $Data.user.id : "0"
-  Copier(AddParameterCurrentLink("ref",ref))
-  this.parentElement.setAttribute("tooltip-bottom",Lang("copied"));
-  setTimeout(e=>{
-    this.parentElement.setAttribute("tooltip-bottom",Lang("invite"));
-  },2500)
-})
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/toggle-next.js
-function ToggleNext(el){
-  el.parent.classList.toggle("toggle-next");
-  el.setAttribute("aria-expanded", el.parent.classList.contains("toggle-next") ? "true" : "false");
-}
-documenter.on("click","[toggle-next-button]",function(){
-  ToggleNext(this)
-})
-documenter.on("keydown","[toggle-next-button]",function(e){
-  if(e.key === "Enter" || e.key === " "){
-    e.preventDefault();
-    ToggleNext(this)
-  }
-})
-documenter.when("[toggle-next-button]",function(){
-  this.setAttribute("role","button");
-  if(!this.hasAttribute("tabindex")) this.setAttribute("tabindex","0");
-  this.setAttribute("aria-expanded", this.parent.classList.contains("toggle-next") ? "true" : "false");
-})
-
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html <script>
- (function(){ let that=$Rendex['GlobalBadge'];
-
-  App.Badges = {}
-
-  Route.api({api:"/!api/badge/all"}).then(e=>App.Badges=idfy(e.data))
-
-  documenter.when("[tp-badge]",function(el){
-    if(el.getAttribute("tp-badge")==null) return
-    let _badges = el.getAttribute("tp-badge")
-    if(_badges=="undefined") return
-    _badges = _badges.split(",").map(e=>e.trim()).filter(e=>e!="")
-
-    el.innerHTML = _badges.filter(e=>App.Badges[e]).map(e=>`<div style="display:flex;" tooltip-bottom='${App.Badges[e].name}'><img src='${App.Badges[e].image}'></div>`).join("")
-  })}).bind($Rendex['GlobalBadge'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Form.Publish.html <script>
- (function(){ let that=$Rendex['Form.Publish'];
-
-
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['Form.Publish'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html <script>
- (function(){ let that=$Rendex['Form.PublishEdit'];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['Form.PublishEdit'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html <script>
- (function(){ let that=$Rendex['LeftMenu_Market'];
-
-
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['LeftMenu_Market'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market.html <script>
- (function(){ let that=$Rendex['Market'];
-
-
-
-
-
-
-  App.Market = App.Market || {}
-  App.Market.Types = ["all apps","theme","education","service","game","business","friendship","tools","tuition","application","demo","bot","turbostore","profile slide"]
-  App.Market.TypeIcons = {
-    "all apps":"layout-grid",
-    "theme":"palette",
-    "education":"graduation-cap",
-    "service":"headset",
-    "game":"gamepad-2",
-    "business":"briefcase",
-    "friendship":"users",
-    "tools":"wrench",
-    "tuition":"school",
-    "application":"app-window",
-    "demo":"flask-conical",
-    "bot":"bot",
-    "turbostore":"zap",
-    "profile slide":"id-card"
-  }
-}).bind($Rendex['Market'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html <script>
- (function(){ let that=$Rendex['Market_App'];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  App.Market = App.Market || {}
-
-  App.Market.show = function(item){
-    console.log(item)
-    var link = item.link;
-    $(".content").innerHTML = "<iframe src='"+link+"'></iframe>"
-  }
-}).bind($Rendex['Market_App'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment.html <script>
- (function(){ let that=$Rendex['Market_App_Comment'];
-}).bind($Rendex['Market_App_Comment'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment_Item.html <script>
- (function(){ let that=$Rendex['Market_App_Comment_Item'];
-}).bind($Rendex['Market_App_Comment_Item'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html <script>
- (function(){ let that=$Rendex['Market_Item'];
-
-}).bind($Rendex['Market_Item'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html <script>
- (function(){ let that=$Rendex['Market_Publisher'];
-
-
-
-
-}).bind($Rendex['Market_Publisher'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Post/Image.js
-window.addEventListener('message', function(event) {
-  if(!Components.IsTrustedMessage(event)) return
-  if(!event.data || event.data.action!="<share") return
-  $("[send-post-textarea]").value += event.data.data
-})
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Post/Post.Posts.html <script>
- (function(){ let that=$Rendex['Post.Posts'];
-}).bind($Rendex['Post.Posts'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Profile/Profile.Share.html <script>
- (function(){ let that=$Rendex['Profile.Share'];
-
-
-
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['Profile.Share'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html <script>
- (function(){ let that=$Rendex['Alfa.Info'];
-
-  documenter.on("ready",function(){
-    if(location.host=="alfa.topluyo.com"){
-      Components.Question({
-        title:"Uyarı",
-        text:"Şuanda alfa versiyonu yani (test sürümünü) kullanıyorsunuz,<br> stabil versiyonu kullanmak için <a href='topluyo.com' underline onclick='window.location = \"https://topluyo.com/\"'>topluyo.com</a> kullanın.",
-        button:"topluyo.com' a geç"
-      },function(){
-        window.location = "https://topluyo.com/"
-      })
-    }
-  })
-}).bind($Rendex['Alfa.Info'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Test/Debug.html <script>
- (function(){ let that=$Rendex['Debug'];
-  documenter.on("contextmenu","footer",function(e){
-    if(e.ctrlKey && e.shiftKey){
-      document.body.attr("debug",document.body.attr("debug")=="enabled"?"disabled":"enabled")
-      localStorage.setItem("debug-mode",document.body.attr("debug"))
-    }
-    if(document.body.attr("debug")=="enabled"){
-      document.body.classList.toggle("test")
-      e.preventDefault()
-    }
-  })
-  documenter.on("ready",function(){
-    document.body.attr("debug",localStorage.getItem("debug-mode") || "disabled" )
-  })}).bind($Rendex['Debug'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Iframe.html <script>
- (function(){ let that=$Rendex['Turbo.Iframe'];
-
-
-
-    window.parent.postMessage(JSON.stringify({action:"update:turbo"}), location.origin);}).bind($Rendex['Turbo.Iframe'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Send.html <script>
- (function(){ let that=$Rendex['Turbo.Send'];
-}).bind($Rendex['Turbo.Send'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.js
-Components.Turbo = Components.Turbo || {}
-
-Components.Turbo.Send = function(data){
-  Components.Question.info({ 
-    title:"Turbo Transferi", 
-    text:$Rendex['Turbo.Send'](data),button:false
-  });
-}
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/UIVisible/UI.js
-documenter.on("ready",function(){
-  if(window.innerWidth>=1024){
-    document.body.classList.add("open-left-menu")
-  }
-  if(window.innerWidth>=1280){
-    document.body.classList.add("open-right-menu")
-  }
-})
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/Button/Button.js
-const Button = {}
-
-
-Button.loader = function(el,action){
-  Button.loading(el)
-  if(action){
-    action.then(e=>{
-      Button.success(el)
-    })
-  }
-}
-
-Button.loading = function(button){
-  if(button._innerHTML==null) button._innerHTML = button.innerHTML
-  button.classList.add("loading")
-}
-
-Button.loaded = function(button){
-  if(button._innerHTML==null) button.innerHTML = button._innerHTML
-  button.classList.remove("loading")
-}
-
-Button.success = function(el){
-  if(!el._innerHTML) el._innerHTML = el.innerHTML;
-  el.style.width = el.offsetWidth + "px";
-  el.style.height = el.offsetHeight + "px";
-  el._textAlign = el.style.textAlign
-  el.style.textAlign = "center"
-  el.innerHTML = "✔"
-  el.classList.remove("loading")
-  setTimeout(e=>{
-    el.innerHTML = el._innerHTML
-    el.style.width = null;
-    el.style.height = null;
-    el.style.textAlign = el._textAlign
-  },1000)
-}
-
-Button.error = function(el){
-  if(!el._innerHTML) el._innerHTML = el.innerHTML;
-  el.style.width = el.offsetWidth + "px";
-  el.style.height = el.offsetHeight + "px";
-  el._textAlign = el.style.textAlign
-  el.style.textAlign = "center"
-  el.innerHTML = "✕"
-  el.classList.remove("loading")
-  setTimeout(e=>{
-    el.innerHTML = el._innerHTML
-    el.style.width = null;
-    el.style.height = null;
-    el.style.textAlign = el._textAlign
-  },1000)
-}
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/Copier/Copier.js
-function Copier(text) { 
-  const t = document.createElement('textarea'); 
-  t.value = text; 
-  document.body.appendChild(t); 
-  t.select(); 
-  t.setSelectionRange(0, 99999); 
-  try { 
-    document.execCommand('copy'); 
-    console.log('Text copied to clipboard!'); 
-  } catch (e) { 
-    console.error('Failed to copy text:', e); 
-  } 
-  document.body.removeChild(t); 
-}
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/Image/image-not-found.js
-Components.Image_empty = 'data:image/svg+xml;base64,CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiIgc3R5bGU9IndpZHRoOiAxMDAlO2hlaWdodDoxMDAlIj4KICA8cGF0aCBpZD0ibGVmdC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTIxMCwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9ImxlZnQtZXllLWRvd24iIGNsYXNzPSJleWUiIGQ9Im0yMTAsMTc4IGwgMCw2OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CgogIDxwYXRoIGlkPSJyaWdodC1leWUtdXAiICAgY2xhc3M9ImV5ZSIgZD0ibTMwMiwxNzggbCAwLC02OCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2U9IiM4ODgiIGZpbGw9InRyYW5zcGFyZW50Ij48L3BhdGg+CiAgPHBhdGggaWQ9InJpZ2h0LWV5ZS1kb3duIiBjbGFzcz0iZXllIiBkPSJtMzAyLDE3OCBsIDAsNjgiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgoKICA8cGF0aCBjbGFzcz0ibW91bnRoIiBpZD0ibW91bnRoLXJpZ2h0IiBkPSJNIDI1NS4yOSA0MTEuOTI0NSBDIDI3Ni43NzMgNDExLjkyNDUgMjkzLjQzODYgNDA2LjYwNDkgMjk5Ljg1NTYgNDA0LjIwNTUgQyAzNDkuNzU5NCAzODUuNTEyNSAzODQuNjA2NSAzMzQuNjQxNSAzODguNjQyNyAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgogIDxwYXRoIGNsYXNzPSJtb3VudGgiIGlkPSJtb3VudGgtbGVmdCIgZD0iTTI1Ni42MTA2IDQxMS45MjQ1QzIzNS4xMjc2IDQxMS45MjQ1IDIxOC40NjIgNDA2LjYwNDkgMjEyLjA0NSA0MDQuMjA1NSAxNjIuMTQxMiAzODUuNTEyNSAxMjcuMjk0MSAzMzQuNjQxNSAxMjMuMjU3OSAyNzQuNjEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlPSIjODg4IiBmaWxsPSJ0cmFuc3BhcmVudCI+PC9wYXRoPgo8L3N2Zz4KCgo='
-/*
-documenter.when("img",function(){
-  let src = this.getAttribute("src");
-  console.log("img src",src)
-  if(src.startsWith("CDN::/")){
-    this.setAttribute("src", src.replace("CDN::/",CDN_END_POINT+"/"))
-  }
-})
-*/
-
-function watchAllImageSrcChanges(root = document.body, onSrcChange) {
-  if (!root || typeof onSrcChange !== 'function') {
-    return () => {};
-  }
-
-  // Aynı img için aynı newSrc değerini tekrar tekrar işlememek için son işlenen değeri tutar
-  const lastHandledSrc = new WeakMap();
-
-  const notifyIfChanged = (img, oldSrc, mutation = null) => {
-    if (!(img instanceof HTMLImageElement)) return;
-
-    const newSrc = img.getAttribute('src');
-    const prevKnownSrc = lastHandledSrc.get(img);
-
-    // Daha önce işlenmiş aynı değerle tekrar tetiklenmeyi engeller
-    if (prevKnownSrc === newSrc) return;
-
-    lastHandledSrc.set(img, newSrc);
-    onSrcChange({ img, oldSrc, newSrc, mutation });
-  };
-
-  // 1. Gözlemci başlamadan önce DOM'da mevcut olan tüm <img> elemanlarını işle
-  if (root instanceof HTMLImageElement) {
-    notifyIfChanged(root, null);
-  }
-  root.querySelectorAll?.('img').forEach((img) => {
-    notifyIfChanged(img, null);
-  });
-
-  // 2. Sonradan eklenen elemanları ve src öznitelik değişikliklerini izle
-  const observer = new MutationObserver((mutationsList) => {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'attributes' && mutation.attributeName === 'src') {
-        notifyIfChanged(mutation.target, mutation.oldValue, mutation);
-      } else if (mutation.type === 'childList') {
-        for (const node of mutation.addedNodes) {
-          if (node instanceof HTMLImageElement) {
-            notifyIfChanged(node, null, mutation);
-          } else if (node.nodeType === Node.ELEMENT_NODE) {
-            node.querySelectorAll('img').forEach((img) => {
-              notifyIfChanged(img, null, mutation);
-            });
-          }
-        }
-      }
-    }
-  });
-
-  observer.observe(root, {
-    subtree: true,
-    childList: true,       // Yeni eklenen düğümleri yakala
-    attributes: true,
-    attributeFilter: ['src'],
-    attributeOldValue: true
-  });
-
-  return () => observer.disconnect();
-}
-
-
-documenter.on("ready", function() {
-
-  watchAllImageSrcChanges(document.body, ({ img, oldSrc, newSrc }) => {
-    let src = newSrc
-    if(!src) return
-
-    // lazysizes'in yukledigi adresi tekrar isleme sokma
-    if(img.dataset.lazySrc && src === img.dataset.lazySrc) return
-    if(img.dataset.lazySrc){
-      // Uygulama gorseli sonradan degistirdi; eski lazy kaydini temizle
-      delete img.dataset.lazySrc
-      img.removeAttribute("data-src")
-      img.classList.remove("lazyload")
-    }
-
-    let optimized = src
-    if(/^cdn::\//i.test(src)){
-      optimized = Components.CdnUrl ? Components.CdnUrl(src) : CDN_END_POINT + '/' + src.replace(/^cdn::\//i,'')
-    } else if(typeof Components !== "undefined" && Components.ImageKitURL){
-      optimized = Components.ImageKitURL(src)
-    }
-
-    let finalSrc = src
-    if(optimized && optimized !== src){
-      let safe = MARKTOP.fixurl(optimized)
-      if(!safe) return
-      finalSrc = safe
-    }
-
-    // Gorsel ekranin epey disindaysa gercek yuklemeyi lazysizes'e birak.
-    // Gorunur alandakiler eskisi gibi hemen yuklenir.
-    if(typeof lazySizes === "object" && /^https?:\/\//.test(finalSrc)){
-      let rect = img.getBoundingClientRect()
-      let near = rect.bottom > -400 && rect.top < (window.innerHeight || 800) + 400
-      if(!near){
-        img.dataset.lazySrc = finalSrc
-        img.setAttribute("data-src", finalSrc)
-        img.classList.add("lazyload")
-        img.removeAttribute("src")
-        return
-      }
-    }
-
-    if(finalSrc !== src) img.setAttribute("src", finalSrc)
-  });
-})
-
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/Image/image-selector.js
-documenter.when("img[image-selector][src='']",function(){
-  this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4Ij48cGF0aCBkPSJNNDgwLTI2MHE3NSAwIDEyNy41LTUyLjVUNjYwLTQ0MHEwLTc1LTUyLjUtMTI3LjVUNDgwLTYyMHEtNzUgMC0xMjcuNSA1Mi41VDMwMC00NDBxMCA3NSA1Mi41IDEyNy41VDQ4MC0yNjBabTAtODBxLTQyIDAtNzEtMjl0LTI5LTcxcTAtNDIgMjktNzF0NzEtMjlxNDIgMCA3MSAyOXQyOSA3MXEwIDQyLTI5IDcxdC03MSAyOVpNMTYwLTEyMHEtMzMgMC01Ni41LTIzLjVUODAtMjAwdi00ODBxMC0zMyAyMy41LTU2LjVUMTYwLTc2MGgxMjZsNzQtODBoMjQwbDc0IDgwaDEyNnEzMyAwIDU2LjUgMjMuNVQ4ODAtNjgwdjQ4MHEwIDMzLTIzLjUgNTYuNVQ4MDAtMTIwSDE2MFptMC04MGg2NDB2LTQ4MEg2MzhsLTczLTgwSDM5NWwtNzMgODBIMTYwdjQ4MFptMzIwLTI0MFoiLz48L3N2Zz4='
-})
-
-documenter.on("click","[image-selector]",function(){
-  let el = this
-  let type = el.attr("image-selector")
-  let size = type.split(",")[1]
-  let max = type.split(",")[2]
-  type = type.split(",")[0]
-
-  function upload(base64){
-    if( base64.length/1024 > max ){
-      el.parent.classList.remove("loading")
-      return documenter.alert.error(Lang("file size great than $0kb",max))
-    }
-    //this.src = e
-    Components.Image.fetch({group_id:Route.group_id,type:type}, Components.Image.base64ToBlob(base64) ).then(e=>{
-      el.parent.classList.remove("loading")
-      if(e.status=="success"){
-        el.next.value = e.data
-        let preview = (type == "banner")
-          ? Components.CdnUrl(e.data, {w:960,h:339,q:80})
-          : Components.CdnUrl(e.data, {w:parseInt(size, 10) || 128,h:parseInt(size, 10) || 128,q:80})
-        el.src  = preview
-      }else{
-        documenter.alert.error(Lang(e.message))
-      }
-    })
-  }
-
-  documenter.readImage().then(src=>{
-    el.parent.classList.add("loading")
-
-    if(type == "banner"){
-      // Banner: 17:6 oranina getir; oran uymuyorsa kullanici onayi ile kirp
-      Components.Image.bannerCrop(src, 1360, 480, max).then(result=>{
-        el.parent.classList.remove("loading")
-        if(result.correct){
-          upload(result.data)
-        }else{
-          Components.Question({
-            title: "Afişi kırp",
-            text: '<div flex-y gap style="max-width:26em;"><img src="'+result.data+'" style="width:100%;border-radius:.5em;"/><div muted style="font-size:.85em;">Yüklediğin görsel 17:6 oranına uymuyor. Onaylarsan kırpılıp 1360×480 olarak yüklenecek.</div></div>',
-            button: "Onayla"
-          }, function(){
-            Components.Question.hide()
-            el.parent.classList.add("loading")
-            upload(result.data)
-          })
-        }
-      }).catch(error=>{
-        el.parent.classList.remove("loading")
-        if(error && error.message == "min-size"){
-          documenter.alert.error("Afiş için en az 680×240 piksel görsel seç")
-        }
-      })
-    }else{
-      Components.Image.resizeBase64Image(src,size).then(e=>{
-        el.parent.classList.remove("loading")
-        upload(e)
-      })
-    }
-  })
-})
-
-
-Components.Image = {}
-
-// Banner gorselini 17:6 oranina getirir (1360x480).
-// Oran zaten uygunsa correct=true doner (dogrudan yuklenebilir).
-// maxKb verilirse kaliteyi otomatik dusurerek limitin altina inmeye calisir.
-Components.Image.bannerCrop = function(base64, targetWidth, targetHeight, maxKb) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      if (img.width < 680 || img.height < 240) {
-        reject(new Error("min-size"));
-        return;
-      }
-      const ratio = targetWidth / targetHeight;
-      const imgRatio = img.width / img.height;
-      const correct = Math.abs(imgRatio - ratio) / ratio < 0.02;
-
-      let sw = img.width;
-      let sh = img.height;
-      if (sw / sh > ratio) {
-        sw = Math.round(sh * ratio);
-      } else {
-        sh = Math.round(sw / ratio);
-      }
-      const sx = Math.round((img.width - sw) / 2);
-      const sy = Math.round((img.height - sh) / 2);
-
-      const canvas = document.createElement("canvas");
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
-      canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, targetWidth, targetHeight);
-
-      const qualities = [0.85, 0.7, 0.55, 0.4];
-      let out = canvas.toDataURL("image/webp", qualities[0]);
-      for (let i = 1; maxKb && out.length / 1024 > maxKb && i < qualities.length; i++) {
-        out = canvas.toDataURL("image/webp", qualities[i]);
-      }
-      resolve({ data: out, correct: correct });
-    };
-    img.onerror = reject;
-    img.src = base64;
-  });
-}
-
-Components.Image.resizeBase64Image = function(base64, maxSize) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      let { width, height } = img;
-
-      // Keep aspect ratio
-      if (width > height) {
-        if (width > maxSize) {
-          height *= maxSize / width;
-          width = maxSize;
-        }
-      } else {
-        if (height > maxSize) {
-          width *= maxSize / height;
-          height = maxSize;
-        }
-      }
-
-      // Draw to canvas
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, width, height);
-
-      // Return base64
-      resolve(canvas.toDataURL("image/webp", 0.85));
-    };
-    img.onerror = reject;
-    img.src = base64;
-  });
-}
-
-Components.Image.base64ToBlob = function(base64, contentType = "image/webp") {
-  const byteString = atob(base64.split(",")[1]);
-  const ab = new ArrayBuffer(byteString.length);
-  const ia = new Uint8Array(ab);
-  for (let i = 0; i < byteString.length; i++) {
-    ia[i] = byteString.charCodeAt(i);
-  }
-  return new Blob([ab], { type: contentType });
-}
-
-
-Components.Image.fetch = function(data,blob) {
-  const formData = new FormData();
-  formData.append("file", blob, "file.webp");
-  for(let key in data){
-    formData.append(key,data[key])
-  }
-
-  return fetch(API_END_POINT+"!upload", {
-    method: "POST",
-    headers: {
-      'X-CSRF-Token': Cookie.get("csrf_token") || ''
-    },
-    body: formData,
-  }).then(e=>e.json())
-}
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/Tooltip/Tooltip.js
-function Tooltip(text,element){
-  const t=document.createElement('div');
-  t.setAttribute("tooltip-ui-up","tooltip-ui-up");
-  t.textContent=text;
-  
-  const r=element.getBoundingClientRect();
-  t.style.left=`${r.left+(r.width-t.offsetWidth)/2}px`;
-  t.style.transform="translate(-50%)";
-  t.style.top=`${r.bottom+window.scrollY+5}px`;
-  document.body.appendChild(t);
-  setTimeout(()=>{t.remove();},2000);
-
-}
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html <script>
  (function(){ let that=$Rendex['Footer.Message.Panel'];
 
 
@@ -8221,7 +7384,7 @@ setInterval(e=>{
 
 }).bind($Rendex['Footer.Message.Panel'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html <script>
  (function(){ let that=$Rendex['Footer.Notification.Panel'];
 
 
@@ -8300,11 +7463,11 @@ $Base.on("all_notification_readed",function(){
 })
 }).bind($Rendex['Footer.Notification.Panel'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.html <script>
  (function(){ let that=$Rendex['Footer.Search.Panel'];
 }).bind($Rendex['Footer.Search.Panel'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.js
 
 documenter.on("ready",function(){
   _=documenter.render($Rendex['Footer.Search.Panel']())
@@ -8317,7 +7480,7 @@ Components.Footer.searchDebounce = documenter.debounce(function(){
   let search = $("[footer-search-panel-search-input]").value
   if(search.trim()==""){
     $("[footer-search-panel-hint]").innerHTML = ""
-    $('[view="Footer.Search.Panel"] [data-search-icon]').classList.remove("loading")
+    $('[view="Footer.Search.Panel"] [documenter-icon="search"]').classList.remove("loading")
   }else{
     
     Route.api({api:"/!api/public/search",data:{text:search}},).then(e=>{
@@ -8326,7 +7489,7 @@ Components.Footer.searchDebounce = documenter.debounce(function(){
       }else{
         $("[footer-search-panel-hint]").innerHTML = "<div padding muted flex-cx>"+Lang("user not found")+"</div>"
       }
-      $('[view="Footer.Search.Panel"] [data-search-icon]').classList.remove("loading")
+      $('[view="Footer.Search.Panel"] [documenter-icon="search"]').classList.remove("loading")
     })
   }
 
@@ -8334,14 +7497,14 @@ Components.Footer.searchDebounce = documenter.debounce(function(){
 
 documenter.on("keyup","[footer-search-panel-search-input]",function(){
   Components.Footer.searchDebounce.bind(this)()
-  $('[view="Footer.Search.Panel"] [data-search-icon]').classList.add("loading")
+  $('[view="Footer.Search.Panel"] [documenter-icon="search"]').classList.add("loading")
 })
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Users.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Users.html <script>
  (function(){ let that=$Rendex['Footer.Search.Users'];
 }).bind($Rendex['Footer.Search.Users'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Widget/Widget.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Widget/Widget.html <script>
  (function(){ let that=$Rendex['Widget'];
 
 
@@ -8625,7 +7788,395 @@ documenter.on("keyup","[footer-search-panel-search-input]",function(){
     }
   }}).bind($Rendex['Widget'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/ContextMenuGroupProfile.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Forms/Modal.html <script>
+ (function(){ let that=$Rendex['Modal'];
+}).bind($Rendex['Modal'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Forms/Modal.js
+Components.Modal = function(data={}, onConfirm = () => {}) {
+  if (data.button==null) data.button = "Kapat";
+  if (data.title==null) data.title = "Bilgi";
+  if (data.text==null) data.text = "Bilgi";
+  if (data.fullscreen==null) data.fullscreen = false;
+  if (data.id==null) data.id = "";
+
+  // onceki odagi sakla
+  Components.Modal._lastFocus = document.activeElement;
+
+  $$(".topluyo-window").map(e=>e.remove())
+
+  const modalHTML = $Rendex["Modal"](data)
+  const modal = documenter.render(modalHTML);
+  document.body.appendChild(modal)
+  $(".topluyo-modal-content",modal).innerHTML = data.text
+
+  // focus trap + esc
+  const getFocusables = () => Array.from(modal.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  )).filter(el => !el.disabled && el.offsetParent !== null);
+
+  const focusFirst = () => {
+    const items = getFocusables();
+    (items[0] || modal).focus && (items[0] || modal).focus();
+  };
+
+  modal._keyHandler = function(e){
+    if(e.key === 'Escape' || e.key === 'Esc'){
+      e.preventDefault();
+      Components.Modal.hide();
+      return;
+    }
+    if(e.key === 'Tab'){
+      const items = getFocusables();
+      if(items.length === 0){ e.preventDefault(); return; }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if(e.shiftKey){
+        if(document.activeElement === first || document.activeElement === modal){ e.preventDefault(); last.focus(); }
+      } else {
+        if(document.activeElement === last){ e.preventDefault(); first.focus(); }
+      }
+    }
+    // Enter/Space on role=button divs
+    if((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button'){
+      if(e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A'){
+        e.preventDefault();
+        e.target.click();
+      }
+    }
+  };
+  modal.addEventListener('keydown', modal._keyHandler);
+  // backdrop click closes? keep existing behavior (none) - do not add.
+  setTimeout(focusFirst, 0);
+};
+
+
+Components.Modal.hide = function(){
+  const modals = $$(".topluyo-window");
+  modals.map(e=>{
+    if(e._keyHandler) e.removeEventListener('keydown', e._keyHandler);
+    e.remove();
+  });
+  const last = Components.Modal._lastFocus;
+  Components.Modal._lastFocus = null;
+  if(last && last.focus && document.contains(last)){
+    try{ last.focus(); }catch(_){ }
+  }
+}
+
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Forms/Question.html <script>
+ (function(){ let that=$Rendex['Question'];
+}).bind($Rendex['Question'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Forms/Question.js
+Components.Question = function(data={},onConfirm= ()=>{},onClose=()=>{}){
+  if (!data.button) data.button = Lang("confirm");
+  if (!data.title) data.title = Lang("info");
+  if (!data.text) data.text = Lang("info");
+  if (!data.id) data.id = "topluyo-modal";
+  if (!data.front) data.front = "var(--primary-text)";
+  if (!data.back) data.back = "var(--primary)";
+  if (data.footer===undefined) data.footer=true
+  
+  Components.Question.hide()
+  modal = documenter.render( $Rendex["Question"](data) )
+  $(".topluyo-modal-content",modal).innerHTML = data.text
+  confirm_button = $("[topluyo-modal-confirm-button]",modal)
+  if(confirm_button) confirm_button.onclick = onConfirm
+  $$("[topluyo-modal-close-button]",modal).map(e=>e.onclick=onClose)
+  document.body.appendChild(modal);
+}
+
+Components.Question.info = function(data={},onConfirm=()=>{}){
+  if (!data.button) data.button = Lang("confirm");
+  if (!data.title) data.title = Lang("info");
+  if (!data.text) data.text = Lang("info");
+  if (!data.id) data.id = "topluyo-modal";
+  Components.Question(data,onConfirm)
+}
+Components.Question.alert = function(data={},onConfirm=()=>{}){
+  if (!data.button) data.button = Lang("confirm");
+  if (!data.title) data.title = Lang("warning");
+  if (!data.text) data.text = Lang("warning");
+  if (!data.id) data.id = "topluyo-modal";
+  if (!data.front) data.front = "#FFF";
+  if (!data.back) data.back = "#D22";
+  Components.Question(data,onConfirm)
+}
+
+Components.Question.hide = function(){
+  $$(".topluyo-question").map(e=>e.remove()) 
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    Components.Question.hide()
+  }
+});
+documenter.on("click","[topluyo-modal-close-button]",()=>{
+  Components.Question.hide()
+})
+
+
+
+Components.Question.action = function(data){
+  Components.Question(data, function(){
+    if( typeof(data.data)=="function" ){
+      data.data = data.data()
+    }
+    Button.loader(this,Route.api({'api':data.api,'data':data.data}).then(response=>{
+      if(response.status=="success"){
+        documenter.alert.success(Lang(response.message))
+      }else{
+        documenter.alert.error(Lang(response.message))
+      }
+      setTimeout(e=>Components.Question.hide(),500)
+    }))
+  })
+} 
+
+Components.Question.alert.action = function(data){
+  Components.Question.alert(data, function(){
+    if( typeof(data.data)=="function" ){
+      data.data = data.data()
+    }
+    Button.loader(this,Route.api({'api':data.api,'data':data.data}).then(response=>{
+      if(response.status=="success"){
+        documenter.alert.success(Lang(response.message))
+      }else{
+        documenter.alert.error(Lang(response.message))
+      }
+      setTimeout(e=>Components.Question.hide(),500)
+    }))
+  })
+}
+
+
+
+/*
+      USAGE
+=================
+
+Components.Question.alert({title:"Başlık",text:"Metin içeriği","button":"Onayla"},console.log)
+
+
+Components.Question.alert({title:"Kanalı Sil",text:"Kanalı silmek istediğinizden emin misiniz?","button":"Onayla"},console.log)
+
+ */
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Forms/TopluyoForm.js
+documenter.when("[checkbox-group]",function(el){
+  var random = (Math.random() * 100000).toString(16)
+  $("label",el).setAttribute("for","checkbox-"+random)
+  $("input",el).setAttribute("id","checkbox-"+random)
+})
+
+documenter.when("select[value]",function(){
+  this.value=this.getAttribute("value")
+})
+
+
+documenter.when("[topluyo-form-color]",function(){
+  $$("[value]",this).map(el=>{
+    if(el.attr("value").toLowerCase()==this.attr("value").toLowerCase()){
+      el.classList.add("topluyo-form-color-active")
+    }else{
+      el.classList.remove("topluyo-form-color-active")
+    }
+  })
+  if($("[value].topluyo-form-color-active",this)==null){
+    $("[value='#000000']",this).classList.add("topluyo-form-color-active")
+  }
+  $("input[name=color]",this.parent).value = this.attr("value")
+})
+
+
+documenter.when("input[type=checkbox][value='1']",function(){
+  this.checked=1
+})
+
+
+documenter.on("click","[topluyo-form-color] [value]",function(){
+  $$("[value]",this.parent).map(e=>{e.classList.remove("topluyo-form-color-active")})
+  this.classList.add("topluyo-form-color-active")
+  $("input[name=color]",this.parent.parent).value = this.attr("value")
+})
+
+
+const TopluyoForm = function(element){
+  return Object.fromEntries( $$("input[name], textarea[name], select[name]",element).map(e=>{
+    if(e.attr("type")=="checkbox")
+      return [e.name,e.checked?1:0]
+    if(e.attr("type")=="number")
+      return [e.name,parseFloat(e.value)]
+    return [e.name,e.value]
+  }))
+}
+
+
+/*
+<topluyo-form api="/!api/turbo/transfer">
+
+</topluyo-form>
+*/
+
+documenter.on("click",".topluyo-modal [topluyo-modal-confirm-button], [topluyo-form-confirm-button]",function(e){  
+  e.preventDefault();
+
+  let topluyo_modal = documenter.parent(this,".topluyo-modal")
+  let topluyo_form  = documenter.parent(this,"topluyo-form")
+  if(topluyo_form instanceof HTMLHtmlElement) topluyo_form = documenter.parent(this,"[topluyo-form]")
+  if(topluyo_form instanceof HTMLHtmlElement) topluyo_form = $("topluyo-form",topluyo_modal)
+  
+  if(topluyo_form instanceof HTMLHtmlElement) documenter.alert.error("UI ERROR : Form Not Found")
+  if(topluyo_form==null) return
+
+  // api tanimli degilse istek atma (orn. baska bir modal'in onay butonu)
+  let topluyo_form_api = topluyo_form.attr("api")
+  if(!topluyo_form_api) return
+
+  Button.loader( this, Route.api({'api':topluyo_form_api,'data':TopluyoForm(topluyo_form)}).then(e=>{
+    //Route.api({'api':'/!api/role/list','data':{}})
+    
+    if(e.status=="error"){
+      documenter.alert("<div documenter-icon='close' style='color:#D22;'></div>"+Lang(e.message))
+    }else{
+      let message = Lang(e.message)
+      if(!message) message = topluyo_form.attr("success-message")
+      if(!message) message = Lang('success')
+      documenter.alert.success(message)
+      setTimeout(e=>{
+        Components.Question.hide()
+      },500)
+    }
+
+    let response = e;
+    const ondone = topluyo_form.getAttribute("ondone")
+    if(ondone){
+      try{
+        new Function("response", "topluyo_form", ondone).call(this, response, topluyo_form)
+      }catch(error){
+        console.error("Failed to execute topluyo-form ondone handler:", error)
+      }
+    }
+  }))
+})
+
+
+
+
+
+documenter.on("input","[slugify]",function(){    
+  var input = this
+  let value = input.value;
+  let target = $(this.attr('slugify'), this.closest("topluyo-form,form") ) 
+  value = value.replace(/\s+/g, '-');
+  value = value.replace(/\//g, '-');
+  value = slugify(value)
+  target.value = value;
+})
+
+function slugify(str) {
+  const charMap = {
+    // Turkish
+    'İ': 'I', 'ı': 'i', 'Ş': 'S', 'ş': 's', 'Ç': 'C', 'ç': 'c',
+    'Ö': 'O', 'ö': 'o', 'Ü': 'U', 'ü': 'u', 'Ğ': 'G', 'ğ': 'g',
+    // extras
+    'ß': 'ss', 'Æ': 'AE', 'æ': 'ae', 'Œ': 'OE', 'œ': 'oe',
+    'Þ': 'th', 'þ': 'th', 'Ł': 'L', 'ł': 'l'
+  };
+
+  // build safe regex to replace only mapped chars
+  const chars = Object.keys(charMap).map(c => c.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')).join('');
+  const reMap = new RegExp('[' + chars + ']', 'g');
+
+  // 1) apply explicit mapping (fixes 'ı' etc.)
+  let s = str.replace(reMap, ch => charMap[ch]);
+
+  // 2) decompose accents (NFD) and strip diacritics
+  s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  // 3) lowercase, replace non-alnum with '-', trim
+  s = s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+  return s;
+}
+
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Groups/ContextMenuGroup.html <script>
+ (function(){ let that=$Rendex['ContextMenuGroup'];
+}).bind($Rendex['ContextMenuGroup'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Groups/Form.NewGroup.html <script>
+ (function(){ let that=$Rendex['Form.NewGroup'];
+
+
+
+
+
+}).bind($Rendex['Form.NewGroup'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Groups/MyGroupsList.html <script>
+ (function(){ let that=$Rendex['MyGroupsList'];
+
+
+}).bind($Rendex['MyGroupsList'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/Header.js
+App.Header = {}
+App.Header.socialLinkStarts = {
+  "instagram" : "https://instagram.com/",
+  "x"         : "https://x.com/",
+  "youtube"   : "https://youtube.com/@",
+  "tiktok"    : "https://tiktok.com/@",
+  "kick"      : "https://kick.com/",
+  "twitch"    : "https://twitch.tv/",
+  "steam"     : "",
+  "github"    : "https://github.com/",
+  "linkedin"  : "",
+  "website"   : "",
+}
+App.Header.update = function(){
+  for(let social of ["instagram","youtube","x","twitch","kick","linkedin","tiktok","steam","github"]){
+    let src = App.Header.socialLinkStarts
+    let el = $("[\\$data-source=\"group."+social+"\"]")
+    if(el==null) continue;
+    let data = $Base.get("groups."+Route.group_id+".social_"+social)
+    if(data){
+      el.style.display = null
+      el.href = src[social] + data
+    }else{
+      el.style.display = "none"
+    }
+  }
+
+  if($("#header-join-button")){
+    $("#header-join-button").innerHTML = Lang('join') + '<svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg>'
+  }
+  /*
+  if($Base.get("user")==null){
+    $("#header-join-button").innerHTML = "<a button href='https://auth.topluyo.com/'>"+Lang("join")+"</a>";
+  }else if($Base.get("group.>permission.is_member",-1)==0){
+    $("#header-join-button").innerHTML = "<div button event-data='"+$Base.get("group.id")+"' event='group/join'>"+Lang("join")+"</div>";
+  }
+  */
+}
+
+
+
+
+    
+documenter.on("click","[share-link]",function(){
+  function AddParameterCurrentLink(param,value){const url=new URL(window.location);url.searchParams.set(param,value);return url.toString();}
+  let ref = $Data.user ? $Data.user.id : "0"
+  Copier(AddParameterCurrentLink("ref",ref))
+  this.parentElement.setAttribute("tooltip-bottom",Lang("copied"));
+  setTimeout(e=>{
+    this.parentElement.setAttribute("tooltip-bottom",Lang("invite"));
+  },2500)
+})
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/ContextMenuGroupProfile.html <script>
  (function(){ let that=$Rendex['ContextMenuGroupProfile'];
 
 
@@ -8656,7 +8207,7 @@ documenter.on("keyup","[footer-search-panel-search-input]",function(){
   })
 }).bind($Rendex['ContextMenuGroupProfile'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/Form.Group.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/Form.Group.html <script>
  (function(){ let that=$Rendex['Form.Group'];
 
 
@@ -8700,7 +8251,7 @@ documenter.on("keyup","[footer-search-panel-search-input]",function(){
     }))
   }}).bind($Rendex['Form.Group'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/2FAInstall.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/2FAInstall.html <script>
  (function(){ let that=$Rendex['2FAInstall'];
 
 
@@ -8738,7 +8289,7 @@ documenter.when("#install-2fa",function(){
 })
 }).bind($Rendex['2FAInstall'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/ContextMenuUserProfile.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/ContextMenuUserProfile.html <script>
  (function(){ let that=$Rendex['ContextMenuUserProfile'];
 
 
@@ -8747,7 +8298,7 @@ documenter.when("#install-2fa",function(){
 
 }).bind($Rendex['ContextMenuUserProfile'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html <script>
  (function(){ let that=$Rendex['Form.Profile'];
 
 
@@ -8822,7 +8373,7 @@ documenter.on("input", '[view="Form.Profile.Notification"]',function(){
 
 }).bind($Rendex['Form.Profile'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.js
 let user_nick_name_debounce = documenter.debounce(function(){
   let el = $("label[name='nick'] input[name='nick']")
   let value = el.value;
@@ -8832,15 +8383,15 @@ let user_nick_name_debounce = documenter.debounce(function(){
   })
 })
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.ProfileDevices.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.ProfileDevices.html <script>
  (function(){ let that=$Rendex['Form.ProfileDevices'];
 }).bind($Rendex['Form.ProfileDevices'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile_BlockedUsers.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile_BlockedUsers.html <script>
  (function(){ let that=$Rendex['Form.Profile_BlockedUsers'];
 }).bind($Rendex['Form.Profile_BlockedUsers'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/KeyCodeMap.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/KeyCodeMap.js
 ;(function(){
   const KEY_CODE_MAP = {
     // Control keys
@@ -8867,7 +8418,7 @@ let user_nick_name_debounce = documenter.debounce(function(){
 })();
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/Login/Login.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/Login/Login.html <script>
  (function(){ let that=$Rendex['Login'];
 
 
@@ -8878,7 +8429,7 @@ let user_nick_name_debounce = documenter.debounce(function(){
 
 }).bind($Rendex['Login'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithEmail.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithEmail.html <script>
  (function(){ let that=$Rendex['Login_WithEmail'];
 
 
@@ -8910,8 +8461,9 @@ let user_nick_name_debounce = documenter.debounce(function(){
   })
 }).bind($Rendex['Login_WithEmail'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithQR.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithQR.html <script>
  (function(){ let that=$Rendex['Login_WithQR'];
+
 
 
 
@@ -8976,7 +8528,7 @@ $Base.on("#login_qr/public_key",function(){
 })
 }).bind($Rendex['Login_WithQR'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithQR_Camera.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithQR_Camera.html <script>
  (function(){ let that=$Rendex['Login_WithQR_Camera'];
 
 
@@ -9028,11 +8580,927 @@ base.scanner = function(){
   return base._scanner
 } }).bind($Rendex['Login_WithQR_Camera'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/Friend.Item.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/toggle-next.js
+documenter.on("click","[toggle-next-button]",function(){
+  this.parent.classList.toggle("toggle-next") 
+})
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html <script>
+ (function(){ let that=$Rendex['Channel.Item'];
+
+
+
+
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['Channel.Item'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/ContextMenuChannel.html <script>
+ (function(){ let that=$Rendex['ContextMenuChannel'];
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['ContextMenuChannel'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html <script>
+ (function(){ let that=$Rendex['Form.Channel'];
+
+
+
+
+
+
+
+
+    documenter.on("click","[channel-type-box] [value]",function(){
+      this.parent.parent.parent.attr("channel-type",this.attr('value'))
+    })
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class BaseSearch extends HTMLElement {
+  constructor() {
+    super();
+    this._list = []
+    this._index = 0
+  }
+
+  connectedCallback() {
+    this.innerHTML = "";
+    this.input = document.createElement("input");
+    this.input.contentEditable="true"
+    this.input.setAttribute("spellcheck","false")
+    this.input.style.outline="none"
+    this.appendChild(this.input);
+
+    this.image = document.createElement("img")
+    this.searchICON = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4NCI+PHBhdGggZD0iTTM4MC0zMjBxLTEwOSAwLTE4NC41LTc1LjVUMTIwLTU4MHEwLTEwOSA3NS41LTE4NC41VDM4MC04NDBxMTA5IDAgMTg0LjUgNzUuNVQ2NDAtNTgwcTAgNDQtMTQgODN0LTM4IDY5bDIyNCAyMjRxMTEgMTEgMTEgMjh0LTExIDI4cS0xMSAxMS0yOCAxMXQtMjgtMTFMNTMyLTM3MnEtMzAgMjQtNjkgMzh0LTgzIDE0Wm0wLTgwcTc1IDAgMTI3LjUtNTIuNVQ1NjAtNTgwcTAtNzUtNTIuNS0xMjcuNVQzODAtNzYwcS03NSAwLTEyNy41IDUyLjVUMjAwLTU4MHEwIDc1IDUyLjUgMTI3LjVUMzgwLTQwMFoiLz48L3N2Zz4="
+    this.image.src = this.searchICON
+    this.appendChild(this.image)
+    this.image.setAttribute("base-search-selected-image","base-search-selected-image")
+
+    this.input.onpointerdown = (event)=>{
+      this.setAttribute("focus","true")
+      this.input.oninput()
+      this.renderFocus()
+    }
+    this.input.onblur = ()=>{
+      this.setAttribute("focus","false")
+      this.setAttribute("position","none")  
+    }
+    this.input.onfocus = ()=>{
+      this.setAttribute("focus","true")
+    }
+    this.input.oninput = (event)=>{
+      if(this.oninput) {
+        this.oninput(event)
+      }
+      //this.input.textContent
+      if(this.input.value.trim()==""){
+        this.setAttribute("position","none")  
+      }else{
+        this.setAttribute("position","up")
+      }
+    }
+    this.input.onkeydown = (event)=>{
+      if(this.input.value.trim()!="") this.setAttribute("position","up")
+      if(event.keyCode==40){
+        this._index++;
+        this.renderFocus()
+        event.preventDefault()
+      }
+
+      if(event.keyCode==38){
+        this._index--;
+        this.renderFocus()
+        event.preventDefault()
+      }
+
+
+      if(event.keyCode==13){
+        if(this.value){
+          this.renderSelect()
+        }
+        this.setAttribute("position","none")
+        event.preventDefault()
+      }
+    }
+
+    this.container = document.createElement("base-search-container")
+    this.appendChild(this.container)
+    this.setAttribute("position","none")
+
+    this.renderItems()
+
+    this.input.placeholder = this.getAttribute("placeholder") || "";
+  }
+
+  renderItems(){
+    this.container.innerHTML = ""
+    this.list.map((item,i)=>{
+      let element;
+      if(this.onitem){
+        element = this.onitem(item,i)
+      }else{
+        element = document.createElement("base-search-item")
+        element.setAttribute("search-id", item.id)
+        let img = document.createElement("img")
+        img.src = item.image
+        let name = document.createElement("base-search-item-name")
+        name.textContent = item.nick
+        element.append(img,name)
+      }
+
+      element.onpointermove = ()=>{
+        this._index = i
+        this.renderFocus()
+      }
+      element.onpointerdown = ()=>{
+        this._index = i
+        this.renderSelect()
+        this.setAttribute("position","none")
+      }
+      this.container.appendChild(element)
+    })
+  }
+  renderFocus(){
+    Array.from(this.container.children).map(e=>{
+      e.removeAttribute("base-search-item-over")
+    })
+    if(this._index<0) this._index=0
+    if(this._index>this.container.children.length-1) this._index=this.container.children.length-1;
+    if(this.list.length==0) return
+    if(this._index==-1) return
+    this.container.children[this._index].setAttribute("base-search-item-over","base-search-item-over")
+    this.container.children[this._index].scrollIntoViewIfNeeded(this.container)
+  }
+
+  renderSelect(){
+
+    if(this.value){
+      this.input.value = this.value.name
+      this.image.src = this.value.image || this.searchICON
+    }else{
+      this.input.value = ""
+      this.image.src = this.searchICON
+    }
+
+    if(this.onselected){
+      this.onselected(this.value)
+    }
+  }
+
+
+  set list(val){
+    this.__list = val
+    this._list = val
+    this._index = 0
+    this.renderItems()
+    this.renderFocus()
+  }
+  get list(){
+    return this._list
+  }
+
+  get value(){
+    if(this._index==-1) return null
+    if(this._index<0) {
+      this._index=0;
+    }
+    if(this._index>this.list.length-1){
+      this._index=this.list.length-1;
+    }
+    if(this.list.length==0) return null
+    return this.list[this._index]
+  }
+
+  clear(){
+    this._index=-1
+    this.input.value = ""
+    this.image.src = this.searchICON
+  }
+
+  reset(){
+    this._index=-1
+  }
+}
+customElements.define("base-search", BaseSearch);
+
+
+
+
+
+
+
+//  /!api/public/search
+
+  documenter.when("base-search[user-search]",function(el){
+    el.debounce = documenter.debounce(function(){
+      if(el.input.value.trim()==""){
+        return el.list=[]
+      }
+      Route.api({api:"/!api/public/search",data:{text: el.input.value}}).then(data=>{
+        if(data.status!="error"){
+          el.list = data.data.map(user=>{
+            user.id = user.user_id
+            return user
+          })
+        }else{
+          el.list = []
+        }
+      })
+    },500)
+
+    el.oninput = (val)=>{ 
+      el.debounce() 
+    }
+  })
+
+  documenter.when("base-search[user-search-add-next]",function(el){
+
+    el.onselected = function(val){
+      if(val==null) return
+      el.parent.append(documenter.render($Rendex["Components.UserList.Item"](el.value)))
+      el.clear()
+      Components.UserList.Update(el.parent)
+    }
+
+  })
+
+
+
+  that.Details = function(){
+    $Base.once("#channel-details",function(s,p,o,n){
+      for(let i in n){
+        userList = $("[user-list='"+i+"']")
+        if(userList){
+          let name = userList.getAttribute("name")
+          userList.innerHTML = $Rendex["Components.UserList"]({name,users:n[i]})
+        }
+      }
+    })
+  }
+
+  Components.UserList = function(name,users){
+    $("[user-list='"+name+"']").innerHTML = $Rendex['Components.UserList'](users)
+  }
+
+  Components.UserList.Update = function(el){
+    let closest = el.closest("[user-list-component]")
+    $("input[name]",closest).value = $$("[user-id]",closest).map(e=>e.getAttribute("user-id")).join(",")
+  }
+
+  documenter.when("[topluyo-form-multiple-select]",function(el){
+    let input = $("input",this)
+    let value = input.value
+    let values= value.split(",").map(e=>e.trim()).filter(e=>e!="")
+    $$("[topluyo-form-multiple-option]",this).map(e=>{
+      let val = e.attr("topluyo-form-multiple-option")
+      e.className = values.includes(val) ? "selected" : ""
+    })
+  })
+
+  documenter.on("click", "[topluyo-form-multiple-option]", function(){
+    this.classList.toggle("selected")
+    let input = $("input",this.parent)
+    input.value = $$("[topluyo-form-multiple-option]",this.parent).filter(e=>e.classList.contains("selected")).map(e=>e.attr("topluyo-form-multiple-option"))
+  })
+
+}).bind($Rendex['Form.Channel'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu.html <script>
+ (function(){ let that=$Rendex['GroupLeftMenu'];
+}).bind($Rendex['GroupLeftMenu'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu_Content.html <script>
+ (function(){ let that=$Rendex['GroupLeftMenu_Content'];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function Distance(a, b) {
+    const dr = a.r - b.r;
+    const dg = a.g - b.g;
+    const db = a.b - b.b;
+
+    return Math.sqrt(dr * dr + dg * dg + db * db);
+}
+
+App.Image = {} 
+
+function GetPalette(img){
+  const canvas = document.createElement("canvas");
+  canvas.width = 32;
+  canvas.height = 32;
+
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, 32, 32);
+
+  const data = ctx.getImageData(0, 0, 32, 32).data;
+
+  const colors = new Map();
+
+  for (let i = 0; i < data.length; i += 4) {
+
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const a = data[i + 3];
+
+      if (a < 128) continue;
+
+      const hsl = RGBtoHSL(r, g, b);
+
+      // Gri, siyah, beyaz at
+      if (hsl.s < 0.25) continue;
+      if (hsl.l < 0.12) continue;
+      if (hsl.l > 0.90) continue;
+
+      // Quantize
+      const qr = r >> 4;
+      const qg = g >> 4;
+      const qb = b >> 4;
+
+      const key = `${qr}-${qg}-${qb}`;
+
+      if (!colors.has(key))
+          colors.set(key, {
+              count: 0,
+              r,
+              g,
+              b,
+              s: hsl.s
+          });
+
+      colors.get(key).count++;
+  }
+
+  const palette = [...colors.values()]
+      .sort((a, b) =>
+          b.count * b.s - a.count * a.s
+      );
+
+  let primary = palette[0];
+  const secondary =
+      palette.find(c => Distance(primary, c) > 90) || palette[1];
+
+  const text = App.Image.BestTextColor(primary);
+
+
+  if(primary==null){
+    primary={r:222,g:17,b:186}
+  }
+
+  return {
+      primary: RGB(primary),
+      secondary: RGB(secondary),
+      text
+  };
+}
+
+function RGB(c) {
+  if(c==null){
+    return "transparent"
+  }
+  return `rgb(${c.r}, ${c.g}, ${c.b})`;
+}
+
+function RGBtoHSL(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+
+    let h = 0;
+    let s = 0;
+    const l = (max + min) / 2;
+
+    if (max !== min) {
+        const d = max - min;
+
+        s = l > 0.5
+            ? d / (2 - max - min)
+            : d / (max + min);
+
+        switch (max) {
+            case r:
+                h = (g - b) / d + (g < b ? 6 : 0);
+                break;
+
+            case g:
+                h = (b - r) / d + 2;
+                break;
+
+            case b:
+                h = (r - g) / d + 4;
+                break;
+        }
+
+        h *= 60;
+    }
+
+    return {
+        h,          // 0 - 360
+        s,          // 0 - 1
+        l           // 0 - 1
+    };
+}
+
+App.Image.GetPalette = function(url) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.src =  url;
+
+  return new Promise((res)=>{
+    img.onload = () => {
+      res(GetPalette(img));
+    };
+  })
+}
+
+documenter.when("[app_image_get_palette]",function(el){
+  App.Image.GetPalette(el.getAttribute("app_image_get_palette")).then((e)=>{
+    for(let k in e){
+      el.style.setProperty("--"+k,e[k])
+    }
+  })
+})
+
+App.Image.BestTextColor = function(c) {
+    if(c==null){
+      return "var(--front)"
+    }
+    const l =
+        (0.299 * c.r +
+         0.587 * c.g +
+         0.114 * c.b) / 255;
+
+    return l > 0.55
+        ? "#111"
+        : "#fff";
+}}).bind($Rendex['GroupLeftMenu_Content'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html <script>
+ (function(){ let that=$Rendex['ContextMenuCrew'];
+}).bind($Rendex['ContextMenuCrew'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMember.html <script>
+ (function(){ let that=$Rendex['ContextMenuMember'];
+}).bind($Rendex['ContextMenuMember'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberCard.html <script>
+ (function(){ let that=$Rendex['ContextMenuMemberCard'];
+}).bind($Rendex['ContextMenuMemberCard'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.html <script>
+ (function(){ let that=$Rendex['ContextMenuMemberInfo'];
+
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['ContextMenuMemberInfo'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.js
+documenter.on("click","[context-menu-member-info-roles] [context-menu-member-info-role]",function(){
+  if($Base.get("groups."+Route.group_id+".>permission.member",0)==0) return
+  this.classList.toggle("selected")
+  $("[context-menu-member-info-roles]").next.style.display=null
+})
+
+documenter.on("ready",function(){
+  ContextMenuMemberInfo.SetRole = function(el){
+    Button.loader(el,Route.api({api:'/!api/member/role/set',data:{
+      group_id:Route.group_id,
+      user_id:$Base.get('#member.id'),
+      role_ids:$$('[context-menu-member-info-roles] [context-menu-member-info-role].selected').map(e=>e.attr('context-menu-member-info-role')).join(',')
+    }}).then(e=>{
+      setTimeout(e=>{
+        this.style.display="none"
+      },500)
+      if(e.status=="error") documenter.alert.error(Lang(e.message))
+      if(e.status=="success") documenter.alert.success(Lang(e.message))
+    }))
+  }
+})
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Crews.html <script>
+ (function(){ let that=$Rendex['ContextMenuMemberInfo_Crews'];
+}).bind($Rendex['ContextMenuMemberInfo_Crews'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Roles.html <script>
+ (function(){ let that=$Rendex['ContextMenuMemberInfo_Roles'];
+}).bind($Rendex['ContextMenuMemberInfo_Roles'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuRole.html <script>
+ (function(){ let that=$Rendex['ContextMenuRole'];
+}).bind($Rendex['ContextMenuRole'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Crew.Item.html <script>
+ (function(){ let that=$Rendex['Crew.Item'];
+
+
+}).bind($Rendex['Crew.Item'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Crew.html <script>
+ (function(){ let that=$Rendex['Form.Crew'];
+}).bind($Rendex['Form.Crew'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.Edit.html <script>
+ (function(){ let that=$Rendex['Form.Role.Edit'];
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['Form.Role.Edit'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.New.html <script>
+ (function(){ let that=$Rendex['Form.Role.New'];
+
+
+
+
+
+
+
+
+}).bind($Rendex['Form.Role.New'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu.html <script>
+ (function(){ let that=$Rendex['GroupRightMenu'];
+
+
+
+
+
+}).bind($Rendex['GroupRightMenu'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu_Content.html <script>
+ (function(){ let that=$Rendex['GroupRightMenu_Content'];
+
+
+
+
+
+
+
+
+
+}).bind($Rendex['GroupRightMenu_Content'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Member.Item.html <script>
+ (function(){ let that=$Rendex['Member.Item'];
+}).bind($Rendex['Member.Item'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html <script>
+ (function(){ let that=$Rendex['MemberCard'];
+
+
+}).bind($Rendex['MemberCard'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.js
+(function () {
+  "use strict";
+
+  App.MemberCard = App.MemberCard || {};
+
+  var SELECTOR = ".right-menu [menu-item][user][one]";
+  var HOVER_QUERY = "(hover: hover) and (pointer: fine)";
+  var OPEN_DELAY = 300;
+  var SWITCH_DELAY = 120;
+  var CLOSE_DELAY = 250;
+
+  var currentRow = null;
+  var pinned = false;
+  var openTimer = null;
+  var closeTimer = null;
+
+  function cardBox() {
+    return typeof ContextMenu !== "undefined" && ContextMenu ? ContextMenu.MemberCard : null;
+  }
+
+  function cardShell() {
+    var box = cardBox();
+    if (!box) return null;
+    return box.querySelector("#context-menu-member-card") || box;
+  }
+
+  function clearTimers() {
+    if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+  }
+
+  function setExpanded(row, value) {
+    var openRows = document.querySelectorAll(SELECTOR + '[aria-expanded="true"]');
+    Array.prototype.forEach.call(openRows, function (r) {
+      if (r !== row) r.setAttribute("aria-expanded", "false");
+    });
+    if (row) row.setAttribute("aria-expanded", value ? "true" : "false");
+  }
+
+  function hideAll() {
+    clearTimers();
+    if (typeof Components !== "undefined" && Components.Book && Components.Book.book) {
+      Components.Book.hide();
+    }
+    var box = cardBox();
+    if (box) box.style.display = "none";
+    if (currentRow) setExpanded(currentRow, false);
+    currentRow = null;
+    pinned = false;
+  }
+
+  function showCard(row, options) {
+    options = options || {};
+    var box = cardBox();
+    var shell = cardShell();
+    if (!box || !shell || !row) return;
+
+    bindCard();
+
+    var user = {};
+    try {
+      user = Object.assign({}, $Base.get(row.getAttribute("one")) || {});
+    } catch (e) {
+      user = {};
+    }
+    var online = row.getAttribute("online");
+    user.online = !!online && online !== "null" && online !== "0";
+
+    if (currentRow && currentRow !== row) setExpanded(currentRow, false);
+
+    shell.innerHTML = $Rendex["Member.Card"](user);
+    box.__user = user;
+    box.__row = row;
+    box.style.margin = "0 8px";
+    box.style.display = null;
+
+    currentRow = row;
+    pinned = !!options.pinned;
+
+    Components.Book.lastHide = null;
+    setExpanded(row, true);
+    Components.Book.show(row, box, "left");
+
+    if (options.focus) {
+      setTimeout(function () {
+        var first = shell.querySelector("button, [tabindex]");
+        if (first) first.focus();
+      }, 30);
+    }
+  }
+
+  function openTimerFor(row, delay) {
+    clearTimers();
+    openTimer = setTimeout(function () {
+      openTimer = null;
+      showCard(row, { pinned: false });
+    }, delay);
+  }
+
+  function closeTimerFor() {
+    clearTimers();
+    closeTimer = setTimeout(function () {
+      closeTimer = null;
+      if (!pinned) hideAll();
+    }, CLOSE_DELAY);
+  }
+
+  function bindRow(row) {
+    if (!row || row.__memberCardBound) return;
+    row.__memberCardBound = true;
+    row.setAttribute("tabindex", "0");
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-haspopup", "dialog");
+    if (!row.hasAttribute("aria-expanded")) row.setAttribute("aria-expanded", "false");
+
+    row.addEventListener("click", function (event) {
+      if (event.target.closest && event.target.closest("[menu-settings]")) return;
+      if (currentRow === row) {
+        pinned = true;
+        return;
+      }
+      showCard(row, { pinned: true });
+    });
+
+    row.addEventListener("contextmenu", function (event) {
+      event.preventDefault();
+      showCard(row, { pinned: true });
+    });
+
+    row.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+        event.preventDefault();
+        showCard(row, { pinned: true, focus: true });
+      }
+    });
+  }
+
+  function bindCard() {
+    var box = cardBox();
+    if (!box || box.__memberCardBound) return;
+    box.__memberCardBound = true;
+
+    box.addEventListener("mouseenter", clearTimers);
+    box.addEventListener("mouseleave", function () {
+      if (!pinned) closeTimerFor();
+    });
+    box.addEventListener("click", function (event) {
+      var actionEl = event.target.closest ? event.target.closest("[member-card-action]") : null;
+      if (actionEl) {
+        var action = actionEl.getAttribute("member-card-action");
+        var user = box.__user || {};
+        if (action === "message") {
+          hideAll();
+          if (typeof $Rendex !== "undefined" && $Rendex["Footer.Message.Panel.Preview"]) {
+            $Rendex["Footer.Message.Panel.Preview"].Show(user.id);
+          }
+        } else if (action === "profile") {
+          if (typeof Components !== "undefined" && Components.Modal) {
+            Components.Modal({ title: Lang("profile"), text: $Rendex["Member.Profile"](user), button: false });
+          }
+        } else if (action === "copy-id") {
+          if (typeof Copier === "function") Copier(String(user.id));
+          if (typeof documenter !== "undefined" && documenter.alert) documenter.alert(Lang("copied"));
+        }
+        return;
+      }
+      pinned = true;
+    });
+  }
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    if (!currentRow && !(Components.Book && Components.Book.book)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    var row = currentRow;
+    hideAll();
+    if (row && row.focus) row.focus();
+  }, true);
+
+  document.addEventListener("pointerdown", function (event) {
+    if (!currentRow) return;
+    var box = cardBox();
+    var target = event.target;
+    if (box && box.contains(target)) return;
+    if (currentRow.contains(target)) return;
+    if (target.closest && target.closest(".context-menu")) return;
+    hideAll();
+  }, true);
+
+  function boot(root) {
+    root = root || document;
+    var rows = root.querySelectorAll ? root.querySelectorAll(SELECTOR) : [];
+    Array.prototype.forEach.call(rows, bindRow);
+    bindCard();
+  }
+
+  if (typeof documenter !== "undefined" && documenter.when) {
+    documenter.when(SELECTOR, function () { bindRow(this); });
+    documenter.on("ready", function () { boot(document); });
+  } else if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { boot(document); });
+  } else {
+    boot(document);
+  }
+})();
+
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Move.Member.js
+(function(){
+  return
+  let started = false
+  let clone = null
+  let user = null
+  let x=null,y=null 
+  documenter.on("pointerdown","[view=members] [user]",function(e){
+    x = e.pageX
+    y = e.pageY
+    user = this
+    console.log(x,y,user)
+  })
+
+  documenter.on("pointermove",function(e){
+    if(e.buttons>0){
+      if( user && started==false && Math.abs(e.pageX-x) + Math.abs(e.pageY-y)>10){
+        started = true
+        console.log("user moving")
+        clone = user.cloneNode(true)
+        clone.style.position="fixed"
+        clone.style.zIndex=9999
+        clone.style.transform="translate(-50% , -50%)"
+        document.body.append(clone)
+      }
+      if(started){
+        clone.style.left = e.pageX + "px"
+        clone.style.top  = e.pageY + "px"
+      }
+    }
+  })
+})();
+
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Role.Item.html <script>
+ (function(){ let that=$Rendex['Role.Item'];
+
+}).bind($Rendex['Role.Item'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Team.Item.html <script>
+ (function(){ let that=$Rendex['Team.Item'];
+}).bind($Rendex['Team.Item'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Waiter.Item.html <script>
+ (function(){ let that=$Rendex['Waiter.Item'];
+
+}).bind($Rendex['Waiter.Item'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/Friend.Item.html <script>
  (function(){ let that=$Rendex['Friend.Item'];
 }).bind($Rendex['Friend.Item'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/UserRightMenu.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/UserRightMenu.html <script>
  (function(){ let that=$Rendex['UserRightMenu'];
 
 
@@ -9046,7 +9514,48 @@ base.scanner = function(){
 
 }).bind($Rendex['UserRightMenu'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites.html <script>
+ (function(){ let that=$Rendex['Favorites'];
+}).bind($Rendex['Favorites'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Channel.Item.html <script>
+ (function(){ let that=$Rendex['Favorites_Channel.Item'];
+
+
+
+
+
+
+
+
+}).bind($Rendex['Favorites_Channel.Item'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Content.html <script>
+ (function(){ let that=$Rendex['Favorites_Content'];
+
+
+
+
+
+}).bind($Rendex['Favorites_Content'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html <script>
+ (function(){ let that=$Rendex['GlobalBadge'];
+
+  App.Badges = {}
+
+  Route.api({api:"/!api/badge/all"}).then(e=>App.Badges=idfy(e.data))
+
+  documenter.when("[tp-badge]",function(el){
+    if(el.getAttribute("tp-badge")==null) return
+    let _badges = el.getAttribute("tp-badge")
+    if(_badges=="undefined") return
+    _badges = _badges.split(",").map(e=>e.trim()).filter(e=>e!="")
+
+    el.innerHTML = _badges.filter(e=>App.Badges[e]).map(e=>`<div style="display:flex;" tooltip-bottom='${App.Badges[e].name}'><img src='${App.Badges[e].image}'></div>`).join("")
+  })}).bind($Rendex['GlobalBadge'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html <script>
  (function(){ let that=$Rendex['Admin'];
 
 
@@ -9056,7 +9565,7 @@ base.scanner = function(){
 
 }).bind($Rendex['Admin'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.js
 (function () {
   "use strict";
 
@@ -9229,7 +9738,7 @@ base.scanner = function(){
 })();
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html <script>
  (function(){ let that=$Rendex['BotHelper'];
 
   Components.Post = Components.Post || {}
@@ -9260,7 +9769,7 @@ base.scanner = function(){
 
 }).bind($Rendex['BotHelper'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Channel.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Channel.js
 App.Channel = {}
 
 App.Channel.Hash = function (text) {
@@ -9284,7 +9793,6 @@ App.Channel.Show = function(show){
     //Route.signalWS.send("<signal/leave")
     //1d791c42d8af96d5b5428453a186c2cf.kodluyo.com
     $(".content").innerHTML = `<iframe page="app" app="app" channel-id="${show.channel.id}" src="${ documenter.fixurl(show.link) }" 
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads"
       allow="autoplay; camera ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; microphone ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; display-capture ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com;"
     ></iframe>`
     App.Channel.Iframe = $("[channel-id='"+show.channel.id+"']")
@@ -9313,7 +9821,6 @@ App.Channel.Show = function(show){
     let iframe = $("iframe[channel-id='"+show.channel.id+"']")
     if(iframe==null){
       iframe = documenter.render(`<iframe page="meet" app="meet" channel-id="${show.channel.id}" src="${show.link}" 
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
         allow="autoplay; camera ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; microphone ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; display-capture ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com;"
       ></iframe>`)
     }
@@ -9351,7 +9858,7 @@ function AllowURL(urlString) {
   }
 }
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/ChannelHelper.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/ChannelHelper.html <script>
  (function(){ let that=$Rendex['ChannelHelper'];
 
   Components.Post = Components.Post || {}
@@ -9360,7 +9867,7 @@ function AllowURL(urlString) {
   }
 }).bind($Rendex['ChannelHelper'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/MentionHelper.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/MentionHelper.html <script>
  (function(){ let that=$Rendex['MentionHelper'];
 
 
@@ -9382,20 +9889,11 @@ Components.Post.searchDebounce = documenter.debounce(function(){
     Components.Post.searchHintElement.innerHTML = ""
   }else{
     Route.api({api:"/!api/public/search",data:{ text : search}}).then(e=>{   
-      let html = ""
-      // @millet: Discord'daki @everyone gibi tum sunucu uyelerine bildirim
-      if("millet".startsWith(search.trim().toLowerCase())){
-        html += '<div padding in-content flex-x center gap hover>'
-          + '<svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-users-round"/></svg>'
-          + '<div flex-y><b post-helper-replace>@millet</b><div muted>'+Lang("mention everyone helper")+'</div></div>'
-          + '</div>'
-      }
       if(e.status=="success"){
-        html += $Rendex['Post.MentionHelper'](e.data)
-      }else if(!html){
-        html = "<div padding>"+Lang("user not found")+"</div>"
+        Components.Post.searchHintElement.innerHTML = $Rendex['Post.MentionHelper'](e.data)
+      }else{
+        Components.Post.searchHintElement.innerHTML = "<div padding>"+Lang("user not found")+"</div>"
       }
-      Components.Post.searchHintElement.innerHTML = html
     })
   }
 },1000)
@@ -9534,7 +10032,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 }).bind($Rendex['MentionHelper'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html <script>
  (function(){ let that=$Rendex['Posts'];
 
 
@@ -9904,7 +10402,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 }).bind($Rendex['Posts'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html <script>
  (function(){ let that=$Rendex['CommunityAdmin'];
 
 
@@ -9914,7 +10412,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 }).bind($Rendex['CommunityAdmin'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.js
 (function () {
   "use strict";
 
@@ -10238,7 +10736,178 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 })();
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Deal.js
+(function () {
+  "use strict";
+
+  var clamp = function (v, a, b) {
+    a = a == null ? 0 : a;
+    b = b == null ? 1 : b;
+    return Math.min(b, Math.max(a, v));
+  };
+  var smooth = function (t) { return t * t * (3 - 2 * t); };
+
+  function initDeal(section) {
+    if (!section || section.getAttribute("data-deal-ready")) return;
+    section.setAttribute("data-deal-ready", "1");
+
+    var cards = Array.prototype.slice.call(section.querySelectorAll(":scope > .em-card"));
+    if (!cards.length) return;
+
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Işık katmanı: dekoratif, ekran okuyucudan gizli
+    var light = document.createElement("div");
+    light.className = "deal-light";
+    light.setAttribute("aria-hidden", "true");
+    section.insertBefore(light, section.firstChild);
+
+    if (reduced) return;
+
+    // Dolu (altın) kopya: dekoratif, ekran okuyucudan gizli, yinelenen id yok
+    cards.forEach(function (card) {
+      var fill = document.createElement("div");
+      fill.className = "deal-fill";
+      fill.setAttribute("aria-hidden", "true");
+      fill.innerHTML = card.innerHTML;
+      Array.prototype.forEach.call(fill.querySelectorAll("[id]"), function (el) {
+        el.removeAttribute("id");
+      });
+      card.appendChild(fill);
+    });
+
+    var W = 0;
+    var H = 0;
+    var raf = 0;
+    var running = false;
+    var visible = true;
+    var P = -1;
+    var glow = { x: 0, y: 0, tx: 0, ty: 0 };
+    var then = performance.now();
+
+    function layout() {
+      W = section.clientWidth;
+      H = section.clientHeight;
+    }
+
+    function frame(now) {
+      var dt = Math.min(0.05, (now - then) / 1000);
+      then = now;
+
+      var rect = section.getBoundingClientRect();
+      var vh = window.innerHeight || 800;
+      var target = clamp((vh * 0.9 - rect.top) / Math.max(1, rect.height + vh * 0.25));
+      P = P < 0 ? target : P + (target - P) * (1 - Math.exp(-dt * 7));
+      section.style.setProperty("--p", P.toFixed(4));
+
+      var n = cards.length;
+      var START = 0.05;
+      var FLIGHT = 0.55;
+      var STEP = 0.1;
+      var form = 0;
+
+      cards.forEach(function (card, i) {
+        var run = (P - START - i * STEP) / FLIGHT;
+        var t = clamp(run);
+        var e = 1 - Math.pow(1 - t, 1.45);
+        var u = 1 - e;
+        var side = i % 2 === 0 ? -1 : 1;
+        var fromX = side * W * 0.22;
+        var viaX = side * W * 0.03;
+        var x = u * u * fromX + 2 * u * e * viaX;
+        var y = u * u * 220 + 2 * u * e * 60;
+        var z = Math.sin(Math.PI * t) * 90;
+        var v = Math.pow(1 - t, 1.5);
+        var rx = 22 * v;
+        var ry = -side * 55 * Math.pow(v, 1.3);
+        var rz = -side * 45 * Math.pow(v, 1.2);
+
+        card.style.transform =
+          "translate3d(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px, " + z.toFixed(1) + "px)" +
+          " rotateX(" + rx.toFixed(2) + "deg) rotateY(" + ry.toFixed(2) + "deg) rotateZ(" + rz.toFixed(2) + "deg)";
+
+        var fillAmt = smooth(clamp(t / 0.55)) * (1 - smooth(clamp((run - 0.95) / 0.4)));
+        card.style.setProperty("--fill", fillAmt.toFixed(3));
+
+        form += smooth(clamp((t - 0.6) / 0.4)) / n;
+      });
+
+      section.style.setProperty("--form", form.toFixed(3));
+
+      var k = 1 - Math.exp(-dt * 6);
+      glow.x += (glow.tx - glow.x) * k;
+      glow.y += (glow.ty - glow.y) * k;
+      section.style.setProperty("--gx", (W / 2 + glow.x).toFixed(0) + "px");
+      section.style.setProperty("--gy", (H / 2 + glow.y).toFixed(0) + "px");
+
+      var moving = Math.abs(target - P) > 0.0001 ||
+        Math.abs(glow.tx - glow.x) + Math.abs(glow.ty - glow.y) > 0.5;
+      if (visible && moving) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        running = false;
+      }
+    }
+
+    function wake() {
+      if (running || !visible) return;
+      running = true;
+      then = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        wake();
+      }, { rootMargin: "100px" });
+      io.observe(section);
+    }
+
+    // Kaydırılabilir üst kapsayıcılar dahil: scroll yakalama ile dinlenir
+    document.addEventListener("scroll", wake, { capture: true, passive: true });
+    window.addEventListener("resize", wake);
+
+    if ("ResizeObserver" in window) {
+      var ro = new ResizeObserver(function () { layout(); wake(); });
+      ro.observe(section);
+    }
+
+    section.addEventListener("pointermove", function (event) {
+      var box = section.getBoundingClientRect();
+      glow.tx = event.clientX - box.left - box.width / 2;
+      glow.ty = event.clientY - box.top - box.height / 2;
+      wake();
+    });
+    section.addEventListener("pointerleave", function () {
+      glow.tx = 0;
+      glow.ty = 0;
+      wake();
+    });
+
+    layout();
+    wake();
+  }
+
+  function boot(root) {
+    root = root || document;
+    var list = root.querySelectorAll ? root.querySelectorAll("[data-deal]") : [];
+    Array.prototype.forEach.call(list, initDeal);
+    if (root.matches && root.matches("[data-deal]")) initDeal(root);
+  }
+
+  if (typeof documenter !== "undefined" && documenter.when) {
+    documenter.when("[data-deal]", function () { initDeal(this); });
+    documenter.on("ready", function () { boot(document); });
+  } else if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () { boot(document); });
+  } else {
+    boot(document);
+  }
+})();
+
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html <script>
  (function(){ let that=$Rendex['Explore.Index'];
 
 
@@ -10458,7 +11127,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     }
   })}).bind($Rendex['Explore.Index'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html <script>
  (function(){ let that=$Rendex['Group.Home'];
 
 
@@ -10467,23 +11136,14 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 
 
-  // Topluluk anasayfa icerigi h1 uretirse sayfadaki tek h1 (topluluk adi) korunsun
-  documenter.when("[group-home-content]", function(el){
-    el.querySelectorAll("h1").forEach(function(h){
-      let h2 = document.createElement("h2")
-      h2.innerHTML = h.innerHTML
-      h.replaceWith(h2)
-    })
-  })
-
 
 }).bind($Rendex['Group.Home'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group_EditHomePage.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group_EditHomePage.html <script>
  (function(){ let that=$Rendex['Group_EditHomePage'];
 }).bind($Rendex['Group_EditHomePage'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/GroupsRail/GroupsRail.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/GroupsRail/GroupsRail.html <script>
  (function(){ let that=$Rendex['GroupsRail'];
 
 
@@ -10496,14 +11156,14 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
   })
 }).bind($Rendex['GroupsRail'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Hero/Hero.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Hero/Hero.html <script>
  (function(){ let that=$Rendex['Hero'];
 
 
 
 }).bind($Rendex['Hero'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Hero/Hero.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Hero/Hero.js
 (function () {
   "use strict";
 
@@ -10575,7 +11235,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 })();
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Lightbox/Lightbox.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Lightbox/Lightbox.js
 (function () {
   "use strict";
 
@@ -10722,7 +11382,7 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 })();
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html <script>
  (function(){ let that=$Rendex['Message.Home'];
 
 
@@ -10855,13 +11515,13 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
   })
 }).bind($Rendex['Message.Home'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.html <script>
  (function(){ let that=$Rendex['Moderation'];
 
 
 }).bind($Rendex['Moderation'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.js
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.js
 (function () {
   "use strict";
 
@@ -10947,14 +11607,13 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 })();
 
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html <script>
  (function(){ let that=$Rendex['NotFound'];
 
 }).bind($Rendex['NotFound'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html <script>
  (function(){ let that=$Rendex['User.Home'];
-
 
 
 
@@ -11008,12 +11667,12 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 }).bind($Rendex['User.Home'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction.html <script>
  (function(){ let that=$Rendex['xContextMenuUserAction'];
 
 }).bind($Rendex['xContextMenuUserAction'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction_Content.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction_Content.html <script>
  (function(){ let that=$Rendex['xContextMenuUserAction_Content'];
 
 
@@ -11023,11 +11682,11 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
 
 }).bind($Rendex['xContextMenuUserAction_Content'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xUser.Home_Groups.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xUser.Home_Groups.html <script>
  (function(){ let that=$Rendex['xUser.Home_Groups'];
 }).bind($Rendex['xUser.Home_Groups'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html <script>
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html <script>
  (function(){ let that=$Rendex['User.Menu'];
 
 
@@ -11249,8 +11908,8 @@ documenter.on("ready", function(){
 
 }).bind($Rendex['User.Menu'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html <script>
- (function(){ let that=$Rendex['Channel.Item'];
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Form.Publish.html <script>
+ (function(){ let that=$Rendex['Form.Publish'];
 
 
 
@@ -11263,11 +11922,11 @@ documenter.on("ready", function(){
 
 
 
+}).bind($Rendex['Form.Publish'])()
 
-}).bind($Rendex['Channel.Item'])()
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html <script>
+ (function(){ let that=$Rendex['Form.PublishEdit'];
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/ContextMenuChannel.html <script>
- (function(){ let that=$Rendex['ContextMenuChannel'];
 
 
 
@@ -11277,10 +11936,7 @@ documenter.on("ready", function(){
 
 
 
-}).bind($Rendex['ContextMenuChannel'])()
 
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html <script>
- (function(){ let that=$Rendex['Form.Channel'];
 
 
 
@@ -11289,9 +11945,6 @@ documenter.on("ready", function(){
 
 
 
-    documenter.on("click","[channel-type-box] [value]",function(){
-      this.parent.parent.parent.attr("channel-type",this.attr('value'))
-    })
 
 
 
@@ -11318,7 +11971,10 @@ documenter.on("ready", function(){
 
 
 
+}).bind($Rendex['Form.PublishEdit'])()
 
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html <script>
+ (function(){ let that=$Rendex['LeftMenu_Market'];
 
 
 
@@ -11327,173 +11983,103 @@ documenter.on("ready", function(){
 
 
 
-class BaseSearch extends HTMLElement {
-  constructor() {
-    super();
-    this._list = []
-    this._index = 0
+
+
+
+
+}).bind($Rendex['LeftMenu_Market'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market.html <script>
+ (function(){ let that=$Rendex['Market'];
+
+
+
+
+
+
+
+
+
+  App.Market = App.Market || {}
+  App.Market.Types = ["all apps","theme","education","service","game","business","friendship","tools","tuition","application","demo","bot","turbostore","profile slide"]
+}).bind($Rendex['Market'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html <script>
+ (function(){ let that=$Rendex['Market_App'];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  App.Market = App.Market || {}
+
+  App.Market.show = function(item){
+    console.log(item)
+    var link = item.link;
+    $(".content").innerHTML = "<iframe src='"+link+"'></iframe>"
   }
+}).bind($Rendex['Market_App'])()
 
-  connectedCallback() {
-    this.innerHTML = "";
-    this.input = document.createElement("input");
-    this.input.contentEditable="true"
-    this.input.setAttribute("spellcheck","false")
-    this.input.style.outline="none"
-    this.appendChild(this.input);
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment.html <script>
+ (function(){ let that=$Rendex['Market_App_Comment'];
+}).bind($Rendex['Market_App_Comment'])()
 
-    this.image = document.createElement("img")
-    this.searchICON = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjRweCIgdmlld0JveD0iMCAtOTYwIDk2MCA5NjAiIHdpZHRoPSIyNHB4IiBmaWxsPSIjODg4NCI+PHBhdGggZD0iTTM4MC0zMjBxLTEwOSAwLTE4NC41LTc1LjVUMTIwLTU4MHEwLTEwOSA3NS41LTE4NC41VDM4MC04NDBxMTA5IDAgMTg0LjUgNzUuNVQ2NDAtNTgwcTAgNDQtMTQgODN0LTM4IDY5bDIyNCAyMjRxMTEgMTEgMTEgMjh0LTExIDI4cS0xMSAxMS0yOCAxMXQtMjgtMTFMNTMyLTM3MnEtMzAgMjQtNjkgMzh0LTgzIDE0Wm0wLTgwcTc1IDAgMTI3LjUtNTIuNVQ1NjAtNTgwcTAtNzUtNTIuNS0xMjcuNVQzODAtNzYwcS03NSAwLTEyNy41IDUyLjVUMjAwLTU4MHEwIDc1IDUyLjUgMTI3LjVUMzgwLTQwMFoiLz48L3N2Zz4="
-    this.image.src = this.searchICON
-    this.appendChild(this.image)
-    this.image.setAttribute("base-search-selected-image","base-search-selected-image")
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment_Item.html <script>
+ (function(){ let that=$Rendex['Market_App_Comment_Item'];
+}).bind($Rendex['Market_App_Comment_Item'])()
 
-    this.input.onpointerdown = (event)=>{
-      this.setAttribute("focus","true")
-      this.input.oninput()
-      this.renderFocus()
-    }
-    this.input.onblur = ()=>{
-      this.setAttribute("focus","false")
-      this.setAttribute("position","none")  
-    }
-    this.input.onfocus = ()=>{
-      this.setAttribute("focus","true")
-    }
-    this.input.oninput = (event)=>{
-      if(this.oninput) {
-        this.oninput(event)
-      }
-      //this.input.textContent
-      if(this.input.value.trim()==""){
-        this.setAttribute("position","none")  
-      }else{
-        this.setAttribute("position","up")
-      }
-    }
-    this.input.onkeydown = (event)=>{
-      if(this.input.value.trim()!="") this.setAttribute("position","up")
-      if(event.keyCode==40){
-        this._index++;
-        this.renderFocus()
-        event.preventDefault()
-      }
-
-      if(event.keyCode==38){
-        this._index--;
-        this.renderFocus()
-        event.preventDefault()
-      }
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html <script>
+ (function(){ let that=$Rendex['Market_Item'];
 
 
-      if(event.keyCode==13){
-        if(this.value){
-          this.renderSelect()
-        }
-        this.setAttribute("position","none")
-        event.preventDefault()
-      }
-    }
 
-    this.container = document.createElement("base-search-container")
-    this.appendChild(this.container)
-    this.setAttribute("position","none")
+}).bind($Rendex['Market_Item'])()
 
-    this.renderItems()
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html <script>
+ (function(){ let that=$Rendex['Market_Publisher'];
 
-    this.input.placeholder = this.getAttribute("placeholder") || "";
+
+
+
+}).bind($Rendex['Market_Publisher'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Post/Image.js
+window.addEventListener('message', function(event) {
+  if(event.data.action=="<share"){
+    $("[send-post-textarea]").value += event.data.data
   }
+})
 
-  renderItems(){
-    this.container.innerHTML = ""
-    this.list.map((item,i)=>{
-      let element;
-      if(this.onitem){
-        element = this.onitem(item,i)
-      }else{
-        element = document.createElement("base-search-item")
-        element.setAttribute("search-id", item.id)
-        let img = document.createElement("img")
-        img.src = item.image
-        let name = document.createElement("base-search-item-name")
-        name.textContent = item.nick
-        element.append(img,name)
-      }
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Post/Post.Posts.html <script>
+ (function(){ let that=$Rendex['Post.Posts'];
+}).bind($Rendex['Post.Posts'])()
 
-      element.onpointermove = ()=>{
-        this._index = i
-        this.renderFocus()
-      }
-      element.onpointerdown = ()=>{
-        this._index = i
-        this.renderSelect()
-        this.setAttribute("position","none")
-      }
-      this.container.appendChild(element)
-    })
-  }
-  renderFocus(){
-    Array.from(this.container.children).map(e=>{
-      e.removeAttribute("base-search-item-over")
-    })
-    if(this._index<0) this._index=0
-    if(this._index>this.container.children.length-1) this._index=this.container.children.length-1;
-    if(this.list.length==0) return
-    if(this._index==-1) return
-    this.container.children[this._index].setAttribute("base-search-item-over","base-search-item-over")
-    this.container.children[this._index].scrollIntoViewIfNeeded(this.container)
-  }
-
-  renderSelect(){
-
-    if(this.value){
-      this.input.value = this.value.name
-      this.image.src = this.value.image || this.searchICON
-    }else{
-      this.input.value = ""
-      this.image.src = this.searchICON
-    }
-
-    if(this.onselected){
-      this.onselected(this.value)
-    }
-  }
-
-
-  set list(val){
-    this.__list = val
-    this._list = val
-    this._index = 0
-    this.renderItems()
-    this.renderFocus()
-  }
-  get list(){
-    return this._list
-  }
-
-  get value(){
-    if(this._index==-1) return null
-    if(this._index<0) {
-      this._index=0;
-    }
-    if(this._index>this.list.length-1){
-      this._index=this.list.length-1;
-    }
-    if(this.list.length==0) return null
-    return this.list[this._index]
-  }
-
-  clear(){
-    this._index=-1
-    this.input.value = ""
-    this.image.src = this.searchICON
-  }
-
-  reset(){
-    this._index=-1
-  }
-}
-customElements.define("base-search", BaseSearch);
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Profile/Profile.Share.html <script>
+ (function(){ let that=$Rendex['Profile.Share'];
 
 
 
@@ -11501,689 +12087,71 @@ customElements.define("base-search", BaseSearch);
 
 
 
-//  /!api/public/search
 
-  documenter.when("base-search[user-search]",function(el){
-    el.debounce = documenter.debounce(function(){
-      if(el.input.value.trim()==""){
-        return el.list=[]
-      }
-      Route.api({api:"/!api/public/search",data:{text: el.input.value}}).then(data=>{
-        if(data.status!="error"){
-          el.list = data.data.map(user=>{
-            user.id = user.user_id
-            return user
-          })
-        }else{
-          el.list = []
-        }
+
+
+
+
+
+}).bind($Rendex['Profile.Share'])()
+
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html <script>
+ (function(){ let that=$Rendex['Alfa.Info'];
+
+  documenter.on("ready",function(){
+    if(location.host=="alfa.topluyo.com"){
+      Components.Question({
+        title:"Uyarı",
+        text:"Şuanda alfa versiyonu yani (test sürümünü) kullanıyorsunuz,<br> stabil versiyonu kullanmak için <a href='topluyo.com' underline onclick='window.location = \"https://topluyo.com/\"'>topluyo.com</a> kullanın.",
+        button:"topluyo.com' a geç"
+      },function(){
+        window.location = "https://topluyo.com/"
       })
-    },500)
-
-    el.oninput = (val)=>{ 
-      el.debounce() 
     }
   })
+}).bind($Rendex['Alfa.Info'])()
 
-  documenter.when("base-search[user-search-add-next]",function(el){
-
-    el.onselected = function(val){
-      if(val==null) return
-      el.parent.append(documenter.render($Rendex["Components.UserList.Item"](el.value)))
-      el.clear()
-      Components.UserList.Update(el.parent)
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Test/Debug.html <script>
+ (function(){ let that=$Rendex['Debug'];
+  documenter.on("contextmenu","footer",function(e){
+    if(e.ctrlKey && e.shiftKey){
+      document.body.attr("debug",document.body.attr("debug")=="enabled"?"disabled":"enabled")
+      localStorage.setItem("debug-mode",document.body.attr("debug"))
     }
-
-  })
-
-
-
-  that.Details = function(){
-    $Base.once("#channel-details",function(s,p,o,n){
-      for(let i in n){
-        userList = $("[user-list='"+i+"']")
-        if(userList){
-          let name = userList.getAttribute("name")
-          userList.innerHTML = $Rendex["Components.UserList"]({name,users:n[i]})
-        }
-      }
-    })
-  }
-
-  Components.UserList = function(name,users){
-    $("[user-list='"+name+"']").innerHTML = $Rendex['Components.UserList'](users)
-  }
-
-  Components.UserList.Update = function(el){
-    let closest = el.closest("[user-list-component]")
-    $("input[name]",closest).value = $$("[user-id]",closest).map(e=>e.getAttribute("user-id")).join(",")
-  }
-
-  documenter.when("[topluyo-form-multiple-select]",function(el){
-    let input = $("input",this)
-    let value = input.value
-    let values= value.split(",").map(e=>e.trim()).filter(e=>e!="")
-    $$("[topluyo-form-multiple-option]",this).map(e=>{
-      let val = e.attr("topluyo-form-multiple-option")
-      e.className = values.includes(val) ? "selected" : ""
-    })
-  })
-
-  documenter.on("click", "[topluyo-form-multiple-option]", function(){
-    this.classList.toggle("selected")
-    let input = $("input",this.parent)
-    input.value = $$("[topluyo-form-multiple-option]",this.parent).filter(e=>e.classList.contains("selected")).map(e=>e.attr("topluyo-form-multiple-option"))
-  })
-
-}).bind($Rendex['Form.Channel'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu.html <script>
- (function(){ let that=$Rendex['GroupLeftMenu'];
-}).bind($Rendex['GroupLeftMenu'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu_Content.html <script>
- (function(){ let that=$Rendex['GroupLeftMenu_Content'];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-function Distance(a, b) {
-    const dr = a.r - b.r;
-    const dg = a.g - b.g;
-    const db = a.b - b.b;
-
-    return Math.sqrt(dr * dr + dg * dg + db * db);
-}
-
-App.Image = {} 
-
-function GetPalette(img){
-  const canvas = document.createElement("canvas");
-  canvas.width = 32;
-  canvas.height = 32;
-
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(img, 0, 0, 32, 32);
-
-  const data = ctx.getImageData(0, 0, 32, 32).data;
-
-  const colors = new Map();
-
-  for (let i = 0; i < data.length; i += 4) {
-
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
-      const a = data[i + 3];
-
-      if (a < 128) continue;
-
-      const hsl = RGBtoHSL(r, g, b);
-
-      // Gri, siyah, beyaz at
-      if (hsl.s < 0.25) continue;
-      if (hsl.l < 0.12) continue;
-      if (hsl.l > 0.90) continue;
-
-      // Quantize
-      const qr = r >> 4;
-      const qg = g >> 4;
-      const qb = b >> 4;
-
-      const key = `${qr}-${qg}-${qb}`;
-
-      if (!colors.has(key))
-          colors.set(key, {
-              count: 0,
-              r,
-              g,
-              b,
-              s: hsl.s
-          });
-
-      colors.get(key).count++;
-  }
-
-  const palette = [...colors.values()]
-      .sort((a, b) =>
-          b.count * b.s - a.count * a.s
-      );
-
-  let primary = palette[0];
-  const secondary =
-      palette.find(c => Distance(primary, c) > 90) || palette[1];
-
-  const text = App.Image.BestTextColor(primary);
-
-
-  if(primary==null){
-    primary={r:222,g:17,b:186}
-  }
-
-  return {
-      primary: RGB(primary),
-      secondary: RGB(secondary),
-      text
-  };
-}
-
-function RGB(c) {
-  if(c==null){
-    return "transparent"
-  }
-  return `rgb(${c.r}, ${c.g}, ${c.b})`;
-}
-
-function RGBtoHSL(r, g, b) {
-    r /= 255;
-    g /= 255;
-    b /= 255;
-
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-
-    let h = 0;
-    let s = 0;
-    const l = (max + min) / 2;
-
-    if (max !== min) {
-        const d = max - min;
-
-        s = l > 0.5
-            ? d / (2 - max - min)
-            : d / (max + min);
-
-        switch (max) {
-            case r:
-                h = (g - b) / d + (g < b ? 6 : 0);
-                break;
-
-            case g:
-                h = (b - r) / d + 2;
-                break;
-
-            case b:
-                h = (r - g) / d + 4;
-                break;
-        }
-
-        h *= 60;
-    }
-
-    return {
-        h,          // 0 - 360
-        s,          // 0 - 1
-        l           // 0 - 1
-    };
-}
-
-App.Image.GetPalette = function(url) {
-  const img = new Image();
-  img.crossOrigin = "anonymous";
-  img.src =  url;
-
-  return new Promise((res)=>{
-    img.onload = () => {
-      res(GetPalette(img));
-    };
-  })
-}
-
-documenter.when("[app_image_get_palette]",function(el){
-  App.Image.GetPalette(el.getAttribute("app_image_get_palette")).then((e)=>{
-    for(let k in e){
-      el.style.setProperty("--"+k,e[k])
+    if(document.body.attr("debug")=="enabled"){
+      document.body.classList.toggle("test")
+      e.preventDefault()
     }
   })
-})
+  documenter.on("ready",function(){
+    document.body.attr("debug",localStorage.getItem("debug-mode") || "disabled" )
+  })}).bind($Rendex['Debug'])()
 
-App.Image.BestTextColor = function(c) {
-    if(c==null){
-      return "var(--front)"
-    }
-    const l =
-        (0.299 * c.r +
-         0.587 * c.g +
-         0.114 * c.b) / 255;
-
-    return l > 0.55
-        ? "#111"
-        : "#fff";
-}}).bind($Rendex['GroupLeftMenu_Content'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html <script>
- (function(){ let that=$Rendex['ContextMenuCrew'];
-}).bind($Rendex['ContextMenuCrew'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMember.html <script>
- (function(){ let that=$Rendex['ContextMenuMember'];
-}).bind($Rendex['ContextMenuMember'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberCard.html <script>
- (function(){ let that=$Rendex['ContextMenuMemberCard'];
-}).bind($Rendex['ContextMenuMemberCard'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.html <script>
- (function(){ let that=$Rendex['ContextMenuMemberInfo'];
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Iframe.html <script>
+ (function(){ let that=$Rendex['Turbo.Iframe'];
 
 
 
+    window.parent.postMessage(JSON.stringify({action:"update:turbo"}));}).bind($Rendex['Turbo.Iframe'])()
 
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Send.html <script>
+ (function(){ let that=$Rendex['Turbo.Send'];
+}).bind($Rendex['Turbo.Send'])()
 
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.js
+Components.Turbo = Components.Turbo || {}
 
+Components.Turbo.Send = function(data){
+  Components.Question.info({ 
+    title:"Turbo Transferi", 
+    text:$Rendex['Turbo.Send'](data),button:false
+  });
+}
 
-
-
-
-}).bind($Rendex['ContextMenuMemberInfo'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.js
-documenter.on("click","[context-menu-member-info-roles] [context-menu-member-info-role]",function(){
-  if($Base.get("groups."+Route.group_id+".>permission.member",0)==0) return
-  this.classList.toggle("selected")
-  $("[context-menu-member-info-roles]").next.style.display=null
-})
-
+;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/UIVisible/UI.js
 documenter.on("ready",function(){
-  ContextMenuMemberInfo.SetRole = function(el){
-    Button.loader(el,Route.api({api:'/!api/member/role/set',data:{
-      group_id:Route.group_id,
-      user_id:$Base.get('#member.id'),
-      role_ids:$$('[context-menu-member-info-roles] [context-menu-member-info-role].selected').map(e=>e.attr('context-menu-member-info-role')).join(',')
-    }}).then(e=>{
-      setTimeout(e=>{
-        this.style.display="none"
-      },500)
-      if(e.status=="error") documenter.alert.error(Lang(e.message))
-      if(e.status=="success") documenter.alert.success(Lang(e.message))
-    }))
+  if(window.innerWidth>990){
+    document.body.classList.add("open-left-menu")
+    document.body.classList.add("open-right-menu")
   }
 })
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Crews.html <script>
- (function(){ let that=$Rendex['ContextMenuMemberInfo_Crews'];
-}).bind($Rendex['ContextMenuMemberInfo_Crews'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Roles.html <script>
- (function(){ let that=$Rendex['ContextMenuMemberInfo_Roles'];
-}).bind($Rendex['ContextMenuMemberInfo_Roles'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuRole.html <script>
- (function(){ let that=$Rendex['ContextMenuRole'];
-}).bind($Rendex['ContextMenuRole'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Crew.Item.html <script>
- (function(){ let that=$Rendex['Crew.Item'];
-
-
-
-}).bind($Rendex['Crew.Item'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Crew.html <script>
- (function(){ let that=$Rendex['Form.Crew'];
-}).bind($Rendex['Form.Crew'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.Edit.html <script>
- (function(){ let that=$Rendex['Form.Role.Edit'];
-
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['Form.Role.Edit'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.New.html <script>
- (function(){ let that=$Rendex['Form.Role.New'];
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['Form.Role.New'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu.html <script>
- (function(){ let that=$Rendex['GroupRightMenu'];
-
-
-
-
-
-}).bind($Rendex['GroupRightMenu'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu_Content.html <script>
- (function(){ let that=$Rendex['GroupRightMenu_Content'];
-
-
-
-
-
-
-
-
-
-}).bind($Rendex['GroupRightMenu_Content'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Member.Item.html <script>
- (function(){ let that=$Rendex['Member.Item'];
-}).bind($Rendex['Member.Item'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html <script>
- (function(){ let that=$Rendex['MemberCard'];
-
-
-}).bind($Rendex['MemberCard'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.js
-(function () {
-  "use strict";
-
-  App.MemberCard = App.MemberCard || {};
-
-  var SELECTOR = ".right-menu [menu-item][user][one]";
-  var HOVER_QUERY = "(hover: hover) and (pointer: fine)";
-  var OPEN_DELAY = 300;
-  var SWITCH_DELAY = 120;
-  var CLOSE_DELAY = 250;
-
-  var currentRow = null;
-  var pinned = false;
-  var openTimer = null;
-  var closeTimer = null;
-
-  function cardBox() {
-    return typeof ContextMenu !== "undefined" && ContextMenu ? ContextMenu.MemberCard : null;
-  }
-
-  function cardShell() {
-    var box = cardBox();
-    if (!box) return null;
-    return box.querySelector("#context-menu-member-card") || box;
-  }
-
-  function clearTimers() {
-    if (openTimer) { clearTimeout(openTimer); openTimer = null; }
-    if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
-  }
-
-  function setExpanded(row, value) {
-    var openRows = document.querySelectorAll(SELECTOR + '[aria-expanded="true"]');
-    Array.prototype.forEach.call(openRows, function (r) {
-      if (r !== row) r.setAttribute("aria-expanded", "false");
-    });
-    if (row) row.setAttribute("aria-expanded", value ? "true" : "false");
-  }
-
-  function hideAll() {
-    clearTimers();
-    if (typeof Components !== "undefined" && Components.Book && Components.Book.book) {
-      Components.Book.hide();
-    }
-    var box = cardBox();
-    if (box) box.style.display = "none";
-    if (currentRow) setExpanded(currentRow, false);
-    currentRow = null;
-    pinned = false;
-  }
-
-  function showCard(row, options) {
-    options = options || {};
-    var box = cardBox();
-    var shell = cardShell();
-    if (!box || !shell || !row) return;
-
-    bindCard();
-
-    var user = {};
-    try {
-      user = Object.assign({}, $Base.get(row.getAttribute("one")) || {});
-    } catch (e) {
-      user = {};
-    }
-    var online = row.getAttribute("online");
-    user.online = !!online && online !== "null" && online !== "0";
-
-    if (currentRow && currentRow !== row) setExpanded(currentRow, false);
-
-    shell.innerHTML = $Rendex["Member.Card"](user);
-    box.__user = user;
-    box.__row = row;
-    box.style.margin = "0 8px";
-    box.style.display = null;
-
-    currentRow = row;
-    pinned = !!options.pinned;
-
-    Components.Book.lastHide = null;
-    setExpanded(row, true);
-    Components.Book.show(row, box, "left");
-
-    if (options.focus) {
-      setTimeout(function () {
-        var first = shell.querySelector("button, [tabindex]");
-        if (first) first.focus();
-      }, 30);
-    }
-  }
-
-  function openTimerFor(row, delay) {
-    clearTimers();
-    openTimer = setTimeout(function () {
-      openTimer = null;
-      showCard(row, { pinned: false });
-    }, delay);
-  }
-
-  function closeTimerFor() {
-    clearTimers();
-    closeTimer = setTimeout(function () {
-      closeTimer = null;
-      if (!pinned) hideAll();
-    }, CLOSE_DELAY);
-  }
-
-  function bindRow(row) {
-    if (!row || row.__memberCardBound) return;
-    row.__memberCardBound = true;
-    row.setAttribute("tabindex", "0");
-    row.setAttribute("role", "button");
-    row.setAttribute("aria-haspopup", "dialog");
-    if (!row.hasAttribute("aria-expanded")) row.setAttribute("aria-expanded", "false");
-
-    row.addEventListener("click", function (event) {
-      if (event.target.closest && event.target.closest("[menu-settings]")) return;
-      if (currentRow === row) {
-        pinned = true;
-        return;
-      }
-      showCard(row, { pinned: true });
-    });
-
-    row.addEventListener("contextmenu", function (event) {
-      event.preventDefault();
-      showCard(row, { pinned: true });
-    });
-
-    row.addEventListener("keydown", function (event) {
-      if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
-        event.preventDefault();
-        showCard(row, { pinned: true, focus: true });
-      }
-    });
-  }
-
-  function bindCard() {
-    var box = cardBox();
-    if (!box || box.__memberCardBound) return;
-    box.__memberCardBound = true;
-
-    box.addEventListener("mouseenter", clearTimers);
-    box.addEventListener("mouseleave", function () {
-      if (!pinned) closeTimerFor();
-    });
-    box.addEventListener("click", function (event) {
-      var actionEl = event.target.closest ? event.target.closest("[member-card-action]") : null;
-      if (actionEl) {
-        var action = actionEl.getAttribute("member-card-action");
-        var user = box.__user || {};
-        if (action === "message") {
-          hideAll();
-          if (typeof $Rendex !== "undefined" && $Rendex["Footer.Message.Panel.Preview"]) {
-            $Rendex["Footer.Message.Panel.Preview"].Show(user.id);
-          }
-        } else if (action === "profile") {
-          if (typeof Components !== "undefined" && Components.Modal) {
-            Components.Modal({ title: Lang("profile"), text: $Rendex["Member.Profile"](user), button: false });
-          }
-        } else if (action === "copy-id") {
-          if (typeof Copier === "function") Copier(String(user.id));
-          if (typeof documenter !== "undefined" && documenter.alert) documenter.alert(Lang("copied"));
-        }
-        return;
-      }
-      pinned = true;
-    });
-  }
-
-  document.addEventListener("keydown", function (event) {
-    if (event.key !== "Escape") return;
-    if (!currentRow && !(Components.Book && Components.Book.book)) return;
-    event.preventDefault();
-    event.stopPropagation();
-    var row = currentRow;
-    hideAll();
-    if (row && row.focus) row.focus();
-  }, true);
-
-  document.addEventListener("pointerdown", function (event) {
-    if (!currentRow) return;
-    var box = cardBox();
-    var target = event.target;
-    if (box && box.contains(target)) return;
-    if (currentRow.contains(target)) return;
-    if (target.closest && target.closest(".context-menu")) return;
-    hideAll();
-  }, true);
-
-  function boot(root) {
-    root = root || document;
-    var rows = root.querySelectorAll ? root.querySelectorAll(SELECTOR) : [];
-    Array.prototype.forEach.call(rows, bindRow);
-    bindCard();
-  }
-
-  if (typeof documenter !== "undefined" && documenter.when) {
-    documenter.when(SELECTOR, function () { bindRow(this); });
-    documenter.on("ready", function () { boot(document); });
-  } else if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { boot(document); });
-  } else {
-    boot(document);
-  }
-})();
-
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Move.Member.js
-(function(){
-  return
-  let started = false
-  let clone = null
-  let user = null
-  let x=null,y=null 
-  documenter.on("pointerdown","[view=members] [user]",function(e){
-    x = e.pageX
-    y = e.pageY
-    user = this
-    console.log(x,y,user)
-  })
-
-  documenter.on("pointermove",function(e){
-    if(e.buttons>0){
-      if( user && started==false && Math.abs(e.pageX-x) + Math.abs(e.pageY-y)>10){
-        started = true
-        console.log("user moving")
-        clone = user.cloneNode(true)
-        clone.style.position="fixed"
-        clone.style.zIndex=9999
-        clone.style.transform="translate(-50% , -50%)"
-        document.body.append(clone)
-      }
-      if(started){
-        clone.style.left = e.pageX + "px"
-        clone.style.top  = e.pageY + "px"
-      }
-    }
-  })
-})();
-
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Role.Item.html <script>
- (function(){ let that=$Rendex['Role.Item'];
-
-}).bind($Rendex['Role.Item'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Team.Item.html <script>
- (function(){ let that=$Rendex['Team.Item'];
-}).bind($Rendex['Team.Item'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Waiter.Item.html <script>
- (function(){ let that=$Rendex['Waiter.Item'];
-
-}).bind($Rendex['Waiter.Item'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites.html <script>
- (function(){ let that=$Rendex['Favorites'];
-}).bind($Rendex['Favorites'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Channel.Item.html <script>
- (function(){ let that=$Rendex['Favorites_Channel.Item'];
-
-
-
-
-
-
-
-
-}).bind($Rendex['Favorites_Channel.Item'])()
-
-;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Content.html <script>
- (function(){ let that=$Rendex['Favorites_Content'];
-
-
-
-
-
-}).bind($Rendex['Favorites_Content'])()

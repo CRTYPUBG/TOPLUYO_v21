@@ -816,26 +816,97 @@ Route.set = function(message){
 //-------------- Direct Socket ---------------//
 
 Route._wsState = Route._wsState || {}
+Route._wsStatus = function(name, status){
+  const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
+  s.status = status
+  try{
+    document.body.dataset['ws'+name.charAt(0).toUpperCase()+name.slice(1)] = status
+  }catch(e){}
+  try{
+    let el = document.getElementById('ws-status-bar')
+    if(!el){
+      el = document.createElement('div')
+      el.id = 'ws-status-bar'
+      el.setAttribute('role','status')
+      el.setAttribute('aria-live','polite')
+      el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:99999;padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.2;background:#1f1f1f;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);display:none;max-width:calc(100vw - 24px);text-align:center;'
+      document.body.appendChild(el)
+    }
+    const states = Route._wsState
+    const vals = ['direct','online'].map(k => (states[k]&&states[k].status) || 'unknown')
+    const bad = vals.some(v => v==='connecting' || v==='reconnecting' || v==='closed' || v==='error')
+    if(bad){
+      const reconnecting = vals.some(v=>v==='reconnecting' || v==='connecting')
+      el.textContent = reconnecting ? 'Bağlantı kopuk, yeniden bağlanıyor…' : 'Bağlantı koptu.'
+      el.style.display = 'block'
+    } else {
+      if(el.dataset.showConnected === '1'){
+        el.textContent = 'Bağlantı yeniden kuruldu.'
+        el.style.display = 'block'
+        clearTimeout(el._hideT)
+        el._hideT = setTimeout(()=>{ el.style.display='none'; el.dataset.showConnected='0' }, 2000)
+      } else {
+        el.style.display = 'none'
+      }
+    }
+  }catch(e){}
+}
+Route._wsResync = function(name){
+  try{
+    if(name === 'direct' && Route.group_id){
+      if(Route.direct && Route.direct.readyState===1){
+        Route.direct.send(Route.group_id+","+0)
+      }
+    }
+    if(name === 'online' && Route.group_id){
+      if(Route.onlineWS && Route.onlineWS.readyState===1){
+        Route.onlineWS.send(Route.group_id+","+0)
+      }
+    }
+  }catch(e){ console.warn('ws resubscribe failed', name, e) }
+  // soft state refresh (debounced)
+  try{
+    clearTimeout(Route._wsResyncTimer)
+    Route._wsResyncTimer = setTimeout(()=>{
+      try{
+        if(document.visibilityState !== 'visible') return
+        if(typeof Route.refresh === 'function') Route.refresh()
+      }catch(e){ console.warn('ws resync refresh failed', e) }
+    }, 800)
+  }catch(e){}
+}
 Route._wsReconnect = function(name, connectFn){
   const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
   if(s.timer){ clearTimeout(s.timer); s.timer=null }
   if(s.manual) return
-  if(typeof navigator !== 'undefined' && navigator.onLine === false) return
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){ Route._wsStatus(name,'closed'); return }
   const attempt = Math.min(s.attempt || 0, 6)
   const delay = Math.min(30000, 1000 * Math.pow(2, attempt)) + Math.floor(Math.random()*400)
   s.attempt = attempt + 1
-  s.timer = setTimeout(()=>{ s.timer=null; if(!s.manual) connectFn() }, delay)
+  Route._wsStatus(name,'reconnecting')
+  s.timer = setTimeout(()=>{ s.timer=null; if(!s.manual) { Route._wsStatus(name,'connecting'); connectFn() } }, delay)
 }
 Route._wsOpened = function(name){
   const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
+  const wasReconnect = (s.attempt||0) > 0
   s.attempt = 0
   if(s.timer){ clearTimeout(s.timer); s.timer=null }
+  // mark connected; show brief "reconnected" when this was a reconnect
+  try{
+    const el = document.getElementById('ws-status-bar')
+    if(wasReconnect && el) el.dataset.showConnected = '1'
+  }catch(e){}
+  Route._wsStatus(name,'connected')
+  if(wasReconnect){
+    Route._wsResync(name)
+  }
 }
 
 Route.connectDirect = function(){
   let token = "NONE";
   const state = Route._wsState.direct = Route._wsState.direct || {attempt:0,timer:null,manual:false}
   state.manual = false
+  Route._wsStatus('direct','connecting')
 
   if(Route.direct){
     try{ Route.direct.onclose=null; Route.direct.onerror=null; Route.direct.close() }catch(e){}
@@ -890,7 +961,8 @@ Route.connectDirect = function(){
 
   ws.onclose = (event) => {
     console.log("Disconnected, reconnecting...", event.code, event.reason);
-    if(!state.manual) Route._wsReconnect('direct', Route.connectDirect)
+    if(!state.manual) { Route._wsStatus('direct','reconnecting'); Route._wsReconnect('direct', Route.connectDirect) }
+    else { Route._wsStatus('direct','closed') }
   };
 
   ws.onerror = (err) => {
@@ -908,6 +980,7 @@ Route.connectOnlineWS = function(){
   let token = "NONE";
   const state = Route._wsState.online = Route._wsState.online || {attempt:0,timer:null,manual:false}
   state.manual = false
+  Route._wsStatus('online','connecting')
 
   if(Route.onlineWS){
     try{ Route.onlineWS.onclose=null; Route.onlineWS.onerror=null; Route.onlineWS.close() }catch(e){}
@@ -958,7 +1031,8 @@ Route.connectOnlineWS = function(){
 
   ws.onclose = (event) => {
     console.log("Disconnected onlineWS, reconnecting...", event.code, event.reason);
-    if(!state.manual) Route._wsReconnect('online', Route.connectOnlineWS)
+    if(!state.manual) { Route._wsStatus('online','reconnecting'); Route._wsReconnect('online', Route.connectOnlineWS) }
+    else { Route._wsStatus('online','closed') }
   };
 
   ws.onerror = (err) => {
