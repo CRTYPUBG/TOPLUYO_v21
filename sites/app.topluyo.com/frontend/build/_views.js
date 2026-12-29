@@ -3929,9 +3929,11 @@ _ += `        <span admin-role>${ $role }</span>\n`;
 if (roles.length == 0) {
 _ += `        <span muted>rol yok</span>\n`;
 }
+_ += `      <span admin-turbo>${ Number(u.turbo || 0).toFixed(2) } TURBO</span>\n`;
 _ += `    </div>\n`;
 _ += `    <space></space>\n`;
 _ += `    <div admin-user-actions flex-x gap wrap>\n`;
+_ += `      <button type="button" class="em-btn em-btn--primary em-btn--sm" onclick="App.Admin.Turbo(${ u.id })">Turbo yükle</button>\n`;
 _ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role(${ u.id },'moderator',true)">Moderatör ata</button>\n`;
 _ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role(${ u.id },'moderator',false)">Moderatör kaldır</button>\n`;
 _ += `      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Admin.Role(${ u.id },'admin',true)">Admin ata</button>\n`;

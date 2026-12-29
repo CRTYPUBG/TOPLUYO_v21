@@ -43,6 +43,7 @@ Normal üye ve moderatör erişemez. Hız sınırı vardır (10-30 istek / 10 sn
 | `/!api/admin/roles/assign` | `{user_id, role, reason}` | Rol atama |
 | `/!api/admin/roles/revoke` | `{user_id, role, reason}` | Rol kaldırma |
 | `/!api/admin/roles/audit` | `{page, limit, target_user_id?, actor_user_id?, action?}` | Denetim kaydı (salt okunur) |
+| `/!api/admin/turbo/load` | `{user_id, quantity, reason?}` | Kullanıcıya TURBO yükleme (0.01–9999.99) |
 
 Yanıtlar mevcut Go zarfındadır: `{status, data, message}`.
 Hata mesajları iç ayrıntı sızdırmaz (`permission denied`, `invalid role`, `last admin can not be removed`, …).
@@ -59,6 +60,17 @@ Hata mesajları iç ayrıntı sızdırmaz (`permission denied`, `invalid role`, 
 | Olmayan rolü kaldırma | Reddedilir |
 | Geçersiz rol adı | Reddedilir |
 | Eşzamanlı istekler | `SELECT … FOR UPDATE` ile admin satırları kilitlenir; iki eşzamanlı işlemden biri son admini kaldıramaz |
+
+## 4b. Turbo yükleme
+
+- Yönetim → **Kullanıcılar** sekmesinde her kullanıcının TURBO bakiyesi görünür.
+- **Turbo yükle** butonu miktar (0.01–9999.99) ve opsiyonel gerekçe ister.
+- Bakiye artışı, `turbo_transfer_history` kaydı (`source_user_id=0`) ve
+  `platform_role_audit` kaydı (`action='turbo_load'`, `role='turbo'`,
+  eski → yeni bakiye) aynı transaction içinde yazılır; herhangi biri
+  başarısız olursa işlem geri alınır.
+- Bakiye `user.turbo` üst sınırını (9999.999) aşamaz.
+- İşlem sonrası ilgili kullanıcıya canlı bakiye güncellemesi (`=user.turbo`) gönderilir.
 
 ## 5. Audit sistemi
 

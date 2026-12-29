@@ -113,6 +113,37 @@
   App.Admin.Prev = function () { if (App.Admin.page > 1) App.Admin.Load(App.Admin.page - 1); };
   App.Admin.Next = function () { if (App.Admin.last && App.Admin.last.has_more) App.Admin.Load(App.Admin.page + 1); };
 
+  App.Admin.Turbo = function (userId) {
+    const text =
+      '<div flex-y gap>' +
+      '<div>#' + esc(userId) + ' kullanıcısına <b>Turbo</b> yüklenecek.</div>' +
+      '<label flex-y gap><span style="font-size:.8em">Miktar (TURBO)</span>' +
+      '<input admin-turbo-quantity type="number" min="0.01" max="9999.99" step="0.01" inputmode="decimal" placeholder="örn. 100" aria-label="Turbo miktarı"></label>' +
+      '<label flex-y gap><span style="font-size:.8em">Gerekçe (opsiyonel)</span><textarea admin-reason maxlength="255" style="min-height:4em"></textarea></label>' +
+      "</div>";
+
+    Components.Question({ title: "Turbo yükleme", text: text, button: "Yükle" }, function () {
+      const quantityBox = document.querySelector("[admin-turbo-quantity]");
+      const reasonBox = document.querySelector("[admin-reason]");
+      const quantity = quantityBox ? parseFloat(String(quantityBox.value).replace(",", ".")) : NaN;
+      if (!isFinite(quantity) || quantity < 0.01) {
+        documenter.alert.error("Geçerli bir turbo miktarı girin.");
+        return;
+      }
+      const reason = reasonBox ? reasonBox.value : "";
+      Button.loader(this, Route.api({
+        api: "/!api/admin/turbo/load",
+        data: { user_id: userId, quantity: quantity, reason: reason }
+      }).then(function (response) {
+        documenter.alert.status(response);
+        if (response && response.status === "success") {
+          Components.Question.hide();
+          App.Admin.Load();
+        }
+      }));
+    });
+  };
+
   App.Admin.Role = function (userId, role, assign) {
     const roleNames = { moderator: "Moderatör", admin: "Admin" };
     const text =

@@ -77,6 +77,14 @@
   color: var(--primary);
 }
 
+[admin-turbo] {
+  font-size: 11px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong, #4a443c);
+  white-space: nowrap;
+}
+
 [admin-audit-row] {
   border-bottom: 1px solid var(--border, #2C2924);
   padding: .5em 0;

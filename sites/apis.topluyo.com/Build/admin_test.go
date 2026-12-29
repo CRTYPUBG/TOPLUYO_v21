@@ -32,7 +32,8 @@ func openScratchDB(t *testing.T) {
 	}
 
 	statements := []string{
-		"CREATE TABLE `user` (`id` int NOT NULL AUTO_INCREMENT, `nick` varchar(64) NOT NULL DEFAULT '', `name` varchar(128) NOT NULL DEFAULT '', `image` varchar(255) NOT NULL DEFAULT '', `blocked` int NOT NULL DEFAULT 0, PRIMARY KEY (`id`)) ENGINE=InnoDB",
+		"CREATE TABLE `user` (`id` int NOT NULL AUTO_INCREMENT, `nick` varchar(64) NOT NULL DEFAULT '', `name` varchar(128) NOT NULL DEFAULT '', `image` varchar(255) NOT NULL DEFAULT '', `blocked` int NOT NULL DEFAULT 0, `turbo` decimal(7,3) NOT NULL DEFAULT 0.000, PRIMARY KEY (`id`)) ENGINE=InnoDB",
+		"CREATE TABLE `turbo_transfer_history` (`id` int NOT NULL AUTO_INCREMENT, `source_user_id` int NOT NULL DEFAULT 0, `target_user_id` int NOT NULL DEFAULT 3, `target_group_id` int NOT NULL DEFAULT 0, `quantity` decimal(7,2) NOT NULL DEFAULT 0, `message` varchar(256) NOT NULL DEFAULT '', `created_at` datetime NOT NULL DEFAULT current_timestamp(), PRIMARY KEY (`id`)) ENGINE=InnoDB",
 		"CREATE TABLE `group` (`id` int NOT NULL AUTO_INCREMENT, PRIMARY KEY (`id`)) ENGINE=InnoDB",
 		"CREATE TABLE `abuse` (`id` int NOT NULL AUTO_INCREMENT, `type` varchar(32) NOT NULL DEFAULT '', `post_id` int NOT NULL DEFAULT 0, `reporter_user_id` int NOT NULL DEFAULT 0, `reporter_user_text` text NOT NULL, `status` varchar(16) NOT NULL DEFAULT 'open', `created_at` datetime NOT NULL DEFAULT current_timestamp(), PRIMARY KEY (`id`)) ENGINE=InnoDB",
 		"CREATE TABLE `session` (`id` int NOT NULL AUTO_INCREMENT, `user_id` int NOT NULL, `token` varchar(128) NOT NULL, `expire` int NOT NULL, PRIMARY KEY (`id`)) ENGINE=InnoDB",
@@ -204,6 +205,80 @@ func TestAuditSurvivesUserDeletion(t *testing.T) {
 	db.QueryRow("SELECT COUNT(*) FROM `platform_role_audit` WHERE `target_user_id`=6").Scan(&count)
 	if count == 0 {
 		t.Fatal("kullanici silinse de audit kaydi korunmali")
+	}
+}
+
+func TestAdminTurboLoad(t *testing.T) {
+	openScratchDB(t)
+	Bootstrap_Admin(5, "test")
+	addSession(t, 5, "admin-token")
+	addSession(t, 7, "member-token")
+
+	admin := sessionRequest(t, "admin-token")
+	member := sessionRequest(t, "member-token")
+
+	if res := Route_Admin_Turbo_Load(member, map[string]interface{}{"user_id": float64(6), "quantity": float64(10)}); res.Status != "error" || res.Message != "permission denied" {
+		t.Fatalf("normal uye turbo yukleyememeli: %+v", res)
+	}
+	if res := Route_Admin_Turbo_Load(admin, map[string]interface{}{"user_id": float64(6), "quantity": float64(0)}); res.Status != "error" || res.Message != "quantity must great then 0" {
+		t.Fatalf("sifir miktar reddedilmeli: %+v", res)
+	}
+	if res := Route_Admin_Turbo_Load(admin, map[string]interface{}{"user_id": float64(6), "quantity": float64(10000)}); res.Status != "error" || res.Message != "quantity too large" {
+		t.Fatalf("asiri miktar reddedilmeli: %+v", res)
+	}
+	if res := Route_Admin_Turbo_Load(admin, map[string]interface{}{"user_id": float64(999), "quantity": float64(10)}); res.Status != "error" || res.Message != "user not found" {
+		t.Fatalf("olmayan kullanici reddedilmeli: %+v", res)
+	}
+
+	res := Route_Admin_Turbo_Load(admin, map[string]interface{}{"user_id": float64(6), "quantity": float64(25.5), "reason": "test yukleme"})
+	if res.Status != "success" {
+		t.Fatalf("admin turbo yukleyebilmeli: %+v", res)
+	}
+	data := res.Data.(map[string]interface{})
+	if data["turbo"].(float64) != 25.5 || data["old_turbo"].(float64) != 0 {
+		t.Fatalf("beklenen turbo 25.5, gelen %+v", data)
+	}
+
+	var turbo float64
+	if err := db.QueryRow("SELECT `turbo` FROM `user` WHERE `id`=6").Scan(&turbo); err != nil || turbo != 25.5 {
+		t.Fatalf("kullanici turbosu 25.5 olmali: %v %v", turbo, err)
+	}
+	var historyCount int
+	var message string
+	if err := db.QueryRow("SELECT COUNT(*), MAX(`message`) FROM `turbo_transfer_history` WHERE `target_user_id`=6 AND `source_user_id`=0").Scan(&historyCount, &message); err != nil || historyCount != 1 {
+		t.Fatalf("gecmis kaydi 1 olmali: %d %v", historyCount, err)
+	}
+	if message != "admin turbo load: test yukleme" {
+		t.Fatalf("gecmis mesaji beklenmedik: %q", message)
+	}
+	var actor, target int
+	var action, role, oldRole, newRole, reason string
+	if err := db.QueryRow("SELECT `actor_user_id`,`target_user_id`,`action`,`role`,`old_role`,`new_role`,`reason` FROM `platform_role_audit` WHERE `action`='turbo_load'").Scan(&actor, &target, &action, &role, &oldRole, &newRole, &reason); err != nil {
+		t.Fatalf("audit kaydi bulunamadi: %v", err)
+	}
+	if actor != 5 || target != 6 || role != "turbo" || oldRole != "0.00" || newRole != "25.50" || reason != "test yukleme" {
+		t.Fatalf("audit alanlari beklenmedik: %d %d %s %s %s %s %s", actor, target, action, role, oldRole, newRole, reason)
+	}
+
+	if res := Route_Admin_Turbo_Load(admin, map[string]interface{}{"user_id": float64(6), "quantity": float64(4.25)}); res.Status != "success" {
+		t.Fatalf("ikinci yukleme basarisiz: %+v", res)
+	}
+	if err := db.QueryRow("SELECT `turbo` FROM `user` WHERE `id`=6").Scan(&turbo); err != nil || turbo != 29.75 {
+		t.Fatalf("kullanici turbosu 29.75 olmali: %v %v", turbo, err)
+	}
+
+	if _, err := db.Exec("UPDATE `user` SET `turbo`=9990 WHERE `id`=8"); err != nil {
+		t.Fatal(err)
+	}
+	if res := Route_Admin_Turbo_Load(admin, map[string]interface{}{"user_id": float64(8), "quantity": float64(20)}); res.Status != "error" || res.Message != "turbo limit exceeded" {
+		t.Fatalf("ust sinir asimi reddedilmeli: %+v", res)
+	}
+	if err := db.QueryRow("SELECT `turbo` FROM `user` WHERE `id`=8").Scan(&turbo); err != nil || turbo != 9990 {
+		t.Fatalf("reddedilen yukleme bakiyeyi degistirmemeli: %v %v", turbo, err)
+	}
+
+	if list := Route_Admin_Users_List(admin, map[string]interface{}{"q": "user6"}); list.Status != "success" {
+		t.Fatalf("kullanici listesi basarisiz: %+v", list)
 	}
 }
 

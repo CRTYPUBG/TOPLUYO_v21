@@ -21,6 +21,7 @@ type AdminUserRow struct {
 	Name    string   `json:"name"`
 	Image   string   `json:"image"`
 	Blocked int      `json:"blocked"`
+	Turbo   float64  `json:"turbo"`
 	Roles   []string `json:"roles"`
 }
 
@@ -57,7 +58,7 @@ func Route_Admin_Users_List(r *http.Request, param map[string]interface{}) Respo
 	total := SelectInt("SELECT COUNT(*) FROM `user` WHERE "+where, args...)
 	offset := (page - 1) * limit
 
-	rows, err := db.Query("SELECT `id`,`nick`,`name`,`image`,`blocked` FROM `user` WHERE "+where+
+	rows, err := db.Query("SELECT `id`,`nick`,`name`,`image`,`blocked`,`turbo` FROM `user` WHERE "+where+
 		" ORDER BY `id` DESC LIMIT "+strconv.Itoa(limit)+" OFFSET "+strconv.Itoa(offset), args...)
 	if err != nil {
 		log.Println("(Route_Admin_Users_List) #SQL:  ", err)
@@ -68,7 +69,7 @@ func Route_Admin_Users_List(r *http.Request, param map[string]interface{}) Respo
 	items := []AdminUserRow{}
 	for rows.Next() {
 		var item AdminUserRow
-		if err := rows.Scan(&item.ID, &item.Nick, &item.Name, &item.Image, &item.Blocked); err == nil {
+		if err := rows.Scan(&item.ID, &item.Nick, &item.Name, &item.Image, &item.Blocked, &item.Turbo); err == nil {
 			item.Roles = Get_Platform_Roles(item.ID)
 			items = append(items, item)
 		}
@@ -218,6 +219,81 @@ func Route_Admin_Roles_Audit(r *http.Request, param map[string]interface{}) Resp
 		"limit":    limit,
 		"has_more": offset+len(items) < total,
 	})
+}
+
+// # Admin/Route_Admin_Turbo_Load
+// Admin panelden bir kullaniciya TURBO yukler. Bakiye, transfer gecmisi ve
+// denetim kaydi ayni transaction icinde yazilir; hata olursa hepsi geri alinir.
+func Route_Admin_Turbo_Load(r *http.Request, param map[string]interface{}) Response {
+	user_id := Func_User_ID(r)
+	if !Is_Admin(user_id) {
+		return Error(nil, "permission denied")
+	}
+	if !Limiter("admin/turbo", user_id, 10, 10) {
+		return Error(nil, "rate limit error")
+	}
+
+	target_id := Int(param, "user_id")
+	if target_id < 1 {
+		return Error(nil, "user not found")
+	}
+	quantity := Float(param, "quantity")
+	if quantity < 0.01 {
+		return Error(nil, "quantity must great then 0")
+	}
+	// turbo_transfer_history.quantity decimal(7,2); iki haneye yuvarla.
+	quantity = float64(int(quantity*100+0.5)) / 100
+	if quantity > 9999.99 {
+		return Error(nil, "quantity too large")
+	}
+	reason := FirstString(String(param, "reason"), 255)
+
+	tx, err := db.Begin()
+	if err != nil {
+		return Error(nil, "system error")
+	}
+	defer tx.Rollback()
+
+	var old_turbo float64
+	if err := tx.QueryRow("SELECT `turbo` FROM `user` WHERE `id`=? FOR UPDATE", target_id).Scan(&old_turbo); err != nil {
+		return Error(nil, "user not found")
+	}
+	new_turbo := old_turbo + quantity
+	if new_turbo > 9999.999 {
+		return Error(nil, "turbo limit exceeded")
+	}
+
+	if _, err := tx.Exec("UPDATE `user` SET `turbo`=? WHERE `id`=?", new_turbo, target_id); err != nil {
+		log.Println("(Route_Admin_Turbo_Load) #UPDATE:  ", err)
+		return Error(nil, "system error")
+	}
+	message := FirstString("admin turbo load: "+reason, 255)
+	if reason == "" {
+		message = "admin turbo load"
+	}
+	if _, err := tx.Exec("INSERT INTO `turbo_transfer_history` (`source_user_id`,`target_user_id`,`quantity`,`message`) VALUES (?,?,?,?)",
+		0, target_id, quantity, message); err != nil {
+		log.Println("(Route_Admin_Turbo_Load) #HISTORY:  ", err)
+		return Error(nil, "system error")
+	}
+	old_text := strconv.FormatFloat(old_turbo, 'f', 2, 64)
+	new_text := strconv.FormatFloat(new_turbo, 'f', 2, 64)
+	if _, err := tx.Exec("INSERT INTO `platform_role_audit` (`actor_user_id`,`target_user_id`,`action`,`role`,`old_role`,`new_role`,`reason`) VALUES (?,?,?,?,?,?,?)",
+		user_id, target_id, "turbo_load", "turbo", old_text, new_text, reason); err != nil {
+		log.Println("(Route_Admin_Turbo_Load) #AUDIT:  ", err)
+		return Error(nil, "audit failed")
+	}
+
+	if err := tx.Commit(); err != nil {
+		return Error(nil, "system error")
+	}
+	go Signal(0, 0, target_id, "=user.turbo "+SelectString("SELECT turbo FROM `user` WHERE `id`=? LIMIT 1", target_id))
+	return Success(map[string]interface{}{
+		"user_id":   target_id,
+		"quantity":  quantity,
+		"old_turbo": old_turbo,
+		"turbo":     new_turbo,
+	}, "turbo load success")
 }
 
 // # Admin/Route_Admin_Summary

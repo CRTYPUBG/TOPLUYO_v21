@@ -5063,7 +5063,12 @@ Lang.az = {
   "$0 day ago": "$0 gün əvvəl",
   "$0 week ago": "$0 həftə əvvəl",
   "$0 month ago": "$0 ay əvvəl",
-  "$0 year ago": "$0 il əvvəl"
+  "$0 year ago": "$0 il əvvəl",
+
+  "quantity too large": "Miqdar çox böyükdür.",
+  "turbo limit exceeded": "Turbo yuxarı həddi aşıldı.",
+  "turbo load success": "Turbo uğurla yükləndi.",
+  "audit failed": "Audit qeydi yazıla bilmədi."
 }
 
 
@@ -5592,7 +5597,12 @@ Lang.tr = {
   "badge not found":"Rozet bulunamadı",
 
   "background show ground": "Arkaplan önizlemesi",
-  "setup slide": "Arkaplanı Kur"
+  "setup slide": "Arkaplanı Kur",
+
+  "quantity too large": "Miktar çok büyük.",
+  "turbo limit exceeded": "Turbo üst sınırı aşıldı.",
+  "turbo load success": "Turbo başarıyla yüklendi.",
+  "audit failed": "Denetim kaydı yazılamadı."
 }
 
 ;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Libs/lazysizes.min.js
@@ -9517,6 +9527,37 @@ documenter.on("ready",function(){
 
   App.Admin.Prev = function () { if (App.Admin.page > 1) App.Admin.Load(App.Admin.page - 1); };
   App.Admin.Next = function () { if (App.Admin.last && App.Admin.last.has_more) App.Admin.Load(App.Admin.page + 1); };
+
+  App.Admin.Turbo = function (userId) {
+    const text =
+      '<div flex-y gap>' +
+      '<div>#' + esc(userId) + ' kullanıcısına <b>Turbo</b> yüklenecek.</div>' +
+      '<label flex-y gap><span style="font-size:.8em">Miktar (TURBO)</span>' +
+      '<input admin-turbo-quantity type="number" min="0.01" max="9999.99" step="0.01" inputmode="decimal" placeholder="örn. 100" aria-label="Turbo miktarı"></label>' +
+      '<label flex-y gap><span style="font-size:.8em">Gerekçe (opsiyonel)</span><textarea admin-reason maxlength="255" style="min-height:4em"></textarea></label>' +
+      "</div>";
+
+    Components.Question({ title: "Turbo yükleme", text: text, button: "Yükle" }, function () {
+      const quantityBox = document.querySelector("[admin-turbo-quantity]");
+      const reasonBox = document.querySelector("[admin-reason]");
+      const quantity = quantityBox ? parseFloat(String(quantityBox.value).replace(",", ".")) : NaN;
+      if (!isFinite(quantity) || quantity < 0.01) {
+        documenter.alert.error("Geçerli bir turbo miktarı girin.");
+        return;
+      }
+      const reason = reasonBox ? reasonBox.value : "";
+      Button.loader(this, Route.api({
+        api: "/!api/admin/turbo/load",
+        data: { user_id: userId, quantity: quantity, reason: reason }
+      }).then(function (response) {
+        documenter.alert.status(response);
+        if (response && response.status === "success") {
+          Components.Question.hide();
+          App.Admin.Load();
+        }
+      }));
+    });
+  };
 
   App.Admin.Role = function (userId, role, assign) {
     const roleNames = { moderator: "Moderatör", admin: "Admin" };

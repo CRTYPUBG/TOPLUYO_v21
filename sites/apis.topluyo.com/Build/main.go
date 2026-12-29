@@ -297,6 +297,15 @@ func main() {
 		}
 		AnswerResponse(w, Route_Admin_Roles_Audit(r, request))
 	})
+	mux.HandleFunc("/!api/admin/turbo/load", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Turbo_Load(r, request))
+	})
 	mux.HandleFunc("/!api/community/members/list", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
 		err := json.NewDecoder(r.Body).Decode(&request)
@@ -1655,6 +1664,8 @@ func main() {
 				response[index] = Route_Admin_Roles_Revoke(r, req.Data)
 			} else if req.API == "/!api/admin/roles/audit" {
 				response[index] = Route_Admin_Roles_Audit(r, req.Data)
+			} else if req.API == "/!api/admin/turbo/load" {
+				response[index] = Route_Admin_Turbo_Load(r, req.Data)
 			} else if req.API == "/!api/community/members/list" {
 				response[index] = Route_Community_Members_List(r, req.Data)
 			} else if req.API == "/!api/community/members/restrict" {
