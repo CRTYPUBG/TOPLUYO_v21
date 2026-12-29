@@ -31,7 +31,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -47,10 +46,6 @@ import (
 var db *sql.DB
 var dblog *sql.DB
 var dbPark *sql.DB
-
-// joinReads: Asama 4 okuma gecisi anahtari. JOIN_READS=1 ise secili okuma
-// yollari join tablolarindan yapilir; varsayilan kapali (CSV yolu birebir korunur).
-var joinReads = strings.TrimSpace(os.Getenv("JOIN_READS")) == "1"
 
 var htmlReplacer = strings.NewReplacer(
 	"&", "&amp;",
@@ -94,12 +89,13 @@ func corsMiddleware(next http.Handler) http.Handler {
 }
 
 func main() {
+	log.SetOutput(&redactingLogWriter{out: os.Stderr})
 	var err error
 
-	//db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db_crty")
+	//db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db")
 	db, err = sql.Open(
 		"mysql",
-		"master:master@tcp(127.0.0.1:3306)/db_crty?parseTime=true",
+		"master:master@tcp(127.0.0.1:3306)/db?parseTime=true",
 	)
 
 	db.SetMaxOpenConns(50)
@@ -108,7 +104,7 @@ func main() {
 
 	dblog, _ = sql.Open(
 		"mysql",
-		"master:master@tcp(127.0.0.1:3306)/log_crty?parseTime=true",
+		"master:master@tcp(127.0.0.1:3306)/log?parseTime=true",
 	)
 	dblog.SetMaxOpenConns(50)
 	dblog.SetMaxIdleConns(50)
@@ -116,7 +112,7 @@ func main() {
 
 	dbPark, _ = sql.Open(
 		"mysql",
-		"master:master@tcp(127.0.0.1:3306)/park_crty?parseTime=true",
+		"master:master@tcp(127.0.0.1:3306)/park?parseTime=true",
 	)
 	dbPark.SetMaxOpenConns(50)
 	dbPark.SetMaxIdleConns(50)
@@ -177,19 +173,6 @@ func main() {
 		}
 		AnswerResponse(w, Route_Abuse_Post(r, request))
 	})
-	mux.HandleFunc("/!api/abuse/get", func(w http.ResponseWriter, r *http.Request) {
-		var request map[string]interface{}
-		err := json.NewDecoder(r.Body).Decode(&request)
-		if err != nil {
-			AnswerResponse(w, Error(0, "Invalid JSON"))
-			return
-		}
-		if !checkCSRF(r, "/!api/abuse/get") {
-			AnswerResponse(w, Error(nil, "csrf token invalid"))
-			return
-		}
-		AnswerModerationResponse(w, Route_Abuse_Get(r, request))
-	})
 	mux.HandleFunc("/!api/abuse/message", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
 		err := json.NewDecoder(r.Body).Decode(&request)
@@ -199,19 +182,6 @@ func main() {
 		}
 		AnswerResponse(w, Route_Abuse_Message(r, request))
 	})
-	mux.HandleFunc("/!api/abuse/list", func(w http.ResponseWriter, r *http.Request) {
-		var request map[string]interface{}
-		err := json.NewDecoder(r.Body).Decode(&request)
-		if err != nil {
-			AnswerResponse(w, Error(0, "Invalid JSON"))
-			return
-		}
-		if !checkCSRF(r, "/!api/abuse/list") {
-			AnswerResponse(w, Error(nil, "csrf token invalid"))
-			return
-		}
-		AnswerModerationResponse(w, Route_Abuse_List(r, request))
-	})
 	mux.HandleFunc("/!api/moderation/abuse/list", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
 		err := json.NewDecoder(r.Body).Decode(&request)
@@ -220,19 +190,6 @@ func main() {
 			return
 		}
 		AnswerResponse(w, Route_Moderation_Abuse_List(r, request))
-	})
-	mux.HandleFunc("/!api/abuse/set", func(w http.ResponseWriter, r *http.Request) {
-		var request map[string]interface{}
-		err := json.NewDecoder(r.Body).Decode(&request)
-		if err != nil {
-			AnswerResponse(w, Error(0, "Invalid JSON"))
-			return
-		}
-		if !checkCSRF(r, "/!api/abuse/set") {
-			AnswerResponse(w, Error(nil, "csrf token invalid"))
-			return
-		}
-		AnswerModerationResponse(w, Route_Abuse_Set(r, request))
 	})
 	mux.HandleFunc("/!api/moderation/abuse/set", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1549,15 +1506,6 @@ func main() {
 		maybeSetAuthSessionCookie(w, r, res)
 		AnswerResponse(w, res)
 	})
-	mux.HandleFunc("/!api/user/register/resend", func(w http.ResponseWriter, r *http.Request) {
-		var request map[string]interface{}
-		err := json.NewDecoder(r.Body).Decode(&request)
-		if err != nil {
-			AnswerResponse(w, Error(0, "Invalid JSON"))
-			return
-		}
-		AnswerResponse(w, Route_User_Register_Resend(r, request))
-	})
 	mux.HandleFunc("/!api/user/set/privacy", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
 		err := json.NewDecoder(r.Body).Decode(&request)
@@ -1640,12 +1588,6 @@ func main() {
 				response[index] = Route_Abuse_Market(r, req.Data)
 			} else if req.API == "/!api/abuse/post" {
 				response[index] = Route_Abuse_Post(r, req.Data)
-			} else if req.API == "/!api/abuse/get" {
-				response[index] = Route_Abuse_Get(r, req.Data)
-			} else if req.API == "/!api/abuse/list" {
-				response[index] = Route_Abuse_List(r, req.Data)
-			} else if req.API == "/!api/abuse/set" {
-				response[index] = Route_Abuse_Set(r, req.Data)
 			} else if req.API == "/!api/abuse/message" {
 				response[index] = Route_Abuse_Message(r, req.Data)
 			} else if req.API == "/!api/moderation/abuse/list" {
@@ -1945,8 +1887,6 @@ func main() {
 			} else if req.API == "/!api/user/register/verify" {
 				response[index] = Route_User_Register_Verify(r, req.Data)
 				maybeSetAuthSessionCookie(w, r, response[index])
-			} else if req.API == "/!api/user/register/resend" {
-				response[index] = Route_User_Register_Resend(r, req.Data)
 			} else if req.API == "/!api/user/set/privacy" {
 				response[index] = Route_User_Set_Privacy(r, req.Data)
 			} else if req.API == "/!api/user/set/profile" {
@@ -2093,312 +2033,6 @@ func Route_Abuse_Post(r *http.Request, param map[string]interface{}) Response {
 	reason_text := String(param, "reason_text")
 	id := Add_Abuse(Type, post_id, user_id, reason_text)
 	return Success(id)
-}
-
-// # Abuse/Moderation
-// Yetkisiz moderasyon isteklerinde donen ortak mesaj.
-const Abuse_Permission_Denied = "permission denied"
-
-// Abuse_Statuses: `abuse.status` kolonu icin kabul edilen degerler.
-var Abuse_Statuses = map[string]bool{
-	"open":     true,
-	"reviewed": true,
-	"actioned": true,
-	"rejected": true,
-}
-
-// Abuse_Has_Status_Column: `abuse` tablosunda status kolonu var mi?
-// Sema degisikligi lider onayina kadar yapilmaz; kolon yoksa uclar calismaya
-// devam eder, yalnizca durum filtreleme/guncelleme acik hata ile reddedilir.
-func Abuse_Has_Status_Column() bool {
-	return SelectInt("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='abuse' AND COLUMN_NAME='status'") > 0
-}
-
-type Struct_Abuse_Admin struct {
-	ID               int    `json:"id"`
-	Type             string `json:"type"`
-	PostID           int    `json:"post_id"`
-	ReporterUserID   int    `json:"reporter_user_id"`
-	ReporterUserText string `json:"reporter_user_text"`
-	Status           string `json:"status,omitempty"`
-	GroupID          int    `json:"group_id"`
-}
-
-// abuseAdminFrom: sikayet kaydini hedef gonderi/uygulama ve grubuyla birlikte cozer.
-const abuseAdminFrom = " FROM `abuse` a " +
-	"LEFT JOIN `post` p ON a.`type`='post' AND p.`id`=a.`post_id` " +
-	"LEFT JOIN `channel` c ON c.`id`=p.`channel_id` " +
-	"LEFT JOIN `app` ap ON a.`type`='market_app' AND ap.`id`=a.`post_id` "
-
-// Abuse_Can_Moderate: mevcut yetki yardimlarini kullanir. Grup icin
-// Func_Permission_Power power_post (grup sahibi, yetkili rol veya user 11).
-// Gruba baglanamayan kayitlarda (silinmis gonderi, grubu olmayan uygulama)
-// yalnizca mevcut yardimcilardaki site yoneticisi kurali (user 11) gecerlidir.
-func Abuse_Can_Moderate(user_id int, group_id int) bool {
-	if group_id < 1 {
-		return user_id == 11
-	}
-	power := Func_Permission_Power(group_id, user_id)
-	return power != nil && power.Post > 0
-}
-
-// Select_Abuse_Admin: tek sikayet kaydini cozulmus grup bilgisiyle getirir.
-func Select_Abuse_Admin(id int) *Struct_Abuse_Admin {
-	status_supported := Abuse_Has_Status_Column()
-	columns := "a.`id`,a.`type`,a.`post_id`,a.`reporter_user_id`,a.`reporter_user_text`,COALESCE(c.`group_id`,ap.`group_id`,0)"
-	if status_supported {
-		columns += ",a.`status`"
-	}
-	query := "SELECT " + columns + abuseAdminFrom + " WHERE a.`id`=? LIMIT 1"
-	var s Struct_Abuse_Admin
-	var err error
-	if status_supported {
-		err = db.QueryRow(query, id).Scan(&s.ID, &s.Type, &s.PostID, &s.ReporterUserID, &s.ReporterUserText, &s.GroupID, &s.Status)
-	} else {
-		err = db.QueryRow(query, id).Scan(&s.ID, &s.Type, &s.PostID, &s.ReporterUserID, &s.ReporterUserText, &s.GroupID)
-	}
-	if err != nil {
-		return nil
-	}
-	return &s
-}
-
-// # Abuse/Route_Abuse_List
-// Abuse kuyrugunu sayfali listeler. group_id verilirse o grubun
-// moderatorleri, verilmezse yalnizca site yoneticisi (user 11) cagirabilir.
-func Route_Abuse_List(r *http.Request, param map[string]interface{}) Response {
-	user_id := Func_User_ID(r)
-	if user_id < 1 {
-		return Error(nil, "user not logined")
-	}
-
-	group_id := Func_Group_ID(param)
-	if group_id > 0 {
-		if !Abuse_Can_Moderate(user_id, group_id) {
-			return Error(nil, Abuse_Permission_Denied)
-		}
-	} else if user_id != 11 {
-		return Error(nil, Abuse_Permission_Denied)
-	}
-
-	limit := Int(param, "limit", 20)
-	if limit < 1 {
-		limit = 20
-	}
-	if limit > 100 {
-		limit = 100
-	}
-	offset := Int(param, "offset", 0)
-	if offset < 0 {
-		offset = 0
-	}
-
-	status_supported := Abuse_Has_Status_Column()
-
-	where := " WHERE 1=1 "
-	var args []interface{}
-	if group_id > 0 {
-		where += " AND (c.`group_id`=? OR ap.`group_id`=?) "
-		args = append(args, group_id, group_id)
-	}
-	if Type := String(param, "type"); Type != "" {
-		where += " AND a.`type`=? "
-		args = append(args, Type)
-	}
-	if status := String(param, "status"); status != "" {
-		if !status_supported {
-			return Error(nil, "abuse status column not installed")
-		}
-		if !Abuse_Statuses[status] {
-			return Error(nil, "invalid status")
-		}
-		where += " AND a.`status`=? "
-		args = append(args, status)
-	}
-
-	total := SelectInt("SELECT COUNT(*) "+abuseAdminFrom+where, args...)
-
-	columns := "a.`id`,a.`type`,a.`post_id`,a.`reporter_user_id`,a.`reporter_user_text`,COALESCE(c.`group_id`,ap.`group_id`,0)"
-	if status_supported {
-		columns += ",a.`status`"
-	}
-	query := "SELECT " + columns + abuseAdminFrom + where + " ORDER BY a.`id` DESC LIMIT ? OFFSET ?"
-	query_args := append(append([]interface{}{}, args...), limit, offset)
-
-	items := []Struct_Abuse_Admin{}
-	rows, err := db.Query(query, query_args...)
-	if err != nil {
-		log.Println("(Route_Abuse_List) #SQL:  ", err)
-		return Error(nil, "abuse list error")
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var s Struct_Abuse_Admin
-		if status_supported {
-			err = rows.Scan(&s.ID, &s.Type, &s.PostID, &s.ReporterUserID, &s.ReporterUserText, &s.GroupID, &s.Status)
-		} else {
-			err = rows.Scan(&s.ID, &s.Type, &s.PostID, &s.ReporterUserID, &s.ReporterUserText, &s.GroupID)
-		}
-		if err == nil {
-			items = append(items, s)
-		}
-	}
-
-	return Success(map[string]interface{}{
-		"total":            total,
-		"limit":            limit,
-		"offset":           offset,
-		"status_supported": status_supported,
-		"items":            items,
-	})
-}
-
-// # Abuse/Route_Abuse_Get
-// Tek sikayet kaydinin detayi: kayit, hedef gonderi/uygulama ozeti ve grup.
-func Route_Abuse_Get(r *http.Request, param map[string]interface{}) Response {
-	user_id := Func_User_ID(r)
-	if user_id < 1 {
-		return Error(nil, "user not logined")
-	}
-	id := Int(param, "id")
-	if id < 1 {
-		return Error(nil, "abuse not found")
-	}
-
-	s := Select_Abuse_Admin(id)
-	if s == nil {
-		return Error(nil, "abuse not found")
-	}
-	if !Abuse_Can_Moderate(user_id, s.GroupID) {
-		return Error(nil, Abuse_Permission_Denied)
-	}
-
-	result := map[string]interface{}{"abuse": s}
-	if s.Type == "post" {
-		post := Get_Post(s.PostID)
-		if post != nil {
-			result["post"] = map[string]interface{}{
-				"id":         post.ID,
-				"text":       post.Text,
-				"user_id":    post.UserID,
-				"channel_id": post.ChannelID,
-			}
-		}
-	} else if s.Type == "market_app" {
-		var app_name string
-		var app_user_id int
-		db.QueryRow("SELECT `name`,`user_id` FROM `app` WHERE `id`=? LIMIT 1", s.PostID).Scan(&app_name, &app_user_id)
-		result["app"] = map[string]interface{}{
-			"id":           s.PostID,
-			"name":         app_name,
-			"publisher_id": app_user_id,
-		}
-	}
-	return Success(result)
-}
-
-// # Abuse/Route_Abuse_Set
-// Sikayet durumunu gunceller. `abuse.status` kolonu yoksa sema degisikligi
-// onayina kadar acik bir hata doner.
-func Route_Abuse_Set(r *http.Request, param map[string]interface{}) Response {
-	user_id := Func_User_ID(r)
-	if user_id < 1 {
-		return Error(nil, "user not logined")
-	}
-	id := Int(param, "id")
-	if id < 1 {
-		return Error(nil, "abuse not found")
-	}
-	status := String(param, "status")
-	if !Abuse_Statuses[status] {
-		return Error(nil, "invalid status")
-	}
-	if !Abuse_Has_Status_Column() {
-		return Error(nil, "abuse status column not installed")
-	}
-
-	s := Select_Abuse_Admin(id)
-	if s == nil {
-		return Error(nil, "abuse not found")
-	}
-	if !Abuse_Can_Moderate(user_id, s.GroupID) {
-		return Error(nil, Abuse_Permission_Denied)
-	}
-
-	affected := Update("UPDATE `abuse` SET `status`=? WHERE `id`=?", status, id)
-	return Success(affected, "abuse status updated")
-}
-
-// # Abuse/Abuse_Filter
-// Grup ayari `abuse_filter` aktifken gonderi metnindeki kufurleri maskeler.
-// Liste baslangic seviyesindedir; kelime koku degil tam kelime eslesir.
-var abuse_filter_words = map[string]bool{
-	"amk":      true,
-	"aq":       true,
-	"orospu":   true,
-	"orosbu":   true,
-	"siktir":   true,
-	"sikeyim":  true,
-	"sikik":    true,
-	"sik":      true,
-	"yarrak":   true,
-	"yarak":    true,
-	"piç":      true,
-	"pezevenk": true,
-	"göt":      true,
-	"kahpe":    true,
-	"ibne":     true,
-	"puşt":     true,
-	"yavşak":   true,
-	"kaltak":   true,
-	"şerefsiz": true,
-	"ananı":    true,
-	"amına":    true,
-	"amını":    true,
-	"götveren": true,
-	"sürtük":   true,
-	"fahişe":   true,
-}
-
-// Abuse_Filter_Normalize: karsilastirma icin kucuk harfe indirir ve harf/rakam
-// disindaki birlesik isaretleri atar (ör. "İ" -> "i").
-func Abuse_Filter_Normalize(word string) string {
-	word = strings.ToLower(word)
-	var b strings.Builder
-	for _, c := range word {
-		if unicode.IsLetter(c) || unicode.IsDigit(c) {
-			b.WriteRune(c)
-		}
-	}
-	return b.String()
-}
-
-// Abuse_Filter_Text: eslesen kelimelerin ilk harfini birakip kalanini maskeler.
-func Abuse_Filter_Text(text string) string {
-	var b strings.Builder
-	runes := []rune(text)
-	for i := 0; i < len(runes); {
-		if unicode.IsLetter(runes[i]) || unicode.IsDigit(runes[i]) {
-			j := i
-			for j < len(runes) && (unicode.IsLetter(runes[j]) || unicode.IsDigit(runes[j])) {
-				j++
-			}
-			word := string(runes[i:j])
-			if abuse_filter_words[Abuse_Filter_Normalize(word)] {
-				b.WriteRune(runes[i])
-				for k := i + 1; k < j; k++ {
-					b.WriteRune('*')
-				}
-			} else {
-				b.WriteString(word)
-			}
-			i = j
-		} else {
-			b.WriteRune(runes[i])
-			i++
-		}
-	}
-	return b.String()
 }
 
 // # Badge/Add_Badge
@@ -2644,14 +2278,7 @@ func Route_Badge_Give(r *http.Request, param map[string]interface{}) Response {
 	if target_id == 0 {
 		return Error(0, "user not found")
 	}
-	hasBadge := 0
-	if joinReads {
-		if Join_User_Has_Badge(target_id, badge.ID) {
-			hasBadge = 1
-		}
-	} else {
-		hasBadge = SelectInt("SELECT `id` FROM `user` WHERE FIND_IN_SET(?,`badges`) AND `id`=?", badge.ID, target_id)
-	}
+	hasBadge := SelectInt("SELECT `id` FROM `user` WHERE FIND_IN_SET(?,`badges`) AND `id`=?", badge.ID, target_id)
 	if hasBadge != 0 {
 		return Error(0, "user already has badge")
 	}
@@ -2674,10 +2301,6 @@ func Route_Badge_Give(r *http.Request, param map[string]interface{}) Response {
 
 	UpdateTX(tx, "UPDATE `user` SET `badges` = CONCAT_WS(',', NULLIF(`badges`, ''), ?) WHERE `id` = ?", badge.ID, target_id)
 	UpdateTX(tx, "UPDATE `badge` SET `user_ids` = CONCAT_WS(',', NULLIF(`user_ids`, ''), ?) WHERE `id` = ?", target_id, badge.ID)
-
-	if err := Sync_UserBadgeTX(tx, target_id, badge.ID); err != nil {
-		return Error(0, "error")
-	}
 
 	tx.Commit() // Success Commit
 
@@ -2720,14 +2343,7 @@ type Struct_Get_Channel struct {
 }
 
 func Add_Channel(Nick string, Title string, Description string, Color string, Image string, Type int, GroupID int, Data string, ReadRoleIDS string, WriteRoleIDS string, ControlRoleIDS string, ReadPlusUserIDS string, ReadMinusUserIDS string, WritePlusUserIDS string, WriteMinusUserIDS string, ControlPlusUserIDS string, ControlMinusUserIDS string) int {
-	tx, err := db.Begin()
-	if err != nil {
-		log.Println("(Add_Channel) #TX:  ", err)
-		return 0
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	res, err := tx.Exec("INSERT INTO `channel` (`nick`,`title`,`description`,`color`,`image`,`type`,`group_id`,`data`,`read_role_ids`,`write_role_ids`,`control_role_ids`,`read_plus_user_ids`,`read_minus_user_ids`,`write_plus_user_ids`,`write_minus_user_ids`,`control_plus_user_ids`,`control_minus_user_ids`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+	res, err := db.Exec("INSERT INTO `channel` (`nick`,`title`,`description`,`color`,`image`,`type`,`group_id`,`data`,`read_role_ids`,`write_role_ids`,`control_role_ids`,`read_plus_user_ids`,`read_minus_user_ids`,`write_plus_user_ids`,`write_minus_user_ids`,`control_plus_user_ids`,`control_minus_user_ids`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
 		Nick, Title, Description, Color, Image, Type, GroupID, Data, ReadRoleIDS, WriteRoleIDS, ControlRoleIDS, ReadPlusUserIDS, ReadMinusUserIDS, WritePlusUserIDS, WriteMinusUserIDS, ControlPlusUserIDS, ControlMinusUserIDS)
 
 	if err != nil {
@@ -2738,29 +2354,11 @@ func Add_Channel(Nick string, Title string, Description string, Color string, Im
 	if err != nil {
 		_id = 0
 	}
-	if _id < 1 {
-		return 0 // id bilinmiyorsa join satirlari yazilamaz; tx geri alinir
-	}
-	if err := Sync_ChannelJoinTX(tx, int(_id), ReadRoleIDS, WriteRoleIDS, ControlRoleIDS, ReadPlusUserIDS, ReadMinusUserIDS, WritePlusUserIDS, WriteMinusUserIDS, ControlPlusUserIDS, ControlMinusUserIDS); err != nil {
-		log.Println("(Add_Channel) #JOIN:  ", err)
-		return 0
-	}
-	if err := tx.Commit(); err != nil {
-		log.Println("(Add_Channel) #COMMIT:  ", err)
-		return 0
-	}
 	return int(_id)
 }
 
 func Set_Channel(id int, Nick string, Title string, Description string, Color string, Image string, Type int, GroupID int, Data string, ReadRoleIDS string, WriteRoleIDS string, ControlRoleIDS string, ReadPlusUserIDS string, ReadMinusUserIDS string, WritePlusUserIDS string, WriteMinusUserIDS string, ControlPlusUserIDS string, ControlMinusUserIDS string) int {
-	tx, err := db.Begin()
-	if err != nil {
-		log.Println("(Set_Channel) #TX:  ", err)
-		return 0
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	res, err := tx.Exec("UPDATE `channel` SET `nick` = ?,`title` = ?,`description` = ?,`color` = ?,`image` = ?,`type` = ?,`group_id` = ?,`data` = ?,`read_role_ids` = ?,`write_role_ids` = ?,`control_role_ids` = ?,`read_plus_user_ids` = ?,`read_minus_user_ids` = ?,`write_plus_user_ids` = ?,`write_minus_user_ids` = ?,`control_plus_user_ids` = ?,`control_minus_user_ids` = ? WHERE `id`=?",
+	res, err := db.Exec("UPDATE `channel` SET `nick` = ?,`title` = ?,`description` = ?,`color` = ?,`image` = ?,`type` = ?,`group_id` = ?,`data` = ?,`read_role_ids` = ?,`write_role_ids` = ?,`control_role_ids` = ?,`read_plus_user_ids` = ?,`read_minus_user_ids` = ?,`write_plus_user_ids` = ?,`write_minus_user_ids` = ?,`control_plus_user_ids` = ?,`control_minus_user_ids` = ? WHERE `id`=?",
 		Nick, Title, Description, Color, Image, Type, GroupID, Data, ReadRoleIDS, WriteRoleIDS, ControlRoleIDS, ReadPlusUserIDS, ReadMinusUserIDS, WritePlusUserIDS, WriteMinusUserIDS, ControlPlusUserIDS, ControlMinusUserIDS, id)
 
 	if err != nil {
@@ -2771,30 +2369,11 @@ func Set_Channel(id int, Nick string, Title string, Description string, Color st
 	if err != nil {
 		_rows = 0
 	}
-	if err := Sync_ChannelJoinTX(tx, id, ReadRoleIDS, WriteRoleIDS, ControlRoleIDS, ReadPlusUserIDS, ReadMinusUserIDS, WritePlusUserIDS, WriteMinusUserIDS, ControlPlusUserIDS, ControlMinusUserIDS); err != nil {
-		log.Println("(Set_Channel) #JOIN:  ", err)
-		return 0
-	}
-	if err := tx.Commit(); err != nil {
-		log.Println("(Set_Channel) #COMMIT:  ", err)
-		return 0
-	}
 	return int(_rows)
 }
 
 func Delete_Channel(id int) int {
-	tx, err := db.Begin()
-	if err != nil {
-		log.Println("(Delete_Channel) #TX:  ", err)
-		return 0
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	if err := Delete_ChannelJoinTX(tx, id); err != nil {
-		log.Println("(Delete_Channel) #JOIN:  ", err)
-		return 0
-	}
-	res, err := tx.Exec("DELETE FROM `channel` WHERE `id`=?", id)
+	res, err := db.Exec("DELETE FROM `channel` WHERE `id`=?", id)
 	if err != nil {
 		log.Println("(Delete_Channel) #SQL:  ", err)
 		return 0
@@ -2802,10 +2381,6 @@ func Delete_Channel(id int) int {
 	_rows, err := res.RowsAffected()
 	if err != nil {
 		_rows = 0
-	}
-	if err := tx.Commit(); err != nil {
-		log.Println("(Delete_Channel) #COMMIT:  ", err)
-		return 0
 	}
 	return int(_rows)
 }
@@ -2848,32 +2423,18 @@ func Get_Channel(id int) *Struct_Get_Channel {
 func Can_Read_Channel_IDS(group_id int, user_id int) []int {
 	var l []int
 
+	role_ids := SplitInt(Model_Member_RoleIDS(group_id, user_id))
+
 	owner_id := SelectInt("SELECT `owner_id` FROM `group` WHERE `id`=?", group_id)
 	var query string
-	if joinReads {
-		// Asama 4: rol listesi member_role, kanal izinleri channel_role_permission'dan.
-		role_ids := SplitInt(Join_Member_RoleIDS(group_id, user_id))
-		if owner_id == user_id {
-			query = "SELECT `id` FROM `channel` WHERE `group_id`=?"
-		} else {
-			query = "SELECT `id` FROM `channel` WHERE `group_id`=? AND (EXISTS (SELECT 1 FROM `channel_role_permission` WHERE `channel_id`=`channel`.`id` AND `permission`='read' AND `role_id` IN (0,-1"
-			for _, val := range role_ids {
-				query += "," + IntegerToString(val)
-			}
-			query += ")))"
-		}
+	if owner_id == user_id {
+		query = "SELECT `id` FROM `channel` WHERE `group_id`=?"
 	} else {
-		role_ids := SplitInt(Model_Member_RoleIDS(group_id, user_id))
-
-		if owner_id == user_id {
-			query = "SELECT `id` FROM `channel` WHERE `group_id`=?"
-		} else {
-			query = "SELECT `id` FROM `channel` WHERE `group_id`=? AND ( FIND_IN_SET(0,`read_role_ids`) OR FIND_IN_SET(-1,`read_role_ids`)"
-			for _, val := range role_ids {
-				query += "OR FIND_IN_SET( " + IntegerToString(val) + ", `read_role_ids`)"
-			}
-			query += ")"
+		query = "SELECT `id` FROM `channel` WHERE `group_id`=? AND ( FIND_IN_SET(0,`read_role_ids`) OR FIND_IN_SET(-1,`read_role_ids`)"
+		for _, val := range role_ids {
+			query += "OR FIND_IN_SET( " + IntegerToString(val) + ", `read_role_ids`)"
 		}
+		query += ")"
 	}
 
 	rows, err := db.Query(query, group_id)
@@ -3277,12 +2838,6 @@ func Route_Channel_Options_Set(r *http.Request, param map[string]interface{}) Re
 
 	var updated int
 
-	tx, err := db.Begin()
-	if err != nil {
-		return Error(0, "error")
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
 	for _, t := range []string{"add", "del"} {
 		for _, o := range []string{"read", "write", "control"} {
 			for _, pm := range []string{"plus", "minus"} {
@@ -3290,45 +2845,14 @@ func Route_Channel_Options_Set(r *http.Request, param map[string]interface{}) Re
 				column := o + "_" + pm + "_user_ids"
 				if val != 0 {
 					x := ToString(val)
-					isAllow := 0
-					if pm == "plus" {
-						isAllow = 1
-					}
 					if t == "add" {
-						res, err := tx.Exec("UPDATE channel SET "+column+" = CONCAT("+column+", ',"+x+"') WHERE "+column+" NOT LIKE '"+x+"' AND "+column+" NOT LIKE '"+x+",%' AND "+column+" NOT LIKE '%,"+x+"' AND "+column+" NOT LIKE '%,"+x+",%' AND id=?", channel_id)
-						if err != nil {
-							log.Println("(Route_Channel_Options_Set) #SQL:  ", err)
-							return Error(0, "error")
-						}
-						if rows, err := res.RowsAffected(); err == nil {
-							updated += int(rows)
-						}
-						if _, err := tx.Exec("INSERT INTO `channel_user_permission` (`channel_id`,`permission`,`user_id`,`is_allow`) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE `is_allow`=VALUES(`is_allow`)", channel_id, o, val, isAllow); err != nil {
-							log.Println("(Route_Channel_Options_Set) #JOIN:  ", err)
-							return Error(0, "error")
-						}
+						updated += Update("UPDATE channel SET "+column+" = CONCAT("+column+", ',"+x+"') WHERE "+column+" NOT LIKE '"+x+"' AND "+column+" NOT LIKE '"+x+",%' AND "+column+" NOT LIKE '%,"+x+"' AND "+column+" NOT LIKE '%,"+x+",%' AND id=?", channel_id)
 					} else {
-						res, err := tx.Exec("UPDATE channel SET "+column+" = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', "+column+", ','), ',"+x+",', ',')) WHERE id = ?", channel_id)
-						if err != nil {
-							log.Println("(Route_Channel_Options_Set) #SQL:  ", err)
-							return Error(0, "error")
-						}
-						if rows, err := res.RowsAffected(); err == nil {
-							updated += int(rows)
-						}
-						if _, err := tx.Exec("DELETE FROM `channel_user_permission` WHERE `channel_id`=? AND `permission`=? AND `user_id`=? AND `is_allow`=?", channel_id, o, val, isAllow); err != nil {
-							log.Println("(Route_Channel_Options_Set) #JOIN:  ", err)
-							return Error(0, "error")
-						}
+						updated += Update("UPDATE channel SET "+column+" = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', "+column+", ','), ',"+x+",', ',')) WHERE id = ?", channel_id)
 					}
 				}
 			}
 		}
-	}
-
-	if err := tx.Commit(); err != nil {
-		log.Println("(Route_Channel_Options_Set) #COMMIT:  ", err)
-		return Error(0, "error")
 	}
 
 	//defer Signal(channel.GroupID,0,0,">groups."+IntegerToString(channel.GroupID)+".$channel."+IntegerToString(channel_id) + " " + ToJson(Get_Channel(channel_id))  )
@@ -3867,17 +3391,13 @@ func Route_Crew_Join(r *http.Request, param map[string]interface{}) Response {
 		return Error(0, "rate limit error")
 	}
 
-	member := Model_Member_From_GroupID_Read(crew.GroupID, user_id)
+	member := Model_Member_From_GroupID(crew.GroupID, user_id)
 	if member == nil {
 		return Error(0, "your membership not found")
 	}
 
 	var crew_ids_string string
-	if joinReads {
-		crew_ids_string = Join_Member_CrewList(member.GroupID, user_id)
-	} else {
-		db.QueryRow("SELECT GROUP_CONCAT(`id` ORDER BY `id` SEPARATOR ',') AS ids FROM `crew` WHERE FIND_IN_SET( `id`, (SELECT `crew_ids` FROM `member` WHERE `group_id`=? AND `user_id`=? ))", member.GroupID, user_id).Scan(&crew_ids_string)
-	}
+	db.QueryRow("SELECT GROUP_CONCAT(`id` ORDER BY `id` SEPARATOR ',') AS ids FROM `crew` WHERE FIND_IN_SET( `id`, (SELECT `crew_ids` FROM `member` WHERE `group_id`=? AND `user_id`=? ))", member.GroupID, user_id).Scan(&crew_ids_string)
 
 	crew_ids := SplitInt(crew_ids_string)
 	crew_ids = append(crew_ids, crew_id)
@@ -3914,17 +3434,13 @@ func Route_Crew_Leave(r *http.Request, param map[string]interface{}) Response {
 		return Error(0, "rate limit error")
 	}
 
-	member := Model_Member_From_GroupID_Read(crew.GroupID, user_id)
+	member := Model_Member_From_GroupID(crew.GroupID, user_id)
 	if member == nil {
 		return Error(0, "your membership not found")
 	}
 
 	var crew_ids_string string
-	if joinReads {
-		crew_ids_string = Join_Member_CrewList(member.GroupID, user_id)
-	} else {
-		db.QueryRow("SELECT GROUP_CONCAT(`id` ORDER BY `id` SEPARATOR ',') AS ids FROM `crew` WHERE FIND_IN_SET( `id`, (SELECT `crew_ids` FROM `member` WHERE `group_id`=? AND `user_id`=? ))", member.GroupID, user_id).Scan(&crew_ids_string)
-	}
+	db.QueryRow("SELECT GROUP_CONCAT(`id` ORDER BY `id` SEPARATOR ',') AS ids FROM `crew` WHERE FIND_IN_SET( `id`, (SELECT `crew_ids` FROM `member` WHERE `group_id`=? AND `user_id`=? ))", member.GroupID, user_id).Scan(&crew_ids_string)
 
 	crew_ids := SplitInt(crew_ids_string)
 	crew_ids = RemoveInt(crew_ids, crew_id)
@@ -4030,15 +3546,7 @@ func SQL_Fix_Member_inside_CrewIDS(group_id int) int {
 		") t  " +
 		"ON m.user_id = t.user_id AND m.group_id = t.group_id " +
 		"SET m.crew_ids = t.new_crew_ids "
-
-	tx, err := db.Begin()
-	if err != nil {
-		log.Println("(SQL_Fix_Member_inside_CrewIDS) #TX:  ", err)
-		return 0
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	res, err := tx.Exec(query, group_id)
+	res, err := db.Exec(query, group_id)
 	if err != nil {
 		log.Println("(SQL_Fix_Member_inside_CrewIDS) #SQL:  ", err)
 		return 0
@@ -4046,45 +3554,6 @@ func SQL_Fix_Member_inside_CrewIDS(group_id int) int {
 	_rows, err := res.RowsAffected()
 	if err != nil {
 		_rows = 0
-	}
-
-	// CSV guncellendi; ayni transaction icinde member_crew tablosunu CSV ile esitle.
-	// FOR UPDATE: es zamanli Set_Member ile yaris olmamasi icin satirlari kilitle.
-	type memberCrew struct {
-		id      int
-		crewIDS string
-	}
-	var members []memberCrew
-	rows, err := tx.Query("SELECT `id`,`crew_ids` FROM `member` WHERE `group_id`=? FOR UPDATE", group_id)
-	if err != nil {
-		log.Println("(SQL_Fix_Member_inside_CrewIDS) #JOIN:  ", err)
-		return 0
-	}
-	for rows.Next() {
-		var m memberCrew
-		if err := rows.Scan(&m.id, &m.crewIDS); err != nil {
-			rows.Close()
-			log.Println("(SQL_Fix_Member_inside_CrewIDS) #JOIN:  ", err)
-			return 0
-		}
-		members = append(members, m)
-	}
-	if err := rows.Err(); err != nil {
-		rows.Close()
-		log.Println("(SQL_Fix_Member_inside_CrewIDS) #JOIN:  ", err)
-		return 0
-	}
-	rows.Close()
-	for _, m := range members {
-		if err := Sync_MemberCrewTX(tx, m.id, m.crewIDS); err != nil {
-			log.Println("(SQL_Fix_Member_inside_CrewIDS) #JOIN:  ", err)
-			return 0
-		}
-	}
-
-	if err := tx.Commit(); err != nil {
-		log.Println("(SQL_Fix_Member_inside_CrewIDS) #COMMIT:  ", err)
-		return 0
 	}
 	return int(_rows)
 }
@@ -5126,27 +4595,8 @@ func Route_Group_Del(r *http.Request, param map[string]interface{}) Response {
 		return Error(nil, "group not found")
 	}
 
-	tx, err := db.Begin()
-	if err != nil {
-		return Error(nil, "a problem occurred")
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	if _, err := tx.Exec("DELETE crp FROM `channel_role_permission` crp JOIN `channel` c ON crp.`channel_id`=c.`id` WHERE c.`group_id`=?", group_id); err != nil {
-		return Error(nil, "a problem occurred")
-	}
-	if _, err := tx.Exec("DELETE cup FROM `channel_user_permission` cup JOIN `channel` c ON cup.`channel_id`=c.`id` WHERE c.`group_id`=?", group_id); err != nil {
-		return Error(nil, "a problem occurred")
-	}
-	if _, err := tx.Exec("DELETE FROM `channel` WHERE `group_id`=?", group_id); err != nil {
-		return Error(nil, "a problem occurred")
-	}
-	if _, err := tx.Exec("DELETE FROM `group` WHERE `id`=?", group_id); err != nil {
-		return Error(nil, "a problem occurred")
-	}
-	if err := tx.Commit(); err != nil {
-		return Error(nil, "a problem occurred")
-	}
+	Delete("DELETE FROM `channel` WHERE `group_id`=?", group_id)
+	Delete("DELETE FROM `group` WHERE `id`=?", group_id)
 
 	return Success(group_id)
 }
@@ -5277,31 +4727,14 @@ func Route_Group_Leave(r *http.Request, param map[string]interface{}) Response {
 
 	power := Func_Permission_Power(group_id, user_id)
 	if power.Block == 0 {
-		tx, err := db.Begin()
-		if err != nil {
-			return Error(nil, "a problem occurred")
-		}
-		defer tx.Rollback() // commit olmazsa geri al
-
-		if _, err := tx.Exec("DELETE mr FROM `member_role` mr JOIN `member` m ON mr.`member_id`=m.`id` WHERE m.`user_id`=? AND m.`group_id`=?", user_id, group_id); err != nil {
-			return Error(nil, "a problem occurred")
-		}
-		if _, err := tx.Exec("DELETE mc FROM `member_crew` mc JOIN `member` m ON mc.`member_id`=m.`id` WHERE m.`user_id`=? AND m.`group_id`=?", user_id, group_id); err != nil {
-			return Error(nil, "a problem occurred")
-		}
-		if _, err := tx.Exec("DELETE FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=?", group_id, user_id); err != nil {
-			return Error(nil, "a problem occurred")
-		}
-		res, err := tx.Exec("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", user_id, group_id)
+		res, err := db.Exec("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", user_id, group_id)
+		db.Exec("DELETE FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=?", group_id, user_id)
 		if err != nil {
 			return Error(nil, "a problem occurred")
 		}
 		_rows, err := res.RowsAffected()
 		if err != nil {
 			_rows = 0
-		}
-		if err := tx.Commit(); err != nil {
-			return Error(nil, "a problem occurred")
 		}
 
 		defer Signal(group_id, 0, 0, "-groups."+IntegerToString(group_id)+".$member."+IntegerToString(user_id))
@@ -6673,14 +6106,7 @@ type Struct_Get_Member struct {
 }
 
 func Add_Member(GroupID int, UserID int, RoleIDS string, CrewIDS string) int {
-	tx, err := db.Begin()
-	if err != nil {
-		log.Println("(Add_Member) #TX:  ", err)
-		return 0
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	res, err := tx.Exec("INSERT INTO `member` (`group_id`,`user_id`,`role_ids`,`crew_ids`) VALUES (?,?,?,?)",
+	res, err := db.Exec("INSERT INTO `member` (`group_id`,`user_id`,`role_ids`,`crew_ids`) VALUES (?,?,?,?)",
 		GroupID, UserID, RoleIDS, CrewIDS)
 
 	if err != nil {
@@ -6691,74 +6117,33 @@ func Add_Member(GroupID int, UserID int, RoleIDS string, CrewIDS string) int {
 	if err != nil {
 		_id = 0
 	}
-	if _id < 1 {
-		return 0 // id bilinmiyorsa join satirlari yazilamaz; tx geri alinir
-	}
-	if err := Sync_MemberJoinTX(tx, int(_id), RoleIDS, CrewIDS); err != nil {
-		log.Println("(Add_Member) #JOIN:  ", err)
-		return 0
-	}
-	if err := tx.Commit(); err != nil {
-		log.Println("(Add_Member) #COMMIT:  ", err)
-		return 0
-	}
 	return int(_id)
 }
 
 func Set_Member(id int, GroupID int, UserID int, RoleIDS string, CrewIDS string) int {
-	tx, err := db.Begin()
-	if err != nil {
-		log.Println("(Set_Member) #TX:  ", err)
-		return 0
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	res, err := tx.Exec("UPDATE `member` SET `group_id` = ?,`user_id` = ?,`role_ids` = ?,`crew_ids` = ? WHERE `id`=?",
+	res, err := db.Exec("UPDATE `member` SET `group_id` = ?,`user_id` = ?,`role_ids` = ?,`crew_ids` = ? WHERE `id`=?",
 		GroupID, UserID, RoleIDS, CrewIDS, id)
 
 	if err != nil {
-		log.Println("(Set_Member) #SQL:  ", err)
+		log.Println("(Add_Member) #SQL:  ", err)
 		return 0
 	}
 	_rows, err := res.RowsAffected()
 	if err != nil {
 		_rows = 0
-	}
-	if err := Sync_MemberJoinTX(tx, id, RoleIDS, CrewIDS); err != nil {
-		log.Println("(Set_Member) #JOIN:  ", err)
-		return 0
-	}
-	if err := tx.Commit(); err != nil {
-		log.Println("(Set_Member) #COMMIT:  ", err)
-		return 0
 	}
 	return int(_rows)
 }
 
 func Delete_Member(id int) int {
-	tx, err := db.Begin()
+	res, err := db.Exec("DELETE FROM `member` WHERE `id`=?", id)
 	if err != nil {
-		log.Println("(Delete_Member) #TX:  ", err)
-		return 0
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	if err := Delete_MemberJoinTX(tx, id); err != nil {
-		log.Println("(Delete_Member) #JOIN:  ", err)
-		return 0
-	}
-	res, err := tx.Exec("DELETE FROM `member` WHERE `id`=?", id)
-	if err != nil {
-		log.Println("(Delete_Member) #SQL:  ", err)
+		log.Println("(Add_Member) #SQL:  ", err)
 		return 0
 	}
 	_rows, err := res.RowsAffected()
 	if err != nil {
 		_rows = 0
-	}
-	if err := tx.Commit(); err != nil {
-		log.Println("(Delete_Member) #COMMIT:  ", err)
-		return 0
 	}
 	return int(_rows)
 }
@@ -7009,33 +6394,8 @@ func Route_Member_Kick(r *http.Request, param map[string]interface{}) Response {
 		return Error(0, "permission error")
 	}
 
-	tx, err := db.Begin()
-	if err != nil {
-		return Error(0, "error")
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	if _, err := tx.Exec("DELETE mr FROM `member_role` mr JOIN `member` m ON mr.`member_id`=m.`id` WHERE m.`user_id`=? AND m.`group_id`=?", member_id, group_id); err != nil {
-		return Error(0, "error")
-	}
-	if _, err := tx.Exec("DELETE mc FROM `member_crew` mc JOIN `member` m ON mc.`member_id`=m.`id` WHERE m.`user_id`=? AND m.`group_id`=?", member_id, group_id); err != nil {
-		return Error(0, "error")
-	}
-	if _, err := tx.Exec("DELETE FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=?", group_id, member_id); err != nil {
-		return Error(0, "error")
-	}
-	res, err := tx.Exec("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", member_id, group_id)
-	if err != nil {
-		return Error(0, "error")
-	}
-	_rows, err := res.RowsAffected()
-	if err != nil {
-		_rows = 0
-	}
-	if err := tx.Commit(); err != nil {
-		return Error(0, "error")
-	}
-	response := int(_rows)
+	response := Delete("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", member_id, group_id)
+	Delete("DELETE FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=?", group_id, member_id)
 	go Signal(group_id, 0, 0, "-groups."+IntegerToString(group_id)+".$member."+IntegerToString(member_id))
 	go Signal(0, 0, member_id, "?mygroups /!api/group/list {} idfy")
 	go Signal(0, 0, member_id, "?groups."+IntegerToString(group_id)+".>permission /!api/permission/power {\"group_id\":"+IntegerToString(group_id)+"} setify")
@@ -7079,7 +6439,7 @@ func Route_Member_Role_Set(r *http.Request, param map[string]interface{}) Respon
 		return Error(0, "member not found")
 	}
 
-	member := Model_Member_From_GroupID_Read(group_id, member_id)
+	member := Model_Member_From_GroupID(group_id, member_id)
 	if member == nil {
 		return Error(0, "member not found")
 	}
@@ -8343,39 +7703,19 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 
 	//@ MemberBlocked
 
-	var err error
-	if joinReads {
-		// Asama 4: kanal izinleri join tablolarindan CSV biciminde okunur.
-		err = db.QueryRow("SELECT `group_id`,`type` FROM `channel` WHERE `id` = ? LIMIT 1", channel_id).Scan(
-			&channel_GroupID,
-			&channel_Type,
-		)
-		if err == nil {
-			channel_ReadRole = Join_Channel_RoleIDS(channel_id, "read")
-			channel_WriteRole = Join_Channel_RoleIDS(channel_id, "write")
-			channel_ControlRole = Join_Channel_RoleIDS(channel_id, "control")
-			channel_ReadPlusUser = Join_Channel_UserIDS(channel_id, "read", 1)
-			channel_ReadMinusUser = Join_Channel_UserIDS(channel_id, "read", 0)
-			channel_WritePlusUser = Join_Channel_UserIDS(channel_id, "write", 1)
-			channel_WriteMinusUser = Join_Channel_UserIDS(channel_id, "write", 0)
-			channel_ControlPlusUser = Join_Channel_UserIDS(channel_id, "control", 1)
-			channel_ControlMinusUser = Join_Channel_UserIDS(channel_id, "control", 0)
-		}
-	} else {
-		err = db.QueryRow("SELECT `group_id`,`read_role_ids`,`write_role_ids`,`control_role_ids`,`read_plus_user_ids`,`read_minus_user_ids`,`write_plus_user_ids`,`write_minus_user_ids`,`control_plus_user_ids`,`control_minus_user_ids`,`type` FROM `channel` WHERE `id` = ? LIMIT 1", channel_id).Scan(
-			&channel_GroupID,
-			&channel_ReadRole,
-			&channel_WriteRole,
-			&channel_ControlRole,
-			&channel_ReadPlusUser,
-			&channel_ReadMinusUser,
-			&channel_WritePlusUser,
-			&channel_WriteMinusUser,
-			&channel_ControlPlusUser,
-			&channel_ControlMinusUser,
-			&channel_Type,
-		)
-	}
+	err := db.QueryRow("SELECT `group_id`,`read_role_ids`,`write_role_ids`,`control_role_ids`,`read_plus_user_ids`,`read_minus_user_ids`,`write_plus_user_ids`,`write_minus_user_ids`,`control_plus_user_ids`,`control_minus_user_ids`,`type` FROM `channel` WHERE `id` = ? LIMIT 1", channel_id).Scan(
+		&channel_GroupID,
+		&channel_ReadRole,
+		&channel_WriteRole,
+		&channel_ControlRole,
+		&channel_ReadPlusUser,
+		&channel_ReadMinusUser,
+		&channel_WritePlusUser,
+		&channel_WriteMinusUser,
+		&channel_ControlPlusUser,
+		&channel_ControlMinusUser,
+		&channel_Type,
+	)
 	if err != nil {
 		return 0
 	}
@@ -8387,11 +7727,7 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 	userIsMember := false
 	var rolesRow string
 	var member_block int
-	if joinReads {
-		err = db.QueryRow("SELECT COALESCE(GROUP_CONCAT(`member_role`.`role_id` ORDER BY `member_role`.`role_id` SEPARATOR ','),''), `member`.`block` FROM `member` LEFT JOIN `member_role` ON `member_role`.`member_id`=`member`.`id` WHERE `member`.`group_id` = ? AND `member`.`user_id` = ? GROUP BY `member`.`id`, `member`.`block` LIMIT 1", group_id, user_id).Scan(&rolesRow, &member_block)
-	} else {
-		err = db.QueryRow("SELECT `member`.`role_ids`,`member`.block FROM `member` WHERE `member`.`group_id` = ? AND `member`.`user_id` = ? LIMIT 1", group_id, user_id).Scan(&rolesRow, &member_block)
-	}
+	err = db.QueryRow("SELECT `member`.`role_ids`,`member`.block FROM `member` WHERE `member`.`group_id` = ? AND `member`.`user_id` = ? LIMIT 1", group_id, user_id).Scan(&rolesRow, &member_block)
 
 	if member_block != 0 {
 		return 0
@@ -8585,15 +7921,6 @@ type Struct_Model_Permission_Power struct {
 
 func Model_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_Power {
 	var s Struct_Model_Permission_Power
-	roleJoin := "LEFT JOIN `role` " +
-		"ON FIND_IN_SET(`role`.`id`,`member`.`role_ids`) "
-	if joinReads {
-		// Asama 4: uye rolleri member_role uzerinden.
-		roleJoin = "LEFT JOIN `member_role` " +
-			"ON `member_role`.`member_id` = `member`.`id` " +
-			"LEFT JOIN `role` " +
-			"ON `role`.`id` = `member_role`.`role_id` "
-	}
 	query := "SELECT  " +
 		"  CASE WHEN COUNT(*)>0 THEN 1 ELSE 0 END as 'is_member', " +
 		"  COALESCE(MAX(`role`.`power_group`),0) as 'group', " +
@@ -8606,7 +7933,8 @@ func Model_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_
 		"  COALESCE(MAX(`role`.`power_mention`),0) as 'mention', " +
 		"  COALESCE(`member`.`block`,0) as 'block' " +
 		"FROM `member`  " +
-		roleJoin +
+		"LEFT JOIN `role` " +
+		"ON FIND_IN_SET(`role`.`id`,`member`.`role_ids`) " +
 		"WHERE `member`.`group_id`=? AND `member`.`user_id`=? AND `member`.`block`=0 LIMIT 1"
 	err := db.QueryRow(query, group_id, user_id).Scan(
 		&s.IsMember,
@@ -8954,14 +8282,6 @@ func Route_Post_Add(r *http.Request, param map[string]interface{}) Response {
 		return Error(nil, "permission denied")
 	}
 
-	var group_id int
-	var group_nick string
-	var abuse_filter int
-	db.QueryRow("SELECT COALESCE(`group`.`id`,0),COALESCE(`group`.`nick`,''),COALESCE(`group`.`abuse_filter`,0) FROM `channel` LEFT JOIN `group` ON `group`.id=`channel`.group_id WHERE `channel`.`id`=?", channel_id).Scan(&group_id, &group_nick, &abuse_filter)
-	if abuse_filter > 0 {
-		text = Abuse_Filter_Text(text)
-	}
-
 	id := Add_Post(code, text, user_id, channel_id, 0)
 	if id != 0 {
 		if reply_to > 0 {
@@ -8970,6 +8290,9 @@ func Route_Post_Add(r *http.Request, param map[string]interface{}) Response {
 				Update("UPDATE `post` SET `reply_to`=? WHERE `id`=?", reply_to, id)
 			}
 		}
+		var group_id int
+		var group_nick string
+		db.QueryRow("SELECT `group`.`id`,`group`.`nick` FROM `channel` LEFT JOIN `group` ON `group`.id=`channel`.group_id WHERE `channel`.`id`=? ", channel_id).Scan(&group_id, &group_nick)
 		go Signal(0, channel_id, 0, ">$post."+ToString(channel_id)+"."+ToString(id)+" "+ToJson(Model_Post(id)))
 		go Mention(user_id, group_id, group_nick, channel_id, id, text)
 
@@ -9769,14 +9092,7 @@ type Struct_Get_Team struct {
 }
 
 func Add_Team(Name string, Nick string, Image string, Color string, Content string, GroupID int, OwnerID int, MemberIDS string, Order int) int {
-	tx, err := db.Begin()
-	if err != nil {
-		log.Println("(Add_Team) #TX:  ", err)
-		return 0
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	res, err := tx.Exec("INSERT INTO `team` (`name`,`nick`,`image`,`color`,`content`,`group_id`,`owner_id`,`member_ids`,`order`) VALUES (?,?,?,?,?,?,?,?,?)",
+	res, err := db.Exec("INSERT INTO `team` (`name`,`nick`,`image`,`color`,`content`,`group_id`,`owner_id`,`member_ids`,`order`) VALUES (?,?,?,?,?,?,?,?,?)",
 		Name, Nick, Image, Color, Content, GroupID, OwnerID, MemberIDS, Order)
 
 	if err != nil {
@@ -9787,29 +9103,11 @@ func Add_Team(Name string, Nick string, Image string, Color string, Content stri
 	if err != nil {
 		_id = 0
 	}
-	if _id < 1 {
-		return 0 // id bilinmiyorsa join satirlari yazilamaz; tx geri alinir
-	}
-	if err := Sync_TeamMemberTX(tx, int(_id), MemberIDS); err != nil {
-		log.Println("(Add_Team) #JOIN:  ", err)
-		return 0
-	}
-	if err := tx.Commit(); err != nil {
-		log.Println("(Add_Team) #COMMIT:  ", err)
-		return 0
-	}
 	return int(_id)
 }
 
 func Set_Team(id int, Name string, Nick string, Image string, Color string, Content string, GroupID int, OwnerID int, MemberIDS string, Order int) int {
-	tx, err := db.Begin()
-	if err != nil {
-		log.Println("(Set_Team) #TX:  ", err)
-		return 0
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	res, err := tx.Exec("UPDATE `team` SET `name` = ?,`nick` = ?,`image` = ?,`color` = ?,`content` = ?,`group_id` = ?,`owner_id` = ?,`member_ids` = ?,`order` = ? WHERE `id`=?",
+	res, err := db.Exec("UPDATE `team` SET `name` = ?,`nick` = ?,`image` = ?,`color` = ?,`content` = ?,`group_id` = ?,`owner_id` = ?,`member_ids` = ?,`order` = ? WHERE `id`=?",
 		Name, Nick, Image, Color, Content, GroupID, OwnerID, MemberIDS, Order, id)
 
 	if err != nil {
@@ -9820,30 +9118,11 @@ func Set_Team(id int, Name string, Nick string, Image string, Color string, Cont
 	if err != nil {
 		_rows = 0
 	}
-	if err := Sync_TeamMemberTX(tx, id, MemberIDS); err != nil {
-		log.Println("(Set_Team) #JOIN:  ", err)
-		return 0
-	}
-	if err := tx.Commit(); err != nil {
-		log.Println("(Set_Team) #COMMIT:  ", err)
-		return 0
-	}
 	return int(_rows)
 }
 
 func Delete_Team(id int) int {
-	tx, err := db.Begin()
-	if err != nil {
-		log.Println("(Delete_Team) #TX:  ", err)
-		return 0
-	}
-	defer tx.Rollback() // commit olmazsa geri al
-
-	if _, err := tx.Exec("DELETE FROM `team_member` WHERE `team_id`=?", id); err != nil {
-		log.Println("(Delete_Team) #JOIN:  ", err)
-		return 0
-	}
-	res, err := tx.Exec("DELETE FROM `team` WHERE `id`=?", id)
+	res, err := db.Exec("DELETE FROM `team` WHERE `id`=?", id)
 	if err != nil {
 		log.Println(err)
 		return 0
@@ -9851,10 +9130,6 @@ func Delete_Team(id int) int {
 	_rows, err := res.RowsAffected()
 	if err != nil {
 		_rows = 0
-	}
-	if err := tx.Commit(); err != nil {
-		log.Println("(Delete_Team) #COMMIT:  ", err)
-		return 0
 	}
 	return int(_rows)
 }
@@ -11065,8 +10340,7 @@ func Route_User_Logout(r *http.Request, param map[string]interface{}) Response {
 		Delete("DELETE FROM `session` WHERE `token` = ? AND `user_id`=?", token, user_id)
 		return Success(1, "logged out of the device")
 	} else {
-		// 64 hex (yeni) ve 128 hex (eski) oturum belirtecleri kabul edilir.
-		if !isSessionToken(token) {
+		if len(token) < 10 {
 			return Error(0, "user not found")
 		}
 		Delete("DELETE FROM `session` WHERE `token` = ? AND `user_id`=?", token, user_id)
@@ -11192,86 +10466,6 @@ func Route_User_QR_Set(r *http.Request, param map[string]interface{}) Response {
 
 }
 
-// -- email_list kuyruğu ve şema uyumluluğu -------------------------
-
-// Table_Has_Column: kolon varlığını information_schema'dan bir kez okur.
-// Migration uygulanmamış kurulumlarda kodun geriye uyumlu çalışmasını sağlar.
-var tableColumnsMu sync.Mutex
-var tableColumnsCache = map[string]map[string]bool{}
-
-func Table_Has_Column(table, column string) bool {
-	tableColumnsMu.Lock()
-	defer tableColumnsMu.Unlock()
-
-	columns, ok := tableColumnsCache[table]
-	if !ok {
-		columns = map[string]bool{}
-		if db != nil {
-			rows, err := db.Query("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=?", table)
-			if err != nil {
-				return false // geçici hata: önbelleğe yazma, sonra tekrar dene
-			}
-			for rows.Next() {
-				var name string
-				if rows.Scan(&name) == nil {
-					columns[name] = true
-				}
-			}
-			rows.Close()
-		}
-		tableColumnsCache[table] = columns
-	}
-	return columns[column]
-}
-
-func User_Has_Column(column string) bool      { return Table_Has_Column("user", column) }
-func EmailList_Has_Column(column string) bool { return Table_Has_Column("email_list", column) }
-
-// email_list `status` değerleri.
-const (
-	Email_Status_Queued = 0
-	Email_Status_Sent   = 1
-	Email_Status_Failed = 2
-)
-
-// EmailQueue_Insert: e-postayı kuyruğa ekler ve kayıt id'sini döndürür.
-// Şema eskiyse (`from`, durum kolonları yok) yalnızca ortak kolonlara yazar.
-func EmailQueue_Insert(address, subject, body, sender string) int {
-	if EmailList_Has_Column("sender") {
-		if EmailList_Has_Column("status") {
-			return Insert("INSERT INTO `email_list` (`sender`,`address`,`subject`,`body`,`status`,`attempts`) VALUES(?,?,?,?,?,?)",
-				sender, address, subject, body, Email_Status_Queued, 0)
-		}
-		return Insert("INSERT INTO `email_list` (`sender`,`address`,`subject`,`body`) VALUES(?,?,?,?)",
-			sender, address, subject, body)
-	}
-	// `from` ayrılmış sözcük: her zaman backtick ile.
-	return Insert("INSERT INTO `email_list` (`from`,`address`,`subject`,`body`) VALUES(?,?,?,?)",
-		sender, address, subject, body)
-}
-
-// EmailQueue_MarkSent: gönderici servis başarılı gönderimden sonra çağırır.
-func EmailQueue_MarkSent(id int) int {
-	if !EmailList_Has_Column("status") {
-		return 0
-	}
-	return Update("UPDATE `email_list` SET `status`=?, `sent_at`=NOW(), `attempts`=`attempts`+1, `error`='' WHERE `id`=?",
-		Email_Status_Sent, id)
-}
-
-// EmailQueue_MarkFailed: gönderim hatasında deneme sayısını artırır ve hata
-// metnini (en fazla 500 karakter) saklar.
-func EmailQueue_MarkFailed(id int, errText string) int {
-	if !EmailList_Has_Column("status") {
-		return 0
-	}
-	if len(errText) > 500 {
-		errText = errText[:500]
-	}
-	return Update("UPDATE `email_list` SET `status`=?, `attempts`=`attempts`+1, `error`=? WHERE `id`=?",
-		Email_Status_Failed, errText, id)
-}
-
 // # User/Route_User_Register
 func Route_User_Register(r *http.Request, param map[string]interface{}) Response {
 
@@ -11323,37 +10517,29 @@ func Route_User_Register(r *http.Request, param map[string]interface{}) Response
 	} else {
 		nick = "u" + random_hex(16)
 	}
-	verify_code, verify_hash := User_Verify_Code()
+	email_verify_code := "verify" + random_hex(32)
 	user_pass := hash_user_pass(password)
 	name := strings.TrimSpace(String(param, "name"))
 	if name == "" {
 		name = RandomUsername()
 	}
 
-	// email_verify_code'da düz metin değil sha256 özeti saklanır. Expire ve
-	// sent_at kolonları yalnızca migration uygulanmışsa yazılır (geriye uyum).
-	columns := []string{"`hash`", "`nick`", "`name`", "`email`", "`pass`", "`email_verify_code`", "`ref`", "`created_ip`"}
-	values := []string{"?", "?", "?", "?", "?", "?", "?", "?"}
-	args := []interface{}{random_hex(8), nick, name, email, user_pass, verify_hash, ref, ip}
-	now := time.Now().Unix()
-	if User_Has_Column("email_verify_expire") {
-		columns = append(columns, "`email_verify_expire`")
-		values = append(values, "?")
-		args = append(args, now+86400)
-	}
-	if User_Has_Column("email_verify_sent_at") {
-		columns = append(columns, "`email_verify_sent_at`")
-		values = append(values, "?")
-		args = append(args, now)
-	}
-
-	id := Insert("INSERT INTO `user` ("+strings.Join(columns, ",")+") VALUES ("+strings.Join(values, ",")+")", args...)
+	id := Insert("INSERT INTO `user` (`hash`,`nick`,`name`,`email`,`pass`,`email_verify_code`,`ref`,`created_ip`) VALUES (?,?,?,?,?,?,?,?)",
+		random_hex(8), nick, name, email, user_pass, email_verify_code, ref, ip)
 
 	if id > 0 {
-		if User_Verify_Email(email, name, verify_code) {
+		email_subject := name + " topluyo'ya hoşgeldin =)"
+		email_link := "https://topluyo.com/~auth/?action=verify-email-code&code=" + email_verify_code
+		email_body := "" + email_subject + "Aktivasyon kodun: " + email_link + ""
+		email_from := "topluyo.com ekibi =)"
+
+		id = Insert("INSERT INTO `email_list` (`from`,`address`,`subject`,`body`) VALUES(?,?,?,?)",
+			email_from, email, email_subject, email_body)
+		if id > 0 {
 			return Success(nil, "email sended")
+		} else {
+			return Error(nil, "system error")
 		}
-		return Error(nil, "system error")
 	}
 	return Error(nil, "system error")
 }
@@ -11468,109 +10654,27 @@ func RandomUsername() string {
 	return first + " " + second + " " + third
 }
 
-// User_Verify_Code: e-postaya gönderilen ham kod ve DB'de saklanacak özeti.
-func User_Verify_Code() (code, hash string) {
-	code = "verify" + random_hex(32)
-	return code, sha256_hex(code)
-}
-
-// User_Verify_Email: doğrulama bağlantısını e-posta kuyruğuna ekler.
-func User_Verify_Email(email, name, code string) bool {
-	email_subject := name + " topluyo'ya hoşgeldin =)"
-	email_link := "https://topluyo.com/~auth/?action=verify-email-code&code=" + code
-	email_body := email_subject + "Aktivasyon kodun: " + email_link
-	return EmailQueue_Insert(email, email_subject, email_body, "topluyo.com ekibi =)") > 0
-}
-
-// User_Verify_Send: yeni kodu hash olarak saklar (varsa süre/zaman kolonlarıyla)
-// ve e-postayı yeniden gönderir. Süre kolonları migration öncesi yoksa atlanır.
-func User_Verify_Send(userID int, email, name, code string) bool {
-	sets := []string{"`email_verify_code`=?"}
-	args := []interface{}{sha256_hex(code)}
-	now := time.Now().Unix()
-	if User_Has_Column("email_verify_expire") {
-		sets = append(sets, "`email_verify_expire`=?")
-		args = append(args, now+86400)
-	}
-	if User_Has_Column("email_verify_sent_at") {
-		sets = append(sets, "`email_verify_sent_at`=?")
-		args = append(args, now)
-	}
-	args = append(args, userID)
-	if Update("UPDATE `user` SET "+strings.Join(sets, ", ")+" WHERE `id`=?", args...) != 1 {
-		return false
-	}
-	return User_Verify_Email(email, name, code)
-}
-
 // # User/Route_User_Register_Verify
 func Route_User_Register_Verify(r *http.Request, param map[string]interface{}) Response {
 
-	code := strings.TrimSpace(String(param, "code"))
-	if code == "" || len(code) > 128 {
+	code := String(param, "code")
+	if code == "" {
+		return Error(nil, "verify code is not working")
+	}
+	if len(code) < 16 {
 		return Error(nil, "verify code is not working")
 	}
 
-	// Yeni kayıtlarda kod sha256 özeti olarak saklanır. Migration öncesi düz
-	// metin kayıtlar için ikinci sorgu geriye uyumluluk sağlar.
-	stored := sha256_hex(code)
-	var user_id int
-	err := db.QueryRow("SELECT `id` FROM `user` WHERE `email_verify_code`=? LIMIT 1", stored).Scan(&user_id)
-	if err == sql.ErrNoRows {
-		stored = code
-		err = db.QueryRow("SELECT `id` FROM `user` WHERE `email_verify_code`=? LIMIT 1", stored).Scan(&user_id)
-	}
-	if err != nil || user_id == 0 {
+	user_id := SelectInt("SELECT `id` FROM `user` WHERE `email_verify_code`=?", code)
+	if user_id == 0 {
 		return Error(nil, "verify code is not working")
 	}
 
-	if User_Has_Column("email_verify_expire") {
-		var expire int
-		if db.QueryRow("SELECT `email_verify_expire` FROM `user` WHERE `id`=?", user_id).Scan(&expire) == nil &&
-			expire > 0 && time.Now().Unix() > int64(expire) {
-			Update("UPDATE `user` SET `email_verify_code`='' WHERE `id`=? AND `email_verify_code`=?", user_id, stored)
-			return Error(nil, "verify code expired")
-		}
-	}
-
-	// Tek kullanımlık tüketim: koşul tutmazsa RowsAffected 0 olur ve eşzamanlı
-	// ikinci istek giriş yapamaz.
-	if Update("UPDATE `user` SET `email_verify_code`='', `email_verify`=1 WHERE `id`=? AND `email_verify_code`=?", user_id, stored) != 1 {
-		return Error(nil, "verify code is not working")
-	}
+	Update("UPDATE `user` SET `email_verify_code`='', `email_verify`=1 WHERE `email_verify_code`=?", code)
 
 	token := login(r, user_id)
 
 	return Success(token, "success")
-}
-
-// # User/Route_User_Register_Resend
-func Route_User_Register_Resend(r *http.Request, param map[string]interface{}) Response {
-	email := NormalizeEmail(String(param, "email"))
-	email = CorrectEmail(email)
-	if email == "" {
-		return Error(email, "this is not a valid email address")
-	}
-
-	// Hız sınırı: aynı e-posta 3/10 dk, aynı IP 5/10 dk.
-	ip := Func_User_IP_Address(r)
-	if !Limiter("user/register/resend/"+email, 0, 3, 600) || !Limiter("user/register/resend/ip/"+ip, 0, 5, 600) {
-		return Error(nil, "rate limit error")
-	}
-
-	var id, verified int
-	var name string
-	db.QueryRow("SELECT `id`,`email_verify`,`name` FROM `user` WHERE `email`=? LIMIT 1", email).Scan(&id, &verified, &name)
-	if id == 0 || verified != 0 {
-		// Hesap varlığını sızdırmamak için başarılı görün.
-		return Success(nil, "if this email needs verification, a new link was sent")
-	}
-
-	code, _ := User_Verify_Code()
-	if !User_Verify_Send(id, email, name, code) {
-		return Error(nil, "system error")
-	}
-	return Success(nil, "email sended")
 }
 
 // # User/Route_User_Set_Privacy
@@ -11808,10 +10912,45 @@ func argument(key string, defaults ...string) string {
 	return ""
 }
 
+func redactSensitiveString(s string) string {
+	if s == "" { return s }
+	lower := strings.ToLower(s)
+	// kaba maskeleme: bearer/token/password/secret içeren uzun değerleri kısalt
+	for _, k := range []string{"bearer ", "token=", "token:", "password", "secret", "authorization"} {
+		if strings.Contains(lower, k) {
+			if len(s) > 32 { return s[:16] + "...[redacted]..." + s[len(s)-8:] }
+			return "[redacted]"
+		}
+	}
+	return s
+}
+func redactArgs(values ...interface{}) []interface{} {
+	out := make([]interface{}, 0, len(values))
+	for _, v := range values {
+		switch t := v.(type) {
+		case string:
+			out = append(out, redactSensitiveString(t))
+		case error:
+			out = append(out, redactSensitiveString(t.Error()))
+		default:
+			out = append(out, v)
+		}
+	}
+	return out
+}
+type redactingLogWriter struct{ out interface{ Write([]byte) (int, error) } }
+func (w *redactingLogWriter) Write(p []byte) (int, error) {
+	s := string(p)
+	// basit maskeleme: Bearer token ve uzun hex/token benzeri degerler
+	if strings.Contains(strings.ToLower(s), "bearer ") || strings.Contains(strings.ToLower(s), "token") || strings.Contains(strings.ToLower(s), "password") || strings.Contains(strings.ToLower(s), "secret") {
+		s = redactSensitiveString(s)
+	}
+	return w.out.Write([]byte(s))
+}
 func write(values ...interface{}) {
 	originalFlags := log.Flags()
 	log.SetFlags(0)
-	log.Println(values...)
+	log.Println(redactArgs(values...)...)
 	log.SetFlags(originalFlags)
 }
 
@@ -11971,12 +11110,6 @@ func random_hex(digit int) string {
 	return hex.EncodeToString(bytes)[:digit]
 }
 
-// sha256_hex: dogrulama kodlari gibi kisa omurlu sirlarin DB'de tutulacak ozeti.
-func sha256_hex(text string) string {
-	sum := sha256.Sum256([]byte(text))
-	return hex.EncodeToString(sum[:])
-}
-
 func md5_hash(text string) string {
 	hash := md5.Sum([]byte(text))
 	return hex.EncodeToString(hash[:])
@@ -12069,23 +11202,11 @@ func Wrap_Legacy_Passwords() {
 
 func generate_session_hash(userID int) string {
 	// Oturum belirteci kriptografik rastgele olmalı (math/rand yeterli değil).
-	// 32 bayt = 64 hex; auth.topluyo.com da aynı biçimi üretir. Eski 128 hex
-	// oturumlar session.token varchar(128) içinde geçerli kalır.
 	bytes := make([]byte, 32)
 	if _, err := crand.Read(bytes); err != nil {
 		panic(err)
 	}
 	return hex.EncodeToString(bytes)
-}
-
-// isSessionToken: 64 (yeni) veya 128 (eski) hex karakterli oturum belirteci.
-// Geçiş döneminde iki uzunluk da kabul edilir.
-func isSessionToken(token string) bool {
-	if len(token) != 64 && len(token) != 128 {
-		return false
-	}
-	_, err := hex.DecodeString(token)
-	return err == nil
 }
 
 // # _Utils/Fixs
@@ -12575,7 +11696,7 @@ func maybeSetAuthSessionCookie(w http.ResponseWriter, r *http.Request, res Respo
 	}
 	switch data := res.Data.(type) {
 	case string:
-		if isSessionToken(data) {
+		if len(data) == 64 {
 			setAuthSessionCookie(w, r, data)
 		}
 	case map[string]interface{}:
@@ -12590,7 +11711,6 @@ var csrfExemptAPIs = map[string]bool{
 	"/!api/user/login":           true,
 	"/!api/user/register":        true,
 	"/!api/user/register/verify": true,
-	"/!api/user/register/resend": true,
 	"/!api/user/pass":            true,
 	"/!api/user/qr/get":          true,
 	"/!api/user/qr/set":          true,
@@ -12617,16 +11737,6 @@ func checkCSRF(r *http.Request, api string) bool {
 
 func AnswerResponse(w http.ResponseWriter, res Response) {
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(res)
-}
-
-// AnswerModerationResponse: yetki reddini HTTP 403 ile bildirir; diger
-// yanitlar AnswerResponse ile aynidir.
-func AnswerModerationResponse(w http.ResponseWriter, res Response) {
-	w.Header().Set("Content-Type", "application/json")
-	if res.Status == "error" && res.Message == Abuse_Permission_Denied {
-		w.WriteHeader(http.StatusForbidden)
-	}
 	json.NewEncoder(w).Encode(res)
 }
 
@@ -12855,171 +11965,6 @@ func DeleteTX(tx *sql.Tx, query string, args ...interface{}) int {
 	}
 
 	return int(rows)
-}
-
-// # _Utils/Join_Dual_Write
-// CSV kolonlari hala tek okuma kaynagidir. Asama 3 (dual-write): CSV'yi yazan
-// her yol, ayni transaction icinde join tablolarini da CSV ile esitler.
-// Tum yardimcilar idempotenttir (ON DUPLICATE KEY UPDATE / DELETE + INSERT).
-
-func Sync_MemberRoleTX(tx *sql.Tx, memberID int, roleIDS string) error {
-	if _, err := tx.Exec("DELETE FROM `member_role` WHERE `member_id`=?", memberID); err != nil {
-		return err
-	}
-	for _, roleID := range SplitInt(roleIDS) {
-		if _, err := tx.Exec("INSERT INTO `member_role` (`member_id`,`role_id`) VALUES (?,?) ON DUPLICATE KEY UPDATE `role_id`=VALUES(`role_id`)", memberID, roleID); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func Sync_MemberCrewTX(tx *sql.Tx, memberID int, crewIDS string) error {
-	if _, err := tx.Exec("DELETE FROM `member_crew` WHERE `member_id`=?", memberID); err != nil {
-		return err
-	}
-	for _, crewID := range SplitInt(crewIDS) {
-		if _, err := tx.Exec("INSERT INTO `member_crew` (`member_id`,`crew_id`) VALUES (?,?) ON DUPLICATE KEY UPDATE `crew_id`=VALUES(`crew_id`)", memberID, crewID); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func Sync_MemberJoinTX(tx *sql.Tx, memberID int, roleIDS string, crewIDS string) error {
-	if err := Sync_MemberRoleTX(tx, memberID, roleIDS); err != nil {
-		return err
-	}
-	return Sync_MemberCrewTX(tx, memberID, crewIDS)
-}
-
-func Delete_MemberJoinTX(tx *sql.Tx, memberID int) error {
-	if _, err := tx.Exec("DELETE FROM `member_role` WHERE `member_id`=?", memberID); err != nil {
-		return err
-	}
-	_, err := tx.Exec("DELETE FROM `member_crew` WHERE `member_id`=?", memberID)
-	return err
-}
-
-func Sync_ChannelJoinTX(tx *sql.Tx, channelID int,
-	readRoleIDS string, writeRoleIDS string, controlRoleIDS string,
-	readPlusUserIDS string, readMinusUserIDS string,
-	writePlusUserIDS string, writeMinusUserIDS string,
-	controlPlusUserIDS string, controlMinusUserIDS string) error {
-
-	if _, err := tx.Exec("DELETE FROM `channel_role_permission` WHERE `channel_id`=?", channelID); err != nil {
-		return err
-	}
-	if _, err := tx.Exec("DELETE FROM `channel_user_permission` WHERE `channel_id`=?", channelID); err != nil {
-		return err
-	}
-
-	rolePermissions := []struct {
-		permission string
-		ids        string
-	}{
-		{"read", readRoleIDS},
-		{"write", writeRoleIDS},
-		{"control", controlRoleIDS},
-	}
-	for _, item := range rolePermissions {
-		for _, roleID := range SplitInt(item.ids) {
-			if _, err := tx.Exec("INSERT INTO `channel_role_permission` (`channel_id`,`permission`,`role_id`) VALUES (?,?,?) ON DUPLICATE KEY UPDATE `role_id`=VALUES(`role_id`)", channelID, item.permission, roleID); err != nil {
-				return err
-			}
-		}
-	}
-
-	userPermissions := []struct {
-		permission string
-		isAllow    int
-		ids        string
-	}{
-		{"read", 1, readPlusUserIDS},
-		{"read", 0, readMinusUserIDS},
-		{"write", 1, writePlusUserIDS},
-		{"write", 0, writeMinusUserIDS},
-		{"control", 1, controlPlusUserIDS},
-		{"control", 0, controlMinusUserIDS},
-	}
-	for _, item := range userPermissions {
-		for _, userID := range SplitInt(item.ids) {
-			if _, err := tx.Exec("INSERT INTO `channel_user_permission` (`channel_id`,`permission`,`user_id`,`is_allow`) VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE `is_allow`=VALUES(`is_allow`)", channelID, item.permission, userID, item.isAllow); err != nil {
-				return err
-			}
-		}
-	}
-	return nil
-}
-
-func Delete_ChannelJoinTX(tx *sql.Tx, channelID int) error {
-	if _, err := tx.Exec("DELETE FROM `channel_role_permission` WHERE `channel_id`=?", channelID); err != nil {
-		return err
-	}
-	_, err := tx.Exec("DELETE FROM `channel_user_permission` WHERE `channel_id`=?", channelID)
-	return err
-}
-
-func Sync_TeamMemberTX(tx *sql.Tx, teamID int, memberIDS string) error {
-	if _, err := tx.Exec("DELETE FROM `team_member` WHERE `team_id`=?", teamID); err != nil {
-		return err
-	}
-	for _, userID := range SplitInt(memberIDS) {
-		if _, err := tx.Exec("INSERT INTO `team_member` (`team_id`,`user_id`) VALUES (?,?) ON DUPLICATE KEY UPDATE `user_id`=VALUES(`user_id`)", teamID, userID); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-func Sync_UserBadgeTX(tx *sql.Tx, userID int, badgeID int) error {
-	_, err := tx.Exec("INSERT INTO `user_badge` (`user_id`,`badge_id`) VALUES (?,?) ON DUPLICATE KEY UPDATE `badge_id`=VALUES(`badge_id`)", userID, badgeID)
-	return err
-}
-
-// # _Utils/Join_Reads
-// Asama 4 (okuma gecisi): JOIN_READS=1 iken bazi CSV kolonlari join
-// tablolarindan GROUP_CONCAT ile ayni CSV biciminde okunur. Bos kume "" doner;
-// sentinel degerler (0 = uye, -1 = herkes) tabloda oldugu gibi korunur.
-// GROUP_CONCAT sirali uretir; CSV tarafindaki sira onemsizdir (SplitInt + kume mantigi).
-
-func Join_Member_RoleIDS(group_id int, user_id int) string {
-	return SelectString("SELECT COALESCE(GROUP_CONCAT(`member_role`.`role_id` ORDER BY `member_role`.`role_id` SEPARATOR ','),'') FROM `member` JOIN `member_role` ON `member_role`.`member_id`=`member`.`id` WHERE `member`.`group_id`=? AND `member`.`user_id`=?", group_id, user_id)
-}
-
-func Join_Member_CrewIDS(group_id int, user_id int) string {
-	return SelectString("SELECT COALESCE(GROUP_CONCAT(`member_crew`.`crew_id` ORDER BY `member_crew`.`crew_id` SEPARATOR ','),'') FROM `member` JOIN `member_crew` ON `member_crew`.`member_id`=`member`.`id` WHERE `member`.`group_id`=? AND `member`.`user_id`=?", group_id, user_id)
-}
-
-// Join_Member_CrewList: Route_Crew_Join/Leave'deki CSV sorgusunun ayni sonucu;
-// yalnizca hala var olan crew kayitlari, id sirali.
-func Join_Member_CrewList(group_id int, user_id int) string {
-	return SelectString("SELECT COALESCE(GROUP_CONCAT(`crew`.`id` ORDER BY `crew`.`id` SEPARATOR ','),'') FROM `crew` JOIN `member_crew` ON `member_crew`.`crew_id`=`crew`.`id` JOIN `member` ON `member`.`id`=`member_crew`.`member_id` WHERE `member`.`group_id`=? AND `member`.`user_id`=?", group_id, user_id)
-}
-
-func Join_Channel_RoleIDS(channel_id int, permission string) string {
-	return SelectString("SELECT COALESCE(GROUP_CONCAT(`role_id` ORDER BY `role_id` SEPARATOR ','),'') FROM `channel_role_permission` WHERE `channel_id`=? AND `permission`=?", channel_id, permission)
-}
-
-func Join_Channel_UserIDS(channel_id int, permission string, is_allow int) string {
-	return SelectString("SELECT COALESCE(GROUP_CONCAT(`user_id` ORDER BY `user_id` SEPARATOR ','),'') FROM `channel_user_permission` WHERE `channel_id`=? AND `permission`=? AND `is_allow`=?", channel_id, permission, is_allow)
-}
-
-// Join_User_Has_Badge: Route_Badge_Give'daki FIND_IN_SET(`badges`) kontrolunun join karsiligi.
-func Join_User_Has_Badge(user_id int, badge_id int) bool {
-	return SelectInt("SELECT COUNT(*) FROM `user_badge` WHERE `user_id`=? AND `badge_id`=?", user_id, badge_id) > 0
-}
-
-// Model_Member_From_GroupID_Read: flag acikken role_ids/crew_ids alanlarini join
-// tablolarindan CSV biciminde doldurur; diger alanlar Model_Member_From_GroupID ile aynidir.
-func Model_Member_From_GroupID_Read(group_id int, user_id int) *Struct_Model_Member_From_GroupID {
-	member := Model_Member_From_GroupID(group_id, user_id)
-	if member == nil || !joinReads {
-		return member
-	}
-	member.RoleIDS = Join_Member_RoleIDS(group_id, user_id)
-	member.CrewIDS = Join_Member_CrewIDS(group_id, user_id)
-	return member
 }
 
 func SelectIntTX(tx *sql.Tx, query string, args ...interface{}) int {
@@ -13654,6 +12599,10 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user_id := Func_User_ID(r)
+	if user_id <= 0 {
+		AnswerResponse(w, Error(0, "user not logined"))
+		return
+	}
 
 	// Max File Upload Limit 2 MB
 	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
@@ -13696,10 +12645,30 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	group_id := StringToInt(r.FormValue("group_id"))
-	if type_code == "role" || type_code == "crew" || type_code == "group" || type_code == "channel" {
+	groupScoped := type_code == "role" || type_code == "crew" || type_code == "group" || type_code == "channel" || type_code == "badge" || type_code == "post/static"
+	if groupScoped {
 		if group_id < 1 {
 			AnswerResponse(w, Error(group_id, "group not found"))
 			return
+		}
+		power := Func_Permission_Power(group_id, user_id)
+		if power == nil || power.IsMember != 1 {
+			AnswerResponse(w, Error(group_id, "not member"))
+			return
+		}
+		switch type_code {
+		case "group":
+			if power.Group != 1 { AnswerResponse(w, Error(group_id, "permission denied")); return }
+		case "channel":
+			if power.Channel != 1 { AnswerResponse(w, Error(group_id, "permission denied")); return }
+		case "role":
+			if power.Role != 1 { AnswerResponse(w, Error(group_id, "permission denied")); return }
+		case "crew":
+			if power.Team != 1 && power.Group != 1 { AnswerResponse(w, Error(group_id, "permission denied")); return }
+		case "badge":
+			if power.Group != 1 && power.Role != 1 { AnswerResponse(w, Error(group_id, "permission denied")); return }
+		case "post/static":
+			if power.IsMember != 1 { AnswerResponse(w, Error(group_id, "permission denied")); return }
 		}
 	}
 
@@ -13774,8 +12743,18 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 		AnswerResponse(w, Error(group_id, "file too large"))
 		return
 	}
+	if file_format == ".webp" {
+		if len(data) < 12 || string(data[:4]) != "RIFF" || string(data[8:12]) != "WEBP" {
+			AnswerResponse(w, Error(group_id, "file format problem"))
+			return
+		}
+	}
 	if file_format == ".svg" {
 		data = []byte(SanitizeSVG(string(data)))
+		if len(bytes.TrimSpace(data)) == 0 {
+			AnswerResponse(w, Error(group_id, "file format problem"))
+			return
+		}
 	}
 
 	if ImageKitConfigured() {

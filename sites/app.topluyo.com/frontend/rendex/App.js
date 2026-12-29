@@ -42,6 +42,23 @@ const Cookie = {
 }
 
 
+Route.handleAuthError = function(source){
+  try{
+    const wasLogged = !!($Base.get("user") || $Base.get("#logined") || document.body.classList.contains("logged-in"))
+    if(!wasLogged || Route._authHandling) return
+    Route._authHandling = true
+    console.warn("Auth/session lost:", source || "")
+    $Base.set("user", null)
+    $Base.set("#logined", false)
+    document.body.classList.remove("logged-in")
+    document.body.classList.add("logged-out")
+    if(typeof Components!=="undefined" && Components.Landing && Components.Landing.ShowAuth){
+      Components.Landing.ShowAuth('login')
+    }
+    setTimeout(()=>{ Route._authHandling=false }, 1500)
+  }catch(e){ console.warn(e); Route._authHandling=false }
+}
+
 Route.sync = function(){
   let order = [];
   let item;
@@ -60,7 +77,10 @@ Route.sync = function(){
     },
     body: JSON.stringify( body ),
   })
-  .then(res => res.json())
+  .then(res => {
+    if(res.status === 401){ Route.handleAuthError('http-401'); }
+    return res.json()
+  })
   .then(e=>{
     //console.log("RESPONSE:",e)
     let store = []
@@ -70,6 +90,14 @@ Route.sync = function(){
         if(order.length==0){
           console.error("Route Order Length is ZERO")
         }else{
+          const reqApi = (order[0] && order[0][0] && order[0][0].api) || ''
+          const msg = (d && (d.message || d.error || '') + '').toLowerCase()
+          if(d && d.status === 'error' && (msg.includes('not logined') || msg.includes('not logged') || msg.includes('unauthorized') || msg.includes('session expired') || msg.includes('csrf token invalid'))){
+            // Sadece oturum gerektiren tipik akışlarda merkezi auth handling tetikle
+            if(reqApi==='/!api/user/info' || reqApi==='/!api/user/logout' || reqApi==='/!api/notification/list' || reqApi==='/!api/message/list/user'){
+              Route.handleAuthError(reqApi + ':' + msg)
+            }
+          }
           if( order[0][0].callify!=null){
             order[0][0].callify(d.data)
           }
@@ -787,18 +815,46 @@ Route.set = function(message){
 
 //-------------- Direct Socket ---------------//
 
+Route._wsState = Route._wsState || {}
+Route._wsReconnect = function(name, connectFn){
+  const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
+  if(s.timer){ clearTimeout(s.timer); s.timer=null }
+  if(s.manual) return
+  if(typeof navigator !== 'undefined' && navigator.onLine === false) return
+  const attempt = Math.min(s.attempt || 0, 6)
+  const delay = Math.min(30000, 1000 * Math.pow(2, attempt)) + Math.floor(Math.random()*400)
+  s.attempt = attempt + 1
+  s.timer = setTimeout(()=>{ s.timer=null; if(!s.manual) connectFn() }, delay)
+}
+Route._wsOpened = function(name){
+  const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
+  s.attempt = 0
+  if(s.timer){ clearTimeout(s.timer); s.timer=null }
+}
+
 Route.connectDirect = function(){
   let token = "NONE";
+  const state = Route._wsState.direct = Route._wsState.direct || {attempt:0,timer:null,manual:false}
+  state.manual = false
 
+  if(Route.direct){
+    try{ Route.direct.onclose=null; Route.direct.onerror=null; Route.direct.close() }catch(e){}
+  }
 
-  if(Route.direct) Route.direct.close()
+  let ws
+  try{
+    ws = new WebSocket(DIRECT_SOCKET_END_POINT);
+  }catch(e){
+    console.error("Direct WS create error:", e)
+    Route._wsReconnect('direct', Route.connectDirect)
+    return
+  }
+  Route.direct = ws;
 
-  Route.direct = new WebSocket(DIRECT_SOCKET_END_POINT);
-
-  let send = Route.direct.send.bind(Route.direct)
+  let send = ws.send.bind(ws)
   let list = []
-  Route.direct.send = function(data){
-    if(Route.direct.readyState==1){
+  ws.send = function(data){
+    if(ws.readyState==1){
       send(data)
     }else{
       list.push(data)
@@ -807,11 +863,12 @@ Route.connectDirect = function(){
 
 
 
-  Route.direct.onopen = () => {
+  ws.onopen = () => {
     console.log("Connected to /!direct server");
-    Route.direct.send(token);
+    Route._wsOpened('direct')
+    ws.send(token);
     if(Route.group_id){
-      Route.direct.send(Route.group_id+","+0)
+      ws.send(Route.group_id+","+0)
     }
     if(list.length){
       for(let data of list){
@@ -820,7 +877,7 @@ Route.connectDirect = function(){
     }
   };
 
-  Route.direct.onmessage = (event) => {
+  ws.onmessage = (event) => {
     
     //documenter.info(event.data)
 
@@ -831,17 +888,14 @@ Route.connectDirect = function(){
     }//@ END MESSAGES
   };
 
-  Route.direct.onclose = (event) => {
-    console.log("Disconnected, retrying in 3s...", event.code, event.reason);
-    setTimeout(()=>{
-      if(Route.direct) Route.direct.close()
-      Route.connectDirect()
-    }, 3000);
+  ws.onclose = (event) => {
+    console.log("Disconnected, reconnecting...", event.code, event.reason);
+    if(!state.manual) Route._wsReconnect('direct', Route.connectDirect)
   };
 
-  Route.direct.onerror = (err) => {
+  ws.onerror = (err) => {
     console.error("WebSocket error:", err);
-    Route.direct.close();
+    try{ ws.close(); }catch(e){}
   };
 }
 Route.connectDirect()
@@ -852,28 +906,40 @@ Route.connectDirect()
 
 Route.connectOnlineWS = function(){
   let token = "NONE";
+  const state = Route._wsState.online = Route._wsState.online || {attempt:0,timer:null,manual:false}
+  state.manual = false
+
+  if(Route.onlineWS){
+    try{ Route.onlineWS.onclose=null; Route.onlineWS.onerror=null; Route.onlineWS.close() }catch(e){}
+  }
+
+  let ws
+  try{
+    ws = new WebSocket(ONLINE_SOCKET_END_POINT);
+  }catch(e){
+    console.error("Online WS create error:", e)
+    Route._wsReconnect('online', Route.connectOnlineWS)
+    return
+  }
+  Route.onlineWS = ws;
 
 
-  if(Route.onlineWS) Route.onlineWS.close()
-
-  Route.onlineWS = new WebSocket(ONLINE_SOCKET_END_POINT);
-
-
-  let send = Route.onlineWS.send.bind(Route.onlineWS)
+  let send = ws.send.bind(ws)
   let list = []
-  Route.onlineWS.send = function(data){
-    if(Route.onlineWS.readyState==1){
+  ws.send = function(data){
+    if(ws.readyState==1){
       send(data)
     }else{
       list.push(data)
     }
   }
 
-  Route.onlineWS.onopen = () => {
+  ws.onopen = () => {
     console.log("Connected to /!online server");
-    Route.onlineWS.send(token);
+    Route._wsOpened('online')
+    ws.send(token);
     if(Route.group_id){
-      Route.onlineWS.send(Route.group_id+","+0)
+      ws.send(Route.group_id+","+0)
     }
     if(list.length){
       for(let data of list){
@@ -882,7 +948,7 @@ Route.connectOnlineWS = function(){
     }
   };
 
-  Route.onlineWS.onmessage = (event) => {
+  ws.onmessage = (event) => {
     let messages = event.data
     for(let message of messages.split("\n") ){
       if(message.trim()=="") continue;
@@ -890,20 +956,31 @@ Route.connectOnlineWS = function(){
     }//@ END MESSAGES
   };
 
-  Route.onlineWS.onclose = (event) => {
-    console.log("Disconnected onlineWS, retrying in 3s...", event.code, event.reason);
-    setTimeout(()=>{
-      if(Route.onlineWS) Route.onlineWS.close()
-      Route.connectOnlineWS()
-    }, 3000);
+  ws.onclose = (event) => {
+    console.log("Disconnected onlineWS, reconnecting...", event.code, event.reason);
+    if(!state.manual) Route._wsReconnect('online', Route.connectOnlineWS)
   };
 
-  Route.onlineWS.onerror = (err) => {
+  ws.onerror = (err) => {
     console.error("WebSocket onlineWS error:", err);
-    Route.onlineWS.close();
+    try{ ws.close(); }catch(e){}
   };
 }
 Route.connectOnlineWS()
+
+// Reconnect WS when browser comes back online / tab becomes visible
+if(!Route._wsNetworkBound){
+  Route._wsNetworkBound = true
+  window.addEventListener('online', ()=>{
+    if(!Route.direct || Route.direct.readyState > 1) Route.connectDirect()
+    if(!Route.onlineWS || Route.onlineWS.readyState > 1) Route.connectOnlineWS()
+  })
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState !== 'visible') return
+    if(!Route.direct || Route.direct.readyState > 1) Route.connectDirect()
+    if(!Route.onlineWS || Route.onlineWS.readyState > 1) Route.connectOnlineWS()
+  })
+}
 
 
 
