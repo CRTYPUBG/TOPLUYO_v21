@@ -1,5 +1,5 @@
 function substr(str,start,end=null){return str.substr(start,end);};function concat(...s){ return s.join("");};function length($_){return $_.length;}; $Rendex = {}; $String={}
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Base.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Base.html
 $Rendex["Base"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Base"];
 let _ = "";
 _ += `<div markdown padding-1>\n`;
@@ -110,14 +110,14 @@ _ += `</div>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!/App.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!/App.html
 $Rendex["App"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["App"];
 let _ = "";
 
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Api/Api.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Api/Api.html
 $Rendex["Api"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Api"];
 let _ = "";
 _ += `<div padding markdown>\n`;
@@ -157,7 +157,7 @@ _ += `</div>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Api/Api.html -> App_API 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Api/Api.html -> App_API 
 $String["App_API"] = `# Application API
 **&gt;** char is using for sending message to iframe
 **&lt;** char is using for sending up to topluyo 
@@ -288,18 +288,19 @@ body{
 \`\`\`
 `;
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!Language/LanguageSelector.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!Language/LanguageSelector.html
 $Rendex["LanguageSelector"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LanguageSelector"];
 let _ = "";
 _ += `<div>\n`;
-_ += `  <div flex-x center gap hover down data-set-lang="tr" style="padding:.5em 1em;"><div documenter-icon="flag-tr"></div>Türkçe</div>\n`;
-_ += `  <div flex-x center gap hover down data-set-lang="az" style="padding:.5em 1em;"><div documenter-icon="flag-az"></div>Azərbaycanca</div>\n`;
+_ += `  <button type="button" flex-x center gap hover down data-set-lang="tr" style="padding:.5em 1em;border:0;background:none;text-align:left;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-flag-tr"/></svg>Türkçe</button>\n`;
+_ += `  <button type="button" flex-x center gap hover down data-set-lang="az" style="padding:.5em 1em;border:0;background:none;text-align:left;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-flag-az"/></svg>Azərbaycanca</button>\n`;
 _ += `</div>\n`;
 
 
 
+
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/!MARKTOP/JTML.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!MARKTOP/JTML.html
 $Rendex["JTML"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["JTML"];
 let _ = "";
 
@@ -310,27 +311,76 @@ let _ = "";
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html
 $Rendex["Apps"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Apps"];
 let _ = "";
- Route.api([{"api": "/!api/market/library/list","idfy":"$app_library"}]).then(e=>{$("#Apps").innerHTML = $Rendex["Apps.List"]();$("#Apps").classList.remove('loading')})
-_ += `<div id="Apps" class="loading" style="width:100%;height:100%"></div>\n`;
+ Route.api([{"api": "/!api/market/library/list","idfy":"$app_library"}]).then(e=>{
+   let box = $("#Apps")
+   if(!box) return
+   try{
+     if(e && e.status=="error"){
+       box.innerHTML = $Rendex["Apps.Empty"](e.message || "", "error")
+     }else{
+       box.innerHTML = $Rendex["Apps.List"]()
+     }
+   }catch(err){
+     console.warn(err)
+     box.innerHTML = $Rendex["Apps.Empty"]("", "error")
+   }
+   box.classList.remove('loading')
+   box.setAttribute('aria-busy','false')
+ }).catch(e=>{
+   let box = $("#Apps")
+   if(!box) return
+   box.innerHTML = $Rendex["Apps.Empty"]("", "error")
+   box.classList.remove('loading')
+   box.setAttribute('aria-busy','false')
+ })
+_ += `<section class="apps-page" padding-1 flex-y gap>\n`;
+_ += `  <h1 class="em-uygulama-ad">Uygulama Kütüphanesi</h1>\n`;
+_ += `  <div id="Apps" class="loading" aria-busy="true" aria-live="polite"></div>\n`;
+_ += `</section>\n`;
+
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html -> Apps.List 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html -> Apps.List 
 $Rendex["Apps.List"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Apps.List"];
 let _ = "";
-_ += `  <div style="display: flex;flex-direction: row;flex-wrap: wrap;gap: 1em;" padding-1>\n`;
-for (let [$i , $app] of Object.entries($Base.get("$app_library") )) {
-_ += `      <div flex-y gap down pointer center style="width:5em;height:7em;" onclick="App.Market.show($Base.get('$app_library.${ $app.id }'));Components.Modal.hide()">\n`;
-_ += `        <div favicon style="font-size:5em"><img src="${ $app['image'] }"></div>\n`;
-_ += `        <div muted style="text-align:center;height:2em;overflow:hidden;width: 100%;text-overflow: ellipsis;white-space: pre;">${ $app['name'] }</div>\n`;
-_ += `      </div>\n`;
+if (Object.keys($Base.get("$app_library",{})).length==0) {
+_ += `    ${ $Rendex["Apps.Empty"]() }\n`;
+} else {
+_ += `    <div flex-x gap-1 style="flex-wrap: wrap;" padding-1>\n`;
+for (let [$i , $app] of Object.entries($Base.get("$app_library",{}) )) {
+_ += `        <button type="button" class="em-app-card" style="width:5em;" onclick="App.Market.show($Base.get('$app_library.${ $app.id }'));Components.Modal.hide()">\n`;
+_ += `          <div class="em-app-card__icon" style="width:100%;height:auto;aspect-ratio:1;"><img src="${ $app['image'] }" alt=""></div>\n`;
+_ += `          <span class="em-app-card__meta" style="text-align:center;height:2em;overflow:hidden;width:100%;text-overflow:ellipsis;white-space:pre;">${ $app['name'] }</span>\n`;
+_ += `        </button>\n`;
 }
+_ += `    </div>\n`;
+}
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Apps/Apps.html -> Apps.Empty 
+$Rendex["Apps.Empty"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Apps.Empty"];
+let _ = "";
+_ += `  <div class="em-empty" role="status">\n`;
+_ += `    <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-package"/></svg>\n`;
+if ($_1=="error") {
+_ += `      <h2>Kütüphane gösterilemiyor</h2>\n`;
+_ += `      <p>Kütüphaneni görmek için giriş yapman gerekebilir.</p>\n`;
+if ($_) {
+_ += `        <p muted style="font-size:var(--text-label-md)">${ $_ }</p>\n`;
+}
+_ += `      <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()">Giriş yap</button>\n`;
+} else {
+_ += `      <h2>Henüz kütüphane uygulaman yok</h2>\n`;
+_ += `      <p>Market'ten uygulama ekleyince burada görünür.</p>\n`;
+}
+_ += `    <a class="em-btn em-btn--secondary" href="/~market">Market'e göz at</a>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Basic/ImageUserText.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Basic/ImageUserText.html
 $Rendex["ImageUserText"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ImageUserText"];
 let _ = "";
 _ += `<div flex-x center info>\n`;
@@ -342,51 +392,1262 @@ _ += `  </div>\n`;
 _ += `</div>\n`;
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Badge.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Badge.html
 $Rendex["Badge"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Badge"];
 let _ = "";
+
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Main.Footer.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Main.Footer.html
 $Rendex["Main.Footer"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Main.Footer"];
 let _ = "";
 _ += `<hr>\n`;
-_ += `<div startup-footer grid-2 gap mobile-style="display:flex;flex-direction:column;" style="opacity:.8" box>\n`;
-_ += `  <style>\n`;
-_ += `  [startup-footer] b{\n`;
-_ += `    border-bottom:2px solid var(--light);\n`;
-_ += `    margin-bottom:.5em;\n`;
-_ += `    font-weight:bold;\n`;
-_ += `    width:100%;\n`;
-_ += `    display:block;\n`;
-_ += `  }\n`;
-_ += `  [startup-footer] a:hover{\n`;
-_ += `    text-decoration:underline;\n`;
-_ += `  }\n`;
-_ += `  </style>\n`;
-_ += `  <div grid-2 gap>\n`;
-_ += `    <div flex-y gap>\n`;
-_ += `      <b>Kurumsal</b>\n`;
-_ += `      <a href="/privacy-policy.html">Gizlilik Politikası</a>\n`;
-_ += `      <a href="/~library">Uygulama Kütüphanesi</a>\n`;
-_ += `      <br>\n`;
-_ += `      <b>Uygulama</b>\n`;
-_ += `      <a target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com">engelsizforum.com</a>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y gap>\n`;
-_ += `      <b>Geliştirici</b>\n`;
-_ += `      <a target="_blank" rel="noopener noreferrer" href="/!api">Api Dökümantasyonu</a>\n`;
-_ += `      <a href="#" onclick="(()=>{ \n`;
-_ += `        if (typeof ossOpen === 'function') ossOpen(); \n`;
-_ += `        if (window.electronAPI && typeof window.electronAPI.ossOpen === 'function') window.electronAPI.ossOpen(); \n`;
-_ += `      })()">3. Taraf Lisanslar</a>\n`;
-_ += `    </div>\n`;
+_ += `<div startup-footer class="em-footer" aria-label="Site alt bilgisi">\n`;
+_ += `  <div class="em-footer__col">\n`;
+_ += `    <div class="em-footer__title">Kurumsal</div>\n`;
+_ += `    <a href="/privacy-policy.html">Gizlilik Politikası</a>\n`;
+_ += `    <a href="/~library">Uygulama Kütüphanesi</a>\n`;
+_ += `    <div class="em-footer__title">Uygulama</div>\n`;
+_ += `    <a target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com">engelsizforum.com</a>\n`;
 _ += `  </div>\n`;
-_ += `  <div>\n`;
-_ += `    <b>Hakkımızda</b>\n`;
+_ += `  <div class="em-footer__col">\n`;
+_ += `    <div class="em-footer__title">Geliştirici</div>\n`;
+_ += `    <a target="_blank" rel="noopener noreferrer" href="/!api">Api Dökümantasyonu</a>\n`;
+_ += `    <button type="button" class="em-btn--link" onclick="(()=>{ \n`;
+_ += `      if (typeof ossOpen === 'function') ossOpen(); \n`;
+_ += `      if (window.electronAPI && typeof window.electronAPI.ossOpen === 'function') window.electronAPI.ossOpen(); \n`;
+_ += `    })()">3. Taraf Lisanslar</button>\n`;
+_ += `  </div>\n`;
+_ += `  <div class="em-footer__col">\n`;
+_ += `    <div class="em-footer__title">Hakkımızda</div>\n`;
 _ += `    <div markdown>**Engelsiz Meydan**, herkes için erişilebilir bir topluluk ve sohbet platformudur. Engelsiz yaşam için geliştirilir; kanallar, gruplar, market ve mesajlaşma tek yerde. Topluluğun parçası olduğun için teşekkürler!</div>\n`;
 _ += `  </div>\n`;
+_ += `</div>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Forms/Modal.html
+$Rendex["Modal"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Modal"];
+let _ = "";
+_ += `<div class="topluyo-modal topluyo-window ${ $_.fullscreen ? "fullscreen-modal" : "w-80-modal" }" id="${ $_.id }" role="dialog" aria-modal="true" aria-label="${ $_.title }">\n`;
+_ += `  <div class="topluyo-modal-container">\n`;
+_ += `    <div class="topluyo-modal-header">\n`;
+_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
+_ += `      <div down over topluyo-modal-close-button role="button" tabindex="0" aria-label="Kapat" onclick="Components.Modal.hide()" documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
+_ += `    </div>\n`;
+_ += `    <div class="topluyo-modal-content"></div>\n`;
+if ($_.button!=false) {
+_ += `      <div class="topluyo-modal-footer">\n`;
+_ += `        <div down over topluyo-modal-confirm-button role="button" tabindex="0" style="padding:.33em .66em;background:var(--primary);color:var(--primary-text);--front:var(--primary-text);">${ $_.button }</div>\n`;
+_ += `      </div>\n`;
+}
+_ += `  </div>\n`;
 _ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Forms/Question.html
+$Rendex["Question"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Question"];
+let _ = "";
+_ += `<div class="topluyo-modal topluyo-question" id="${ $_.id ? $_.id : 'topluyo-modal' }">\n`;
+_ += `  <div class="topluyo-modal-container" bam role="dialog" aria-modal="true" aria-label="${ $_.title }">\n`;
+_ += `    <div class="topluyo-modal-header" padding-1>\n`;
+_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
+_ += `      <button type="button" class="em-icon-btn topluyo-modal-close-button" aria-label="Kapat">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
+_ += `      </button>\n`;
+_ += `    </div>\n`;
+_ += `    <div class="topluyo-modal-content" style="padding:0 1em"></div>\n`;
+if ($_.footer===true) {
+_ += `    <div class="topluyo-modal-footer" padding-1>\n`;
+_ += `      <button type="button" class="em-btn em-btn--secondary topluyo-modal-close-button">${ Lang("cancel") }</button>\n`;
+_ += `      <button type="button" class="em-btn ${ $_.tone == 'danger' ? 'em-btn--danger' : 'em-btn--primary' } topluyo-modal-confirm-button">${ $_.button }</button>\n`;
+_ += `    </div>\n`;
+} else {
+_ += `     ${ $_.footer }\n`;
+}
+_ += `  </div>\n`;
+_ += `</div>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Groups/ContextMenuGroup.html
+$Rendex["ContextMenuGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuGroup"];
+let _ = "";
+_ += `<div id="context-menu-group" class="context-menu">\n`;
+_ += `  <div class="context-menu-item" event="group/leave" style="color:var(--danger-text)">\n`;
+_ += `    <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-log-out"/></svg>\n`;
+_ += `    ${ Lang('leave from group') }\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Groups/Form.NewGroup.html
+$Rendex["Form.NewGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.NewGroup"];
+let _ = "";
+_ += `<topluyo-form flex-y gap-1\n`;
+_ += `  style="padding:2em;padding-top:1em;"\n`;
+_ += `  topluyo-form method="post"\n`;
+_ += `  api="/!api/group/add" \n`;
+_ += `  ondone="\n`;
+_ += `    if(response.message=='group created'){\n`;
+_ += `      Components.Question.hide();\n`;
+_ += `      Route.go('/'+response.data)\n`;
+_ += `      Route.api({'api': '/!api/group/list','idfy':'mygroups'})\n`;
+_ += `    }\n`;
+_ += `    if(response.status=='error' && response.message=='user not found'){\n`;
+_ += `      Components.Question.hide();\n`;
+_ += `      Components.Question({title:Lang('register'),text:$Rendex['Login'](),button:false})\n`;
+_ += `    }\n`;
+_ += `  " \n`;
+_ += `>\n`;
+_ += `  <style>\n`;
+_ += `    .topluyo-modal-footer{\n`;
+_ += `      display:none;\n`;
+_ += `    }\n`;
+_ += `    .topluyo-modal-title{\n`;
+_ += `      padding-left:2em;\n`;
+_ += `    }\n`;
+
+_ += `  </style>\n`;
+_ += `  <div input-placeholder>\n`;
+_ += `    <label aria-label="${ Lang('group name') }">\n`;
+_ += `      <input name="name" placeholder="${ Lang('group name') }">\n`;
+_ += `    </label>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div input-placeholder>\n`;
+_ += `    <label aria-label="${ Lang('group description') }">\n`;
+_ += `      <input name="description" placeholder="${ Lang('group description') }">\n`;
+_ += `    </label>\n`;
+_ += `  </div>\n`;
+
+
+_ += `  <button button down topluyo-modal-confirm-button>${ Lang('create new group') }</button>\n`;
+
+
+_ += `</topluyo-form>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Groups/MyGroupsList.html
+$Rendex["MyGroupsList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MyGroupsList"];
+let _ = "";
+ let $groups = $_ || {}
+for (let [__ , $gr] of Object.entries(order(Object.values($groups)) )) {
+_ += `  <a down href="${ base($gr['nick']) }"  class="group"\n`;
+_ += `    $del="mygroups.${ $gr['id'] }"\n`;
+_ += `    href-path="group"\n`;
+_ += `    title="${ $gr["name"] }" \n`;
+_ += `    style="--order:${ $gr['order'] };width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;"\n`;
+_ += `    group-id="${ $gr['id'] }"\n`;
+_ += `    oncontextmenu="Components.Book.show(this,ContextMenuGroup,'right');event.preventDefault();"\n`;
+_ += `  >\n`;
+_ += `    <img src="${ $gr["image"] }" alt="${ $gr["name"] }" width="44" height="44" decoding="async" draggable="false" loading="lazy" onerror="this.src='/_logo.svg'" style="width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:1/1;border-radius:12px;">\n`;
+_ += `  </a>\n`;
+}
+
+
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html
+$Rendex["GlobalBadge"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GlobalBadge"];
+let _ = "";
+
+
+
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Form.Publish.html
+$Rendex["Form.Publish"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Publish"];
+let _ = "";
+_ += `<topluyo-form padding flex-y\n`;
+_ += `  api="/!api/market/add" \n`;
+_ += `  ondone="\n`;
+_ += `    Components.Modal.hide();\n`;
+_ += `    Route.go(base('/~market/app/',response.data));\n`;
+_ += `  "\n`;
+_ += `  onsubmit="console.log('WRITE HERE')" \n`;
+_ += `  success-message="${ Lang('role edited') }"\n`;
+_ += `>\n`;
+_ += `  <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
+_ += `  <div flex-x gap-1>\n`;
+
+
+_ += `    <div flex-y space>  \n`;
+_ += `      <div input-placeholder>\n`;
+_ += `        <label name="name" aria-label="${ Lang('app name...') }">\n`;
+_ += `          <input name="name" placeholder="${ Lang('app name...') }" value="${ $_?$_['name']:'' }">\n`;
+_ += `        </label>\n`;
+_ += `      </div>\n`;
+
+
+_ += `      <div flex-y style="align-items: flex-start;">\n`;
+_ += `        <div name="app_type_id" style="display: inline-flex;left: .6em;position: relative;top: 0.8em;z-index: 1;background: var(--back);padding: 0 .6em;font-size: .8em;">${ Lang('app type') }</div>\n`;
+_ += `        <select name="app_type_id" type="number" style="background: var(--back);width:100%" value="${ $_ ? $_.app_type_id : "" }">\n`;
+for (let [$i , $item] of Object.entries(App.Market.Types )) {
+if ($i!=0) {
+_ += `              <option value="${ $i }">${ Lang($item) }</option>\n`;
+}
+}
+_ += `        </select>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+
+_ += `  </div>\n`;
+
+
+_ += `  <div flex-y gap-1>\n`;
+_ += `    <div></div>\n`;
+_ += `    <!--\n`;
+_ += `    <div input-placeholder>\n`;
+_ += `      <label name="link" aria-label="${ Lang('app link...') }">\n`;
+_ += `        <input name="link" placeholder="${ Lang('app link...') }" value="${ $_?$_['link']:'' }">\n`;
+_ += `      </label>\n`;
+_ += `    </div>\n`;
+_ += `    -->\n`;
+
+_ += `    <div input-placeholder>\n`;
+_ += `      <label name="description" aria-label="${ Lang('app description...') }">\n`;
+_ += `        <textarea name="description" placeholder="${ Lang('app description...') }" style="padding-top:1em;height: 7em;">${ $_?$_.description:"" }</textarea>\n`;
+_ += `      </label>\n`;
+_ += `    </div>\n`;
+
+
+_ += `    <div flex-x gap>\n`;
+_ += `      <div flex-cy gap>\n`;
+_ += `        <div flex-cx>\n`;
+_ += `          <img image-selector="app_icon,128,10" favicon down src="${ $_ ? $_.icon : "" }">\n`;
+_ += `          <input style="display:none" type="text" name="icon" value="${ $_ ? $_.icon : "" }">\n`;
+_ += `        </div>\n`;
+_ += `        <label style="width:6em;text-align:center;" muted>${ Lang('app icon') }</label>\n`;
+_ += `      </div>\n`;
+
+_ += `      <div flex-cy gap>\n`;
+_ += `        <div flex-cx>\n`;
+_ += `          <img image-selector="app_image,512,100" favicon down src="${ $_ ? $_.image : "" }">\n`;
+_ += `          <input style="display:none" type="text" name="image" value="${ $_ ? $_.image : "" }">\n`;
+_ += `        </div>\n`;
+_ += `        <label style="width:6em;text-align:center;" muted>${ Lang('app preview image') }</label>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div flex-x>\n`;
+_ += `    <div space></div>\n`;
+_ += `    <div button topluyo-form-confirm-button>${ $_? Lang('update') :  Lang('create') }</div>\n`;
+_ += `  </div>\n`;
+_ += `</topluyo-form>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html
+$Rendex["Form.PublishEdit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit"];
+let _ = "";
+_ += `<div tab-panel style="border-top: 1.5px solid var(--border);" type="${ $_ ? $_.app_type_id : "" }">\n`;
+_ += `  <div tab-title></div>\n`;
+_ += `  <div tab-menus>\n`;
+_ += `    <div tab-menu>\n`;
+_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ Lang('application') }</div>\n`;
+_ += `        <div muted>${ Lang('application name, description, image') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-menu>\n`;
+_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ Lang('settings') }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-key"/></svg>${ Lang('api keys') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>${ Lang('publish') }</div>\n`;
+_ += `    <div tab-menu><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>${ Lang('delete') }</div>\n`;
+_ += `  </div>\n`;
+_ += `  <div tab-areas>\n`;
+
+Route.api([{api:"/!api/market/revision/get",data:{app_id:$_.id }, "setify":"#revision" }, {api:"/!api/market/api/get",data:{app_id:$_.id }, "setify":"#revision.app_key" }])
+
+_ += `    <div tab-area $set="#revision" $rendex="Form.PublishEdit_Content">\n`;
+
+_ += `      <div style="height:100%;" loading-box>\n`;
+
+_ += `      </div> \n`;
+
+
+
+
+
+
+
+_ += `    </div>\n`;
+
+
+_ += `    <div tab-area $set="#revision" $rendex="Form.PublishEdit_Detail">\n`;
+
+_ += `      <div style="height:100%;" loading-box>\n`;
+
+_ += `      </div> \n`;
+
+
+
+
+
+
+
+
+_ += `    </div>\n`;
+
+
+
+_ += `    <div tab-area $set="#revision.app_key" $rendex="Form.PublishEdit_API_KEY">\n`;
+_ += `      <div style="height:100%;" loading-box>\n`;
+
+_ += `      </div> \n`;
+
+_ += `    </div>\n`;
+
+
+
+_ += `    <div tab-area>\n`;
+_ += `      <h2 flex-x center><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>Yayınlama Kuralları</h2>\n`;
+_ += `      <div markdown hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>\n`;
+_ += `        + Uygulamanızın görselleri olmalıdır.\n`;
+_ += `        + Uygulamalarınızda oturum aç, yada üye ol benzeri bir aksiyon yada buton olmamalıdır. TopluyoAPI'lerini kullanarak kullanıcı adı,fotoğraf bilgilerini çekebilirsiniz.\n`;
+_ += `        + Uygulamalar github.com/ üzerinde açık kaynak kodlu olmalıdır.\n`;
+_ += `        + Uygulama içerisinde herhangi bir şekilde IP Logger olmamalıdır. \n`;
+_ += `        + Uygulamada Türk Ceza Kanununda yer alan herhangi bir yasa dışı faaliyet (kumar, bahis ...) olmamalıdır.\n`;
+_ += `        + Uygulamada +18 içerikler olmamalıdır.\n`;
+_ += `        + Bu şartları sağladığınız taktirde 24-48 saat içinde uygulamanız onaylanacaktır. =)\n`;
+_ += `        + Uygulamalarınızı github.com/'dan @topluyo Branch'leyip github pages sayfası olarak ekleyecektir.\n`;
+_ += `      </div>\n`;
+_ += `      <div markdown show-type-3>\n`;
+_ += `        + Verdiğiniz hizmetin açıklama metnini tam olarak yaptığınızdan emin olunuz. \n`;
+_ += `        + Kişiler size dm üzeriden ulaşabilecektir.\n`;
+_ += `      </div>\n`;
+_ += `      <div markdown show-type-8>\n`;
+_ += `        + Topluyo'ya hoşgeldiniz hocam, özel derslerinizi topluyo altyapısı ile kullanmanız bizlerin daha iyi hizmet vermemizi sağlayacaktır.\n`;
+_ += `        + Güzel bir açıklama metni oluşturunuz.\n`;
+_ += `        + Özel ders hizmetiniz 24-48 saat içinde uygulamanız onaylanacaktır. =)\n`;
+_ += `      </div>\n`;
+_ += `      <div markdown show-type-1>\n`;
+_ += `        + Temalarınızı tasarım ilkelerine uyduğunu kontrol ediniz.\n`;
+_ += `        + Temalarınızda gereksiz kod satırından ve yük bindirmelerinden kaçınınız.\n`;
+_ += `        + Temanız 24-48 saat içinde şartlara uyduğu taktirde onaylanacaktır. =)\n`;
+_ += `      </div>\n`;
+_ += `      <div markdown show-type-11>\n`;
+_ += `        + Botunuzu Markete eklemek için, bot hesabınız üzerinden Markete uygulama yüklemeniz gerekmektedir.\n`;
+_ += `      </div>\n`;
+_ += `      <div markdown>\n`;
+_ += `        + Yayınlama İsteği gönderdikten sonra @mod hesabına DM aracılığıyla bilgi verin.\n`;
+_ += `      </div>\n`;
+
+_ += `      <div $set="#revision" $rendex="Form.PublishEdit_Request">\n`;
+_ += `        <div loading></div>\n`;
+_ += `      </div>\n`;
+
+_ += `    </div>\n`;
+
+
+_ += `    <div tab-area>\n`;
+_ += `      <h2 flex-x center><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>${ Lang('delete my app') }</h2>\n`;
+_ += `      <div markdown>\n`;
+_ += `        + Bu ayar ile uygulamanızı geçici olarak kaldırabilirsiniz.\n`;
+_ += `        + Kaldırılmış uygulamalar sadece kendi hesabınızda görünebilir.\n`;
+_ += `        + Diğer kullanıcılar market profilinizde uygulamanızı göremez.\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center>\n`;
+_ += `        <space></space>\n`;
+_ += `        <div button style="min-width:8em;" onclick="\n`;
+_ += `          Button.loader(this,Route.api({api:'/!api/market/hide',data:{app_id:  ${ $_.id }  }}).then(e=>{\n`;
+_ += `            documenter.alert.status(e);\n`;
+_ += `            Components.Modal.hide();\n`;
+_ += `          }));\n`;
+_ += `        ">\n`;
+_ += `          <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
+_ += `          ${ Lang('delete') }\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+
+
+
+
+_ += `<style>\n`;
+_ += `[type="1"] [hide-type-1],\n`;
+_ += `[type="2"] [hide-type-2],\n`;
+_ += `[type="3"] [hide-type-3],\n`;
+_ += `[type="4"] [hide-type-4],\n`;
+_ += `[type="5"] [hide-type-5],\n`;
+_ += `[type="6"] [hide-type-6],\n`;
+_ += `[type="7"] [hide-type-7],\n`;
+_ += `[type="8"] [hide-type-8],\n`;
+_ += `[type="9"] [hide-type-9],\n`;
+_ += `[type="10"] [hide-type-10],\n`;
+_ += `[type="11"] [hide-type-11],\n`;
+_ += `[type="12"] [hide-type-12]{\n`;
+_ += `  display:none;\n`;
+_ += `}\n`;
+
+
+_ += `/* Its working for only single show type */\n`;
+_ += `[type]:not([type="1"]) [show-type-1],\n`;
+_ += `[type]:not([type="2"]) [show-type-2],\n`;
+_ += `[type]:not([type="3"]) [show-type-3],\n`;
+_ += `[type]:not([type="4"]) [show-type-4],\n`;
+_ += `[type]:not([type="5"]) [show-type-5],\n`;
+_ += `[type]:not([type="6"]) [show-type-6],\n`;
+_ += `[type]:not([type="7"]) [show-type-7],\n`;
+_ += `[type]:not([type="8"]) [show-type-8],\n`;
+_ += `[type]:not([type="9"]) [show-type-9],\n`;
+_ += `[type]:not([type="10"]) [show-type-10],\n`;
+_ += `[type]:not([type="11"]) [show-type-11],\n`;
+_ += `[type]:not([type="12"]) [show-type-12]{\n`;
+_ += `  display:none;\n`;
+_ += `}\n`;
+
+
+
+_ += `</style>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Content 
+$Rendex["Form.PublishEdit_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Content"];
+let _ = "";
+_ += `        <topluyo-form flex-y api="/!api/market/revision/set/content">\n`;
+_ += `          <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
+_ += `          <div flex-y space>  \n`;
+_ += `            <div input-placeholder="input">\n`;
+_ += `              <label name="name" aria-label="${ Lang('app name...') }">\n`;
+_ += `                <input name="name" placeholder="${ Lang('app name...') }" value="${ $_?$_['name']:'' }">\n`;
+_ += `              </label>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `          <div input-placeholder="input">\n`;
+_ += `            <label name="description" aria-label="${ Lang('app description...') }">\n`;
+_ += `              <textarea name="description" placeholder="${ Lang('app description...') }" style="padding-top:1em;height: 7em;">${ $_?$_.description:"" }</textarea>\n`;
+_ += `            </label>\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x gap>\n`;
+_ += `            <div flex-cy gap>\n`;
+_ += `              <div flex-cx>\n`;
+_ += `                <img image-selector="app_icon,128,10" favicon down src="${ $_ ? $_.icon : "" }">\n`;
+_ += `                <input style="display:none" type="text" name="icon" value="${ $_ ? $_.icon : "" }">\n`;
+_ += `              </div>\n`;
+_ += `              <label style="width:6em;text-align:center;" muted>${ Lang('app icon') }</label>\n`;
+_ += `            </div>\n`;
+_ += `            <div flex-cy gap>\n`;
+_ += `              <div flex-cx>\n`;
+_ += `                <img image-selector="app_image,512,100" favicon down src="${ $_ ? $_.image : "" }">\n`;
+_ += `                <input style="display:none" type="text" name="image" value="${ $_ ? $_.image : "" }">\n`;
+_ += `              </div>\n`;
+_ += `              <label style="width:6em;text-align:center;" muted>${ Lang('app preview image') }</label>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x>\n`;
+_ += `            <div space></div>\n`;
+_ += `            <div button topluyo-form-confirm-button>${ $_? Lang('update') :  Lang('create') }</div>\n`;
+_ += `          </div>\n`;
+_ += `        </topluyo-form>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Detail 
+$Rendex["Form.PublishEdit_Detail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Detail"];
+let _ = "";
+_ += `        <topluyo-form flex-y api="/!api/market/revision/set/detail">\n`;
+_ += `          <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
+_ += `          <div input-placehoder="select">\n`;
+_ += `            <label name="app_type_id">${ Lang('app type') }</label>\n`;
+_ += `            <select name="app_type_id" type="number" style="background: var(--back);width:100%" value="${ $_ ? $_.app_type_id : "" }" oninput="this.closest('[tab-panel]').setAttribute('type',this.value)">\n`;
+for (let [$i , $item] of Object.entries(App.Market.Types )) {
+if ($i!=0) {
+_ += `                  <option value="${ $i }">${ Lang($item) }</option>\n`;
+}
+}
+_ += `            </select>\n`;
+_ += `          </div>\n`;
+_ += `          <div input-placeholder="input" hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>\n`;
+_ += `            <label name="link" aria-label="${ Lang('app link...') }">\n`;
+_ += `              <input name="link" placeholder="${ Lang('app link...') }" value="${ $_?$_['link']:'' }">\n`;
+_ += `            </label>\n`;
+_ += `          </div>\n`;
+_ += `          <div input-placeholder="input" show-type-1>\n`;
+_ += `            <label name="css" aria-label="${ Lang('css code...') }">\n`;
+_ += `              <textarea name="css" placeholder="${ Lang('css code...') }" style="padding-top:1em;height: 7em;">${ $_?$_.css:"" }</textarea>\n`;
+_ += `            </label>\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x style="padding-top:1em">\n`;
+_ += `            <div space></div>\n`;
+_ += `            <button topluyo-form-confirm-button>${ Lang('update') }</button>\n`;
+_ += `          </div>\n`;
+_ += `        </topluyo-form>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_API_KEY 
+$Rendex["Form.PublishEdit_API_KEY"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_API_KEY"];
+let _ = "";
+_ += `        <div flex-y gap>\n`;
+_ += `          <div flex-x center gap>\n`;
+_ += `            <b space>APP_ID</b>\n`;
+_ += `            <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>\n`;
+_ += `            <input readonly type="text" aria-label="APP_ID" value="${ $Base.get('#revision.id') }">\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x center gap>\n`;
+_ += `            <b space>APP_KEY</b>\n`;
+_ += `            <div down over padding onclick="\n`;
+_ += `              Button.loader(this,Route.api({api:'/!api/market/api/reset',data:{app_id:$Base.get('#revision.id')},'setify':'#revision.app_key' }))\n`;
+_ += `            ">RESET</div>\n`;
+_ += `            <div icon-button aria-label="Göster/Gizle" onclick="Input.toggleVisibility(this.next.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg></div>\n`;
+_ += `            <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>\n`;
+_ += `            <input readonly type="password" value="${ $Base.get('#revision.app_key') }">\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Request 
+$Rendex["Form.PublishEdit_Request"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Request"];
+let _ = "";
+if ($_.reason=="" && $_.request) {
+_ += `          <div flex-x gap center style="margin-top:1em;">\n`;
+_ += `            <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>\n`;
+_ += `            <div space>${ $_.request_time ? Lang("request sended at $0",$_.request_time) : Lang('you can publish request') }</div>\n`;
+_ += `          </div>\n`;
+} else if ($_.reason!="") {
+_ += `        <div flex-x gap center style="margin-top:1em;">\n`;
+_ += `            <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
+_ += `            <div space>${ $_.reason }</div>\n`;
+_ += `          </div>\n`;
+}
+if ($_.request==0 || $_.request==null) {
+_ += `          <topluyo-form flex-x gap center style="padding-top:1em" \n`;
+_ += `            api="/!api/market/revision/publish"\n`;
+_ += `          >\n`;
+_ += `            <input type="number" name="app_id" value="${ $_.id }" style="display:none">\n`;
+_ += `            <div space></div>\n`;
+_ += `            <button down topluyo-form-confirm-button>${ Lang('publish request') }</button>\n`;
+_ += `          </topluyo-form>\n`;
+}
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html
+$Rendex["LeftMenu_Market"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenu_Market"];
+let _ = "";
+_ += `<div view="LeftMenu_Market" style="padding:0 .5em;height: 100%;overflow: auto;">\n`;
+
+
+_ += `  <div flex-x gap center menu-title save-class="market">\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('market') }</div>\n`;
+_ += `    <space></space>\n`;
+_ += `    <div toggle-next-button menu-settings over down></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div flex-y>\n`;
+for (let [$i , $type ] of Object.entries(App.Market.Types )) {
+_ += `      <div item flex-x gap center menu menu-channel user-count="0">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-${ App.Market.TypeIcons[$type] || "package" }"/></svg>\n`;
+_ += `        <a menu-link padding flex-x center space gap down over href="${ $i==0 ? base("~market/")  : base("~market/type/",($i)) }">\n`;
+_ += `          ${ Lang($type) }\n`;
+_ += `        </a>\n`;
+_ += `      </div>\n`;
+}
+_ += `  </div>\n`;
+
+
+
+
+_ += `  <div flex-x gap center menu-title save-class="myapps">\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('my apps') }</div>\n`;
+_ += `    <space></space>\n`;
+_ += `    <button type="button" menu-settings over down aria-label="${ Lang('upload application') }" onclick="Components.Modal({\n`;
+_ += `      title:Lang('upload application'),\n`;
+_ += `      text:$Rendex['Form.Publish'](),\n`;
+_ += `      button:false\n`;
+_ += `    })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></button>\n`;
+_ += `    <div toggle-next-button menu-settings over down></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div flex-y $add="$myapps." $rendex>\n`;
+for (let [$i , $app ] of Object.entries($Base.get("$myapps",{}) )) {
+_ += `      ${ $Rendex['LeftMenuMarket_MyAppItem']($app) }\n`;
+}
+_ += `  </div>\n`;
+
+
+
+_ += `  <div flex-x gap center menu-title save-class="mylibrary">\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('my library') }</div>\n`;
+_ += `    <space></space>\n`;
+_ += `    <div toggle-next-button menu-settings over down></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div>\n`;
+_ += `    <div $add="$app_library." $rendex="LeftMenu_Market.Item">\n`;
+for (let [$i , $item] of Object.entries($Base.get('$app_library',{}))) {
+_ += `        ${ $Rendex['LeftMenu_Market.Item']($item) }\n`;
+}
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+
+
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> LeftMenuMarket_MyAppItem 
+$Rendex["LeftMenuMarket_MyAppItem"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenuMarket_MyAppItem"];
+let _ = "";
+_ += `      <div item flex-x gap center menu menu-channel user-count="0" (on)="$myapps.${ $_.id }.hide -> this.attr('app-hide',value)">\n`;
+_ += `        <img $src="$myapps.${ $_.id }.icon" src="${ $_.icon }" menu-icon>\n`;
+_ += `        <a $html="$myapps.${ $_.id }.name" menu-link padding flex-x center space gap down over href="${ base("~market/app/",$_.id) }">\n`;
+_ += `          ${ $_.name }\n`;
+_ += `        </a>\n`;
+_ += `        <button type="button" menu-settings over down aria-label="${ Lang('edit') }"\n`;
+_ += `        onclick="Components.Modal({\n`;
+_ += `          title:Lang('update application'),\n`;
+_ += `          text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+${ $_.id })),\n`;
+_ += `          button:false\n`;
+_ += `        })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg></button>\n`;
+_ += `      </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> LeftMenu_Market.Item 
+$Rendex["LeftMenu_Market.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenu_Market.Item"];
+let _ = "";
+_ += `        <div flex-x gap center menu menu-channel user-count="0" $del="$app_library.${ $_.id }">\n`;
+_ += `          <img src="${ $_.icon }" menu-icon>\n`;
+_ += `          <a menu-link padding flex-x center space gap down over $html="$app_library.${ $_.id }.name" href="${ base("~market/app/",$_.id) }">\n`;
+_ += `            ${ $_.name }\n`;
+_ += `          </a>\n`;
+_ += `          <!--\n`;
+_ += `          <div menu-settings over down documenter-icon="more" onclick="Components.Book.show(this,ContextMenu.LibraryItem);$Base.set('#app_library',${ $_.id })"></div>\n`;
+_ += `          -->\n`;
+_ += `        </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> ContextMenuLibraryItem 
+$Rendex["ContextMenuLibraryItem"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuLibraryItem"];
+let _ = "";
+_ += `  <div id="context-menu-market-member" class="context-menu">\n`;
+_ += `    <div hide-permission-channel-0 class="context-menu-item context-menu-item--danger"\n`;
+_ += `      onclick="Components.Question.alert.action({\n`;
+_ += `        text : Lang('are you sure delete application from library'),\n`;
+_ += `        api  : '/!api/market/library/del',\n`;
+_ += `        data : {app_id: $Base.get('#app_library') }\n`;
+_ += `      })"\n`;
+_ += `    >\n`;
+_ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
+_ += `      ${ Lang('delete') }\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market.html
+$Rendex["Market"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market"];
+let _ = "";
+_ += `<div view="Market.Index" page="market" padding>\n`;
+
+_ += `  <h1 class="em-uygulama-ad" style="margin-bottom:.5em;">Market</h1>\n`;
+
+_ += `  <nav class="em-tabs" aria-label="Uygulama türleri">\n`;
+
+for (let [$i , $type ] of Object.entries(App.Market.Types )) {
+_ += `      <a class="em-tab" flex-x center gap down over href="${ $i==0 ? base("~market/")  : base("~market/type/",($i)) }"\n`;
+if ( ($i==0 && Route.parameters().action!="type" && Route.parameters().action!="app" && Route.parameters().action!="publisher") || (Route.parameters().action=="type" && parseInt(Route.parameters().value||0)==$i) ) {
+_ += `        aria-current="page"\n`;
+}
+_ += `      >\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-${ App.Market.TypeIcons[$type] || "package" }"/></svg>\n`;
+_ += `        <b>${ Lang($type) }</b>\n`;
+_ += `      </a>\n`;
+}
+_ += `  </nav>\n`;
+
+if (!$Base.get('$market')) {
+_ += `    <div role="status" aria-busy="true">\n`;
+_ += `      <span class="em-sr-only">Yükleniyor…</span>\n`;
+_ += `      <div class="loading" aria-hidden="true" style="width:100%;height:10em"></div>\n`;
+_ += `    </div>\n`;
+} else if (Object.keys($Base.get('$market',{})).length==0) {
+_ += `    <div class="em-empty" role="status" aria-busy="false">\n`;
+_ += `      <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>\n`;
+_ += `      <h2>Henüz uygulama yok</h2>\n`;
+_ += `      <p>Bu türde yayınlanmış uygulama bulunmuyor.</p>\n`;
+if (!$Base.get('user')) {
+_ += `        <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()">Giriş yap</button>\n`;
+}
+_ += `      <a class="em-btn em-btn--secondary" href="/~market">Tüm uygulamalar</a>\n`;
+_ += `    </div>\n`;
+} else {
+_ += `    <div class="em-app-grid" aria-busy="false">\n`;
+for (let [$i  , $app] of Object.entries($Base.get("$market",{}) )) {
+_ += `        ${ $Rendex["Market_Item"]($app) }\n`;
+}
+_ += `    </div>\n`;
+}
+_ += `</div>\n`;
+
+
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html
+$Rendex["Market_App"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App"];
+let _ = "";
+if ($_==null) {
+_ += `<div flex-y padding-1>\n`;
+
+_ += `  <div flex-x center gap>\n`;
+_ += `    <div favicon style="font-size:5.8em;">\n`;
+_ += `      <img src=""/>\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-y gap space>\n`;
+_ += `      <div flex-x center gap>\n`;
+_ += `        <div loading-box>APPLICATION NAME</div>\n`;
+_ += `      </div>\n`;
+_ += `      <b mute loading-box>APPLICATION DESCRIPTION</b>\n`;
+_ += `      <div flex-x center gap style="font-size: .75em;line-height:0">\n`;
+_ += `        <img favicon style="font-size:1em;" src=""/>\n`;
+_ += `        <b loading-box>MARKET NICK</b>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+_ += `</div>\n`;
+ return _
+}
+
+ $Base.set("#current_app",$_)
+_ += `<div flex-y gap style="width:100%;" padding-1>\n`;
+
+_ += `  <div flex-x center gap>\n`;
+_ += `    <a padding flex-x center gap down over href="${ base("~market/type/",$_.app_type_id) }">\n`;
+_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-${ App.Market.TypeIcons[App.Market.Types[+$_.app_type_id]] || 'package' }"/></svg>\n`;
+_ += `      ${ Lang(App.Market.Types[+$_.app_type_id]) }\n`;
+_ += `    </a>\n`;
+_ += `    <a padding flex-x center gap down over href="${ base("~market/publisher/",$_.publisher_id) }">\n`;
+_ += `      <img favicon style="font-size:1em;" src="${ $_.publisher_image }" alt="" />\n`;
+_ += `      <b>${ $_.publisher_nick }</b>\n`;
+_ += `    </a>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div flex-x center gap>\n`;
+_ += `    <div favicon class="em-uygulama-ikon">\n`;
+_ += `      <img src="${ $_['app_type_id']==13 ? $_['icon'] : $_['image'] }" alt="" />\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-y gap space>\n`;
+_ += `      <div flex-x center gap>\n`;
+if ($_.verify) {
+_ += `        <div style="color:var(--accent-text)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg></div>\n`;
+}
+_ += `        <h1 class="em-uygulama-ad">${ $_['name'] }</h1>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center gap style="font-size: .75em;line-height:0">\n`;
+if ($_.rate!=-1) {
+_ += `        <div style="color:var(--accent-text)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>\n`;
+_ += `        <b style="color:var(--accent-text);font-weight:bold;"> ${ ($_.rate).toFixed(1) } </b>\n`;
+}
+_ += `        <img favicon style="font-size:1em;" src="${ $_.publisher_image }" />\n`;
+_ += `        <a underline href="${ base("/@"+$_.publisher_nick) }">${ $_.publisher_nick }</a>\n`;
+_ += `        <div flex-cx gap>\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-download"/></svg>\n`;
+_ += `          ${ $_.install_count }\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center gap style="font-size:.75em;">\n`;
+if ($_.app_type_id!=1 && $_.app_type_id!=13) {
+_ += `          <button down flex-x center gap onclick="App.Market.show($Base.get('$market.${ $_.id }'))">\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
+_ += `            ${ Lang('run app') }\n`;
+_ += `          </button>\n`;
+}
+if ($Base.get('user')) {
+if ($_.app_type_id!=1) {
+_ += `            <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/market/library/add',data:{app_id:${ $_.id } }}).then(documenter.alert.status))">\n`;
+_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
+_ += `              ${ Lang('add app into library') }\n`;
+_ += `            </button>\n`;
+}
+}
+
+if ($Base.get('user') && ($_.verify || $_.publisher_id == $Base.get('user.id'))) {
+ console.log($_)
+ debugger
+if ($_.app_type_id==1) {
+ // THEME
+_ += `            <button down flex-x center gap onclick="\n`;
+_ += `              $('[my_topluyo_theme]').innerHTML=Decoder.HTML($Data['#current_app'].css)\n`;
+_ += `              Components.Question({\n`;
+_ += `                title:Lang('are you sure?'),\n`;
+_ += `                text:$Rendex['Market_Theme_Install'](),\n`;
+_ += `                footer: ''\n`;
+_ += `              },()=>{\n`;
+_ += `                console.log('action')\n`;
+_ += `              },()=>{\n`;
+_ += `                $('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';\n`;
+_ += `              })\n`;
+_ += `            ">\n`;
+_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
+_ += `              ${ Lang('install theme') }\n`;
+_ += `            </button>\n`;
+
+
+} else if ($_.app_type_id==13) {
+if ($_.price==0) {
+_ += `              <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/user/set/slide',data:{app_id: ${ $_.id } }}))">\n`;
+_ += `                <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
+_ += `                ${ Lang('setup slide') }\n`;
+_ += `              </button>\n`;
+}
+} else if ($_.app_type_id==11) {
+ // Bot
+_ += `            <button down flex-x center gap onclick="\n`;
+_ += `              if($Base.get('mygroups')==null){\n`;
+_ += `                return Components.Modal.alert({text:Lang('you have not a group')})\n`;
+_ += `              }\n`;
+_ += `              Components.Question.action({\n`;
+_ += `                title:Lang('install bot'),\n`;
+_ += `                text:$Rendex['Market_Bot_Install'](),\n`;
+_ += `                api:'/!api/market/app/install',\n`;
+_ += `                data:()=>({app_id: ${ $_.id }, group_id: parseInt($('#install_app_group_id').value) }),\n`;
+_ += `                button: Lang('install bot')\n`;
+_ += `              })\n`;
+_ += `            ">\n`;
+_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
+_ += `              ${ Lang('add bot into group') }\n`;
+_ += `            </button>\n`;
+
+} else {
+_ += `            <button down flex-x center gap onclick="\n`;
+_ += `              if($Base.get('$mygroups')==null){\n`;
+_ += `                return Components.Modal.alert({text:Lang('you have not a group')})\n`;
+_ += `              }\n`;
+_ += `              Components.Question.action({\n`;
+_ += `                title:Lang('install app'),\n`;
+_ += `                text:$Rendex['Market_App_Install'](),\n`;
+_ += `                api:'/!api/market/app/install',\n`;
+_ += `                data:()=>({app_id: ${ $_.id }, group_id: parseInt($('#install_app_group_id').value) }),\n`;
+_ += `                button: Lang('install app')\n`;
+_ += `              })\n`;
+_ += `            ">\n`;
+_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
+_ += `              ${ Lang('add app into group') }\n`;
+_ += `            </button>\n`;
+
+
+}
+}
+
+
+if ($Base.get('user.id')==$_.publisher_id) {
+_ += `          <button down flex-x center gap onclick="Components.Modal({\n`;
+_ += `            title:Lang('update application'),\n`;
+_ += `            text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+${ $_.id })),\n`;
+_ += `            button:false\n`;
+_ += `          })">\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
+_ += `            ${ Lang('edit') }\n`;
+_ += `          </button>\n`;
+}
+
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  <div></div>\n`;
+
+if ($_.app_type_id!=13) {
+_ += `    <div header>${ Lang('app about') }</div>\n`;
+_ += `    <a href="${ $_.link }" underline style="color:var(--accent-text)">${ $_.link }</a>\n`;
+_ += `    <div style="line-break: auto;white-space: pre-line;" markdown>${ $_['description'] }</div>\n`;
+}
+
+if ($_.app_type_id==13) {
+_ += `    <div header>${ Lang('background show ground') }</div>\n`;
+_ += `    <div page="user" class="em-slide-preview" flex-y gap>\n`;
+_ += `      <div flex-x center gap style="--slide-background:${ $_.css }" slide-position="right" book="user">\n`;
+_ += `        <div favicon style="font-size:4.5em;">\n`;
+_ += `          <img src="${ $Base.get('user.image', '/_logo.svg') }" alt="">\n`;
+_ += `        </div>\n`;
+_ += `        <div flex-y space style="font-size:1.25em">\n`;
+_ += `          <div flex-x center gap-1>\n`;
+_ += `            <div style="font-weight:bold;">${ $Base.get("user.name","Polat Alemdar") }</div>\n`;
+_ += `            <div set-tp-badge="#user.badges"></div>\n`;
+_ += `          </div>\n`;
+_ += `          <div flex-x center gap-1 muted>\n`;
+_ += `            <div flex-x center>\n`;
+_ += `              @<div>${ $Base.get("user.nick","fiyakalı_karizma_40") }</div>\n`;
+_ += `            </div>\n`;
+_ += `            <div flex-x center>\n`;
+_ += `              #<div>${ $Base.get("user.id","1453") }</div>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+}
+
+_ += `<style>\n`;
+
+_ += `[star]{\n`;
+_ += `  color:var(--text-muted);\n`;
+_ += `  opacity:.5;\n`;
+_ += `}\n`;
+_ += `[rate="1"] [star="1"],\n`;
+_ += `[rate="2"] [star="1"],[rate="2"] [star="2"],\n`;
+_ += `[rate="3"] [star="1"],[rate="3"] [star="2"],[rate="3"] [star="3"],\n`;
+_ += `[rate="4"] [star="1"],[rate="4"] [star="2"],[rate="4"] [star="3"],[rate="4"] [star="4"],\n`;
+_ += `[rate="5"] [star="1"],[rate="5"] [star="2"],[rate="5"] [star="3"],[rate="5"] [star="4"],[rate="5"] [star="5"]{\n`;
+_ += `  color:var(--accent-text);\n`;
+_ += `  opacity:1;\n`;
+_ += `}\n`;
+_ += `.em-slide-preview{ width:min(36em,100%); }\n`;
+_ += `.em-star-field{ border:0; margin:0; padding:0; }\n`;
+_ += `.em-star-rating{ display:flex; gap:4px; }\n`;
+_ += `.em-star{\n`;
+_ += `  display:inline-flex; align-items:center; justify-content:center;\n`;
+_ += `  width:var(--target-min); height:var(--target-min);\n`;
+_ += `  cursor:pointer; color:var(--text-muted);\n`;
+_ += `}\n`;
+_ += `.em-star input:checked ~ svg{ color:var(--accent-text); fill:currentColor; }\n`;
+_ += `.em-star input:focus-visible ~ svg{ outline:2px solid var(--focus-ring); outline-offset:2px; border-radius:var(--radius-xs); }\n`;
+
+_ += `</style>\n`;
+
+_ += `  <div>\n`;
+
+if ( $Base.get('user') ) {
+_ += `      <topluyo-form padding\n`;
+_ += `        api="/!api/market/comment/add"\n`;
+_ += `        ondone="if(response.status=='success'){ topluyo_form.remove() }"\n`;
+_ += `      >\n`;
+_ += `        <div muted bold>${ Lang('comment') }</div>\n`;
+_ += `        <div flex-x gap>\n`;
+_ += `          <input type="hidden" name="app_id" value="${ $_.id }">\n`;
+_ += `          <img favicon style="font-size:4em;" src="${ $Base.get('user.image') }" alt="">\n`;
+_ += `          <div flex-y style="gap:0.2em;">\n`;
+_ += `            <fieldset class="em-star-field">\n`;
+_ += `              <legend class="em-sr-only">${ Lang('rate') }</legend>\n`;
+_ += `              <div class="em-star-rating">\n`;
+for (let [$i , $star ] of Object.entries([1,2,3,4,5] )) {
+_ += `                  <label class="em-star">\n`;
+if ($star==5) {
+_ += `                    <input class="em-sr-only" type="radio" name="rate" value="${ $star }" checked>\n`;
+} else {
+_ += `                    <input class="em-sr-only" type="radio" name="rate" value="${ $star }">\n`;
+}
+_ += `                    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg>\n`;
+_ += `                    <span class="em-sr-only">${ $star } / 5</span>\n`;
+_ += `                  </label>\n`;
+}
+_ += `              </div>\n`;
+_ += `            </fieldset>\n`;
+_ += `            <div flex-x gap center space>\n`;
+_ += `              <label class="em-sr-only" for="market-comment-text">${ Lang('comment') }</label>\n`;
+_ += `              <input id="market-comment-text" space name="text" type="text" value="" placeholder="${ Lang('comment') }">\n`;
+_ += `              <button topluyo-form-confirm-button>${ Lang('comment') }</button>\n`;
+_ += `            </div>\n`;
+_ += `          </div>\n`;
+_ += `        </div>\n`;
+_ += `      </topluyo-form>\n`;
+}
+
+_ += `    <div padding muted bold>${ Lang('comments') }</div>\n`;
+ $Base.define("$market_comment."+$_.id)
+ Route.api({api:'/!api/market/comment/list', data:{app_id:$_.id }, "idfy": "$market_comment."+$_.id })
+_ += `    <div $set="$market_comment.${ $_.id }" $rendex="Market_App_Comment" flex-y gap>\n`;
+if ( Object.values($Base.get("$market_comment."+$_.id,{}))!=0) {
+_ += `        ${ $Rendex["Market_App_Comment"]($Base.get("$market_comment."+$_.id)) }\n`;
+} else {
+_ += `        <div loading-box aria-hidden="true"></div>\n`;
+}
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+
+
+
+
+
+
+
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_Theme_Install 
+$Rendex["Market_Theme_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Theme_Install"];
+let _ = "";
+_ += `              <div flex-x gap style="padding-bottom:1em;">\n`;
+_ += `                <space></space>\n`;
+_ += `                <button type="button" button down onclick="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();">\n`;
+_ += `                  ${ Lang('cancel') } \n`;
+_ += `                  (<span on-countdown-second="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();" countdown-second="10"></span>s)\n`;
+_ += `                </button>\n`;
+_ += `                <button type="button" button down onclick="localStorage.setItem('my_topluyo_theme',Decoder.HTML($Data['#current_app'].css));Components.Question.hide();">${ Lang('accept') }</button>\n`;
+_ += `              </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_Bot_Install 
+$Rendex["Market_Bot_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Bot_Install"];
+let _ = "";
+_ += `              <div class="em-field">\n`;
+_ += `                <label class="em-field__label" for="install_app_group_id">${ Lang('group name') }</label>\n`;
+_ += `                <select id="install_app_group_id" name="install_app_group_id">\n`;
+for (let [$i , $item] of Object.entries($Base.get('mygroups',{}) )) {
+_ += `                    <option value="${ $item.id }">${ $item.name }</option>\n`;
+}
+_ += `                </select>\n`;
+_ += `              </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_App_Install 
+$Rendex["Market_App_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Install"];
+let _ = "";
+_ += `              <div class="em-field">\n`;
+_ += `                <label class="em-field__label" for="install_app_group_id">${ Lang('group name') }</label>\n`;
+_ += `                <select id="install_app_group_id" name="install_app_group_id">\n`;
+for (let [$i , $item] of Object.entries($Base.get('$mygroups',{}) )) {
+_ += `                    <option value="${ $item.id }">${ $item.name }</option>\n`;
+}
+_ += `                </select>\n`;
+_ += `              </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment.html
+$Rendex["Market_App_Comment"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Comment"];
+let _ = "";
+_ += `<div $add="$market_comments.${ $_1 }." $rendex="Market_App_Comment_Item">\n`;
+for (let [$i , $comment] of Object.entries($_ || [] )) {
+_ += `    ${ $Rendex['Market_App_Comment_Item']($comment) }\n`;
+}
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment_Item.html
+$Rendex["Market_App_Comment_Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Comment_Item"];
+let _ = "";
+ $comment = $_
+_ += `<div padding>\n`;
+_ += `  <div flex-x center gap>\n`;
+_ += `    <img favicon style="font-size:2em;" src="${ $comment['image'] }">\n`;
+_ += `    <div flex-y>\n`;
+_ += `      <div flex-x center gap>\n`;
+_ += `        <b muted>${ $comment['name'] }</b>\n`;
+_ += `        <b muted>@${ $comment['nick'] }</b>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x center style="color:var(--accent-text);font-size:.8em;gap:0.1em;">\n`;
+for (let [$i , $star ] of Object.entries(new Array($comment['rate']).fill(1) )) {
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg>\n`;
+}
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  <div style="padding-left:2.5em;">\n`;
+_ += `    ${ $comment['text'] }\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html
+$Rendex["Market_Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Item"];
+let _ = "";
+_ += `<a class="em-app-card"\n`;
+_ += `  href="${ base( "~market/app/",$_['id']) }" \n`;
+_ += `  style="order:var(--order);--order:${ -$_.rate }"\n`;
+_ += `>\n`;
+_ += `  <header class="em-app-card__head">\n`;
+_ += `    <div class="em-app-card__icon">\n`;
+_ += `      <img src="${ $_['icon'] }" onerror="this.src='/icons/app/market.svg'" alt="" />\n`;
+_ += `    </div>\n`;
+_ += `    <div style="min-width:0">\n`;
+_ += `      <h2 class="em-app-card__name">${ $_['name'] }</h2>\n`;
+_ += `      <p class="em-app-card__meta">\n`;
+if ($_.rate!=-1) {
+_ += `          ★ ${ ($_.rate).toFixed(1) } ·\n`;
+}
+_ += `        ${ $_['publisher_nick'] }\n`;
+_ += `      </p>\n`;
+_ += `    </div>\n`;
+_ += `  </header>\n`;
+_ += `  <p class="em-app-card__desc">${ $_['description'] }</p>\n`;
+_ += `  <footer class="em-app-card__foot">\n`;
+if ($_.verify) {
+_ += `      <span class="em-app-card__verified">\n`;
+_ += `        <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg>\n`;
+_ += `        Doğrulanmış\n`;
+_ += `      </span>\n`;
+} else {
+_ += `      <span class="em-app-card__tag">Uygulama</span>\n`;
+}
+_ += `    <span class="em-btn em-btn--secondary em-btn--sm">Aç</span>\n`;
+_ += `  </footer>\n`;
+_ += `</a>\n`;
+
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html
+$Rendex["Market_Publisher"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Publisher"];
+let _ = "";
+if ( $Base.get('#publisher')==null ) {
+_ += `  <div loading-box aria-hidden="true"></div>\n`;
+ return _
+}
+
+
+ $publisher = $Base.get('#publisher')
+ $apps = $Base.get("$market")
+_ += `<div padding-1 flex-y gap>\n`;
+
+_ += `  <div flex-x center gap>\n`;
+_ += `    <a padding flex-x center gap down over href="${ base("~market/") }">\n`;
+_ += `      <img icon src="/_market.svg">\n`;
+_ += `      Market\n`;
+_ += `    </a>\n`;
+_ += `    <a padding flex-x center gap down over href="${ base("~market/publisher/",$publisher.id) }">\n`;
+_ += `      <img favicon style="font-size:1em;" src="${ $publisher.image }" />\n`;
+_ += `      <b>${ $publisher.nick }</b>\n`;
+_ += `    </a>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div flex-x center gap>\n`;
+_ += `    <img src="${ $publisher.image }" favicon style="font-size:4em">\n`;
+_ += `    <div flex-y style="font-size:1.2em;">\n`;
+_ += `      <div>${ $publisher.name }</div>\n`;
+_ += `      <div flex-x gap muted>\n`;
+_ += `        <a underline href="${ base("/@"+$publisher.nick) }">@${ $publisher.nick }</a>\n`;
+_ += `        <b>#${ $publisher.id }</b>\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-x gap muted style="color:var(--accent-text)">\n`;
+_ += `        <b>${ $publisher.app_count }</b>\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+_ += `  <empty></empty>\n`;
+_ += `  <div header>${ Lang('publisher about') }</div>\n`;
+_ += `  <div>${ $publisher.about_me }</div>\n`;
+
+_ += `  <empty></empty>\n`;
+_ += `  <div header>${ Lang('publisher apps') }</div>\n`;
+_ += `  <div class="em-app-grid">\n`;
+for (let [$i  , $app] of Object.entries($Base.get("$market",{}) )) {
+_ += `      ${ $Rendex["Market_Item"]($app) }\n`;
+}
+_ += `  </div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Post/Post.Posts.html
+$Rendex["Post.Posts"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Posts"];
+let _ = "";
+
+for (let [$key, $post] of Object.entries($_ )) {
+_ += `  <div class="post" user-nick="${ $post['nick'] }" post-id="${ $post['id'] }" post-time="${ $post['created_at'] }" can-edit="${ $post['can_control'] }">\n`;
+if ($_1) {
+_ += `      <a class='post-user' in-content flex-x center gap href="${ base(concat("/@",$post['nick'])) }">\n`;
+_ += `        <img src="${ $post['image'] }"/>\n`;
+_ += `        <span>${ $post['nick'] }</span>\n`;
+_ += `        <div tp-badge="${ $post['badges'] }"></div>\n`;
+_ += `      </a>\n`;
+_ += `      <time></time>\n`;
+}
+_ += `    <div markdown>${ $post['text'] }</div>\n`;
+_ += `  </div>\n`;
+};return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Profile/Profile.Share.html
+$Rendex["Profile.Share"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Profile.Share"];
+let _ = "";
+_ += `<div view="profile.share" flex-y gap>\n`;
+
+
+_ += `  <h2>Profil</h2>\n`;
+
+_ += `  <div flex-x gap>\n`;
+_ += `    <input style="font-size:18px" value="topluyo.com/@${ $_['user_nick'] }">\n`;
+_ += `    <div onclick="Copier( 'topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
+_ += `      <div light icon-button role="button" tabindex="0" aria-label="Kopyala" style="border-radius:.5em">\n`;
+_ += `        <div documenter-icon="copy"></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+
+
+_ += `  <h2>Video Animasyonları</h2>\n`;
+
+
+_ += `  <div flex-x>\n`;
+_ += `    <iframe style="max-height:40px;border: none;aspect-ratio: 8;border-radius: 1000px;" src="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }"></iframe>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div flex-x gap>\n`;
+_ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }">\n`;
+_ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
+_ += `      <div light icon-button role="button" tabindex="0" aria-label="Kopyala" style="border-radius:.5em">\n`;
+_ += `        <div documenter-icon="copy"></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+
+_ += `  <div flex-x>\n`;
+_ += `    <iframe style="max-height:40px;border: none;aspect-ratio: 8;border-radius: 1000px;" src="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }"></iframe>\n`;
+_ += `  </div>\n`;
+_ += `  <div flex-x gap>\n`;
+_ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }">\n`;
+_ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
+_ += `      <div light icon-button role="button" tabindex="0" aria-label="Kopyala" style="border-radius:.5em">\n`;
+_ += `        <div documenter-icon="copy"></div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+
+
+_ += `</div>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html
+$Rendex["Alfa.Info"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Alfa.Info"];
+let _ = "";
+
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Test/Debug.html
+$Rendex["Debug"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Debug"];
+let _ = "";
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Iframe.html
+$Rendex["Turbo.Iframe"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Turbo.Iframe"];
+let _ = "";
+_ += `<style> \n`;
+_ += `@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap'); \n`;
+_ += `*{\n`;
+_ += `  box-sizing:border-box;\n`;
+_ += `}\n`;
+_ += `html,body{padding:0;margin:0;}\n`;
+_ += `body{\n`;
+_ += `  font-family: "Nunito", sans-serif;\n`;
+_ += `  font-optical-sizing: auto;\n`;
+_ += `  font-size:60px;\n`;
+_ += `  font-weight:bold;\n`;
+_ += `  background:#F50;\n`;
+_ += `  color:white;\n`;
+_ += `  display:flex;\n`;
+_ += `  flex-direction:column;\n`;
+_ += `  align-items:center;\n`;
+_ += `  justify-content:center;\n`;
+_ += `  min-height:100%;\n`;
+_ += `  padding:8px;\n`;
+_ += `  text-align:center;\n`;
+_ += `}\n`;
+
+_ += `</style>\n`;
+
+
+if ($_) {
+_ += `  <div>+0.01 Turbo Kazandınız 🔥</div>\n`;
+if ($_2) {
+_ += `    <div style="opacity:0.9;font-size:.9em">Arkadaşın ${ $_2['nick'] } +0.01 Turbo kazandı. 🔥</div>\n`;
+}
+} else {
+_ += `  <div>${ $_1 } Turboya sahipsin</div>\n`;
+}
+_ += `<div style="opacity:0.8;font-size:.8em">Davet linki ile arkadaşlarınızı davet ederek daha fazla 🔥 Turbo kazanabilirsiniz =)</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Send.html
+$Rendex["Turbo.Send"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Turbo.Send"];
+let _ = "";
+_ += `<div style="max-width: 420px;margin: auto;">\n`;
+_ += `  <form action="/!api/turbo/transfer" flex-y gap ondone="var res = JSON.parse(response); documenter.info(Lang(res.message)); if(res.status=='success') Components.Question.hide();">\n`;
+_ += `    <input type="hidden" name="target_user_id" value="${ $_['id'] }">\n`;
+_ += `    <div flex-x center gap>\n`;
+_ += `      <img src="${ $_['image'] }" style="width: 4em;border-radius: 25%;object-fit: cover;height: 4em;">\n`;
+_ += `      <div flex-y>\n`;
+_ += `        <div>${ $_['name'] }</div>\n`;
+_ += `        <div muted>@${ $_['nick'] }</div>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `    <hr>\n`;
+_ += `    <div mute>Miktar:</div>\n`;
+_ += `    <div flex-x center gap>\n`;
+_ += `      <input type="number" name="quantity" step="0.01" min="0" value="0.01" max="${ $_['max'] }">\n`;
+_ += `      🔥 Turbo\n`;
+_ += `    </div>\n`;
+_ += `    <div mute>Doğrulama Kodu</div>\n`;
+_ += `    <input type="number" name="verify" min="0" value="">\n`;
+_ += `    <div flex-x center gap>\n`;
+_ += `      <button space>Gönder</button>\n`;
+_ += `    </div>\n`;
+_ += `  </form>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html
 $Rendex["Footer.Message.Panel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel"];
 let _ = "";
 
@@ -442,7 +1703,7 @@ let _ = "";
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Preview 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Preview 
 $Rendex["Footer.Message.Panel.Preview"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel.Preview"];
 let _ = "";
 _ += `  <div Footer-Message-Panel-Preview flex-y>\n`;
@@ -474,7 +1735,7 @@ _ += `      </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Messages 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Messages 
 $Rendex["Footer.Message.Panel.Messages"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel.Messages"];
 let _ = "";
  el = { users : idfy($_.users) }
@@ -526,7 +1787,7 @@ _ += `    -->\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Messages.Item 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> Footer.Message.Panel.Messages.Item 
 $Rendex["Footer.Message.Panel.Messages.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Message.Panel.Messages.Item"];
 let _ = "";
  let _mc2 = (this && this.getAttribute) ? this.getAttribute("message-code") : null
@@ -558,7 +1819,7 @@ _ += `    <div message-text>${ MARKTOP(MARKTOP.unescapeHtml($_['text'])) }</div>
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> DM.Message.Menu 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Messages/Footer.Message.Panel.html -> DM.Message.Menu 
 $Rendex["DM.Message.Menu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["DM.Message.Menu"];
 let _ = "";
  let m = $_ || {}
@@ -576,7 +1837,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html
 $Rendex["Footer.Notification.Panel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Notification.Panel"];
 let _ = "";
 _ += `<div view="Footer.Notification.Panel" Footer-Notification-Panel style="padding:0;width:min(420px, calc(100vw - 24px));height:min(520px, calc(100vh - 5em));max-width:calc(100vw - 24px);max-height:calc(100vh - 5em);">\n`;
@@ -623,7 +1884,7 @@ _ += `</div>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.EnableNotificationRequest 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.EnableNotificationRequest 
 $Rendex["Footer.EnableNotificationRequest"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.EnableNotificationRequest"];
 let _ = "";
 if ($Base.get("user/notification/info.notification","off")=="off") {
@@ -634,7 +1895,7 @@ _ += `  </div>\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.Notification.Panel.Preview.Unread 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.Notification.Panel.Preview.Unread 
 $Rendex["Footer.Notification.Panel.Preview.Unread"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Notification.Panel.Preview.Unread"];
 let _ = "";
  let items = Object.values($_||{}).filter(e=>e.readed==0)
@@ -651,7 +1912,7 @@ _ += `      ${ $Rendex['Footer.Notification.Panel.Preview.Item']($preview) }\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.Notification.Panel.Preview.Mentions 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.Notification.Panel.Preview.Mentions 
 $Rendex["Footer.Notification.Panel.Preview.Mentions"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Notification.Panel.Preview.Mentions"];
 let _ = "";
  let items = Object.values($_||{}).filter(e=>e.type=='mention')
@@ -665,7 +1926,7 @@ _ += `      ${ $Rendex['Footer.Notification.Panel.Preview.Item']($preview) }\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.Notification.Panel.Preview.All 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.Notification.Panel.Preview.All 
 $Rendex["Footer.Notification.Panel.Preview.All"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Notification.Panel.Preview.All"];
 let _ = "";
 _ += `  <div Footer-Notification-Panel-Preview flex-y>\n`;
@@ -677,7 +1938,7 @@ _ += `      ${ $Rendex['Footer.Notification.Panel.Preview.Item']($preview) }\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.Notification.Panel.Preview.Item 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer.Notification.Panel.Preview.Item 
 $Rendex["Footer.Notification.Panel.Preview.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Notification.Panel.Preview.Item"];
 let _ = "";
  let $preview = $_
@@ -730,7 +1991,7 @@ _ += `        </div>\n`;
 _ += `      </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer-Notification-FriendAcceptList 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Notification/Footer.Notification.Panel.html -> Footer-Notification-FriendAcceptList 
 $Rendex["Footer-Notification-FriendAcceptList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer-Notification-FriendAcceptList"];
 let _ = "";
 _ += `  <div flex-y>\n`;
@@ -760,19 +2021,19 @@ _ += `      </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Panel.html
 $Rendex["Footer.Search.Panel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Search.Panel"];
 let _ = "";
 _ += `<div view="Footer.Search.Panel" style="padding: 0.4em;width: calc(0.4em + 320px);height: 400px;max-width: 100%;max-height: calc(-4em + 100vh);">\n`;
 _ += `  <div book flex-y style="height:100%;padding:0;overflow:hidden;">\n`;
-_ += `    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid #8883;height: 3.2em;">\n`;
-_ += `      <div documenter-icon="search" style="position:absolute;right:1.5em;opacity:.5;z-index:-1;"></div>\n`;
-_ += `      <input space footer-search-panel-search-input>\n`;
+_ += `    <div flex-x center gap style="padding:0 .4em;border-bottom: 1px solid var(--border);height: 3.2em;">\n`;
+_ += `      <div data-search-icon aria-hidden="true" style="position:absolute;right:1.5em;opacity:.5;z-index:-1;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-search"/></svg></div>\n`;
+_ += `      <input space footer-search-panel-search-input aria-label="${ Lang('search') }" placeholder="${ Lang('search') }">\n`;
 _ += `    </div>\n`;
 _ += `    <div space style="overflow:auto;" footer-search-panel-hint></div>\n`;
 _ += `  </div>\n`;
 _ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Users.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Search/Footer.Search.Users.html
 $Rendex["Footer.Search.Users"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Footer.Search.Users"];
 let _ = "";
 for (let [$key , $user] of Object.entries($_ )) {
@@ -785,7 +2046,7 @@ _ += `    </div>\n`;
 _ += `  </a>\n`;
 }
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Widget/Widget.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Widget/Widget.html
 $Rendex["Widget"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Widget"];
 let _ = "";
  let code = $_.code
@@ -865,8 +2126,9 @@ _ += `</div>\n`;
 
 
 
+
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Footer/Widget/Widget.html -> AddWidgetMenu 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Footer/Widget/Widget.html -> AddWidgetMenu 
 $Rendex["AddWidgetMenu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["AddWidgetMenu"];
 let _ = "";
 _ += `  <div>\n`;
@@ -880,123 +2142,13 @@ _ += `</div>\n`;
 _ += `</div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Forms/Modal.html
-$Rendex["Modal"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Modal"];
-let _ = "";
-_ += `<div class="topluyo-modal topluyo-window ${ $_.fullscreen ? "fullscreen-modal" : "w-80-modal" }" id="${ $_.id }" role="dialog" aria-modal="true" aria-label="${ $_.title }">\n`;
-_ += `  <div class="topluyo-modal-container">\n`;
-_ += `    <div class="topluyo-modal-header">\n`;
-_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
-_ += `      <div down over topluyo-modal-close-button role="button" tabindex="0" aria-label="Kapat" onclick="Components.Modal.hide()" documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
-_ += `    </div>\n`;
-_ += `    <div class="topluyo-modal-content"></div>\n`;
-if ($_.button!=false) {
-_ += `      <div class="topluyo-modal-footer">\n`;
-_ += `        <div down over topluyo-modal-confirm-button role="button" tabindex="0" style="padding:.33em .66em;background:var(--primary);color:var(--primary-text);--front:var(--primary-text);">${ $_.button }</div>\n`;
-_ += `      </div>\n`;
-}
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Forms/Question.html
-$Rendex["Question"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Question"];
-let _ = "";
-_ += `<div class="topluyo-modal topluyo-question" id="${ $_.id ? $_.id : 'topluyo-modal' }">\n`;
-_ += `  <div class="topluyo-modal-container" bam>\n`;
-_ += `    <div class="topluyo-modal-header" padding-1>\n`;
-_ += `      <div class="topluyo-modal-title">${ $_.title }</div>\n`;
-_ += `      <div down over topluyo-modal-close-button documenter-icon="close" style="padding:.53em 1.4em"></div>\n`;
-_ += `    </div>\n`;
-_ += `    <div class="topluyo-modal-content" style="padding:0 1em"></div>\n`;
-if ($_.footer===true) {
-_ += `    <div class="topluyo-modal-footer" padding-1>\n`;
-_ += `      <div down light over topluyo-modal-close-button style="min-width: 5em;text-align: center;padding:.33em .66em;">${ Lang("cancel") }</div>\n`;
-_ += `      <div down over topluyo-modal-confirm-button style="min-width: 5em;text-align: center;padding:.33em .66em;background:${ $_.back };color:${ $_.front };--front:var(--primary-text);">${ $_.button }</div>\n`;
-_ += `    </div>\n`;
-} else {
-_ += `     ${ $_.footer }\n`;
-}
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Groups/ContextMenuGroup.html
-$Rendex["ContextMenuGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuGroup"];
-let _ = "";
-_ += `<div id="context-menu-group" class="context-menu">\n`;
-_ += `  <div class="context-menu-item" event="group/leave" auto-color="#FF0000" style="color:var(--color)">\n`;
-_ += `    <div documenter-icon="logout"></div>\n`;
-_ += `    ${ Lang('leave from group') }\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Groups/Form.NewGroup.html
-$Rendex["Form.NewGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.NewGroup"];
-let _ = "";
-_ += `<topluyo-form flex-y gap-1\n`;
-_ += `  style="padding:2em;padding-top:1em;"\n`;
-_ += `  topluyo-form method="post"\n`;
-_ += `  api="/!api/group/add" \n`;
-_ += `  ondone="\n`;
-_ += `    if(response.message=='group created'){\n`;
-_ += `      Components.Question.hide();\n`;
-_ += `      Route.go('/'+response.data)\n`;
-_ += `      Route.api({'api': '/!api/group/list','idfy':'mygroups'})\n`;
-_ += `    }\n`;
-_ += `    if(response.status=='error' && response.message=='user not found'){\n`;
-_ += `      Components.Question.hide();\n`;
-_ += `      Components.Question({title:Lang('register'),text:$Rendex['Login'](),button:false})\n`;
-_ += `    }\n`;
-_ += `  " \n`;
-_ += `>\n`;
-_ += `  <style>\n`;
-_ += `    .topluyo-modal-footer{\n`;
-_ += `      display:none;\n`;
-_ += `    }\n`;
-_ += `    .topluyo-modal-title{\n`;
-_ += `      padding-left:2em;\n`;
-_ += `    }\n`;
-
-_ += `  </style>\n`;
-_ += `  <div input-placeholder>\n`;
-_ += `    <label aria-label="${ Lang('group name') }">\n`;
-_ += `      <input name="name" placeholder="${ Lang('group name') }">\n`;
-_ += `    </label>\n`;
-_ += `  </div>\n`;
-
-_ += `  <div input-placeholder>\n`;
-_ += `    <label aria-label="${ Lang('group description') }">\n`;
-_ += `      <input name="description" placeholder="${ Lang('group description') }">\n`;
-_ += `    </label>\n`;
-_ += `  </div>\n`;
-
-
-_ += `  <button button down topluyo-modal-confirm-button>${ Lang('create new group') }</button>\n`;
-
-
-_ += `</topluyo-form>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Groups/MyGroupsList.html
-$Rendex["MyGroupsList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MyGroupsList"];
-let _ = "";
- let $groups = $_ || {}
-for (let [__ , $gr] of Object.entries(order(Object.values($groups)) )) {
-_ += `  <a down href="${ base($gr['nick']) }"  class="group"\n`;
-_ += `    $del="mygroups.${ $gr['id'] }"\n`;
-_ += `    href-path="group"\n`;
-_ += `    title="${ $gr["name"] }" \n`;
-_ += `    style="--order:${ $gr['order'] }"\n`;
-_ += `    group-id="${ $gr['id'] }"\n`;
-_ += `    oncontextmenu="Components.Book.show(this,ContextMenuGroup,'right');event.preventDefault();"\n`;
-_ += `  >\n`;
-_ += `    <img src="${ $gr["image"] }" alt="${ $gr["name"] }">\n`;
-_ += `  </a>\n`;
-}
-
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/ContextMenuGroupProfile.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/ContextMenuGroupProfile.html
 $Rendex["ContextMenuGroupProfile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuGroupProfile"];
 let _ = "";
 _ += `<div padding>\n`;
-_ += `  <div book flex-y role="menu" aria-label="Sunucu menüsü" style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">\n`;
+_ += `  <div book flex-y role="menu" aria-label="Topluluk menüsü" style="padding:1em 0;font-size:0.9em;overflow:hidden;min-width:200px">\n`;
 
-_ += `    <a hide-page-user hide-page-main flex-x center gap hover padding aria-label="${ Lang('group profile') }" onclick="Components.Book.hide();"\n`;
+_ += `    <a hide-page-user hide-page-main flex-x center gap hover padding aria-label="${ Lang('group profile') }" href="/" onclick="Components.Book.hide();"\n`;
 _ += `      $on="group"\n`;
 _ += `      $call="this.href=base($Base.get('group.nick'))"\n`;
 _ += `    >\n`;
@@ -1030,7 +2182,7 @@ _ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.
 _ += `      Topluluk yönetimi\n`;
 _ += `    </div>\n`;
 
-_ += `    <div hide-page-main hide-page-user hide-permission-is-member-0 flex-x center gap hover padding auto-color="#FF0000" style="color:var(--color)" onclick="\n`;
+_ += `    <div hide-page-main hide-page-user hide-permission-is-member-0 flex-x center gap hover padding style="color:var(--danger-text)" onclick="\n`;
 _ += `      Components.Book.hide();\n`;
 _ += `      Components.Question.alert.action({\n`;
 _ += `        title:Lang('leave from group'),\n`;
@@ -1055,10 +2207,10 @@ _ += `</div>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/Form.Group.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/Form.Group.html
 $Rendex["Form.Group"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Group"];
 let _ = "";
-_ += `<div tab-panel style="border-top: 1.5px solid var(--light);">\n`;
+_ += `<div tab-panel style="border-top: 1.5px solid var(--border);">\n`;
 _ += `  <div tab-title></div>\n`;
 _ += `  <div tab-menus>\n`;
 _ += `    <div tab-menu>\n`;
@@ -1143,7 +2295,7 @@ _ += `        <input type="number" name="group_id" value="${ Route.group_id }" s
 _ += `        <div flex-x center gap-1>\n`;
 _ += `          <div flex-cx favicon down style="font-size:6em;">\n`;
 _ += `            <img image-selector="group,256,40" src="${ Components.CdnUrl($Base.get($GROUP+'.image') || '') }" onerror="this.removeAttribute('src')" style="min-width: unset;">\n`;
-_ += `            <input style="display:none" type="text" aria-label="Sunucu görseli" name="image" value="${ $Base.get($GROUP+'.image') }">\n`;
+_ += `            <input style="display:none" type="text" aria-label="Topluluk görseli" name="image" value="${ $Base.get($GROUP+'.image') }">\n`;
 _ += `          </div>\n`;
 _ += `          <div flex-y space gap-1>\n`;
 _ += `            <div input-placeholder>\n`;
@@ -1175,15 +2327,16 @@ _ += `    </div>\n`;
 
 _ += `    <div tab-area>\n`;
 _ += `      <topluyo-form flex-y gap\n`;
-_ += `        api="/!api/user/set/socials" \n`;
-_ += `        ondone="Route.api({api:'/!api/user/info','setify':'user'})"\n`;
+_ += `        api="/!api/group/set/socials" \n`;
+_ += `        ondone="Route.api({api:'/!api/group/get',data:{nick:$Base.get('group.nick')},callify:(res)=>{ if(res && res.id) $Base.set('groups.'+res.id,res) }})"\n`;
 _ += `      >\n`;
+_ += `        <input type="number" name="group_id" value="${ Route.group_id }" style="display:none">\n`;
  let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_steam","social_github","social_linkedin","social_website"]
 for (let [$i , $social ] of Object.entries(socials )) {
 _ += `          <div flex-x center gap>\n`;
-_ += `            <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
+_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.SocialIcon($social.split('_')[1]) }"/></svg>\n`;
 _ += `            <div muted>${ App.Header.socialLinkStarts[$social.split('_')[1]] }</div>\n`;
-_ += `            <input space type="text" aria-label="${ $social.split('_')[1] }" name="${ $social }" value="${ $Base.get('user.'+$social) }" style="min-width: 100px;" placeholder="${ $social.split('_')[1] }">\n`;
+_ += `            <input space type="text" aria-label="${ $social.split('_')[1] }" name="${ $social }" value="${ $Base.get($GROUP+'.'+$social) }" style="min-width: 100px;" placeholder="${ $social.split('_')[1] }">\n`;
 _ += `          </div>\n`;
 }
 _ += `        <div flex-x style="font-size:.9em">\n`;
@@ -1363,20 +2516,20 @@ _ += `</div>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/Form.Group.html -> Group.Partner.Area 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuGroupProfile/Form.Group.html -> Group.Partner.Area 
 $Rendex["Group.Partner.Area"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Group.Partner.Area"];
 let _ = "";
  let partnerStatus = $_ || $Base.get('groups.' + Route.group_id + '.partner_status') || 0
 _ += `  <h2>Partnerlik</h2>\n`;
-_ += `  <div muted style="margin-bottom:1em;">Partner sunucular rozet ve öne çıkma avantajı kazanır. Başvuru için aşağıdaki şartların tamamı gerekir.</div>\n`;
+_ += `  <div muted style="margin-bottom:1em;">Partner topluluklar rozet ve öne çıkma avantajı kazanır. Başvuru için aşağıdaki şartların tamamı gerekir.</div>\n`;
 if (partnerStatus==2) {
-_ += `    <div padding flex-x center gap style="color:var(--primary);"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge"/></svg><b>Bu sunucu partner!</b></div>\n`;
+_ += `    <div padding flex-x center gap style="color:var(--accent-text);"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge"/></svg><b>Bu topluluk partner!</b></div>\n`;
 } else if (partnerStatus==1) {
 _ += `    <div padding flex-x center gap><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-hourglass"/></svg><b>Başvurun inceleniyor.</b></div>\n`;
 } else {
  let partnerMemberCount = $Base.get('groups.' + Route.group_id + '.readonly_member_count') || 0
  let partnerCreatedDays = (Date.now() - new Date($Base.get('groups.' + Route.group_id + '.created_at')).getTime()) / 86400000
- let partnerChecks = [["En az 10 üye", partnerMemberCount >= 10], ["En az 3 günlük sunucu", partnerCreatedDays >= 3], ["Sunucu açıklaması dolu", !!$Base.get('groups.' + Route.group_id + '.description')], ["Sunucu ikonu yüklenmiş", !!$Base.get('groups.' + Route.group_id + '.image')], ["Keşfet listesinde görünür", ($Base.get('groups.' + Route.group_id + '.discover_me') || 0) > 0]]
+ let partnerChecks = [["En az 10 üye", partnerMemberCount >= 10], ["En az 3 günlük topluluk", partnerCreatedDays >= 3], ["Topluluk açıklaması dolu", !!$Base.get('groups.' + Route.group_id + '.description')], ["Topluluk ikonu yüklenmiş", !!$Base.get('groups.' + Route.group_id + '.image')], ["Keşfet listesinde görünür", ($Base.get('groups.' + Route.group_id + '.discover_me') || 0) > 0]]
  let partnerMissing = partnerChecks.filter(e => !e[1]).length
 _ += `    <div flex-y gap>\n`;
 for (let [$i , $sart] of Object.entries(partnerChecks )) {
@@ -1399,7 +2552,7 @@ _ += `    </div>\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/2FAInstall.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/2FAInstall.html
 $Rendex["2FAInstall"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["2FAInstall"];
 let _ = "";
 _ += `<div id="install-2fa" code="${ $_ }" flex-y center gap>\n`;
@@ -1420,7 +2573,7 @@ _ += `  <div id="install-2fa-image-container"></div>\n`;
 _ += `  <br>\n`;
 _ += `  <div input-placeholder style="width:100%;font-size:1.5em;">\n`;
 _ += `    <label aria-label="${ Lang('code') }">\n`;
-_ += `      <input space type="number" value="" onkeyup="if(this.value.length==6){\n`;
+_ += `      <input aria-label="${ Lang('code') }" inputmode="numeric" autocomplete="one-time-code" space type="number" value="" onkeyup="if(this.value.length==6){\n`;
 _ += `        Route.api({api:'/!api/user/2fa/verify',data:{code:this.value}}).then(e=>{\n`;
 _ += `          if(e.status=='success'){\n`;
 _ += `            Components.Question.hide()\n`;
@@ -1447,7 +2600,7 @@ _ += `</div>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/ContextMenuUserProfile.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/ContextMenuUserProfile.html
 $Rendex["ContextMenuUserProfile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuUserProfile"];
 let _ = "";
 _ += `<div id="user-profile-book">\n`;
@@ -1459,41 +2612,45 @@ _ += `      <div user-profile-actions></div>\n`;
 _ += `    </div>\n`;
 
 _ += `    <div user-profile-box>\n`;
-_ += `      <div out-content flex-x center gap hover padding onclick="\n`;
+_ += `      <button type="button" out-content flex-x center gap hover padding onclick="\n`;
 _ += `        Components.Book.hide()\n`;
 _ += `        Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR_Camera'](),button:false})\n`;
 _ += `      ">\n`;
 _ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-scan-qr-code"/></svg>\n`;
 _ += `        ${ Lang('connect a device with qr') }\n`;
-_ += `      </div>\n`;
+_ += `      </button>\n`;
 
-_ += `      <div flex-x center gap hover padding onclick="\n`;
-_ += `        document.documentElement.classList.toggle('theme-dark');\n`;
-_ += `        document.documentElement.classList.toggle('theme-light');\n`;
-_ += `        localStorage._theme=document.documentElement.classList.contains('theme-dark')?'theme-dark':'theme-light';\n`;
-_ += `      ">\n`;
-_ += `        <div flex-x>\n`;
+_ += `      <div user-profile-box flex-y>\n`;
+_ += `        <button type="button" role="menuitemradio" theme-choice="theme-dark" aria-checked="${ Theme.get() == 'theme-dark' ? 'true' : 'false' }" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-dark')">\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-moon"/></svg>\n`;
+_ += `          Koyu tema\n`;
+_ += `        </button>\n`;
+_ += `        <button type="button" role="menuitemradio" theme-choice="theme-light" aria-checked="${ Theme.get() == 'theme-light' ? 'true' : 'false' }" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-light')">\n`;
 _ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-sun"/></svg>\n`;
-_ += `        </div>\n`;
-_ += `        ${ Lang('change theme') }\n`;
+_ += `          Açık tema\n`;
+_ += `        </button>\n`;
+_ += `        <button type="button" role="menuitemradio" theme-choice="theme-contrast" aria-checked="${ Theme.get() == 'theme-contrast' ? 'true' : 'false' }" tabindex="0" flex-x center gap hover padding onclick="Theme.apply('theme-contrast')">\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-contrast"/></svg>\n`;
+_ += `          Yüksek kontrast\n`;
+_ += `        </button>\n`;
 _ += `      </div>\n`;
 
-_ += `      <div flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
+_ += `      <button type="button" flex-x center gap hover padding onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Profile'](),button:false})">\n`;
 _ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg>\n`;
 _ += `        ${ Lang('settings') }\n`;
-_ += `      </div>\n`;
+_ += `      </button>\n`;
 _ += `    </div>\n`;
 
 _ += `    <div user-profile-box user-profile-box-danger>\n`;
-_ += `      <div flex-x center gap hover padding onclick='User.logout()'>\n`;
+_ += `      <button type="button" flex-x center gap hover padding onclick='User.logout()'>\n`;
 _ += `        <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>\n`;
 _ += `        ${ Lang('logout') }\n`;
-_ += `      </div>\n`;
+_ += `      </button>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
 _ += `</div>\n`;
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html
 $Rendex["Form.Profile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Profile"];
 let _ = "";
 _ += `<div tab-panel style="border-top: 1.5px solid var(--light);">\n`;
@@ -1868,7 +3025,7 @@ _ += `    [tab-menu]{ padding:.8em; }\n`;
 _ += `  }\n`;
 _ += `</style>\n`;
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html -> Form.Profile.Notification 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile.html -> Form.Profile.Notification 
 $Rendex["Form.Profile.Notification"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Profile.Notification"];
 let _ = "";
 _ += `  <!--\n`;
@@ -1906,7 +3063,7 @@ _ += `    </div>\n`;
 _ += `  </topluyo-form>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.ProfileDevices.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.ProfileDevices.html
 $Rendex["Form.ProfileDevices"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.ProfileDevices"];
 let _ = "";
 _ += `<div flex-y>\n`;
@@ -1915,16 +3072,16 @@ _ += `    [current-device=true]{\n`;
 _ += `      order:-1;\n`;
 _ += `    }\n`;
 _ += `    [device-card]{\n`;
-_ += `      border:1px solid var(--border, #8884);\n`;
+_ += `      border:1px solid var(--border);\n`;
 _ += `      border-radius:12px;\n`;
 _ += `      padding:.6em .7em;\n`;
 _ += `      margin-top:.8em;\n`;
-_ += `      background:var(--surface-2, #211E1A);\n`;
+_ += `      background:var(--surface-2);\n`;
 _ += `      min-width:0;\n`;
 _ += `    }\n`;
 _ += `    [device-card][current-device=true]{\n`;
-_ += `      border-color:var(--primary);\n`;
-_ += `      box-shadow:inset 0 0 0 1px var(--primary);\n`;
+_ += `      border-color:var(--accent-text);\n`;
+_ += `      box-shadow:inset 0 0 0 1px var(--accent-text);\n`;
 _ += `    }\n`;
 _ += `    [device-card] [device-head]{\n`;
 _ += `      flex-wrap:wrap;\n`;
@@ -1939,22 +3096,11 @@ _ += `      flex:1 1 auto;\n`;
 _ += `      min-width:0;\n`;
 _ += `    }\n`;
 _ += `    [device-card] .device-action{\n`;
-_ += `      flex:0 0 40px;\n`;
-_ += `      width:40px;\n`;
-_ += `      height:40px;\n`;
-_ += `      min-width:40px;\n`;
-_ += `      min-height:40px;\n`;
-_ += `    }\n`;
-_ += `    .em-sr{\n`;
-_ += `      position:absolute;\n`;
-_ += `      width:1px;\n`;
-_ += `      height:1px;\n`;
-_ += `      padding:0;\n`;
-_ += `      margin:-1px;\n`;
-_ += `      overflow:hidden;\n`;
-_ += `      clip:rect(0,0,0,0);\n`;
-_ += `      white-space:nowrap;\n`;
-_ += `      border:0;\n`;
+_ += `      flex:0 0 var(--target-min);\n`;
+_ += `      width:var(--target-min);\n`;
+_ += `      height:var(--target-min);\n`;
+_ += `      min-width:var(--target-min);\n`;
+_ += `      min-height:var(--target-min);\n`;
 _ += `    }\n`;
 _ += `  </style>\n`;
 for (let [$i , $device] of Object.entries($_ )) {
@@ -1964,15 +3110,11 @@ for (let [$i , $device] of Object.entries($_ )) {
  let deviceName = String(deviceInfo['device'] || '').toLowerCase()
 _ += `    <div $del="#devices.${ $i }" device-card flex-x gap current-device="${ $device.current ? "true" : "false" }">\n`;
 _ += `      <div flex-y gap center>\n`;
-if ( deviceBrowser && documenter.icons[deviceBrowser] ) {
-_ += `          <div documenter-icon="${ deviceBrowser }"></div>\n`;
-} else {
-_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor-smartphone"/></svg>\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.DeviceIcon(deviceBrowser) }"/></svg>\n`;
+if ( deviceName ) {
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.DeviceIcon(deviceName) }"/></svg>\n`;
 }
-if ( deviceName && documenter.icons[deviceName] ) {
-_ += `          <div documenter-icon="${ deviceName }"></div>\n`;
-}
-_ += `        <button type="button" class="icon-button device-action" aria-label="Çıkış" style="color:var(--danger, #E05D4B)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'${ $device.id }'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.${ $i }')})) })">\n`;
+_ += `        <button type="button" class="icon-button device-action" aria-label="Çıkış" style="color:var(--danger-text)" onclick="Components.Question.alert({'text':Lang('are you sure exit from this device')},function(){ Button.loader(this,Route.api({'api':'/!api/user/logout',data:{device_id:'${ $device.id }'}}).then(e=>{Components.Question.hide();$Base.remove('#devices.${ $i }')})) })">\n`;
 _ += `          <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-power"/></svg>\n`;
 _ += `          <span class="em-sr">Çıkış</span>\n`;
 _ += `        </button>\n`;
@@ -1982,19 +3124,19 @@ _ += `        <div device-head flex-x center gap>\n`;
 _ += `          <div style="padding-left:.8em;opacity:.8">${ deviceInfo['os'] || '' }</div>\n`;
 _ += `          <div muted>${ TimeDiff($device.expire) }</div>\n`;
 if ( $device.current ) {
-_ += `            <div auto-color="#00FF00" style="font-weight:bold;color:var(--color)">${ Lang('this device') }</div>\n`;
-_ += `            <div button onclick="\n`;
+_ += `            <div style="font-weight:bold;color:var(--success-text)">${ Lang('this device') }</div>\n`;
+_ += `            <button type="button" button onclick="\n`;
 _ += `              Button.loader(this,Route.api([\n`;
 _ += `                {api:'/!api/user/logout',data:{other_id:'${ $device.id }' },\n`;
 _ += `                {api:'/!api/user/devices',idfy:'#devices'}\n`;
 _ += `              ]))\n`;
-_ += `            ">${ Lang('logout other devices') }</div>\n`;
+_ += `            ">${ Lang('logout other devices') }</button>\n`;
 }
 _ += `        </div>\n`;
 _ += `        <div device-fields flex-x center gap>\n`;
 _ += `          <div input-placeholder space>\n`;
 _ += `            <label aria-label="${ Lang('ip address') }">\n`;
-_ += `              <input type="password" style="padding: .5em 1em;" disabled placeholder="${ Lang('ip address') }" value="${ $device.ip }">\n`;
+_ += `              <input type="password" aria-label="${ Lang('ip address') }" style="padding: .5em 1em;" disabled placeholder="${ Lang('ip address') }" value="${ $device.ip }">\n`;
 _ += `            </label>\n`;
 _ += `          </div>\n`;
 _ += `          <button type="button" class="icon-button device-action" aria-label="Göster/Gizle" onclick="Input.toggleVisibility(this.prev.firstElementChild.firstElementChild)">\n`;
@@ -2011,7 +3153,7 @@ _ += `    </div>\n`;
 }
 _ += `</div>\n`;
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile_BlockedUsers.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/ContextMenuUserProfile/Form.Profile_BlockedUsers.html
 $Rendex["Form.Profile_BlockedUsers"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Profile_BlockedUsers"];
 let _ = "";
 for (let [$i, $blocked] of Object.entries($Base.get("blocked",{}))) {
@@ -2021,56 +3163,51 @@ _ += `    <div flex-y space>\n`;
 _ += `      <div>${ $blocked.name }</div>\n`;
 _ += `      <div muted>@${ $blocked.nick }</div>\n`;
 _ += `    </div>\n`;
-_ += `    <div over down padding auto-color="#FF0000" style="color:var(--color)"\n`;
-_ += `      documenter-icon="person-cancel"\n`;
+_ += `    <button type="button" over down padding style="color:var(--danger-text);background:none;box-shadow:none;border:none;"\n`;
+_ += `      aria-label="${ Lang('unblock') }"\n`;
 _ += `      onclick="Button.loader(this,Route.api({api:'/!api/user/unblock',data:{user_id:${ $blocked.id } }}))"\n`;
-_ += `    ></div>\n`;
+_ += `    ><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round-x"/></svg></button>\n`;
 _ += `  </div>\n`;
 };return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/Login/Login.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/Login/Login.html
 $Rendex["Login"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Login"];
 let _ = "";
 _ += `<div flex-y gap padding>\n`;
 
-_ += `  <style>\n`;
-_ += `    .topluyo-modal-footer{\n`;
-_ += `      display:none;\n`;
-_ += `    }\n`;
-_ += `  </style>\n`;
-
-_ += `  <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/google/?go=${ location.host }" target='_top' padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>\n`;
-_ += `    <svg style="height:24px;width:24px;" width="800px" height="800px" viewBox="-3 0 262 262" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid"><path d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027" fill="#4285F4"/><path d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1" fill="#34A853"/><path d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782" fill="#FBBC05"/><path d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251" fill="#EB4335"/></svg>\n`;
+_ += `  <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/google/?go=${ location.host }" target='_top' class="em-btn em-btn--secondary em-btn--block" flex-cx gap>\n`;
+_ += `    <svg style="height:24px;width:24px;" width="800px" height="800px" viewBox="-3 0 262 262" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid" aria-hidden="true"><path d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622 38.755 30.023 2.685.268c24.659-22.774 38.875-56.282 38.875-96.027" fill="#4285F4"/><path d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055-34.523 0-63.824-22.773-74.269-54.25l-1.531.13-40.298 31.187-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1" fill="#34A853"/><path d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82 0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602l42.356-32.782" fill="#FBBC05"/><path d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0 79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251" fill="#EB4335"/></svg>\n`;
 _ += `    ${ Lang('login with google') }\n`;
 _ += `  </a>\n`;
 
-_ += `  <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/kick/?go=${ location.host }" target='_top' padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>\n`;
-_ += `    <svg style="height:24px;" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M37 .036h164.448v113.621h54.71v-56.82h54.731V.036h164.448v170.777h-54.73v56.82h-54.711v56.8h54.71v56.82h54.73V512.03H310.89v-56.82h-54.73v-56.8h-54.711v113.62H37V.036z" fill="#53fc18"></path></svg>\n`;
+_ += `  <a onclick="Button.loader(this)" hide-on-electron down href="https://${ location.host }/!auth/!login/kick/?go=${ location.host }" target='_top' class="em-btn em-btn--secondary em-btn--block" flex-cx gap>\n`;
+_ += `    <svg style="height:24px;" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2" aria-hidden="true"><path d="M37 .036h164.448v113.621h54.71v-56.82h54.731V.036h164.448v170.777h-54.73v56.82h-54.711v56.8h54.71v56.82h54.73V512.03H310.89v-56.82h-54.73v-56.8h-54.711v113.62H37V.036z" fill="#53fc18"></path></svg>\n`;
 _ += `    ${ Lang('login with kick') }\n`;
 _ += `  </a>\n`;
 
-_ += `  <div down over padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap\n`;
-_ += `    onclick="Components.Question({title:Lang('login with email'),text:$Rendex['Login_WithEmail'](),button:false})"\n`;
+_ += `  <button type="button" class="em-btn em-btn--secondary em-btn--block" flex-cx gap\n`;
+_ += `    onclick="Components.Question({title:Lang('login with email'),text:$Rendex['Login_WithEmail'](),button:false,footer:''})"\n`;
 _ += `  >\n`;
-_ += `    <div documenter-icon="email"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
 _ += `    ${ Lang('login with email') }\n`;
-_ += `  </div>\n`;
+_ += `  </button>\n`;
 
-_ += `  <div down over padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap\n`;
-_ += `    onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false})"\n`;
+_ += `  <button type="button" class="em-btn em-btn--secondary em-btn--block" flex-cx gap\n`;
+_ += `    onclick="Components.Question({title:Lang('login with qr'),text:$Rendex['Login_WithQR'](),button:false,footer:''})"\n`;
 _ += `  >\n`;
-_ += `    <div documenter-icon="qr"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-qr-code"/></svg>\n`;
 _ += `    ${ Lang('login with qr') }\n`;
-_ += `  </div>\n`;
+_ += `  </button>\n`;
 
 
-_ += `  <a onclick="Button.loader(this)" hide-not-electron down href="https://engelsizmeydan.engelsizforum.com" target="_blank" rel="noopener noreferrer" padding style="background:#EEE;color:#222;border-radius: 4px;width:100%;" flex-cx gap>\n`;
-_ += `    <img src="/_logo.svg" style="height:24px;">\n`;
+_ += `  <a onclick="Button.loader(this)" hide-not-electron down href="https://engelsizmeydan.engelsizforum.com" target="_blank" rel="noopener noreferrer" class="em-btn em-btn--secondary em-btn--block" flex-cx gap>\n`;
+_ += `    <img src="/_logo.svg" style="height:24px;" alt="">\n`;
 _ += `    ${ Lang('login with topluyo') }\n`;
 _ += `  </a>\n`;
 
 _ += `  <br>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithEmail.html
+_ += `</div>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithEmail.html
 $Rendex["Login_WithEmail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Login_WithEmail"];
 let _ = "";
 _ += `<form login-form flex-y gap-1\n`;
@@ -2108,9 +3245,6 @@ _ += `    }\n`;
 _ += `  " \n`;
 _ += `>\n`;
 _ += `  <style>\n`;
-_ += `    .topluyo-modal-footer{\n`;
-_ += `      display:none;\n`;
-_ += `    }\n`;
 _ += `    .topluyo-modal-title{\n`;
 _ += `      padding-left:2em;\n`;
 _ += `    }\n`;
@@ -2119,34 +3253,34 @@ _ += `      display:flex;\n`;
 _ += `      gap:.35em;\n`;
 _ += `      margin-bottom:.75em;\n`;
 _ += `      padding:.25em;\n`;
-_ += `      background: var(--surface-2, #181B28);\n`;
-_ += `      border: 1px solid var(--border, rgba(255,255,255,.08));\n`;
-_ += `      border-radius: var(--radius-sm, 10px);\n`;
+_ += `      background: var(--surface-2);\n`;
+_ += `      border: 1px solid var(--border);\n`;
+_ += `      border-radius: var(--radius-sm);\n`;
 _ += `    }\n`;
 _ += `    [login-tab]{\n`;
 _ += `      flex:1;\n`;
 _ += `      text-align:center;\n`;
 _ += `      padding:.45em .5em;\n`;
-_ += `      border-radius: var(--radius-xs, 6px);\n`;
+_ += `      border-radius: var(--radius-xs);\n`;
 _ += `      font-weight:700;\n`;
 _ += `      font-size:.9em;\n`;
 _ += `      cursor:pointer;\n`;
 _ += `      opacity:.65;\n`;
-_ += `      transition: background .18s, opacity .18s, color .18s;\n`;
+_ += `      transition: background var(--dur-state), opacity var(--dur-state), color var(--dur-state);\n`;
 _ += `    }\n`;
 _ += `    [login-tab]:hover{\n`;
 _ += `      opacity:1;\n`;
-_ += `      background: var(--hover, rgba(255,255,255,.07));\n`;
+_ += `      background: var(--hover);\n`;
 _ += `    }\n`;
 _ += `    [login-tab].active{\n`;
 _ += `      opacity:1;\n`;
-_ += `      background: var(--primary, #F3B335);\n`;
-_ += `      color: var(--primary-text, #1A1508);\n`;
+_ += `      background: var(--brand);\n`;
+_ += `      color: var(--brand-contrast);\n`;
 _ += `    }\n`;
 _ += `    [login-verify-box]{\n`;
-_ += `      background: var(--surface-2, #181B28);\n`;
-_ += `      border: 1px solid var(--border, rgba(255,255,255,.08));\n`;
-_ += `      border-radius: var(--radius-sm, 10px);\n`;
+_ += `      background: var(--surface-2);\n`;
+_ += `      border: 1px solid var(--border);\n`;
+_ += `      border-radius: var(--radius-sm);\n`;
 _ += `      padding: .8em;\n`;
 _ += `    }\n`;
 _ += `    .auth-field{\n`;
@@ -2158,8 +3292,7 @@ _ += `    .auth-field > label{\n`;
 _ += `      font-size:.72em;\n`;
 _ += `      font-weight:800;\n`;
 _ += `      letter-spacing:.06em;\n`;
-_ += `      text-transform:uppercase;\n`;
-_ += `      color: var(--text-muted, rgba(244,241,234,.6));\n`;
+_ += `      color: var(--text-muted);\n`;
 _ += `      padding-left:.15em;\n`;
 _ += `    }\n`;
 _ += `    .auth-field > input{\n`;
@@ -2169,42 +3302,52 @@ _ += `    }\n`;
 _ += `  </style>\n`;
 
 _ += `  <div login-tabs>\n`;
-_ += `    <div login-tab="login" class="active" onclick="\n`;
+_ += `    <button type="button" login-tab="login" class="active" aria-pressed="true" onclick="\n`;
 _ += `      this.classList.add('active');\n`;
-_ += `      document.querySelector('[login-tab=register]').classList.remove('active');\n`;
+_ += `      this.setAttribute('aria-pressed','true');\n`;
+_ += `      var register = document.querySelector('[login-tab=register]');\n`;
+_ += `      register.classList.remove('active');\n`;
+_ += `      register.setAttribute('aria-pressed','false');\n`;
 _ += `      document.querySelector('[login-form]').setAttribute('api','/!api/user/login');\n`;
 _ += `      document.querySelector('[login-submit]').textContent = 'Giriş Yap';\n`;
 _ += `      document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='none' });\n`;
-_ += `    ">Giriş</div>\n`;
-_ += `    <div login-tab="register" onclick="\n`;
+_ += `      document.querySelector('#login-email').setAttribute('autocomplete','username');\n`;
+_ += `      document.querySelector('#login-pass').setAttribute('autocomplete','current-password');\n`;
+_ += `    ">Giriş</button>\n`;
+_ += `    <button type="button" login-tab="register" aria-pressed="false" onclick="\n`;
 _ += `      this.classList.add('active');\n`;
-_ += `      document.querySelector('[login-tab=login]').classList.remove('active');\n`;
+_ += `      this.setAttribute('aria-pressed','true');\n`;
+_ += `      var login = document.querySelector('[login-tab=login]');\n`;
+_ += `      login.classList.remove('active');\n`;
+_ += `      login.setAttribute('aria-pressed','false');\n`;
 _ += `      document.querySelector('[login-form]').setAttribute('api','/!api/user/register');\n`;
 _ += `      document.querySelector('[login-submit]').textContent = 'Kayıt Ol';\n`;
 _ += `      document.querySelectorAll('[login-register-only]').forEach(function(e){ e.style.display='flex' });\n`;
-_ += `    ">Kayıt</div>\n`;
+_ += `      document.querySelector('#login-email').setAttribute('autocomplete','email');\n`;
+_ += `      document.querySelector('#login-pass').setAttribute('autocomplete','new-password');\n`;
+_ += `    ">Kayıt</button>\n`;
 _ += `  </div>\n`;
 
-_ += `  <input type="number" name="ref" aria-label="Davet referansı" value="${ parseInt(localStorage.getItem('ref')) || '' }" style="display:none">\n`;
+_ += `  <input type="hidden" name="ref" value="${ parseInt(localStorage.getItem('ref')) || '' }">\n`;
 
 _ += `  <div class="auth-field" login-register-only style="display:none;">\n`;
-_ += `    <label>Görünen Ad</label>\n`;
-_ += `    <input name="name" aria-label="Görünen Ad" autocomplete="name">\n`;
+_ += `    <label for="login-name">Görünen Ad</label>\n`;
+_ += `    <input id="login-name" name="name" aria-label="Görünen Ad" autocomplete="name">\n`;
 _ += `  </div>\n`;
 
 _ += `  <div class="auth-field" login-register-only style="display:none;">\n`;
-_ += `    <label>Kullanıcı Adı</label>\n`;
-_ += `    <input name="nick" aria-label="Kullanıcı Adı" autocomplete="username">\n`;
+_ += `    <label for="login-nick">Kullanıcı Adı</label>\n`;
+_ += `    <input id="login-nick" name="nick" aria-label="Kullanıcı Adı" autocomplete="username">\n`;
 _ += `  </div>\n`;
 
 _ += `  <div class="auth-field">\n`;
-_ += `    <label>E-Posta</label>\n`;
-_ += `    <input name="email" autocomplete="username">\n`;
+_ += `    <label for="login-email">E-Posta</label>\n`;
+_ += `    <input id="login-email" name="email" type="email" autocomplete="email" aria-label="E-Posta">\n`;
 _ += `  </div>\n`;
 
 _ += `  <div class="auth-field">\n`;
-_ += `    <label>Parola</label>\n`;
-_ += `    <input name="pass" autocomplete="current-password" type="password">\n`;
+_ += `    <label for="login-pass">Parola</label>\n`;
+_ += `    <input id="login-pass" name="pass" autocomplete="current-password" type="password" aria-label="Parola">\n`;
 _ += `  </div>\n`;
 
 
@@ -2236,7 +3379,7 @@ _ += `</form>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithQR.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithQR.html
 $Rendex["Login_WithQR"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Login_WithQR"];
 let _ = "";
 _ += `<div flex-cx padding class="loading" login-with-qr>\n`;
@@ -2245,9 +3388,9 @@ _ += `  <img src="/_logo.svg">\n`;
 _ += `</div>\n`;
 
 _ += `<div flex-cx style="padding-bottom:10%;">\n`;
-_ += `  <div button down onclick="\n`;
+_ += `  <button type="button" button down onclick="\n`;
 _ += `    Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR_Camera'](),button:false})\n`;
-_ += `  ">${ Lang('scan with camera') }</div>\n`;
+_ += `  ">${ Lang('scan with camera') }</button>\n`;
 _ += `</div>\n`;
 
 _ += `<style>\n`;
@@ -2261,9 +3404,10 @@ _ += `  [login-with-qr],[login-camera-qr]{\n`;
 _ += `    padding: 10%;\n`;
 _ += `    position:relative;\n`;
 _ += `    aspect-ratio:1;\n`;
-_ += `    background: white;\n`;
+_ += `    /* QR her temada beyaz zemin uzerinde siyah kalir (DESIGN.md 3.4). */\n`;
+_ += `    background: #FFFFFF;\n`;
 _ += `    margin: 1em;\n`;
-_ += `    border-radius: 1em;\n`;
+_ += `    border-radius: var(--radius-md);\n`;
 
 _ += `  }\n`;
 _ += `  [login-with-qr] canvas{\n`;
@@ -2277,13 +3421,6 @@ _ += `    width:12%;\n`;
 _ += `    transform:translate(-50%,-50%);\n`;
 _ += `    z-index:2;\n`;
 _ += `  }\n`;
-_ += `  body.theme-dark [login-with-qr] canvas{\n`;
-_ += `    filter:invert(1);\n`;
-_ += `  }\n`;
-_ += `  .topluyo-modal-footer{\n`;
-_ += `    display:none;\n`;
-_ += `  }\n`;
-
 _ += `</style>\n`;
 
 
@@ -2295,7 +3432,7 @@ _ += `</style>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithQR_Camera.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Header/Login/Login_WithQR_Camera.html
 $Rendex["Login_WithQR_Camera"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Login_WithQR_Camera"];
 let _ = "";
 _ += `<div login-camera-qr>\n`;
@@ -2319,6 +3456,11 @@ _ += `    padding: 10%;\n`;
 _ += `    position:relative;\n`;
 _ += `    aspect-ratio:1;\n`;
 _ += `  }\n`;
+_ += `  /* QR her temada beyaz zemin uzerinde siyah kalir (DESIGN.md 3.4). */\n`;
+_ += `  [login-with-qr]{\n`;
+_ += `    background:#FFFFFF;\n`;
+_ += `    border-radius:var(--radius-md);\n`;
+_ += `  }\n`;
 _ += `  [login-with-qr] canvas{\n`;
 _ += `    width:100%;\n`;
 _ += `  }\n`;
@@ -2330,12 +3472,6 @@ _ += `    width:12%;\n`;
 _ += `    transform:translate(-50%,-50%);\n`;
 _ += `    z-index:2;\n`;
 _ += `  }\n`;
-_ += `  body.theme-dark [login-with-qr] canvas{\n`;
-_ += `    filter:invert(1);\n`;
-_ += `  }\n`;
-_ += `  .topluyo-modal-footer{\n`;
-_ += `    display:none;\n`;
-_ += `  }\n`;
 
 _ += `</style>\n`;
 
@@ -2345,1345 +3481,7 @@ _ += `</style>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html
-$Rendex["Channel.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Channel.Item"];
-let _ = "";
- typeICONS = {"0":"hashtag","1":"hashtag","2":"speaker","10":"computer","20":"computer"}
-_ += `<div flex-x gap center menu menu-channel\n`;
-_ += `  $del="${ $GROUP }.$channel.${ $_['id'] }"\n`;
-_ += `  channel-type="${ $_["type"] }" \n`;
-_ += `  channel-nick="${ ($_["nick"]) }" \n`;
-_ += `  channel-id="${ $_["id"] }"\n`;
-_ += `  style="--order:${ $_["order"] }"\n`;
-_ += `  user-count="0"\n`;
-_ += `>\n`;
-_ += `  <div menu-users $set="$room.${ $_.id }" $rendex="Channel.Item_List">\n`;
-_ += `    ${ $Rendex['Channel.Item_List']($Base.get('$room.'+$_.id), "$room."+$_.id) }\n`;
-_ += `  </div>\n`;
-
-
-if (emoji_emoji($_["title"])) {
-_ += `  <div menu-icon channel-sort-icon\n`;
-_ += `    $on="${ $GROUP }.$channel.${ $_.id }.title"\n`;
-_ += `    $call="\n`;
-_ += `      let title = $Base.get('${ $GROUP }.$channel.${ $_.id }.title');\n`;
-_ += `      let type  = $Base.get('${ $GROUP }.$channel.${ $_.id }.type');\n`;
-_ += `      if(emoji_emoji(title)){\n`;
-_ += `        this.innerHTML = emoji_emoji( title )\n`;
-_ += `      }else{\n`;
-_ += `        this.innerHTML = Components.Icon(typeICONS[type])\n`;
-_ += `      }\n`;
-_ += `    "\n`;
-_ += `  >${ emoji_emoji($_['title']) }</div>\n`;
-} else if ($_["type"]=='-20') {
-_ += `  <img menu-icon channel-sort-icon src='${ Components.CdnUrl( ($Base.get("$myapps",{})[$_["data"]] || {}).icon || "" ) || "/_market.svg" }' onerror="this.style.display='none'">\n`;
-} else if ($_["type"]==2) {
-_ += `  <div menu-icon channel-sort-icon><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg></div>\n`;
-} else if ($_['type']==10 || $_['type']==20) {
-_ += `  <div menu-icon channel-sort-icon><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor"/></svg></div>\n`;
-} else {
-_ += `  <div menu-icon channel-sort-icon\n`;
-_ += `    $on="${ $GROUP }.$channel.${ $_.id }.title"\n`;
-_ += `    $call="\n`;
-_ += `      let title = $Base.get('${ $GROUP }.$channel.${ $_.id }.title');\n`;
-_ += `      let type  = $Base.get('${ $GROUP }.$channel.${ $_.id }.type');\n`;
-_ += `      if(emoji_emoji(title)){\n`;
-_ += `        this.innerHTML = emoji_emoji( title )\n`;
-_ += `      }else{\n`;
-_ += `        this.innerHTML = Components.Icon(typeICONS[type])\n`;
-_ += `      }\n`;
-_ += `    "\n`;
-_ += `  ></div>\n`;
-}
-
-_ += `  <a menu-link down href="${ base(($_["group_nick"] || $Group.nick),"/",$_["nick"]) }" class="unreaded" hover flex-sx center space\n`;
-_ += `    $on="${ $GROUP }.$channel.${ $_.id }.nick"\n`;
-_ += `    $call="this.href = base($Group.nick,'/', $Base.get('${ $GROUP }.$channel.${ $_.id }.nick') )"\n`;
-_ += `  >\n`;
-_ += `    <div $on="${ $GROUP }.$channel.${ $_.id }.title"\n`;
-_ += `         $call="this.innerHTML = emoji_text( $Base.get('${ $GROUP }.$channel.${ $_.id }.title') )"\n`;
-_ += `    >${ emoji_text($_["title"]) || emoji_text($_["nick"]) }</div>\n`;
-_ += `    <div class="channel-message"></div>\n`;
-_ += `  </a>\n`;
-
-
-_ += `  <div hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings aria-label="Kanal işlemleri" onclick="\n`;
-_ += `    $Base.set('#channel',$Base.get($GROUP+'.$channel.'+${ $_.id }));\n`;
-_ += `    Components.Book.show(this,ContextMenu.Channel);\n`;
-_ += `  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
-
-
-_ += `  <div hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings documenter-icon="favorite" \n`;
-_ += `    onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))"\n`;
-_ += `    $on="$favorite.${ $_.id }"\n`;
-_ += `    $call="\n`;
-_ += `      if($Base.get('$favorite.${ $_.id }')){\n`;
-_ += `        this.attr('auto-color','#FF0000')\n`;
-_ += `      }else{\n`;
-_ += `        this.attr('auto-color','#000000')\n`;
-_ += `      }\n`;
-_ += `    ">\n`;
-_ += `  </div>\n`;
-
-_ += `  <div hide-page-group over down menu-settings documenter-icon="favorite" \n`;
-_ += `    onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))"\n`;
-_ += `    $on="$favorite.${ $_.id }"\n`;
-_ += `    $call="\n`;
-_ += `      if($Base.get('$favorite.${ $_.id }')){\n`;
-_ += `        this.attr('auto-color','#FF0000')\n`;
-_ += `      }else{\n`;
-_ += `        this.attr('auto-color','#000000')\n`;
-_ += `      }\n`;
-_ += `    ">\n`;
-_ += `  </div>\n`;
-
-_ += `</div>\n`;
-
-
-
-
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html -> Channel.Item_List 
-$Rendex["Channel.Item_List"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Channel.Item_List"];
-let _ = "";
-for (let [$i , $user ] of Object.entries($_ || {})) {
-_ += `      <img user-in-channel $del="${ $_1 }.${ $user.id }" src='${ Components.CdnUrl($user.image || "") || Components.DefaultAvatar($user.id, "") }' hint="${ $user.name }">\n`;
-}
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html -> Channel.Item_List_User 
-$Rendex["Channel.Item_List_User"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Channel.Item_List_User"];
-let _ = "";
-_ += `    <img user-in-channel src='${ Components.CdnUrl($_.image || "") || Components.DefaultAvatar($_.id, "") }' hint="${ $_.name }">\n`;
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html -> Channel.Icon 
-$Rendex["Channel.Icon"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Channel.Icon"];
-let _ = "";
-if (emoji_emoji($_["title"])) {
-_ += `    <div menu-icon channel-sort-icon>${ emoji_emoji($_['title']) }</div>\n`;
-} else if ($_["type"]=='-20') {
-_ += `    <img menu-icon channel-sort-icon src='${ Components.CdnUrl( ($Base.get("$myapps",{})[$_["data"]] || {}).icon || "" ) || "/_market.svg" }' onerror="this.style.display='none'">\n`;
-} else if ($_["type"]==2) {
-_ += `    <div menu-icon channel-sort-icon><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg></div>\n`;
-} else if ($_['type']==10 || $_['type']==20) {
-_ += `    <div menu-icon channel-sort-icon><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor"/></svg></div>\n`;
-} else {
-_ += `    <div menu-icon channel-sort-icon><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-hash"/></svg></div>\n`;
-}
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/ContextMenuChannel.html
-$Rendex["ContextMenuChannel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuChannel"];
-let _ = "";
-
-_ += `<div id="context-menu-channel" class="context-menu" role="menu" aria-label="Kanal menüsü">\n`;
-
-
-_ += `  <div class="context-menu-item" onclick="\n`;
-_ += `      Route.api({api:'/!api/favorite/toggle', data:{channel_id:$Base.get('#channel.id')} , alert:1});\n`;
-_ += `      Components.Book.hide()\n`;
-_ += `    "\n`;
-_ += `    $on="#channel"\n`;
-_ += `    $call="\n`;
-_ += `      if($Base.get('$favorite.'+$Base.get('#channel.id'))){\n`;
-_ += `        this.attr('auto-color','#FF0000')\n`;
-_ += `        this.attr('text',Lang('remove my favorite'))\n`;
-_ += `      }else{\n`;
-_ += `        this.attr('auto-color','#000000')\n`;
-_ += `        this.attr('text',Lang('add my favorite'))\n`;
-_ += `      }\n`;
-_ += `    "\n`;
-_ += `  >\n`;
-_ += `    <div documenter-icon="favorite"></div>\n`;
-_ += `    <div text>${ Lang('add my favorite') }</div>\n`;
-_ += `  </div>\n`;
-
-
-
-_ += `  <div hide-permission-channel-0 class="context-menu-item" onclick="\n`;
-_ += `    Components.Book.hide()\n`;
-_ += `    Components.Modal({title:Lang('edit channel'),text:$Rendex['Form.Channel']( $Base.get('#channel') ),button:false})\n`;
-_ += `    Route.api({'api':'/!api/channel/detail', data:{channel_id:$Base.get('#channel').id}, setify:'#channel-details' })\n`;
-_ += `  ">\n`;
-_ += `    <div documenter-icon="edit"></div>\n`;
-_ += `    ${ Lang('edit channel') }\n`;
-_ += `  </div>\n`;
-
-
-_ += `  <div hide-permission-channel-0 class="context-menu-item" auto-color="#FF0000" style="color:var(--color);" onclick="\n`;
-_ += `    Components.Question.alert.action({\n`;
-_ += `      title: Lang('are you sure?'),\n`;
-_ += `      text : Lang('are you sure remove $0 channel',$Base.get('#channel.nick')),\n`;
-_ += `      button: Lang('delete'),\n`;
-_ += `      api: '/!api/channel/del',\n`;
-_ += `      data:{channel_id:$Base.get('#channel.id')}\n`;
-_ += `    });\n`;
-_ += `    Components.Book.hide();\n`;
-_ += `  ">\n`;
-_ += `    <div documenter-icon="remove"></div>\n`;
-_ += `    ${ Lang('remove channel') }\n`;
-_ += `  </div>\n`;
-
-_ += `</div>\n`;
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html
-$Rendex["Form.Channel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Channel"];
-let _ = "";
-_ += `<topluyo-form flex-y padding\n`;
-_ += `  channel-type="${ $_?$_['type']:$_1 }"\n`;
-_ += `  api="/!api/channel/${ $_ ? 'set' : 'add' }" \n`;
-_ += `  ondone="Components.Modal.hide()" \n`;
-_ += `  success-message="${ Lang('channel '+ ($_?'updated':'created') ) }"\n`;
-_ += `  style="max-width: 480px; margin: auto;"\n`;
-_ += `>\n`;
-_ += `  <style>\n`;
-_ += `    .topluyo-modal-container{\n`;
-_ += `      width: 480px!important;\n`;
-_ += `    }\n`;
-_ += `  </style>\n`;
-
-_ += `  <style>\n`;
-_ += `    topluyo-form label{\n`;
-_ += `      margin-top:1em;\n`;
-_ += `    }\n`;
-
-_ += `  </style>\n`;
-_ += `  <input style="display:none" type="number" name="group_id" value="${ $Base.get('group.id') }">\n`;
-if ( $_ ) {
-_ += `  <input style="display:none" type="number" name="channel_id" value="${ $_['id'] }">\n`;
-}
-_ += `  <div flex-x gap-1>\n`;
-_ += `    <div flex-cx>\n`;
-_ += `      <img image-selector="channel,128,100" favicon down src="${ $_ ? $_['image'] : '' }">\n`;
-_ += `      <input style="display:none" type="text" name="image" value="${ $_ ? $_['image'] : '' }">\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y space gap>\n`;
-_ += `      <input name="title" slugify="[name=nick]" placeholder="${ Lang('channel name...') }" value="${ $_?$_['title']:'' }">\n`;
-_ += `      <input name="nick" disabled value="#${ $_?$_['nick']:'' }" style="font-size:.7em;">\n`;
-_ += `      <div flex-sx gap topluyo-form-color value="${ $_?$_['color']:'' }">\n`;
-_ += `        <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>\n`;
-_ += `        <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <input type="color" name="color" style="display:none;">\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-
-_ += `  <div input-placeholder style="font-size:.8em;">\n`;
-_ += `    <label aria-label="${ Lang('channel description') }">\n`;
-_ += `      <input name="description" placeholder="${ Lang('channel description') }" value="${ $_?$_['description']:'' }">\n`;
-_ += `    </label>\n`;
-_ += `  </div>\n`;
-
-_ += `  <label muted channel-type-box name="type">${ Lang('channel type:') }</label>\n`;
-_ += `  <select type="number" channel-type-box channel-dropdown-type name="type" value="${ $_?($_['type']==20?10:$_['type']):$_1 }">\n`;
-_ += `    <!-- <div value="-20">📄 market uygulaması</div> -->\n`;
-_ += `    <option value="1">💬 ${ Lang('channel type:message') } </option>\n`;
-_ += `    <option value="10">🖥️ ${ Lang('channel type:website application') }</option>\n`;
-_ += `    <option value="0">📄 ${ Lang('channel type:page') }</option>\n`;
-_ += `    <!--<div value="3">⬆️ soru-cevap [İLERDE]</div>-->\n`;
-_ += `  </select>\n`;
-
-
-_ += `  <style>\n`;
-_ += `    [channel-type="0"] [name=data],\n`;
-_ += `    [channel-type="1"] [name=data],\n`;
-_ += `    [channel-type="2"] [name=data],\n`;
-_ += `    [channel-type="3"] [name=data]{\n`;
-_ += `      display:none!important;\n`;
-_ += `    }\n`;
-
-_ += `    [channel-type="-20"] [name=data],\n`;
-_ += `    [channel-type="-20"] [name=type]{\n`;
-_ += `      display:none!important;\n`;
-_ += `    }\n`;
-_ += `  </style>\n`;
-
-
-
-_ += `  <div name="data" input-placeholder style="font-size:.8em;">\n`;
-_ += `    <label aria-label="${ Lang('source url') }">\n`;
-_ += `      <input name="data" placeholder="${ Lang('source url') }" value="${ $_?$_['data']:'' }">\n`;
-_ += `    </label>\n`;
-_ += `  </div>\n`;
-
-
-
-
-_ += `  <style>\n`;
-_ += `    [topluyo-form-multiple-select]{\n`;
-_ += `      display: flex;\n`;
-_ += `      flex-wrap: wrap;\n`;
-_ += `      gap: .4em;\n`;
-_ += `      font-size: .8em;\n`;
-_ += `      margin-top:2em;\n`;
-_ += `      position:relative;\n`;
-_ += `      min-height:2em;\n`;
-_ += `      min-height: 3.3em;\n`;
-_ += `    }\n`;
-_ += `    [topluyo-form-multiple-select] [label]{\n`;
-_ += `      position: absolute;\n`;
-_ += `      margin: 0;\n`;
-_ += `      top: -1em;\n`;
-_ += `      font-size: .8em;\n`;
-_ += `      background: var(--back);\n`;
-_ += `      padding: 0 .6em;\n`;
-_ += `      left: .6em;\n`;
-_ += `    }\n`;
-
-_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option]{\n`;
-_ += `      border-radius:100px;\n`;
-_ += `      padding:.25em .5em;\n`;
-_ += `    }\n`;
-_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option][auto-color].selected{\n`;
-_ += `      background:var(--color);\n`;
-_ += `      color:var(--color-text);\n`;
-_ += `    }\n`;
-_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option][auto-color]{\n`;
-_ += `      color:var(--color);\n`;
-_ += `    }\n`;
-
-
-
-_ += `    /* CUSTOM CSS */\n`;
-_ += `    [topluyo-form-multiple-select]{\n`;
-_ += `      border:2px solid #8884;\n`;
-_ += `      border-radius:1em;\n`;
-_ += `      padding:.5em;\n`;
-_ += `    }\n`;
-
-_ += `  </style>\n`;
-
-
-_ += `  <div topluyo-form-multiple-select>\n`;
-_ += `    <div label>${ Lang('channel read roles') } </div>\n`;
-_ += `    <input name="read_role_ids" value="${ $_?$_['read_role_ids']:'' }" style="display:none;">\n`;
-_ += `    <div topluyo-form-multiple-option="-1" class="" hover down auto-color="#000000">${ Lang('role everyone') }</div>\n`;
-_ += `    <div topluyo-form-multiple-option="0" class="" hover down auto-color="#000000">${ Lang('role members') }</div>\n`;
-
-for (let [$i , $role] of Object.entries($Group.$role)) {
-_ += `      <div \n`;
-_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
-_ += `        class=""\n`;
-_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
-_ += `        style="order:${ $role['order'] };"\n`;
-_ += `      >\n`;
-_ += `        ${ $role['name'] }\n`;
-_ += `      </div>\n`;
-}
-_ += `  </div>\n`;
-
-
-_ += `  <div topluyo-form-multiple-select>\n`;
-_ += `    <div label>${ Lang('channel write roles') } </div>\n`;
-_ += `    <input name="write_role_ids" value="${ $_?$_['write_role_ids']:'' }" style="display:none;">\n`;
-_ += `    <div topluyo-form-multiple-option="-1" class="" hover down auto-color="#000000">${ Lang('role everyone') }</div>\n`;
-_ += `    <div topluyo-form-multiple-option="0" class="" hover down auto-color="#000000">${ Lang('role members') }</div>\n`;
-for (let [$i , $role] of Object.entries($Group.$role)) {
-_ += `      <div \n`;
-_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
-_ += `        class=""\n`;
-_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
-_ += `        style="order:${ $role['order'] };"\n`;
-_ += `      >\n`;
-_ += `        ${ $role['name'] }\n`;
-_ += `      </div>\n`;
-}
-_ += `  </div>\n`;
-
-
-
-_ += `  <div topluyo-form-multiple-select>\n`;
-_ += `    <div label>${ Lang('channel control roles') } </div>\n`;
-_ += `    <input name="control_role_ids" value="${ $_?$_['control_role_ids']:'' }" style="display:none;">\n`;
-for (let [$i , $role] of Object.entries($Group.$role)) {
-_ += `      <div \n`;
-_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
-_ += `        class=""\n`;
-_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
-_ += `        style="order:${ $role['order'] };"\n`;
-_ += `      >\n`;
-_ += `        ${ $role['name'] }\n`;
-_ += `      </div>\n`;
-}
-_ += `  </div>\n`;
-
-
-
-
-
-
-_ += `  <div topluyo-form-multiple-select>\n`;
-_ += `    <div label>${ Lang('channel readeable users') }</div>\n`;
-_ += `    <div user-list="read_plus_users" name="read_plus_user_ids">${ $Rendex['Components.UserList']({name:"read_plus_user_ids",users:[]}) }</div>\n`;
-_ += `  </div>\n`;
-
-_ += `  <div topluyo-form-multiple-select>\n`;
-_ += `    <div label>${ Lang('channel blocked users') }</div>\n`;
-_ += `    <div user-list="read_minus_users" name="read_minus_user_ids">${ $Rendex['Components.UserList']({name:"read_minus_user_ids",users:[]}) }</div>\n`;
-_ += `  </div>\n`;
-
- that.Details()
-
-
-
-_ += `  <br>\n`;
-_ += `  <button button down topluyo-modal-confirm-button>${ $_ ? Lang('update') : Lang('create') }</button>\n`;
-_ += `</topluyo-form>\n`;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html -> Components.UserList 
-$Rendex["Components.UserList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Components.UserList"];
-let _ = "";
-_ += `    <div flex-y gap user-list-component>\n`;
-_ += `      <input name="${ $_.name }" value="${ $_.users.map(e=>e.id).join(',') }" style="display:none;">\n`;
-_ += `      <base-search user-search user-search-add-next list="" placeholder="arama" style="--border-radius:.7em;"></base-search>\n`;
-_ += `      <!-- <input placeholder="${ Lang('search') }"> -->\n`;
-for (let [i , user ] of Object.entries($_.users )) {
-_ += `        ${ $Rendex["Components.UserList.Item"](user) }\n`;
-}
-_ += `    </div>\n`;
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html -> Components.UserList.Item 
-$Rendex["Components.UserList.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Components.UserList.Item"];
-let _ = "";
-_ += `    <div user-id="${ $_.id }" flex-x center gap>\n`;
-_ += `      <img src="${ $_.image }" style="width: 1.5em;height: 1.5em;border-radius: 10%;object-fit: cover;">\n`;
-_ += `      <space>${ $_.nick }</space>\n`;
-_ += `      <div round over documenter-icon="close" muted padding\n`;
-_ += `        onclick="let parent=this.parent.parent; this.parent.remove();Components.UserList.Update(parent)"\n`;
-_ += `      ></div>\n`;
-_ += `    </div>\n`;
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu.html
-$Rendex["GroupLeftMenu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupLeftMenu"];
-let _ = "";
-_ += `<div view="group-left-menu" group="${ Route.group_id }" $set="${ $GROUP }.=ready" $rendex="GroupLeftMenu_Content" style="padding:0 .5em;padding-left:0;height: 100%;overflow: auto;">\n`;
-_ += `${ $Rendex['GroupLeftMenu_Content']($_) }\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu_Content.html
-$Rendex["GroupLeftMenu_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupLeftMenu_Content"];
-let _ = "";
- $$GROUP = $GROUP
- $_ = $Base.get($$GROUP)
-
-if ($_==null) {
-
-_ += `<div class="loading-box" style="border-radius: .7em;overflow: hidden;">\n`;
-_ += `  <div flex-x center gap>\n`;
-_ += `    <a href="/" class="group-header-link" aria-label="${ Lang('home') }" flex-x center gap space down over>\n`;
-_ += `      <img src="" alt="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">\n`;
-_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>\n`;
-_ += `    </a>\n`;
-_ += `    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-
-
-for (let [i , text ] of Object.entries(["application channels","text channels"] )) {
-_ += `  <div flex-x center menu-title>\n`;
-_ += `    <div single style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang(text)) } </div>\n`;
-_ += `  </div>\n`;
-_ += `  <div class="loading-box">\n`;
-_ += `    User\n`;
-_ += `  </div>\n`;
-}
- return _
-}
-
- $_['$channel'] = $_['$channel'] || {}
-
-_ += `<style>\n`;
-_ += `  [channels] [channel-type]{\n`;
-_ += `    display:none;\n`;
-_ += `  }\n`;
-_ += `  [visible-channel-20] [channel-type="20"],\n`;
-_ += `  [visible-channel--20] [channel-type="-20"],\n`;
-_ += `  [visible-channel-10] [channel-type="10"],\n`;
-_ += `  [visible-channel-0] [channel-type="0"],\n`;
-_ += `  [visible-channel-1] [channel-type="1"],\n`;
-_ += `  [visible-channel-2] [channel-type="2"]{\n`;
-_ += `    display:flex;\n`;
-_ += `  }\n`;
-_ += `  .group-header-link:focus-visible{\n`;
-_ += `    outline:3px solid var(--em-focus, var(--primary));\n`;
-_ += `    outline-offset:2px;\n`;
-_ += `    border-radius:.4em;\n`;
-_ += `  }\n`;
-
-_ += `</style>\n`;
-
-
-
-
-_ += `<div\n`;
-_ += `  app_image_get_palette="${ MARKTOP.fixurl($_.image) }"\n`;
-_ += `  style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;">\n`;
-_ += `  <div flex-x center gap>\n`;
-_ += `    <a href="/${ $_.nick }" class="group-header-link" flex-x center gap space down over>\n`;
-_ += `      <img src="${ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">\n`;
-_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;" $html="${ $$GROUP }.name">${ $_.name }</h1>\n`;
-_ += `    </a>\n`;
-_ += `    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları" onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Group'](),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-
-_ += `<div flex-x gap center menu-title>\n`;
-_ += `  <div single style="opacity: .7;font-size: 0.8em;">${ Lang('application channels') }</div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div hide-permission-channel-0 new-channel-button="20" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,10),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
-_ += `  <div toggle-next-button menu-settings over down aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div $add="${ $GROUP }.$channel." $rendex="Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>\n`;
-for (let [$key , $channel] of Object.entries(order(Object.values($_['$channel'])))) {
-_ += `  ${ $Rendex["Channel.Item"]($channel,$_) }\n`;
-}
-_ += `</div>\n`;
-
-
-
-
-_ += `<div flex-x gap center menu-title>\n`;
-_ += `  <div single style="opacity: .7;font-size: 0.8em;">${ Lang('text channels') }</div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div hide-permission-channel-0 new-channel-button="1" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,1),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
-_ += `  <div toggle-next-button menu-settings over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div $add="${ $GROUP }.$channel." $rendex="Channel.Item" channels visible-channel-1 visible-channel-0>\n`;
-for (let [$key , $channel] of Object.entries(order(Object.values($_['$channel'])))) {
-_ += `  ${ $Rendex["Channel.Item"]($channel,$_) }\n`;
-}
-_ += `</div>\n`;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html
-$Rendex["ContextMenuCrew"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuCrew"];
-let _ = "";
-_ += `<div id="context-menu-crew" class="context-menu">\n`;
-_ += `  <div class="context-menu-item" onclick="Components.Question({\n`;
-_ += `    title: Lang('update crew'),\n`;
-_ += `    text : $Rendex['Form.Crew']($Base.get($$GROUP+'.$crew.'+Components.Book.book.button.attr('crew-id'))),\n`;
-_ += `    button: Lang('update')\n`;
-_ += `  });Components.Book.hide()">\n`;
-_ += `    <div documenter-icon="edit"></div>\n`;
-_ += `    ${ Lang('edit crew') }\n`;
-_ += `  </div>\n`;
-_ += `  <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({\n`;
-_ += `    title: Lang('are you sure?'),\n`;
-_ += `    text : Lang('are you sure delete $0 crew?', $Base.get($$GROUP+'.$crew.'+Components.Book.book.button.attr('crew-id')+'.name') ),\n`;
-_ += `    button: Lang('delete'),\n`;
-_ += `    api: '/!api/crew/del',\n`;
-_ += `    data: { 'crew_id': parseInt(Components.Book.book.button.attr('crew-id')) }\n`;
-_ += `  });Components.Book.hide()">\n`;
-_ += `    <div documenter-icon="delete"></div>\n`;
-_ += `    ${ Lang('delete crew') }\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMember.html
-$Rendex["ContextMenuMember"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMember"];
-let _ = "";
-_ += `<div id="context-menu-member" class="context-menu" role="menu" aria-label="Üye menüsü" style="min-width:16em;">\n`;
-_ += `</div>\n`;
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberCard.html
-$Rendex["ContextMenuMemberCard"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMemberCard"];
-let _ = "";
-_ += `<div id="context-menu-member-card" class="context-menu" role="dialog" aria-label="Üye kartı"\n`;
-_ += `  style="padding:0;background:transparent;box-shadow:none;border:0;min-width:0;overflow:visible;">\n`;
-_ += `</div>\n`;
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.html
-$Rendex["ContextMenuMemberInfo"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMemberInfo"];
-let _ = "";
-_ += `<div book="user" style="max-width:19em;min-width:19em;margin:.5em;" \n`;
-_ += `  on-call="#member.background -> this.style.setProperty('--slide-background', value ? 'url(' + Components.CdnUrl(value, {w:960,h:339,q:80}) + ')' : 'none')"\n`;
-_ += `>\n`;
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div flex-cx favicon role="button" tabindex="0" aria-label="Kapat" style="font-size:4.5em;min-width:1em;" onclick="Components.Book.hide()">\n`;
-_ += `      <img member-card-avatar\n`;
-_ += `        $on="member.image"\n`;
-_ += `        $call="this.src = Components.CdnUrl($Base.get('#member.image') || '') || Components.DefaultAvatar($Base.get('#member.nick'), '')"\n`;
-_ += `        onerror="this.src = Components.DefaultAvatar('', '')"\n`;
-_ += `        src="${ Components.DefaultAvatar('', '') }"\n`;
-_ += `        alt=""\n`;
-_ += `      >\n`;
-_ += `    </div>\n`;
-_ += `    <div space flex-y onclick="Components.Book.hide()" down (on)="#member.nick -> this.setAttribute('href','/@'+value);" style="white-space: pre;text-overflow: ellipsis;overflow: hidden;">\n`;
-_ += `      <div bold style="text-overflow: ellipsis;width: 100%;overflow: hidden;"><div $html="#member.name"></div></div>\n`;
-_ += `      <div flex-x muted style="text-overflow: ellipsis;width: 100%;overflow: hidden;">@<div (on)="#member.nick -> this.innerText=value"></div></div>\n`;
-_ += `      <div context-menu-member-crews style="display: flex;flex-wrap: wrap;gap: .4em;font-size: .8em;white-space: normal;" $set="#member" $rendex="ContextMenuMemberInfo_Crews"></div>\n`;
-_ += `    </div>\n`;
-_ += `    <div icon-button documenter-icon="email" aria-label="Mesaj Gönder" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#member.id'))"></div>\n`;
-_ += `  </div>\n`;
-
-_ += `  <style>\n`;
-_ += `    [context-menu-member-info-crew] img{\n`;
-_ += `      width:1.4em;\n`;
-_ += `      height:1.4em;\n`;
-_ += `      object-fit:contains;\n`;
-_ += `    }\n`;
-
-_ += `    [context-menu-member-info-roles] [context-menu-member-info-role]{\n`;
-_ += `      border-radius:100px;\n`;
-_ += `      padding:.25em .5em;\n`;
-_ += `    }\n`;
-_ += `    [context-menu-member-info-roles] [context-menu-member-info-role][auto-color].selected{\n`;
-_ += `      background:var(--color);\n`;
-_ += `      color:var(--color-text);\n`;
-_ += `    }\n`;
-_ += `    [context-menu-member-info-roles] [context-menu-member-info-role][auto-color]{\n`;
-_ += `      color:var(--color);\n`;
-_ += `    }\n`;
-_ += `  </style>\n`;
-
-
-_ += `  <div context-menu-member-info-roles style="margin-top: 1.5em;display: flex;flex-wrap: wrap;gap: .4em;font-size: .8em;" $set="#member" $rendex="ContextMenuMemberInfo_Roles"></div>\n`;
-
-_ += `  <div flex-x style="display:none;" $on="#member" $call="this.style.display='none'">\n`;
-_ += `    <space></space>\n`;
-_ += `    <div button style="font-size: .8em;" onclick="ContextMenuMemberInfo.SetRole(this)">${ Lang('save') }</div>\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-
-
-
-
-
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Crews.html
-$Rendex["ContextMenuMemberInfo_Crews"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMemberInfo_Crews"];
-let _ = "";
-for (let [$i , $crew] of Object.entries($Base.get("groups."+Route.group_id+".$crew",{}) )) {
-if ( $Base.get("#member.crew_ids","").split(',').includes($crew.id.toString()) ) {
-_ += `    <div \n`;
-_ += `      context-menu-member-info-crew="${ $crew['id'] }" \n`;
-_ += `      auto-color="${ Color.nearest($crew['color']) }" \n`;
-_ += `      style="order:${ $crew['order'] };"\n`;
-_ += `    >\n`;
-if ($crew['image']) {
-_ += `        <img src='${ $crew['image'] }'>\n`;
-} else {
-_ += `        ${ $crew['name'] }\n`;
-}
-_ += `    </div>\n`;
-}
-};return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Roles.html
-$Rendex["ContextMenuMemberInfo_Roles"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMemberInfo_Roles"];
-let _ = "";
-for (let [$i , $role] of Object.entries($Base.get($GROUP+".$role",{}) )) {
-_ += `  <div \n`;
-_ += `    context-menu-member-info-role="${ $role['id'] }" \n`;
-_ += `    class="${ $Base.get("#member.role_ids","").split(',').includes($role.id.toString()) ? 'selected':'' }" \n`;
-_ += `    hover down auto-color="${ Color.nearest($role['color']) }" \n`;
-_ += `    style="order:${ $role['order'] };"\n`;
-_ += `  >\n`;
-_ += `    ${ $role['name'] }\n`;
-_ += `  </div>\n`;
-};return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuRole.html
-$Rendex["ContextMenuRole"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuRole"];
-let _ = "";
-_ += `<div id="context-menu-role" class="context-menu">\n`;
-_ += `  <div class="context-menu-item" onclick="Components.Question({\n`;
-_ += `    title: Lang('update role'),\n`;
-_ += `    text : $Rendex['Form.Role.Edit']($Base.get($$GROUP+'.$role.'+Components.Book.book.button.attr('role-id'))),\n`;
-_ += `    button: Lang('update')\n`;
-_ += `  });Components.Book.hide()">\n`;
-_ += `    <div documenter-icon="edit"></div>\n`;
-_ += `    ${ Lang('edit role') }\n`;
-_ += `  </div>\n`;
-_ += `  <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({\n`;
-_ += `    title: Lang('are you sure?'),\n`;
-_ += `    text : Lang('are you sure delete $0 role?', $Base.get($$GROUP+'.$role.'+Components.Book.book.button.attr('role-id')+'.name') ),\n`;
-_ += `    button: Lang('delete'),\n`;
-_ += `    api: '/!api/role/del',\n`;
-_ += `    data: { 'role_id': parseInt(Components.Book.book.button.attr('role-id')) }\n`;
-_ += `  });Components.Book.hide()">\n`;
-_ += `    <div documenter-icon="delete"></div>\n`;
-_ += `    ${ Lang('delete role') }\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Crew.Item.html
-$Rendex["Crew.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Crew.Item"];
-let _ = "";
- $$CREW = $_1
-_ += `<div flex-y style="order:${ $Base.get($$CREW+$_['id']+".order") }" $del="${ $$CREW }${ $_['id'] }">\n`;
-_ += `  <div flex-x center menu-title \n`;
-_ += `    $on="${ $$CREW }${ $_.id }.$member.${ $Base.get('user.id') }" \n`;
-_ += `    $call="this.attr('im-here', $Base.get('${ $$CREW }${ $_.id }.$member.${ $Base.get('user.id') }',0)?'1':'0')"\n`;
-_ += `    ${ ($Base.get($$CREW+$_.id+".$member."+$Base.get('user.id'),0) ? 'im-here="1"':'im-here="0"') }\n`;
-_ += `  >\n`;
-_ += `    <img menu-icon $src="${ $$CREW }${ $_.id }.image" src="${ $_['image'] }">\n`;
-_ += `    <div menu-link flex-x space center space class="menu-link" \n`;
-_ += `      $auto-color-front="${ $$CREW }${ $_.id }.color" \n`;
-_ += `      auto-color-front="${ Color.nearest($_['color']).toLowerCase() }" \n`;
-_ += `      $html="${ $$CREW }${ $_.id }.name"\n`;
-_ += `    >${ $_['name'] }</div>\n`;
-if ($Base.get("group.$member." + $Base.get("user.id",0) + ".crew_ids" ,"").split(",").includes( $Base.get('user.id',0).toString() )) {
-_ += `      <!-- Kişi Bu Rolde -->\n`;
-}
-
-_ += `    <div hide-permission-is-member-0 show-when="[im-here=1]" style="opacity:.8;color:#A22" documenter-icon="person-cancel" over down menu-settings onclick="Route.api({'api':'/!api/crew/leave',data:{crew_id: ${ $_.id } } })"></div>\n`;
-_ += `    <div hide-permission-is-member-0 show-when="[im-here=0]" style="opacity:.8;color:#2A2" documenter-icon="person-add" over down menu-settings onclick="Route.api({'api':'/!api/crew/join',data:{crew_id: ${ $_.id } } })"></div>\n`;
-
-_ += `    <div hide-permission-role-0 documenter-icon="more" crew-id="${ $_['id'] }" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Crew)"></div>\n`;
-
-_ += `    <div toggle-next-button flex-cx over menu-settings documenter-icon="double_arrow_down" documenter-icon="double_arrow_down"></div>\n`;
-_ += `  </div>\n`;
- let source = $$CREW + $_.id + ".$member."
-_ += `  <div flex-y $add="${ source }" $rendex="Member.Item">\n`;
- $list = $Base.get($$CREW+$_['id'] +".$member",{})
-for (let [$i , $user ] of Object.entries($list )) {
-_ += `      ${ $Rendex["Member.Item"]($user, source) }\n`;
-}
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Crew.html
-$Rendex["Form.Crew"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Crew"];
-let _ = "";
-_ += `<div box>\n`;
-_ += `  <topluyo-form api="/!api/crew/${ $_ ? 'set' : 'add' }" ondone="console.log('WRITE HERE')" success-message="${ Lang('crew '+ ($_?'updated':'created') ) }">\n`;
-_ += `    <input style="display:none" type="number" name="group_id" value="${ $Base.get('group.id') }">\n`;
-if ( $_ ) {
-_ += `    <input style="display:none" type="number" name="crew_id" value="${ $_['id'] }">\n`;
-}
-_ += `    <div flex-x gap-1>\n`;
-_ += `      <div flex-cx>\n`;
-_ += `        <img image-selector="crew,128,100" favicon down src="${ $_ ? $_['image'] : '' }">\n`;
-_ += `        <input style="display:none" type="text" name="image" value="${ $_ ? $_['image'] : '' }">\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-y space gap>\n`;
-_ += `        <input name="name" style="width: 15.5em;" placeholder="${ Lang('crew name...') }" value="${ $_?$_['name']:'' }">\n`;
-_ += `        <div flex-x gap topluyo-form-color value="${ $_?$_['color']:'' }">\n`;
-_ += `          <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>\n`;
-_ += `        </div>\n`;
-_ += `        <input type="color" name="color" style="display:none;">\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </topluyo-form>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.Edit.html
-$Rendex["Form.Role.Edit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Role.Edit"];
-let _ = "";
-_ += `<div box>\n`;
-_ += `  <topluyo-form api="/!api/role/set" onsubmit="console.log('WRITE HERE')" success-message="${ Lang('role edited') }">\n`;
-_ += `    <input style="display:none" type="number" name="group_id" value="${ $Base.get('group.id') }">\n`;
-_ += `    <input style="display:none" type="number" name="role_id" value="${ $_.id }">\n`;
-_ += `    <div flex-x gap-1>\n`;
-_ += `      <div flex-cx>\n`;
-_ += `        <img image-selector="role,128,100" favicon down src="${ $_.image }">\n`;
-_ += `        <input style="display:none" type="text" name="image" value="${ $_.image }">\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-y space gap>\n`;
-_ += `        <input name="name" style="width: 15.5em;" placeholder="${ Lang('role name...') }" value="${ $_.name }">\n`;
-_ += `        <div flex-x gap topluyo-form-color value="${ $_.color }">\n`;
-_ += `          <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>\n`;
-_ += `        </div>\n`;
-_ += `        <input type="color" name="color" style="display:none;">\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-
-_ += `    <br>\n`;
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $_.power_group }" name="power_group" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('change group settings') }</label>\n`;
-_ += `    </div>\n`;
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $_.power_role }" name="power_role" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('role add set del') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $_.power_channel }" name="power_channel" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('channel add set del') }</label>\n`;
-_ += `    </div>\n`;
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $_.power_member }" name="power_member" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('member accept block kick role') }</label>\n`;
-_ += `    </div>\n`;
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $_.power_post }" name="power_post" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('post set del') }</label>\n`;
-_ += `    </div>\n`;
-
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $_.power_room }" name="power_room" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('room accept kick') }</label>\n`;
-_ += `    </div>\n`;
-
-
-_ += `     <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $_.power_mention }" name="power_mention" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('mention permission role') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <!--\n`;
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input value="${ $_.power_team }" name="power_team" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('team create manage') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    -->  \n`;
-
-_ += `  </topluyo-form>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.New.html
-$Rendex["Form.Role.New"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Role.New"];
-let _ = "";
-_ += `<div box>\n`;
-_ += `  <topluyo-form api="/!api/role/add" onsubmit="console.log('WRITE HERE')" success-message="${ Lang('role created') }">\n`;
-_ += `    <input style="display:none" type="number" name="group_id" value="${ $Base.get('group.id') }">\n`;
-_ += `    <div flex-x gap-1>\n`;
-_ += `      <div flex-cx>\n`;
-_ += `        <img image-selector="role,128,100" favicon down src="">\n`;
-_ += `        <input style="display:none" type="text" name="image" value="">\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-y space gap>\n`;
-_ += `        <input name="name" style="width: 15.5em;" placeholder="${ Lang('role name...') }" value>\n`;
-_ += `        <div flex-x gap topluyo-form-color value="#000000">\n`;
-_ += `          <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>\n`;
-_ += `          <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>\n`;
-_ += `        </div>\n`;
-_ += `        <input type="color" name="color" style="display:none;">\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-
-_ += `    <br>\n`;
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input name="power_group" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('change group settings') }</label>\n`;
-_ += `    </div>\n`;
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input name="power_role" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('role add set del') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input name="power_channel" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('channel add set del') }</label>\n`;
-_ += `    </div>\n`;
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input name="power_member" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('member accept block kick role') }</label>\n`;
-_ += `    </div>\n`;
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input name="power_post" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('post set del') }</label>\n`;
-_ += `    </div>\n`;
-
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input name="power_room" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('room accept kick') }</label>\n`;
-_ += `    </div>\n`;
-
-
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input name="power_mention" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('mention permission role') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    <!--\n`;
-_ += `    <label></label>\n`;
-_ += `    <div flex-x center gap checkbox-group>\n`;
-_ += `      <input name="power_team" type="checkbox">\n`;
-_ += `      <label style="cursor:pointer;">${ Lang('team create manage') }</label>\n`;
-_ += `    </div>\n`;
-_ += `    -->\n`;
-_ += `  </topluyo-form>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu.html
-$Rendex["GroupRightMenu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupRightMenu"];
-let _ = "";
-_ += `<div view="group-right-menu" view="members" group="${ Route.group_id }" $set="${ $GROUP }.=ready" $rendex="GroupRightMenu_Content" style="height:100%;width:100%;overflow-y:auto;padding:0 .5em;">\n`;
-_ += `  ${ $Rendex['GroupRightMenu_Content']($_) }\n`;
-_ += `</div>\n`;
-
-
-
-
-
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu_Content.html
-$Rendex["GroupRightMenu_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupRightMenu_Content"];
-let _ = "";
- $$GROUP = $GROUP
- $_ = $Base.get($$GROUP)
-
-if ($_==null) {
-for (let [i , text ] of Object.entries(["founder","online","roles","crews","offline"] )) {
-_ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang(text)) } </div>\n`;
-_ += `  </div>\n`;
-_ += `  <div class="loading-box">\n`;
-_ += `    User\n`;
-_ += `  </div>\n`;
-}
- return _
-}
-
-_ += `<div flex-x center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("founder")) } </div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div>\n`;
-if ( $Base.get($$GROUP+".>founder") ) {
- $Base.set($$GROUP+".$member."+ $Base.get($$GROUP+".>founder").id , $Base.get($$GROUP+".>founder") )
-_ += `    ${ $Rendex["Member.Item"]( $Base.get($$GROUP+".$member."+ $Base.get($$GROUP+".>founder").id), $$GROUP+".$member." ) }\n`;
-}
-_ += `</div>\n`;
-
-_ += `<div flex-x center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("online")) } </div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div hide-offlines flex-y $add="${ $$GROUP }.$member." $rendex="Member.Item">\n`;
-for (let [$key , $user] of Object.entries($Base.get($$GROUP+".$member",{}))) {
-if ($user['id'] != $Base.get($$GROUP+".>founder.id")) {
-_ += `    ${ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }\n`;
-}
-}
-_ += `</div>\n`;
-
-_ += `<div flex-x center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("roles")) } </div>\n`;
-_ += `  <space></space>\n`;
-
-_ += `  <div hide-permission-role-0 down over menu-settings documenter-icon="plus" onclick="Components.Question({\n`;
-_ += `    title: Lang('create new role'),\n`;
-_ += `    text : $Rendex['Form.Role.New'](),\n`;
-_ += `    button: Lang('create')\n`;
-_ += `  })"></div>\n`;
-
-_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `</div>\n`;
- let source = $$GROUP + ".$role."
-_ += `<div flex-y $add="${ source }" $rendex="Role.Item">\n`;
-for (let [$key , $role] of Object.entries($_['$role'] || {})) {
-_ += `  ${ $Rendex["Role.Item"]($role, source ) }\n`;
-}
-_ += `</div>\n`;
-
-_ += `<div flex-x center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("crews")) } </div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div hide-permission-role-0 down over menu-settings documenter-icon="plus" onclick="Components.Question({\n`;
-_ += `    title: Lang('create new crew'),\n`;
-_ += `    text : $Rendex['Form.Crew'](),\n`;
-_ += `    button: Lang('create')\n`;
-_ += `  })"></div>\n`;
-_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `</div>\n`;
- source = $$GROUP + ".$crew."
-_ += `<div flex-y $add="${ source }" $rendex="Crew.Item">\n`;
-for (let [$key , $crew] of Object.entries($_['$crew'] || {})) {
-_ += `  ${ $Rendex["Crew.Item"]($crew, source ) }\n`;
-}
-_ += `</div>\n`;
-
-_ += `<div flex-x center menu-title hide-permission-member-0>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("group join list")) } </div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div flex-y $add="${ $GROUP }.$joinlist." $rendex="Waiter.Item" hide-permission-member-0>\n`;
-for (let [$key , $user] of Object.entries($_['$joinlist'] || {} )) {
-_ += `  ${ $Rendex["Waiter.Item"]($user, $$GROUP + ".$joinlist.") }\n`;
-}
-_ += `</div>\n`;
-
-_ += `<div flex-x center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("offline")) } </div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<!-- BURADA FARKLI BIR OLAY OLACAK -->\n`;
-_ += `<div hide-onlines flex-y $add="${ $$GROUP }.$member." $rendex="Member.Item">\n`;
-for (let [$key , $user] of Object.entries($Base.get($$GROUP+".$member",{}))) {
-if ($user['id'] != $Base.get($$GROUP+".>founder.id")) {
-_ += `    ${ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }\n`;
-}
-}
-_ += `</div>\n`;
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Member.Item.html
-$Rendex["Member.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Member.Item"];
-let _ = "";
- $$PATH = $_1
-_ += `<div flex-x center menu-item \n`;
-_ += `  $del="${ $$PATH }${ $_.id }" \n`;
-_ += `  one="${ $$PATH }${ $_.id }" \n`;
-_ += `  $online="$online.${ $_.id }.id" \n`;
-_ += `  online="${ $Base.get('$online.'+$_.id,'null') }" \n`;
-_ += `  user="${ $_.id }"\n`;
-_ += `  $nick="=member.${ $_.id }.name" nick="${ $_.nick }"\n`;
-_ += `>\n`;
-_ += `  <img menu-icon $src="=member.${ $_.id }.image" src="${ $_.image }" style="border-radius:1em;" />\n`;
-_ += `  <div menu-link flex-x center gap>\n`;
-_ += `    <div $html="=member.${ $_.id }.name">${ $_.name }</div>\n`;
-_ += `    <div tp-badge="${ $_.badges }"></div>\n`;
-_ += `  </div>\n`;
-
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html
-$Rendex["MemberCard"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MemberCard"];
-let _ = "";
-
-
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html -> Member.Card 
-$Rendex["Member.Card"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Member.Card"];
-let _ = "";
- let u = $_ || {}
- let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
- let about = String(u.about_me || '').trim()
- let group_id = Route.group_id
- let role_ids = String($Base.get('groups.'+group_id+'.$member.'+u.id+'.role_ids','')).split(',')
- let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r => role_ids.includes(String(r.id)))
- let apps = Object.values($Base.get('$app_library',{}))
- let isOnline = !!u.online
-_ += `  <div member-card flex-y>\n`;
-_ += `    <div member-card-banner style="${ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:600,h:212,q:80}) + ')' : '' }"></div>\n`;
-_ += `    <div member-card-avatar-wrap>\n`;
-_ += `      <img member-card-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
-_ += `      <span member-card-status data-online="${ isOnline ? '1' : '0' }" aria-label="${ isOnline ? Lang('online') : Lang('offline') }" title="${ isOnline ? Lang('online') : Lang('offline') }"></span>\n`;
-_ += `    </div>\n`;
-_ += `    <div member-card-body flex-y gap>\n`;
-_ += `      <div>\n`;
-_ += `        <b member-card-name>${ u.name }</b>\n`;
-_ += `        <div muted member-card-nick>@${ u.nick }</div>\n`;
-_ += `      </div>\n`;
-if (badges.length) {
-_ += `        <div flex-x gap wrap member-card-badges>\n`;
-for (let [$i , $badge] of Object.entries(badges )) {
-_ += `            <span member-card-badge>${ $badge }</span>\n`;
-}
-_ += `        </div>\n`;
-}
-if (about) {
-_ += `        <div member-card-section>\n`;
-_ += `          <div member-card-label>Hakkında</div>\n`;
-_ += `          <div member-card-about>${ about }</div>\n`;
-_ += `        </div>\n`;
-}
-_ += `      <div member-card-section>\n`;
-_ += `        <div member-card-label>${ Lang('roles') }</div>\n`;
-if (roles.length) {
-_ += `          <div flex-x gap wrap member-card-roles>\n`;
-for (let [$i , $role] of Object.entries(roles )) {
-_ += `              <span member-card-role style="color:${ $role.color };border-color:${ $role.color }">${ $role.name }</span>\n`;
-}
-_ += `          </div>\n`;
-} else {
-_ += `          <div muted style="font-size:.85em">${ Lang('no role') }</div>\n`;
-}
-_ += `      </div>\n`;
-_ += `      <div member-card-section>\n`;
-_ += `        <div member-card-label>${ Lang('apps') }</div>\n`;
-for (let [$i , $app] of Object.entries(apps )) {
-_ += `          <div member-card-app flex-x center gap onclick="App.Market.show($Base.get('$app_library.${ $app['id'] }'));Components.Book.hide();">\n`;
-_ += `            <img src="${ $app['image'] }" alt=""/>\n`;
-_ += `            <span>${ $app['name'] }</span>\n`;
-_ += `          </div>\n`;
-}
-if (apps.length == 0) {
-_ += `          <div muted style="font-size:.85em">${ Lang('no app installed') }</div>\n`;
-}
-_ += `      </div>\n`;
-_ += `      <div member-card-actions flex-x gap>\n`;
-_ += `        <button type="button" class="em-btn em-btn--primary em-btn--sm" member-card-action="message">\n`;
-_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send"/></svg>\n`;
-_ += `          ${ Lang('send message') }\n`;
-_ += `        </button>\n`;
-_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm member-card-icon-btn" member-card-action="profile" aria-label="${ Lang('profile') }" title="${ Lang('profile') }">\n`;
-_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
-_ += `        </button>\n`;
-_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm member-card-icon-btn" member-card-action="copy-id" aria-label="${ Lang('copy user id') }" title="${ Lang('copy user id') }">\n`;
-_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
-_ += `        </button>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html -> Member.Profile 
-$Rendex["Member.Profile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Member.Profile"];
-let _ = "";
- let u = $_ || {}
- let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
- let about = String(u.about_me || '').trim()
- let group_id = Route.group_id
- let role_ids = String($Base.get('groups.'+group_id+'.$member.'+u.id+'.role_ids','')).split(',')
- let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r => role_ids.includes(String(r.id)))
- let apps = Object.values($Base.get('$app_library',{}))
-_ += `  <div member-profile flex-y>\n`;
-_ += `    <div member-card-banner style="${ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:960,h:339,q:80}) + ')' : '' }"></div>\n`;
-_ += `    <div member-card-avatar-wrap>\n`;
-_ += `      <img member-card-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
-_ += `    </div>\n`;
-_ += `    <div member-card-body flex-y gap>\n`;
-_ += `      <div>\n`;
-_ += `        <b member-card-name>${ u.name }</b>\n`;
-_ += `        <div muted member-card-nick>@${ u.nick } · #${ u.id }</div>\n`;
-_ += `      </div>\n`;
-if (badges.length) {
-_ += `        <div flex-x gap wrap member-card-badges>\n`;
-for (let [$i , $badge] of Object.entries(badges )) {
-_ += `            <span member-card-badge>${ $badge }</span>\n`;
-}
-_ += `        </div>\n`;
-}
-if (about) {
-_ += `        <div member-card-section>\n`;
-_ += `          <div member-card-label>Hakkında</div>\n`;
-_ += `          <div member-card-about>${ about }</div>\n`;
-_ += `        </div>\n`;
-}
-_ += `      <div member-card-section>\n`;
-_ += `        <div member-card-label>${ Lang('roles') }</div>\n`;
-if (roles.length) {
-_ += `          <div flex-x gap wrap member-card-roles>\n`;
-for (let [$i , $role] of Object.entries(roles )) {
-_ += `              <span member-card-role style="color:${ $role.color };border-color:${ $role.color }">${ $role.name }</span>\n`;
-}
-_ += `          </div>\n`;
-} else {
-_ += `          <div muted style="font-size:.85em">${ Lang('no role') }</div>\n`;
-}
-_ += `      </div>\n`;
-_ += `      <div member-card-section>\n`;
-_ += `        <div member-card-label>${ Lang('apps') }</div>\n`;
-for (let [$i , $app] of Object.entries(apps )) {
-_ += `          <div member-card-app flex-x center gap onclick="App.Market.show($Base.get('$app_library.${ $app['id'] }'));Components.Modal.hide();">\n`;
-_ += `            <img src="${ $app['image'] }" alt=""/>\n`;
-_ += `            <span>${ $app['name'] }</span>\n`;
-_ += `          </div>\n`;
-}
-if (apps.length == 0) {
-_ += `          <div muted style="font-size:.85em">${ Lang('no app installed') }</div>\n`;
-}
-_ += `      </div>\n`;
-_ += `      <div class="context-menu-item" onclick="Copier(String(${ u.id }));documenter.alert(Lang('copied'))">\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
-_ += `        ${ Lang('copy user id') }\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Role.Item.html
-$Rendex["Role.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Role.Item"];
-let _ = "";
- $$ROLE = $_1
-_ += `<div flex-y style="order:${ $_['order'] }" $del="${ $$ROLE }${ $_['id'] }">\n`;
-_ += `  <div flex-x center menu-title class="toggle-next">\n`;
-_ += `    <img menu-icon $src="${ $$ROLE }${ $_['id'] }.image" src="${ $_['image'] }">\n`;
-_ += `    <div menu-link flex-x space center space class="menu-link" \n`;
-_ += `      $auto-color="${ $$ROLE }${ $_['id'] }.color" \n`;
-_ += `      auto-color="${ Color.nearest($_['color']) }" \n`;
-_ += `      $html="${ $$ROLE }${ $_['id'] }.name"\n`;
-_ += `    >${ $_['name'] }</div>\n`;
-
-_ += `    <div hide-permission-role-0 documenter-icon="more" role-id="${ $_['id'] }" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Role)"></div>\n`;
-
-_ += `    <div toggle-next-button flex-cx over menu-settings documenter-icon="double_arrow_down" documenter-icon="double_arrow_down"></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div flex-y $add="${ $$ROLE }${ $_.id }.$member." $rendex="Member.Item">\n`;
- $list = $Base.get($$ROLE+$_['id'] +".$member",{})
-for (let [$i , $user ] of Object.entries($list )) {
-_ += `      ${ $Rendex["Member.Item"]($user,$$ROLE+$_.id+".$member.") }\n`;
-}
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Team.Item.html
-$Rendex["Team.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Team.Item"];
-let _ = "";
-_ += `<div flex-y class="menu-item">\n`;
-_ += `  <div flex-x gap center class="toggle-next">\n`;
-_ += `    <img menu-icon src="${ $_['image'] }">\n`;
-_ += `    <a menu-link flex-x space center style="font-weight:bold;" href="${ base($group_nick,"/",slugify($_['name']),"@",$_['id']) }/" space class="menu-link" hover>${ $_['name'] }</a>\n`;
-if ( $Base.get("user.id",0) == $_['owner_id'] || $_['member_ids'].split(",").includes( $Base.get("user.id",0).toString() ) ) {
-_ += `      <a flex-cx over menu-settings href="${ base($group_nick,"/",slugify($_['name']),"@",$_['id'],"/ses") }/" documenter-icon="call"></a>\n`;
-}
-_ += `    <div toggle-next-button flex-cx over menu-settings documenter-icon="double_arrow_down" documenter-icon="double_arrow_down"></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div flex-y style="padding-left:2.3em">\n`;
-for (let [$i , $user ] of Object.entries([$_['owner_id'],...$_['member_ids'].split(",")] )) {
-if ( $Base.get("group.$member."+$user) && $user ) {
-_ += `        <div flex-x gap center $online="group.$online.${ $user }.id" user="${ $user }">\n`;
-_ += `          <img menu-icon src="${ $Base.get("group.$member."+$user+".image") }"  style="border-radius:1em;" />\n`;
-_ += `          <div menu-link>${ $Base.get("group.$member."+$user+".name") }</div>\n`;
-_ += `        </div>\n`;
-}
-}
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Waiter.Item.html
-$Rendex["Waiter.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Waiter.Item"];
-let _ = "";
- $$PATH = $_1
-_ += `<div flex-x center menu-item \n`;
-_ += `  $del="${ $$PATH }${ $_.id }" \n`;
-_ += `  one="${ $$PATH }${ $_.id }" \n`;
-_ += `  $online="$online.${ $_.id }.id" \n`;
-_ += `  online="${ $Base.get('$online.'+$_.id,'null') }" \n`;
-_ += `  user="${ $_.id }"\n`;
-_ += `  $nick="=member.${ $_.id }.name" nick="${ $_.nick }"\n`;
-_ += `>\n`;
-_ += `  <img menu-icon $src="=member.${ $_.id }.image" src="${ $_.image }" style="border-radius:1em;" />\n`;
-_ += `  <div menu-link $html="=member.${ $_.id }.name">${ $_.name }</div>\n`;
-
-_ += `  <div menu-settings documenter-icon="times" over down \n`;
-_ += `    auto-color="#FF0000" style="color:var(--color);"\n`;
-_ += `    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/reject',data:{ group_id: Route.group_id ,user_id: ${ $_.id } }}).then(documenter.alert.status))"></div>\n`;
-
-_ += `  <div menu-settings documenter-icon="check" over down \n`;
-_ += `    auto-color="#00FF00" style="color:var(--color);"\n`;
-_ += `    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/accept',data:{ group_id: Route.group_id ,user_id: ${ $_.id } }}).then(documenter.alert.status))"></div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/Friend.Item.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/Friend.Item.html
 $Rendex["Friend.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Friend.Item"];
 let _ = "";
 _ += `<div flex-x center menu-item user="${ $_.id }"\n`;
@@ -3695,19 +3493,19 @@ _ += `  <img menu-icon src="${ $_.image }"  style="border-radius:1em;" />\n`;
 _ += `  <div menu-link>${ $_.name }</div>\n`;
 _ += `  <!--<div documenter-icon="more" over down menu-settings onclick="Components.Book.show(this,ContextMenuFriend)"></div>-->\n`;
 if ($_.direction==-1) {
-_ += `    <div menu-settings documenter-icon="check" over down \n`;
-_ += `      auto-color="#00FF00" style="color:var(--color);"\n`;
-_ += `      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $_.id } }}))"></div>\n`;
+_ += `    <div menu-settings over down aria-label="Arkadaşlık isteğini kabul et"\n`;
+_ += `      style="color:var(--success-text);"\n`;
+_ += `      onclick="Button.loader(this,Route.api({api:'/!api/friend/add',data:{user_id: ${ $_.id } }}))"><svg class="em-icon friend-accept" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>\n`;
 } else if ( $_.accept==0 ) {
-_ += `    <div menu-settings documenter-icon="waiting"></div>\n`;
+_ += `    <div menu-settings aria-label="İstek bekliyor"><svg class="em-icon friend-waiting" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-clock"/></svg></div>\n`;
 }
 _ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/UserRightMenu.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/UserRightMenu.html
 $Rendex["UserRightMenu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["UserRightMenu"];
 let _ = "";
 _ += `<div view="friends" $reload="friends" $rendex="UserRightMenu" style="height:100%;width:100%;overflow-y:auto;padding:0 .5em;">\n`;
 _ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("online")) } </div>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang("online") } </div>\n`;
 _ += `    <space></space>\n`;
 _ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `  </div>\n`;
@@ -3718,7 +3516,7 @@ _ += `      ${ $Rendex["Friend.Item"]($user) }\n`;
 _ += `  </div>\n`;
 
 _ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("offline")) } </div>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang("offline") } </div>\n`;
 _ += `    <space></space>\n`;
 _ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `  </div>\n`;
@@ -3729,7 +3527,7 @@ _ += `      ${ $Rendex["Friend.Item"]($user) }\n`;
 _ += `  </div>\n`;
 
 _ += `  <div flex-x center menu-title>\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang("friend want list")) } </div>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang("friend want list") } </div>\n`;
 _ += `    <space></space>\n`;
 _ += `    <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
 _ += `  </div>\n`;
@@ -3748,126 +3546,7 @@ _ += `</div>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites.html
-$Rendex["Favorites"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Favorites"];
-let _ = "";
-_ += `<div view="favorites" style="padding:0 .5em;height: 100%;overflow: auto;">\n`;
-_ += `  ${ $Rendex['Favorites_Content']($_) }\n`;
-_ += `</div>\n`;
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Channel.Item.html
-$Rendex["Favorites_Channel.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Favorites_Channel.Item"];
-let _ = "";
- typeICONS = {"0":"hashtag","1":"hashtag","2":"speaker","10":"computer","20":"computer"}
- $$GROUP = "groups."+$_.group_id
-_ += `<div flex-x gap center menu menu-channel\n`;
-_ += `  $del0="$favorite.${ $_['id'] }"\n`;
-_ += `  channel-type="${ $_["type"] }" \n`;
-_ += `  channel-nick="${ ($_["nick"]) }" \n`;
-_ += `  user-count="0"\n`;
-_ += `>\n`;
-_ += `  <div menu-users></div>\n`;
-
-_ += `  <img src="${ $_.group_image }" favicon style="font-size:1.5em">\n`;
-
-_ += `  <a menu-link down href="${ base($_["group_nick"],"/",$_["nick"]) }" class="unreaded" hover flex-x center gap space\n`;
-_ += `    $on="${ $$GROUP }.$channel.${ $_.id }.nick"\n`;
-_ += `    $call="if($Base.get('${ $$GROUP }')!=null) this.href = base($Group.nick,'/', $Base.get('${ $$GROUP }.$channel.${ $_.id }.nick') )"\n`;
-_ += `  >\n`;
-_ += `    <div \n`;
-_ += `      $on="${ $$GROUP }.$channel.${ $_.id }.title"\n`;
-_ += `      $call="if($Base.get('${ $$GROUP }')!=null) this.innerHTML = emoji_text( $Base.get('${ $$GROUP }.$channel.${ $_.id }.title') )"\n`;
-_ += `    >${ emoji_text($_["title"]) }</div>\n`;
-_ += `    <div class="channel-message"></div>\n`;
-_ += `  </a>\n`;
-
-
-_ += `  <div hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings documenter-icon="more" onclick="\n`;
-_ += `    $Base.set('#channel',$Base.get($$GROUP+'.$channel.'+${ $_.id }));\n`;
-_ += `    Components.Book.show(this,ContextMenu.Channel);\n`;
-_ += `  "></div>\n`;
-
-
-_ += `  <div hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings documenter-icon="favorite" onclick="\n`;
-_ += `      Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))\n`;
-_ += `    "\n`;
-_ += `    $on="$favorite.${ $_.id }"\n`;
-_ += `    $call="\n`;
-_ += `      if($Base.get('$favorite.${ $_.id }')){\n`;
-_ += `        this.attr('auto-color','#FF0000')\n`;
-_ += `      }else{\n`;
-_ += `        this.attr('auto-color','#000000')\n`;
-_ += `      }\n`;
-_ += `    "\n`;
-_ += `  >\n`;
-_ += `  </div>\n`;
-
-_ += `   <div hide-page-group over down menu-settings documenter-icon="favorite" onclick="\n`;
-_ += `      Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))\n`;
-_ += `    "\n`;
-_ += `    $on="$favorite.${ $_.id }"\n`;
-_ += `    $call="\n`;
-_ += `      if($Base.get('$favorite.${ $_.id }')){\n`;
-_ += `        this.attr('auto-color','#FF0000')\n`;
-_ += `      }else{\n`;
-_ += `        this.attr('auto-color','#000000')\n`;
-_ += `      }\n`;
-_ += `    "\n`;
-_ += `  >\n`;
-_ += `  </div>\n`;
-
-
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Content.html
-$Rendex["Favorites_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Favorites_Content"];
-let _ = "";
-_ += `<style>\n`;
-_ += `  [channels] [channel-type]{\n`;
-_ += `    display:none;\n`;
-_ += `  }\n`;
-_ += `  [visible-channel-20] [channel-type="20"],\n`;
-_ += `  [visible-channel--20] [channel-type="-20"],\n`;
-_ += `  [visible-channel-10] [channel-type="10"],\n`;
-_ += `  [visible-channel-0] [channel-type="0"],\n`;
-_ += `  [visible-channel-1] [channel-type="1"],\n`;
-_ += `  [visible-channel-2] [channel-type="2"]{\n`;
-_ += `    display:flex;\n`;
-_ += `  }\n`;
-
-_ += `</style>\n`;
-
-_ += `<div flex-x gap center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('application channels') }</div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>\n`;
-_ += `</div>\n`;
-_ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>\n`;
-for (let [$key , $channel] of Object.entries($_)) {
-_ += `  ${ $Rendex["Favorites_Channel.Item"]($channel,$_) }\n`;
-}
-_ += `</div>\n`;
-
-
-
-
-_ += `<div flex-x gap center menu-title>\n`;
-_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('text channels') }</div>\n`;
-_ += `  <space></space>\n`;
-_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
-_ += `</div>\n`;
-_ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-1 visible-channel-0>\n`;
-for (let [$key , $channel] of Object.entries($_)) {
-_ += `  ${ $Rendex["Favorites_Channel.Item"]($channel,$_) }\n`;
-}
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/GlobalBadge.html
-$Rendex["GlobalBadge"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GlobalBadge"];
-let _ = "";
-
-
-
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html
 $Rendex["Admin"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Admin"];
 let _ = "";
 
@@ -3877,7 +3556,7 @@ let _ = "";
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html -> Admin.Panel 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html -> Admin.Panel 
 $Rendex["Admin.Panel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Admin.Panel"];
 let _ = "";
 _ += `  <div admin-panel flex-y gap>\n`;
@@ -3898,7 +3577,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html -> Admin.Summary 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html -> Admin.Summary 
 $Rendex["Admin.Summary"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Admin.Summary"];
 let _ = "";
  let s = $_ || {}
@@ -3911,7 +3590,7 @@ _ += `    <div admin-stat><b>${ s.open_reports ?? '?' }</b><span>Açık şikâye
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html -> Admin.User 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html -> Admin.User 
 $Rendex["Admin.User"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Admin.User"];
 let _ = "";
  let u = $_ || {}
@@ -3942,7 +3621,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html -> Admin.Audit 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Admin/Admin.html -> Admin.Audit 
 $Rendex["Admin.Audit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Admin.Audit"];
 let _ = "";
  let a = $_ || {}
@@ -3963,7 +3642,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html
 $Rendex["BotHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["BotHelper"];
 let _ = "";
 
@@ -3974,7 +3653,7 @@ let _ = "";
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html -> Post.BotHelper 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/BotHelper.html -> Post.BotHelper 
 $Rendex["Post.BotHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.BotHelper"];
 let _ = "";
 for (let [$key , $command] of Object.entries($_ )) {
@@ -3988,12 +3667,12 @@ _ += `    </div>\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/ChannelHelper.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/ChannelHelper.html
 $Rendex["ChannelHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ChannelHelper"];
 let _ = "";
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/ChannelHelper.html -> Post.ChannelHelper 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/ChannelHelper.html -> Post.ChannelHelper 
 $Rendex["Post.ChannelHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.ChannelHelper"];
 let _ = "";
 for (let [$key , $channel] of Object.entries($_ )) {
@@ -4008,7 +3687,7 @@ _ += `    </div>\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/MentionHelper.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/MentionHelper.html
 $Rendex["MentionHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MentionHelper"];
 let _ = "";
 
@@ -4046,7 +3725,7 @@ let _ = "";
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/MentionHelper.html -> Post.MentionHelper 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/MentionHelper.html -> Post.MentionHelper 
 $Rendex["Post.MentionHelper"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.MentionHelper"];
 let _ = "";
 for (let [$key , $user] of Object.entries($_ )) {
@@ -4060,7 +3739,7 @@ _ += `    </div>\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html
 $Rendex["Posts"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Posts"];
 let _ = "";
 _ += `<div page="posts" app="posts" view="posts" flex-y style="width:100%;height:100%;" channel-type="${ $_.channel.type }">\n`;
@@ -4212,7 +3891,7 @@ _ += `<!-- EDIT AREA --->\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Posts.Single 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Posts.Single 
 $Rendex["Posts.Single"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Posts.Single"];
 let _ = "";
 _ += `    <div class="post" $del="${ $_1 }${ $_.id }" user-nick="${ $_.nick }" post-id="${ $_.id }" style="order:${ $_.id };position:relative;">\n`;
@@ -4250,7 +3929,7 @@ _ += `      </div>\n`;
 _ += `    </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Edit_Button 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Edit_Button 
 $Rendex["Post_Edit_Button"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post_Edit_Button"];
 let _ = "";
 _ += `  <div down over position-absolute aria-label="Daha fazla" onclick="\n`;
@@ -4258,7 +3937,7 @@ _ += `    App.PostMenu.Open(this, this.getAttribute('target-post'));\n`;
 _ += `  " style="position:absolute;right:0;top:0;"></div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> ContextMenuPostEdit 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> ContextMenuPostEdit 
 $Rendex["ContextMenuPostEdit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuPostEdit"];
 let _ = "";
 _ += `  <div id="post-edit-book" padding>\n`;
@@ -4336,7 +4015,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Menu.Reactions 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Menu.Reactions 
 $Rendex["Post.Menu.Reactions"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Menu.Reactions"];
 let _ = "";
 _ += `  <div post-menu-emoji-grid>\n`;
@@ -4346,7 +4025,7 @@ _ += `      <div down onclick="App.PostReaction.ToggleFromContext('${ $emoji }')
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Reactions 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Reactions 
 $Rendex["Post.Reactions"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Reactions"];
 let _ = "";
 for (let [$emoji , $users] of Object.entries($_ )) {
@@ -4354,7 +4033,7 @@ _ += `    ${ $Rendex['Post.Reactions.Item']($emoji, $users, $_1) }\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Reactions.Item 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post.Reactions.Item 
 $Rendex["Post.Reactions.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Reactions.Item"];
 let _ = "";
 _ += `  <div post-reaction down\n`;
@@ -4363,7 +4042,7 @@ _ += `    onclick="event.stopPropagation();App.PostReaction.Toggle(${ $_2 }, '${
 _ += `  ><span>${ $_ }</span><span>${ $_1.length }</span></div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Edit 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Edit 
 $Rendex["Post_Edit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post_Edit"];
 let _ = "";
 _ += `  <topluyo-form api="/!api/post/set" padding-1 flex-y style="display: block;width: 100%;height: 100%;padding-top:0">\n`;
@@ -4383,7 +4062,7 @@ _ += `    }\n`;
 _ += `  </style>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Info 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Channel.Home/Posts.html -> Post_Info 
 $Rendex["Post_Info"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post_Info"];
 let _ = "";
 _ += `  <div padding-1>\n`;
@@ -4413,7 +4092,7 @@ _ += `    <div style="user-select: text;padding: 1em;background: #8881;border-ra
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html
 $Rendex["CommunityAdmin"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["CommunityAdmin"];
 let _ = "";
 
@@ -4423,7 +4102,7 @@ let _ = "";
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html -> CommunityAdmin.MemberRow 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html -> CommunityAdmin.MemberRow 
 $Rendex["CommunityAdmin.MemberRow"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["CommunityAdmin.MemberRow"];
 let _ = "";
  let u = $_ || {}
@@ -4451,7 +4130,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html -> CommunityAdmin.AuditRow 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html -> CommunityAdmin.AuditRow 
 $Rendex["CommunityAdmin.AuditRow"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["CommunityAdmin.AuditRow"];
 let _ = "";
  let a = $_ || {}
@@ -4471,7 +4150,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html -> CommunityAdmin.ChannelRow 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html -> CommunityAdmin.ChannelRow 
 $Rendex["CommunityAdmin.ChannelRow"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["CommunityAdmin.ChannelRow"];
 let _ = "";
  let c = $_ || {}
@@ -4487,7 +4166,7 @@ _ += `    <span community-visibility>${ visibility }</span>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html -> CommunityAdmin.AbuseRow 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/CommunityAdmin/CommunityAdmin.html -> CommunityAdmin.AbuseRow 
 $Rendex["CommunityAdmin.AbuseRow"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["CommunityAdmin.AbuseRow"];
 let _ = "";
  let a = $_ || {}
@@ -4511,7 +4190,7 @@ _ += `    <div muted style="font-size:.85em">Bildiren: #${ a.reporter_user_id } 
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html
 $Rendex["Explore.Index"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Explore.Index"];
 let _ = "";
 
@@ -5159,7 +4838,7 @@ _ += `</div>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html -> #GoExplore 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html -> #GoExplore 
 $Rendex["#GoExplore"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoExplore"];
 let _ = "";
 _ += `  <div view="Explore.Index">\n`;
@@ -5189,7 +4868,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html -> Explore.Item 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Explore/Explore.Index.html -> Explore.Item 
 $Rendex["Explore.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Explore.Item"];
 let _ = "";
  let uye = !!$Base.get('mygroups.' + $_['id'])
@@ -5235,7 +4914,7 @@ _ += `    </footer>\n`;
 _ += `  </a>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html
 $Rendex["Group.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Group.Home"];
 let _ = "";
 _ += `<div page="group" style="width:100%;">\n`;
@@ -5243,9 +4922,8 @@ _ += `<div page="group" style="width:100%;">\n`;
 if ( $Group.id ) {
 _ += `  <div\n`;
 _ += `    flex-y gap\n`;
-_ += `    app_image_get_palette="${ $_.image }"\n`;
 _ += `    class="em-grup-karti"\n`;
-_ += `    style="border-radius: var(--radius-md, 12px);overflow: hidden;background: var(--surface-1, #1A1815);border:1px solid var(--border, #2C2924);padding: var(--gutter-xl, 24px);margin:0 1em;margin-top:1em;"\n`;
+_ += `    style="margin:0 1em;margin-top:1em;"\n`;
 _ += `    mobile-style="margin-top:.5em!important;"\n`;
 _ += `    >\n`;
 _ += `    <div class="em-grup-ust" flex-x gap>\n`;
@@ -5260,18 +4938,18 @@ _ += `        </div>\n`;
 _ += `        <p single space class="em-grup-aciklama" $html="${ $$GROUP }.description">${ $Group.description }</p>\n`;
 _ += `      </div>\n`;
 _ += `      <div class="em-grup-butonlar">\n`;
-_ += `        <div button down hide-permission-is-member-1 style="color:inherit;" event="group/join">\n`;
+_ += `        <button type="button" hide-permission-is-member-1 class="em-btn em-btn--primary" event="group/join">\n`;
 _ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg>\n`;
 _ += `          ${ Lang('join') }\n`;
-_ += `        </div>\n`;
-_ += `        <div $$loading-box="group" button down hide-permission-group-0 style="font-size:.85em;color:inherit;" onclick="\n`;
+_ += `        </button>\n`;
+_ += `        <button type="button" $$loading-box="group" hide-permission-group-0 class="em-btn em-btn--secondary em-btn--sm" onclick="\n`;
 _ += `          Components.Modal({\n`;
 _ += `            title:Lang('edit home page'),\n`;
 _ += `            text:$Rendex['Group_EditHomePage'](),\n`;
 _ += `            button:Lang('save')\n`;
 _ += `          })\n`;
 
-_ += `        ">${ Lang('edit home page') }</div>\n`;
+_ += `        ">${ Lang('edit home page') }</button>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `    <div class="em-grup-metrikler" flex-x gap>\n`;
@@ -5285,18 +4963,19 @@ _ += `  </div>\n`;
 
 _ += `  <div\n`;
 _ += `    flex-y gap class="loading-box"\n`;
-_ += `    style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;padding: .5em;margin:0 1em;margin-top:0;"\n`;
+_ += `    aria-hidden="true"\n`;
+_ += `    style="overflow: hidden;padding: .5em;margin:0 1em;margin-top:0;"\n`;
 _ += `    mobile-style="margin-top:.5em!important;"\n`;
 _ += `    >\n`;
 _ += `    <div flex-x center gap>\n`;
-_ += `      <img favicon style="font-size: 3.6em;box-shadow: none;background:none;">\n`;
-_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1.2em;">......</h1>  \n`;
+_ += `      <img favicon alt="" style="font-size: 3.6em;box-shadow: none;background:none;">\n`;
+_ += `      <div single space style="margin: 0;padding: 0;font-size: 1.2em;"></div>  \n`;
 _ += `    </div>\n`;
-_ += `    <p single space muted style="margin:0;font-size:1em;">.....</p>\n`;
+_ += `    <p single space muted style="margin:0;font-size:1em;"></p>\n`;
 _ += `    <div flex-x gap>\n`;
-_ += `      <div muted># ...</div>\n`;
+_ += `      <div muted>#</div>\n`;
 _ += `      <div space></div>\n`;
-_ += `      <div mute>.....</div>\n`;
+_ += `      <div mute></div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
 
@@ -5320,15 +4999,16 @@ _ += `      ">${ Lang('edit home page') }</div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
 _ += `  -->\n`;
-_ += `  <div $$loading-box="group" \n`;
-_ += `    on-call="${ $GROUP }.home -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"\n`;
+_ += `  <div $$loading-box="group" group-home-content\n`;
+_ += `    on-call="${ $GROUP }.home -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value)); this.querySelectorAll('h1').forEach(function(h){ let h2=document.createElement('h2'); h2.innerHTML=h.innerHTML; h.replaceWith(h2) })"\n`;
 _ += `    style="padding-left:1em;padding-right:1em;padding-top:1em;"\n`;
 _ += `  >${ MARKTOP(MARKTOP.unescapeHtml( $Base.get("group.home") )) }</div>\n`;
 _ += `</div>\n`;
 
 
+
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html -> #GoGroup 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group.Home.html -> #GoGroup 
 $Rendex["#GoGroup"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoGroup"];
 let _ = "";
 _ += `  <div style="width:100%;">\n`;
@@ -5343,7 +5023,7 @@ _ += `    <div style="padding-left:1em;padding-right:1em;padding-top:1em;">${ $_
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group_EditHomePage.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Group.Home/Group_EditHomePage.html
 $Rendex["Group_EditHomePage"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Group_EditHomePage"];
 let _ = "";
 _ += `<topluyo-form api="/!api/group/set/home" padding-1 style="display: block;width: 100%;height: 100%;padding-top:0">\n`;
@@ -5358,23 +5038,23 @@ _ += `    padding: 1em;\n`;
 _ += `    padding-top: 0;\n`;
 _ += `  }\n`;
 _ += `</style>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/GroupsRail/GroupsRail.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/GroupsRail/GroupsRail.html
 $Rendex["GroupsRail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupsRail"];
 let _ = "";
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/GroupsRail/GroupsRail.html -> MyGroupsList 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/GroupsRail/GroupsRail.html -> MyGroupsList 
 $Rendex["MyGroupsList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MyGroupsList"];
 let _ = "";
 for (let [$i , $g] of Object.entries($_ || {} )) {
-_ += `    <a down over class="group" href="/${ $g.nick }" title="${ attr($g.name || '') }">\n`;
-_ += `      <img src="${ Components.CdnUrl($g.image || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'"/>\n`;
+_ += `    <a down over class="group" href="/${ $g.nick }" title="${ attr($g.name || '') }" style="width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;">\n`;
+_ += `      <img src="${ Components.CdnUrl($g.image || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" alt="${ attr($g.name || '') }" width="44" height="44" decoding="async" draggable="false" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:1/1;border-radius:12px;"/>\n`;
 _ += `    </a>\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Hero/Hero.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Hero/Hero.html
 $Rendex["Hero"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Hero"];
 let _ = "";
 _ += `<section class="em-hero" data-em-hero aria-labelledby="em-hero-title">\n`;
@@ -5390,7 +5070,7 @@ _ += `    alanı\n`;
 _ += `  </h1>\n`;
 
 _ += `  <p class="em-hero__text">\n`;
-_ += `    Engelsiz Meydan; engelli bireyler dahil herkesin sesli odalarda buluşabildiği,\n`;
+_ += `    Engelsiz Meydan; herkesin sesli odalarda buluşabildiği,\n`;
 _ += `    metin kanallarında özgürce paylaşım yapabildiği sıcak ve erişilebilir bir\n`;
 _ += `    Türkçe sohbet platformudur.\n`;
 _ += `  </p>\n`;
@@ -5402,12 +5082,12 @@ _ += `      Ücretsiz Hesap Oluştur\n`;
 _ += `    </button>\n`;
 _ += `    <button type="button" class="em-btn em-btn--ghost" onclick="Components.ServersPanel.Open(this)">\n`;
 _ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-compass"/></svg>\n`;
-_ += `      Sunucuları Keşfet\n`;
+_ += `      Toplulukları Keşfet\n`;
 _ += `    </button>\n`;
 _ += `  </div>\n`;
 _ += `</section>\n`;
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html
 $Rendex["Message.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.Home"];
 let _ = "";
 
@@ -5429,7 +5109,7 @@ let _ = "";
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.Home 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.Home 
 $Rendex["Message.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.Home"];
 let _ = "";
  let messageList = $Base.get('$messages') || {}
@@ -5480,7 +5160,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.FriendsPanel 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.FriendsPanel 
 $Rendex["Message.FriendsPanel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.FriendsPanel"];
 let _ = "";
 _ += `  <div flex-x center menu-title>\n`;
@@ -5505,7 +5185,7 @@ _ += `        ${ $Rendex['Friend.Item']($f) }\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.RequestsPanel 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Message.Home/Message.Home.html -> Message.RequestsPanel 
 $Rendex["Message.RequestsPanel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Message.RequestsPanel"];
 let _ = "";
 _ += `  <div flex-x center menu-title>\n`;
@@ -5520,13 +5200,13 @@ _ += `        ${ $Rendex['Friend.Item']($f) }\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.html
 $Rendex["Moderation"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Moderation"];
 let _ = "";
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.html -> Moderation.Queue 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.html -> Moderation.Queue 
 $Rendex["Moderation.Queue"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Moderation.Queue"];
 let _ = "";
 _ += `  <div moderation-queue flex-y gap>\n`;
@@ -5565,7 +5245,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.html -> Moderation.Item 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/Moderation/Moderation.html -> Moderation.Item 
 $Rendex["Moderation.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Moderation.Item"];
 let _ = "";
  let item = $_ || {}
@@ -5611,12 +5291,12 @@ _ += `    </div>\n`;
 _ += `  </article>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html
 $Rendex["NotFound"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["NotFound"];
 let _ = "";
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html -> #GoNotFound 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/NotFound/NotFound.html -> #GoNotFound 
 $Rendex["#GoNotFound"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoNotFound"];
 let _ = "";
 _ += `  <div class="em-404" role="region" aria-labelledby="hata-baslik">\n`;
@@ -5635,79 +5315,87 @@ _ += `    </a>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html
 $Rendex["User.Home"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Home"];
 let _ = "";
 _ += `<style css>\n`;
 
 _ += `[user-social-accounts]{\n`;
-_ += `  x-border-top: 1px solid #8882;\n`;
-_ += `  x-border-bottom: 1px solid #8882;\n`;
 _ += `  padding-top: .5em;\n`;
 _ += `  padding-bottom: .5em;\n`;
 _ += `  display: flex;\n`;
-_ += `  gap: .32em;\n`;
+_ += `  gap: 8px;\n`;
 _ += `  flex-wrap: wrap;\n`;
 _ += `}\n`;
 _ += `[user-social-accounts]:empty{\n`;
 _ += `  display:none;\n`;
 _ += `}\n`;
 _ += `[user-social-account]{\n`;
-_ += `  border-radius: .5em;\n`;
-_ += `  border-radius: 5em;\n`;
 _ += `  display: inline-flex;\n`;
+_ += `  align-items: center;\n`;
+_ += `  justify-content: center;\n`;
+_ += `  width: 44px;\n`;
+_ += `  height: 44px;\n`;
+_ += `  font-size: 1.25em;\n`;
+_ += `  border-radius: var(--radius-sm);\n`;
+_ += `  background: var(--surface-2);\n`;
+_ += `  border: 1px solid var(--border);\n`;
+_ += `  color: var(--text);\n`;
 _ += `  overflow: hidden;\n`;
-_ += `  font-size: 2em;\n`;
-_ += `  margin-right:.05em;\n`;
-_ += `  position:relative;\n`;
-_ += `  --color:white;\n`;
-_ += `  color: var(--color);\n`;
 _ += `}\n`;
-_ += `[user-social-account]:not(.loading-box):before{\n`;
-_ += `  content: "";\n`;
-_ += `  background: var(--color);\n`;
-_ += `  width: 96%;\n`;
-_ += `  height: 96%;\n`;
-_ += `  position: absolute;\n`;
-_ += `  z-index: -1;\n`;
-_ += `  border-radius: 100%;\n`;
-_ += `  left: 2%;\n`;
-_ += `  top: 2%;\n`;
+_ += `[user-social-account]:hover{\n`;
+_ += `  background: var(--surface-3);\n`;
+_ += `  border-color: var(--border-strong);\n`;
 _ += `}\n`;
 
-_ += `[user-social-account="instagram"] {color: #E1306C;}\n`;
+_ += `/* Ucuncu taraf marka renkleri yalnizca kucuk logo/ikon tonunda */\n`;
+_ += `[user-social-account="instagram"] {--social-color: #E1306C;}\n`;
 _ += `[user-social-account="x"],\n`;
-_ += `[user-social-account="social_x"] {color: var(--front);}\n`;
-_ += `[user-social-account="youtube"] {color: #FF0000;}\n`;
-_ += `[user-social-account="tiktok"] {color: #FF0050;}\n`;
-_ += `[user-social-account="kick"] {color: #53FC18;  --color:black;}\n`;
-_ += `[user-social-account="twitch"] {color: #9146FF;}\n`;
-_ += `[user-social-account="steam"] {color: #1B2838;}\n`;
-_ += `[user-social-account="github"] {color: #333333;}\n`;
-_ += `[user-social-account="linkedin"] {color: #0077B5;}\n`;
-_ += `[user-social-account="website"] {color: #06BEB6;}\n`;
+_ += `[user-social-account="social_x"] {--social-color: var(--text);}\n`;
+_ += `[user-social-account="youtube"] {--social-color: #FF0000;}\n`;
+_ += `[user-social-account="tiktok"] {--social-color: #FF0050;}\n`;
+_ += `[user-social-account="kick"] {--social-color: #53FC18;}\n`;
+_ += `[user-social-account="twitch"] {--social-color: #9146FF;}\n`;
+_ += `[user-social-account="steam"] {--social-color: #1B2838;}\n`;
+_ += `[user-social-account="github"] {--social-color: #333333;}\n`;
+_ += `[user-social-account="linkedin"] {--social-color: #0077B5;}\n`;
+_ += `[user-social-account="website"] {--social-color: #06BEB6;}\n`;
+
+_ += `/* Marka tonu zemine karsi 3:1 altinda kalirsa ayni tonun okunur varyanti kullanilir */\n`;
+_ += `[user-social-account]{ color: var(--social-color, var(--text)); }\n`;
+_ += `:root.theme-dark [user-social-account="steam"]{ --social-color: #8FB3D9; }\n`;
+_ += `:root.theme-dark [user-social-account="github"]{ --social-color: #C9C9C9; }\n`;
+_ += `:root.theme-light [user-social-account="kick"]{ --social-color: #2E7D0F; }\n`;
+_ += `:root.theme-light [user-social-account="website"]{ --social-color: #06716C; }\n`;
 
 
 _ += `</style>\n`;
 
 _ += `<style>\n`;
+_ += `  .user-home-page{\n`;
+_ += `    width: 100%;\n`;
+_ += `    max-width: var(--profile-max);\n`;
+_ += `    margin: 0 auto;\n`;
+_ += `    align-self: center;\n`;
+_ += `    padding: 2em 1em;\n`;
+_ += `  }\n`;
 _ += `  [user-page-header]{\n`;
 _ += `    overflow: hidden;\n`;
-_ += `    border-radius: .8em;\n`;
-_ += `    background: #ffffff08;\n`;
-_ += `    outline: 1px solid #8882;\n`;
+_ += `    border-radius: var(--radius-lg);\n`;
+_ += `    background: var(--surface-1);\n`;
+_ += `    border: 1px solid var(--border);\n`;
 _ += `  }\n`;
 _ += `  [user-page-banner]{\n`;
 _ += `    width: 100%;\n`;
 _ += `    aspect-ratio: 17 / 6;\n`;
 _ += `    max-height: 260px;\n`;
-_ += `    background: linear-gradient(120deg, var(--primary, #F3B335), color-mix(in srgb, var(--primary, #F3B335) 55%, #000));\n`;
+_ += `    background: var(--surface-2);\n`;
 _ += `    background-size: cover;\n`;
 _ += `    background-repeat: no-repeat;\n`;
 _ += `    background-position: center;\n`;
 _ += `  }\n`;
 _ += `  [user-page-user-row]{\n`;
-_ += `    padding: 0 1em 1em;\n`;
+_ += `    padding: 0 var(--gutter-lg) var(--gutter-lg);\n`;
 _ += `    flex-wrap: wrap;\n`;
 _ += `    align-items: flex-end;\n`;
 _ += `  }\n`;
@@ -5718,53 +5406,28 @@ _ += `  [user-page-user-row] [favicon] img{\n`;
 _ += `    width: 100%;\n`;
 _ += `    height: 100%;\n`;
 _ += `    box-sizing: border-box;\n`;
-_ += `    border: 4px solid var(--back, #131210);\n`;
-_ += `    border-radius: 50%;\n`;
-_ += `    background: var(--back, #131210);\n`;
+_ += `    border: 4px solid var(--surface-1);\n`;
+_ += `    border-radius: 25%;\n`;
+_ += `    background: var(--surface-1);\n`;
 _ += `    object-fit: cover;\n`;
 _ += `  }\n`;
 
-_ += `  /* Stitch tasarim sistemi: profil bolumleri */\n`;
-_ += `  .em-bolum-satir{ gap: 12px; }\n`;
+_ += `  /* Profil bolumleri */\n`;
+_ += `  .em-bolum-satir{ gap: var(--gutter-md); }\n`;
 _ += `  .em-bolum-baslik{\n`;
-_ += `    font-family: "Space Grotesk", sans-serif;\n`;
-_ += `    font-size: var(--text-title-lg, 20px);\n`;
+_ += `    font-family: var(--font-display);\n`;
+_ += `    font-size: var(--text-title-lg);\n`;
 _ += `    font-weight: 600;\n`;
 _ += `  }\n`;
-_ += `  .em-sunucu-satiri{\n`;
-_ += `    display: flex; align-items: center; gap: 12px;\n`;
-_ += `    padding: 12px;\n`;
-_ += `    border-radius: var(--radius-md, 12px);\n`;
-_ += `    background: var(--surface-1, #1A1815);\n`;
-_ += `    border: 1px solid var(--border, #2C2924);\n`;
-_ += `    color: inherit; text-decoration: none;\n`;
-_ += `  }\n`;
-_ += `  .em-sunucu-satiri:hover{ border-color: var(--border-strong, #413D36); }\n`;
-_ += `  .em-sunucu-satiri__ikon{\n`;
-_ += `    width: 44px; height: 44px; flex: none;\n`;
-_ += `    border-radius: var(--radius-sm, 8px);\n`;
-_ += `    background: var(--surface-3, #2A2621);\n`;
-_ += `    display: flex; align-items: center; justify-content: center;\n`;
-_ += `    overflow: hidden;\n`;
-_ += `  }\n`;
-_ += `  .em-sunucu-satiri__ikon img{ width: 100%; height: 100%; object-fit: cover; }\n`;
-_ += `  .em-sunucu-satiri__ad{ font-weight: 600; font-size: var(--text-body-md, 14px); }\n`;
 
 _ += `  [user-social-accounts]{\n`;
-_ += `    border-top: 1px solid var(--border, #2C2924);\n`;
+_ += `    border-top: 1px solid var(--border);\n`;
 _ += `    padding-top: 12px;\n`;
-_ += `  }\n`;
-_ += `  [user-social-account]{\n`;
-_ += `    width: 40px; height: 40px;\n`;
-_ += `    font-size: 1.4em;\n`;
-_ += `    background: var(--surface-2, #211E1A);\n`;
-_ += `    border: 1px solid var(--border, #2C2924);\n`;
-_ += `    border-radius: var(--radius-sm, 8px);\n`;
 _ += `  }\n`;
 _ += `</style>\n`;
 
 
-_ += `<div page="user" style="padding-top:2em;padding-left: 1em;padding-right: 1em;padding-bottom:2em;width:100%;max-width:36em;margin:0 auto;align-self:center;" flex-y gap>\n`;
+_ += `<div page="user" class="user-home-page" flex-y gap>\n`;
 _ += `  <div book="user" flex-y user-page-header>\n`;
 _ += `    <div user-page-banner\n`;
 _ += `      (on)="#user.background -> this.style.backgroundImage = value ? 'url(' + Components.CdnUrl(value, {w:960,h:339,q:80}) + ')' : '';"\n`;
@@ -5778,7 +5441,7 @@ _ += `        >\n`;
 _ += `      </div>\n`;
 _ += `      <div flex-y space style="font-size:1.25em;min-width:0">\n`;
 _ += `        <div flex-x center gap-1>\n`;
-_ += `          <div set-html="#user.name" style="font-weight:bold;"></div>\n`;
+_ += `          <h1 class="em-bolum-baslik" set-html="#user.name" style="font-weight:bold;margin:0;"></h1>\n`;
 _ += `          <div set-tp-badge="#user.badges"></div>\n`;
 _ += `        </div>\n`;
 _ += `        <div flex-x center gap-1 muted>\n`;
@@ -5791,10 +5454,10 @@ _ += `          </div>\n`;
 _ += `        </div>\n`;
 _ += `      </div>\n`;
 _ += `      <div flex-cy>\n`;
-_ += `        <div icon-button down documenter-icon="more" aria-label="Kullanıcı işlemleri"\n`;
+_ += `        <button type="button" icon-button down aria-label="Kullanıcı işlemleri" aria-haspopup="menu" aria-expanded="false"\n`;
 _ += `          hide-user-0\n`;
-_ += `          onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"\n`;
-_ += `        ></div>\n`;
+_ += `          onclick="this.setAttribute('aria-expanded','true');$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"\n`;
+_ += `        ><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></button>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
@@ -5804,29 +5467,21 @@ _ += `  <div user-social-accounts>\n`;
  let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
 for (let [$i , $social ] of Object.entries(socials )) {
 if ( $_[$social] ) {
-_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ App.Header.socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap>\n`;
-_ += `          <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
+_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ App.Header.socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap aria-label="${ $social.split('_')[1] }">\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.SocialIcon($social.split('_')[1]) }"/></svg>\n`;
 _ += `        </a>\n`;
 }
 }
 if ( $_["social_instagram"]==null ) {
-_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
-_ += `        <div documenter-icon="instagram"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
-_ += `        <div documenter-icon="instagram"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
-_ += `        <div documenter-icon="instagram"></div>\n`;
-_ += `      </div>\n`;
-_ += `      <div down class="loading-box" user-social-account flex-x center gap style="color: transparent !important;">\n`;
-_ += `        <div documenter-icon="instagram"></div>\n`;
-_ += `      </div>\n`;
+_ += `      <div class="loading-box" user-social-account aria-hidden="true"></div>\n`;
+_ += `      <div class="loading-box" user-social-account aria-hidden="true"></div>\n`;
+_ += `      <div class="loading-box" user-social-account aria-hidden="true"></div>\n`;
+_ += `      <div class="loading-box" user-social-account aria-hidden="true"></div>\n`;
 }
 _ += `  </div>\n`;
 
 if ( $_.about_me ) {
-_ += `    <div muted>${ Lang('user about') }</div>\n`;
+_ += `    <h2 class="em-bolum-baslik" style="margin:0;">${ Lang('user about') }</h2>\n`;
 _ += `    <div markdown>${ $_['about_me'] }</div>\n`;
 }
 
@@ -5835,10 +5490,10 @@ _ += `  <div $set="#user_groups" $rendex="User.Home_Groups">\n`;
 _ += `    <div muted flex-x center gap>\n`;
 _ += `      ${ Lang('user groups') }\n`;
 _ += `    </div>\n`;
-_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
-_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
-_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
-_ += `    <div over class="loading-box" padding style="margin-bottom:.25em;">Test</div>\n`;
+_ += `    <div over class="loading-box" padding aria-hidden="true" style="margin-bottom:.25em;"></div>\n`;
+_ += `    <div over class="loading-box" padding aria-hidden="true" style="margin-bottom:.25em;"></div>\n`;
+_ += `    <div over class="loading-box" padding aria-hidden="true" style="margin-bottom:.25em;"></div>\n`;
+_ += `    <div over class="loading-box" padding aria-hidden="true" style="margin-bottom:.25em;"></div>\n`;
 _ += `  </div>\n`;
 
 _ += `</div>\n`;
@@ -5881,14 +5536,14 @@ _ += `</div>\n`;
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> ContextMenuUserAction 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> ContextMenuUserAction 
 $Rendex["ContextMenuUserAction"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuUserAction"];
 let _ = "";
 _ += `  <div id="context-menu-user-action" class="context-menu" role="menu" aria-label="Kullanıcı işlemleri" $set="#user" $rendex="ContextMenuUserAction_Content">\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> ContextMenuUserAction_Content 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> ContextMenuUserAction_Content 
 $Rendex["ContextMenuUserAction_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuUserAction_Content"];
 let _ = "";
 _ += `  ${ $Rendex['User.Menu']($Base.get('#user')) }\n`;
@@ -5899,14 +5554,14 @@ _ += `    ${ Lang('send turbo') }\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> User.Home_Groups 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> User.Home_Groups 
 $Rendex["User.Home_Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Home_Groups"];
 let _ = "";
 _ += `  <div flex-y gap>\n`;
 _ += `    <div flex-x center class="em-bolum-satir">\n`;
-_ += `      <div class="em-bolum-baslik">${ Lang('user groups') }</div>\n`;
+_ += `      <h2 class="em-bolum-baslik" style="margin:0;">${ Lang('user groups') }</h2>\n`;
 _ += `      <div space></div>\n`;
-_ += `      <div muted style="font-size:12px;">${ Object.keys($Base.get('#user_groups',{})).length } sunucu</div>\n`;
+_ += `      <div muted style="font-size:12px;">${ Object.keys($Base.get('#user_groups',{})).length } topluluk</div>\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-y gap-1>\n`;
 for (let [$i , $group ] of Object.entries($Base.get('#user_groups',{}))) {
@@ -5923,12 +5578,12 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> Send_Turbo_To_User 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> Send_Turbo_To_User 
 $Rendex["Send_Turbo_To_User"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Send_Turbo_To_User"];
 let _ = "";
 _ += `  <div flex-x center gap>\n`;
 _ += `    <div favicon style="font-size:4.5em;">\n`;
-_ += `      <img $src="user.image" src="${ $Base.get('#user.image') }">\n`;
+_ += `      <img (on)="user.image -> this.src = Components.CdnUrl(value || '') || '/_logo.svg'" src="${ Components.CdnUrl($Base.get('#user.image') || '') || '/_logo.svg' }" alt="">\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-y space style="font-size:1.25em">\n`;
 _ += `      <div flex-x center gap-1>\n`;
@@ -5949,22 +5604,24 @@ _ += `  <br>\n`;
 _ += `  <topluyo-form api="/!api/turbo/transfer" flex-y gap>\n`;
 _ += `    <input type="number" name="user_id" value="${ $Base.get('#user.id') }" style="display:none;">\n`;
 _ += `    <div flex-x gap center>\n`;
-_ += `      <input name="quantity" type="number" min="0.01" step="0.01" value="0.01">\n`;
+_ += `      <label class="em-sr-only" for="turbo-quantity">TURBO</label>\n`;
+_ += `      <input id="turbo-quantity" name="quantity" type="number" min="0.01" step="0.01" value="0.01">\n`;
 _ += `      TURBO\n`;
 _ += `    </div>\n`;
-_ += `    <input type="text" name="message" placeholder="${ Lang('write your message') }">\n`;
-_ += `    <div button topluyo-modal-confirm-button>${ Lang('send turbo') }</div>    \n`;
+_ += `    <label class="em-sr-only" for="turbo-message">${ Lang('write your message') }</label>\n`;
+_ += `    <input id="turbo-message" type="text" name="message" placeholder="${ Lang('write your message') }">\n`;
+_ += `    <button type="button" button topluyo-modal-confirm-button>${ Lang('send turbo') }</button>    \n`;
 _ += `  </topluyo-form>\n`;
 _ += `  <br>\n`;
  Components.Question.info({title:Lang('send turbo'),text:_,footer:""})
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> /@_/transfer 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> /@_/transfer 
 $Rendex["/@_/transfer"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["/@_/transfer"];
 let _ = "";
 _ += `  <div flex-x center gap>\n`;
 _ += `    <div favicon style="font-size:4.5em;">\n`;
-_ += `      <img $src="user.image" src="${ $Base.get('#user.image') }">\n`;
+_ += `      <img (on)="user.image -> this.src = Components.CdnUrl(value || '') || '/_logo.svg'" src="${ Components.CdnUrl($Base.get('#user.image') || '') || '/_logo.svg' }" alt="">\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-y space style="font-size:1.25em">\n`;
 _ += `      <div flex-x center gap-1>\n`;
@@ -5985,23 +5642,25 @@ _ += `  <br>\n`;
 _ += `  <topluyo-form api="/!api/turbo/transfer" flex-y gap>\n`;
 _ += `    <input type="number" name="user_id" value="${ $Base.get('#user.id') }" style="display:none;">\n`;
 _ += `    <div flex-x gap center>\n`;
-_ += `      <input name="quantity" type="number" min="0.01" step="0.01" value="0.01">\n`;
+_ += `      <label class="em-sr-only" for="turbo-quantity">TURBO</label>\n`;
+_ += `      <input id="turbo-quantity" name="quantity" type="number" min="0.01" step="0.01" value="0.01">\n`;
 _ += `      TURBO\n`;
 _ += `    </div>\n`;
-_ += `    <input type="text" name="message" placeholder="${ Lang('write your message') }">\n`;
-_ += `    <div button topluyo-modal-confirm-button>${ Lang('send turbo') }</div>    \n`;
+_ += `    <label class="em-sr-only" for="turbo-message">${ Lang('write your message') }</label>\n`;
+_ += `    <input id="turbo-message" type="text" name="message" placeholder="${ Lang('write your message') }">\n`;
+_ += `    <button type="button" button topluyo-modal-confirm-button>${ Lang('send turbo') }</button>    \n`;
 _ += `  </topluyo-form>\n`;
 _ += `  <br>\n`;
  Components.Question.info({title:Lang('send turbo'),text:_,footer:""})
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> #GoUser 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/User.Home.html -> #GoUser 
 $Rendex["#GoUser"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["#GoUser"];
 let _ = "";
 _ += `<div style="padding-top:2em;padding-left: 1em;padding-right: 1em;max-width: 100%;width:36em;margin:auto;" flex-y gap>\n`;
 _ += `  <div flex-x center gap>\n`;
 _ += `    <div favicon style="font-size:4.5em;">\n`;
-_ += `      <img src="${ $_.image }">\n`;
+_ += `      <img src="${ Components.CdnUrl($_.image || '') || '/_logo.svg' }" alt="">\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-y space style="font-size:1.25em">\n`;
 _ += `      <div flex-x center gap-1>\n`;
@@ -6018,10 +5677,10 @@ _ += `        </div>\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
 _ += `    <div flex-cy>\n`;
-_ += `      <div icon-button down documenter-icon="more" aria-label="Kullanıcı işlemleri"\n`;
+_ += `      <div icon-button down aria-label="Kullanıcı işlemleri"\n`;
 _ += `        hide-user-0\n`;
 _ += `        onclick="$Base.set('#user',$Base.get('#user'));Components.Book.show(this,ContextMenu.UserAction);"\n`;
-_ += `      ></div>\n`;
+_ += `      ><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
 _ += `    </div>\n`;
 _ += `  </div>\n`;
 _ += `  <div user-social-accounts>\n`;
@@ -6029,31 +5688,31 @@ _ += `  <div user-social-accounts>\n`;
  let socials = ["social_instagram","social_x","social_youtube","social_tiktok","social_kick","social_twitch","social_github","social_steam","social_linkedin","social_website"]
 for (let [$i , $social ] of Object.entries(socials )) {
 if ( $_[$social] ) {
-_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ _socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap>\n`;
-_ += `          <div documenter-icon="${ $social.split('_')[1] }"></div>\n`;
+_ += `        <a down user-social-account="${ $social.split('_')[1] }" href="${ _socialLinkStarts[$social.split('_')[1]] }${ $_[$social] }" target="_blank" rel="noopener noreferrer" flex-x center gap aria-label="${ $social.split('_')[1] }">\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#${ Components.SocialIcon($social.split('_')[1]) }"/></svg>\n`;
 _ += `        </a>\n`;
 }
 }
 _ += `  </div>\n`;
 if ( $_.about_me ) {
-_ += `    <div muted>${ Lang('user about') }</div>\n`;
+_ += `    <h2 class="em-bolum-baslik" style="margin:0;">${ Lang('user about') }</h2>\n`;
 _ += `    <div>${ $_['about_me'] }</div>\n`;
 }
 _ += `</div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction.html
 $Rendex["xContextMenuUserAction"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["xContextMenuUserAction"];
 let _ = "";
 _ += `<div id="context-menu-user-action" class="context-menu" $set="#user" $rendex="ContextMenuUserAction_Content">\n`;
 
 _ += `</div>\n`;
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction_Content.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xContextMenuUserAction_Content.html
 $Rendex["xContextMenuUserAction_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["xContextMenuUserAction_Content"];
 let _ = "";
 _ += `<div class="context-menu-item" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#user.id'))">\n`;
-_ += `  <div documenter-icon="email"></div>\n`;
+_ += `  <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg>\n`;
 _ += `  ${ Lang('send message') }\n`;
 _ += `</div>\n`;
 
@@ -6063,25 +5722,25 @@ _ += `</div>\n`;
 if (accept==-1) {
 _ += `  <div class="context-menu-item" \n`;
 _ += `    onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `    <div documenter-icon="user"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>\n`;
 _ += `    ${ Lang('add friend') }\n`;
 _ += `  </div>\n`;
 } else if ( accept==0 && direction==1 ) {
-_ += `  <div class="context-menu-item" auto-color="#FF0000" style="color:var(--color);"\n`;
+_ += `  <div class="context-menu-item" style="color:var(--danger-text);"\n`;
 _ += `    onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `    <div documenter-icon="times"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
 _ += `    ${ Lang('cancel add request') }\n`;
 _ += `  </div>\n`;
 } else if (accept==0 && direction==-1) {
 _ += `<div class="context-menu-item" \n`;
 _ += `  onclick="Route.api({api:'/!api/friend/add',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `  <div documenter-icon="user"></div>\n`;
+_ += `  <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>\n`;
 _ += `  ${ Lang('accept friend') }\n`;
 _ += `</div>\n`;
 } else if (accept==1) {
 _ += `  <div class="context-menu-item" \n`;
 _ += `    onclick="Route.api({api:'/!api/friend/del',data:{user_id:$Base.get('#user.id')}}).then(e=>{documenter.alert.status(e)});Components.Book.hide();">\n`;
-_ += `    <div documenter-icon="user"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user"/></svg>\n`;
 _ += `    ${ Lang('remove friend') }\n`;
 _ += `  </div>\n`;
 }
@@ -6089,7 +5748,7 @@ _ += `  </div>\n`;
 
 
 if (!$Base.get('blocked.'+$Base.get('#user.id'))) {
-_ += `  <div class="context-menu-item" style="color:#D22" \n`;
+_ += `  <div class="context-menu-item" style="color:var(--danger-text)" \n`;
 _ += `    onclick="Components.Question.alert.action({\n`;
 _ += `      title: Lang('are you sure?'),\n`;
 _ += `      text : Lang('are you sure block $0?', $Base.get('#user.name') ) ,\n`;
@@ -6098,13 +5757,13 @@ _ += `      api: '/!api/user/block',\n`;
 _ += `      data: { 'user_id': parseInt($Base.get('#user.id')) }\n`;
 _ += `    });Components.Book.hide()"\n`;
 _ += `  >\n`;
-_ += `    <div documenter-icon="times"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
 _ += `    ${ Lang('block this user') }\n`;
 _ += `  </div>\n`;
 }
 
 if ( $Base.get('blocked.'+$Base.get('#user.id')) ) {
-_ += `  <div class="context-menu-item" style="color:#D22" \n`;
+_ += `  <div class="context-menu-item" style="color:var(--danger-text)" \n`;
 _ += `    onclick="Components.Question.alert.action({\n`;
 _ += `      title: Lang('are you sure?'),\n`;
 _ += `      text : Lang('are you sure unblock $0?', $Base.get('#user.name') ) ,\n`;
@@ -6113,25 +5772,25 @@ _ += `      api: '/!api/user/unblock',\n`;
 _ += `      data: { 'user_id': parseInt($Base.get('#user.id')) }\n`;
 _ += `    });Components.Book.hide()"\n`;
 _ += `  >\n`;
-_ += `    <div documenter-icon="times"></div>\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
 _ += `    ${ Lang('unblock this user') }\n`;
 _ += `  </div>\n`;
 }
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xUser.Home_Groups.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Home/xUser.Home_Groups.html
 $Rendex["xUser.Home_Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["xUser.Home_Groups"];
 let _ = "";
 _ += `<div flex-y>\n`;
 _ += `  <div muted>${ Lang('user groups') }</div>\n`;
 for (let [$i , $group ] of Object.entries($Base.get('#user_groups',{}))) {
-_ += `    <div padding over flex-x center gap href="/${ $group.nick }">\n`;
-_ += `      <img src="${ $group.image }" favicon style="font-size:2em">\n`;
+_ += `    <a padding over flex-x center gap href="/${ $group.nick }">\n`;
+_ += `      <img src="${ $group.image }" favicon style="font-size:2em" alt="">\n`;
 _ += `      <div>${ $group.name }</div>\n`;
 _ += `      <div space></div>\n`;
-_ += `    </div>\n`;
+_ += `    </a>\n`;
 }
 _ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html
 $Rendex["User.Menu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu"];
 let _ = "";
 
@@ -6184,7 +5843,7 @@ let _ = "";
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Header 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Header 
 $Rendex["User.Menu.Header"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Header"];
 let _ = "";
 _ += `  <div user-menu-header flex-x center gap>\n`;
@@ -6196,7 +5855,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Profile.Card 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Profile.Card 
 $Rendex["User.Profile.Card"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Profile.Card"];
 let _ = "";
  let u = $_ || {}
@@ -6235,7 +5894,7 @@ _ += `    </div>\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu 
 $Rendex["User.Menu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu"];
 let _ = "";
  let target = $_ || {}
@@ -6316,12 +5975,12 @@ _ += `  </div>\n`;
 }
 if (!isMe) {
 if (!blocked) {
-_ += `    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
+_ += `    <div class="context-menu-item context-menu-item--danger" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure block $0?', App.Menu.Target.name),button:Lang('block'),api:'/!api/user/block',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
 _ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>\n`;
 _ += `      ${ Lang('block this user') }\n`;
 _ += `    </div>\n`;
 } else {
-_ += `    <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
+_ += `    <div class="context-menu-item context-menu-item--danger" onclick="Components.Question.alert.action({title:Lang('are you sure?'),text:Lang('are you sure unblock $0?', App.Menu.Target.name),button:Lang('unblock'),api:'/!api/user/unblock',data:{user_id:App.Menu.Target.id}});Components.Book.hide()">\n`;
 _ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ban"/></svg>\n`;
 _ += `      ${ Lang('unblock this user') }\n`;
 _ += `    </div>\n`;
@@ -6354,7 +6013,7 @@ _ += `    ${ Lang('copy user id') }\n`;
 _ += `  </div>\n`;
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Apps 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Apps 
 $Rendex["User.Menu.Apps"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Apps"];
 let _ = "";
 for (let [$i , $app] of Object.entries($Base.get('$app_library',{}) )) {
@@ -6370,7 +6029,7 @@ _ += `    </div>\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Roles 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Roles 
 $Rendex["User.Menu.Roles"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Roles"];
 let _ = "";
  let group_id = Route.group_id
@@ -6389,7 +6048,7 @@ _ += `    </div>\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Groups 
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/Main/User.Menu/User.Menu.html -> User.Menu.Groups 
 $Rendex["User.Menu.Groups"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["User.Menu.Groups"];
 let _ = "";
 for (let [$i , $group] of Object.entries($Base.get('mygroups',{}) )) {
@@ -6400,1076 +6059,1447 @@ _ += `    </div>\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Form.Publish.html
-$Rendex["Form.Publish"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Publish"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html
+$Rendex["Channel.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Channel.Item"];
 let _ = "";
-_ += `<topluyo-form padding flex-y\n`;
-_ += `  api="/!api/market/add" \n`;
-_ += `  ondone="\n`;
-_ += `    Components.Modal.hide();\n`;
-_ += `    Route.go(base('/~market/app/',response.data));\n`;
-_ += `  "\n`;
-_ += `  onsubmit="console.log('WRITE HERE')" \n`;
-_ += `  success-message="${ Lang('role edited') }"\n`;
+ typeICONS = {"0":"hashtag","1":"hashtag","2":"speaker","10":"computer","20":"computer"}
+_ += `<div flex-x gap center menu menu-channel\n`;
+_ += `  $del="${ $GROUP }.$channel.${ $_['id'] }"\n`;
+_ += `  channel-type="${ $_["type"] }" \n`;
+_ += `  channel-nick="${ ($_["nick"]) }" \n`;
+_ += `  channel-id="${ $_["id"] }"\n`;
+_ += `  style="--order:${ $_["order"] }"\n`;
+_ += `  user-count="0"\n`;
 _ += `>\n`;
-_ += `  <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
-_ += `  <div flex-x gap-1>\n`;
+_ += `  <div menu-users $set="$room.${ $_.id }" $rendex="Channel.Item_List">\n`;
+_ += `    ${ $Rendex['Channel.Item_List']($Base.get('$room.'+$_.id), "$room."+$_.id) }\n`;
+_ += `  </div>\n`;
 
 
-_ += `    <div flex-y space>  \n`;
-_ += `      <div input-placeholder>\n`;
-_ += `        <label name="name" aria-label="${ Lang('app name...') }">\n`;
-_ += `          <input name="name" placeholder="${ Lang('app name...') }" value="${ $_?$_['name']:'' }">\n`;
-_ += `        </label>\n`;
-_ += `      </div>\n`;
-
-
-_ += `      <div flex-y style="align-items: flex-start;">\n`;
-_ += `        <div name="app_type_id" style="display: inline-flex;left: .6em;position: relative;top: 0.8em;z-index: 1;background: var(--back);padding: 0 .6em;font-size: .8em;">${ Lang('app type') }</div>\n`;
-_ += `        <select name="app_type_id" type="number" style="background: var(--back);width:100%" value="${ $_ ? $_.app_type_id : "" }">\n`;
-for (let [$i , $item] of Object.entries(App.Market.Types )) {
-if ($i!=0) {
-_ += `              <option value="${ $i }">${ Lang($item) }</option>\n`;
+if (emoji_emoji($_["title"])) {
+_ += `  <div menu-icon channel-sort-icon\n`;
+_ += `    $on="${ $GROUP }.$channel.${ $_.id }.title"\n`;
+_ += `    $call="\n`;
+_ += `      let title = $Base.get('${ $GROUP }.$channel.${ $_.id }.title');\n`;
+_ += `      let type  = $Base.get('${ $GROUP }.$channel.${ $_.id }.type');\n`;
+_ += `      if(emoji_emoji(title)){\n`;
+_ += `        this.innerHTML = emoji_emoji( title )\n`;
+_ += `      }else{\n`;
+_ += `        this.innerHTML = Components.Icon(typeICONS[type])\n`;
+_ += `      }\n`;
+_ += `    "\n`;
+_ += `  >${ emoji_emoji($_['title']) }</div>\n`;
+} else if ($_["type"]=='-20') {
+_ += `  <img menu-icon channel-sort-icon src='${ Components.CdnUrl( ($Base.get("$myapps",{})[$_["data"]] || {}).icon || "" ) || "/_market.svg" }' onerror="this.style.display='none'">\n`;
+} else if ($_["type"]==2) {
+_ += `  <div menu-icon channel-sort-icon><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg></div>\n`;
+} else if ($_['type']==10 || $_['type']==20) {
+_ += `  <div menu-icon channel-sort-icon><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor"/></svg></div>\n`;
+} else {
+_ += `  <div menu-icon channel-sort-icon\n`;
+_ += `    $on="${ $GROUP }.$channel.${ $_.id }.title"\n`;
+_ += `    $call="\n`;
+_ += `      let title = $Base.get('${ $GROUP }.$channel.${ $_.id }.title');\n`;
+_ += `      let type  = $Base.get('${ $GROUP }.$channel.${ $_.id }.type');\n`;
+_ += `      if(emoji_emoji(title)){\n`;
+_ += `        this.innerHTML = emoji_emoji( title )\n`;
+_ += `      }else{\n`;
+_ += `        this.innerHTML = Components.Icon(typeICONS[type])\n`;
+_ += `      }\n`;
+_ += `    "\n`;
+_ += `  ></div>\n`;
 }
-}
-_ += `        </select>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
 
-_ += `  </div>\n`;
-
-
-_ += `  <div flex-y gap-1>\n`;
-_ += `    <div></div>\n`;
-_ += `    <!--\n`;
-_ += `    <div input-placeholder>\n`;
-_ += `      <label name="link" aria-label="${ Lang('app link...') }">\n`;
-_ += `        <input name="link" placeholder="${ Lang('app link...') }" value="${ $_?$_['link']:'' }">\n`;
-_ += `      </label>\n`;
-_ += `    </div>\n`;
-_ += `    -->\n`;
-
-_ += `    <div input-placeholder>\n`;
-_ += `      <label name="description" aria-label="${ Lang('app description...') }">\n`;
-_ += `        <textarea name="description" placeholder="${ Lang('app description...') }" style="padding-top:1em;height: 7em;">${ $_?$_.description:"" }</textarea>\n`;
-_ += `      </label>\n`;
-_ += `    </div>\n`;
+_ += `  <a menu-link down href="${ base(($_["group_nick"] || $Group.nick),"/",$_["nick"]) }" class="unreaded" hover flex-sx center space\n`;
+_ += `    $on="${ $GROUP }.$channel.${ $_.id }.nick"\n`;
+_ += `    $call="this.href = base($Group.nick,'/', $Base.get('${ $GROUP }.$channel.${ $_.id }.nick') )"\n`;
+_ += `  >\n`;
+_ += `    <div $on="${ $GROUP }.$channel.${ $_.id }.title"\n`;
+_ += `         $call="this.innerHTML = emoji_text( $Base.get('${ $GROUP }.$channel.${ $_.id }.title') )"\n`;
+_ += `    >${ emoji_text($_["title"]) || emoji_text($_["nick"]) }</div>\n`;
+_ += `    <div class="channel-message"></div>\n`;
+_ += `  </a>\n`;
 
 
-_ += `    <div flex-x gap>\n`;
-_ += `      <div flex-cy gap>\n`;
-_ += `        <div flex-cx>\n`;
-_ += `          <img image-selector="app_icon,128,10" favicon down src="${ $_ ? $_.icon : "" }">\n`;
-_ += `          <input style="display:none" type="text" name="icon" value="${ $_ ? $_.icon : "" }">\n`;
-_ += `        </div>\n`;
-_ += `        <label style="width:6em;text-align:center;" muted>${ Lang('app icon') }</label>\n`;
-_ += `      </div>\n`;
-
-_ += `      <div flex-cy gap>\n`;
-_ += `        <div flex-cx>\n`;
-_ += `          <img image-selector="app_image,512,100" favicon down src="${ $_ ? $_.image : "" }">\n`;
-_ += `          <input style="display:none" type="text" name="image" value="${ $_ ? $_.image : "" }">\n`;
-_ += `        </div>\n`;
-_ += `        <label style="width:6em;text-align:center;" muted>${ Lang('app preview image') }</label>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-_ += `  <div flex-x>\n`;
-_ += `    <div space></div>\n`;
-_ += `    <div button topluyo-form-confirm-button>${ $_? Lang('update') :  Lang('create') }</div>\n`;
-_ += `  </div>\n`;
-_ += `</topluyo-form>\n`;
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html
-$Rendex["Form.PublishEdit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit"];
-let _ = "";
-_ += `<div tab-panel style="border-top: 1.5px solid var(--light);" type="${ $_ ? $_.app_type_id : "" }">\n`;
-_ += `  <div tab-title></div>\n`;
-_ += `  <div tab-menus>\n`;
-_ += `    <div tab-menu>\n`;
-_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ Lang('application') }</div>\n`;
-_ += `        <div muted>${ Lang('application name, description, image') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div tab-menu>\n`;
-_ += `      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye-lock"/></svg>\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ Lang('settings') }</div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-key"/></svg>${ Lang('api keys') }</div>\n`;
-_ += `    <div tab-menu><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>${ Lang('publish') }</div>\n`;
-_ += `    <div tab-menu><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>${ Lang('delete') }</div>\n`;
-_ += `  </div>\n`;
-_ += `  <div tab-areas>\n`;
-
-Route.api([{api:"/!api/market/revision/get",data:{app_id:$_.id }, "setify":"#revision" }, {api:"/!api/market/api/get",data:{app_id:$_.id }, "setify":"#revision.app_key" }])
-
-_ += `    <div tab-area $set="#revision" $rendex="Form.PublishEdit_Content">\n`;
-
-_ += `      <div style="height:100%;" loading-box>\n`;
-
-_ += `      </div> \n`;
+_ += `  <button type="button" hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings aria-label="Kanal işlemleri" onclick="\n`;
+_ += `    $Base.set('#channel',$Base.get($GROUP+'.$channel.'+${ $_.id }));\n`;
+_ += `    Components.Book.show(this,ContextMenu.Channel);\n`;
+_ += `  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></button>\n`;
 
 
+_ += `  <button type="button" hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings aria-label="Favorilere ekle veya çıkar"\n`;
+_ += `    onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))"\n`;
+_ += `    $on="$favorite.${ $_.id }"\n`;
+_ += `    $call="\n`;
+_ += `      let ic = this.querySelector('svg');\n`;
+_ += `      if(ic) ic.style.color = $Base.get('$favorite.${ $_.id }') ? 'var(--danger-text)' : 'var(--text-muted)';\n`;
+_ += `    ">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
+_ += `  </button>\n`;
 
+_ += `  <button type="button" hide-page-group over down menu-settings aria-label="Favorilere ekle veya çıkar"\n`;
+_ += `    onclick="Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))"\n`;
+_ += `    $on="$favorite.${ $_.id }"\n`;
+_ += `    $call="\n`;
+_ += `      let ic = this.querySelector('svg');\n`;
+_ += `      if(ic) ic.style.color = $Base.get('$favorite.${ $_.id }') ? 'var(--danger-text)' : 'var(--text-muted)';\n`;
+_ += `    ">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
+_ += `  </button>\n`;
 
-
-
-
-_ += `    </div>\n`;
-
-
-_ += `    <div tab-area $set="#revision" $rendex="Form.PublishEdit_Detail">\n`;
-
-_ += `      <div style="height:100%;" loading-box>\n`;
-
-_ += `      </div> \n`;
-
-
-
-
-
-
-
-
-_ += `    </div>\n`;
-
-
-
-_ += `    <div tab-area $set="#revision.app_key" $rendex="Form.PublishEdit_API_KEY">\n`;
-_ += `      <div style="height:100%;" loading-box>\n`;
-
-_ += `      </div> \n`;
-
-_ += `    </div>\n`;
-
-
-
-_ += `    <div tab-area>\n`;
-_ += `      <h2 flex-x center><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>Yayınlama Kuralları</h2>\n`;
-_ += `      <div markdown hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>\n`;
-_ += `        + Uygulamanızın görselleri olmalıdır.\n`;
-_ += `        + Uygulamalarınızda oturum aç, yada üye ol benzeri bir aksiyon yada buton olmamalıdır. TopluyoAPI'lerini kullanarak kullanıcı adı,fotoğraf bilgilerini çekebilirsiniz.\n`;
-_ += `        + Uygulamalar github.com/ üzerinde açık kaynak kodlu olmalıdır.\n`;
-_ += `        + Uygulama içerisinde herhangi bir şekilde IP Logger olmamalıdır. \n`;
-_ += `        + Uygulamada Türk Ceza Kanununda yer alan herhangi bir yasa dışı faaliyet (kumar, bahis ...) olmamalıdır.\n`;
-_ += `        + Uygulamada +18 içerikler olmamalıdır.\n`;
-_ += `        + Bu şartları sağladığınız taktirde 24-48 saat içinde uygulamanız onaylanacaktır. =)\n`;
-_ += `        + Uygulamalarınızı github.com/'dan @topluyo Branch'leyip github pages sayfası olarak ekleyecektir.\n`;
-_ += `      </div>\n`;
-_ += `      <div markdown show-type-3>\n`;
-_ += `        + Verdiğiniz hizmetin açıklama metnini tam olarak yaptığınızdan emin olunuz. \n`;
-_ += `        + Kişiler size dm üzeriden ulaşabilecektir.\n`;
-_ += `      </div>\n`;
-_ += `      <div markdown show-type-8>\n`;
-_ += `        + Topluyo'ya hoşgeldiniz hocam, özel derslerinizi topluyo altyapısı ile kullanmanız bizlerin daha iyi hizmet vermemizi sağlayacaktır.\n`;
-_ += `        + Güzel bir açıklama metni oluşturunuz.\n`;
-_ += `        + Özel ders hizmetiniz 24-48 saat içinde uygulamanız onaylanacaktır. =)\n`;
-_ += `      </div>\n`;
-_ += `      <div markdown show-type-1>\n`;
-_ += `        + Temalarınızı tasarım ilkelerine uyduğunu kontrol ediniz.\n`;
-_ += `        + Temalarınızda gereksiz kod satırından ve yük bindirmelerinden kaçınınız.\n`;
-_ += `        + Temanız 24-48 saat içinde şartlara uyduğu taktirde onaylanacaktır. =)\n`;
-_ += `      </div>\n`;
-_ += `      <div markdown show-type-11>\n`;
-_ += `        + Botunuzu Markete eklemek için, bot hesabınız üzerinden Markete uygulama yüklemeniz gerekmektedir.\n`;
-_ += `      </div>\n`;
-_ += `      <div markdown>\n`;
-_ += `        + Yayınlama İsteği gönderdikten sonra @mod hesabına DM aracılığıyla bilgi verin.\n`;
-_ += `      </div>\n`;
-
-_ += `      <div $set="#revision" $rendex="Form.PublishEdit_Request">\n`;
-_ += `        <div loading></div>\n`;
-_ += `      </div>\n`;
-
-_ += `    </div>\n`;
-
-
-_ += `    <div tab-area>\n`;
-_ += `      <h2 flex-x center><svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>${ Lang('delete my app') }</h2>\n`;
-_ += `      <div markdown>\n`;
-_ += `        + Bu ayar ile uygulamanızı geçici olarak kaldırabilirsiniz.\n`;
-_ += `        + Kaldırılmış uygulamalar sadece kendi hesabınızda görünebilir.\n`;
-_ += `        + Diğer kullanıcılar market profilinizde uygulamanızı göremez.\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center>\n`;
-_ += `        <space></space>\n`;
-_ += `        <div button style="min-width:8em;" onclick="\n`;
-_ += `          Button.loader(this,Route.api({api:'/!api/market/hide',data:{app_id:  ${ $_.id }  }}).then(e=>{\n`;
-_ += `            documenter.alert.status(e);\n`;
-_ += `            Components.Modal.hide();\n`;
-_ += `          }));\n`;
-_ += `        ">\n`;
-_ += `          <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
-_ += `          ${ Lang('delete') }\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-
-_ += `  </div>\n`;
 _ += `</div>\n`;
 
 
 
 
-
-_ += `<style>\n`;
-_ += `[type="1"] [hide-type-1],\n`;
-_ += `[type="2"] [hide-type-2],\n`;
-_ += `[type="3"] [hide-type-3],\n`;
-_ += `[type="4"] [hide-type-4],\n`;
-_ += `[type="5"] [hide-type-5],\n`;
-_ += `[type="6"] [hide-type-6],\n`;
-_ += `[type="7"] [hide-type-7],\n`;
-_ += `[type="8"] [hide-type-8],\n`;
-_ += `[type="9"] [hide-type-9],\n`;
-_ += `[type="10"] [hide-type-10],\n`;
-_ += `[type="11"] [hide-type-11],\n`;
-_ += `[type="12"] [hide-type-12]{\n`;
-_ += `  display:none;\n`;
-_ += `}\n`;
-
-
-_ += `/* Its working for only single show type */\n`;
-_ += `[type]:not([type="1"]) [show-type-1],\n`;
-_ += `[type]:not([type="2"]) [show-type-2],\n`;
-_ += `[type]:not([type="3"]) [show-type-3],\n`;
-_ += `[type]:not([type="4"]) [show-type-4],\n`;
-_ += `[type]:not([type="5"]) [show-type-5],\n`;
-_ += `[type]:not([type="6"]) [show-type-6],\n`;
-_ += `[type]:not([type="7"]) [show-type-7],\n`;
-_ += `[type]:not([type="8"]) [show-type-8],\n`;
-_ += `[type]:not([type="9"]) [show-type-9],\n`;
-_ += `[type]:not([type="10"]) [show-type-10],\n`;
-_ += `[type]:not([type="11"]) [show-type-11],\n`;
-_ += `[type]:not([type="12"]) [show-type-12]{\n`;
-_ += `  display:none;\n`;
-_ += `}\n`;
-
-
-
-_ += `</style>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Content 
-$Rendex["Form.PublishEdit_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Content"];
-let _ = "";
-_ += `        <topluyo-form flex-y api="/!api/market/revision/set/content">\n`;
-_ += `          <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
-_ += `          <div flex-y space>  \n`;
-_ += `            <div input-placeholder="input">\n`;
-_ += `              <label name="name" aria-label="${ Lang('app name...') }">\n`;
-_ += `                <input name="name" placeholder="${ Lang('app name...') }" value="${ $_?$_['name']:'' }">\n`;
-_ += `              </label>\n`;
-_ += `            </div>\n`;
-_ += `          </div>\n`;
-_ += `          <div input-placeholder="input">\n`;
-_ += `            <label name="description" aria-label="${ Lang('app description...') }">\n`;
-_ += `              <textarea name="description" placeholder="${ Lang('app description...') }" style="padding-top:1em;height: 7em;">${ $_?$_.description:"" }</textarea>\n`;
-_ += `            </label>\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x gap>\n`;
-_ += `            <div flex-cy gap>\n`;
-_ += `              <div flex-cx>\n`;
-_ += `                <img image-selector="app_icon,128,10" favicon down src="${ $_ ? $_.icon : "" }">\n`;
-_ += `                <input style="display:none" type="text" name="icon" value="${ $_ ? $_.icon : "" }">\n`;
-_ += `              </div>\n`;
-_ += `              <label style="width:6em;text-align:center;" muted>${ Lang('app icon') }</label>\n`;
-_ += `            </div>\n`;
-_ += `            <div flex-cy gap>\n`;
-_ += `              <div flex-cx>\n`;
-_ += `                <img image-selector="app_image,512,100" favicon down src="${ $_ ? $_.image : "" }">\n`;
-_ += `                <input style="display:none" type="text" name="image" value="${ $_ ? $_.image : "" }">\n`;
-_ += `              </div>\n`;
-_ += `              <label style="width:6em;text-align:center;" muted>${ Lang('app preview image') }</label>\n`;
-_ += `            </div>\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x>\n`;
-_ += `            <div space></div>\n`;
-_ += `            <div button topluyo-form-confirm-button>${ $_? Lang('update') :  Lang('create') }</div>\n`;
-_ += `          </div>\n`;
-_ += `        </topluyo-form>\n`;
 ;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Detail 
-$Rendex["Form.PublishEdit_Detail"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Detail"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html -> Channel.Item_List 
+$Rendex["Channel.Item_List"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Channel.Item_List"];
 let _ = "";
-_ += `        <topluyo-form flex-y api="/!api/market/revision/set/detail">\n`;
-_ += `          <input type="number" name="app_id" value="${ $_ ? $_.id : 0 }" style="display:none">\n`;
-_ += `          <div input-placehoder="select">\n`;
-_ += `            <label name="app_type_id">${ Lang('app type') }</label>\n`;
-_ += `            <select name="app_type_id" type="number" style="background: var(--back);width:100%" value="${ $_ ? $_.app_type_id : "" }" oninput="this.closest('[tab-panel]').setAttribute('type',this.value)">\n`;
-for (let [$i , $item] of Object.entries(App.Market.Types )) {
-if ($i!=0) {
-_ += `                  <option value="${ $i }">${ Lang($item) }</option>\n`;
-}
-}
-_ += `            </select>\n`;
-_ += `          </div>\n`;
-_ += `          <div input-placeholder="input" hide-type-1 hide-type-2 hide-type-3 hide-type-8 hide-type-12>\n`;
-_ += `            <label name="link" aria-label="${ Lang('app link...') }">\n`;
-_ += `              <input name="link" placeholder="${ Lang('app link...') }" value="${ $_?$_['link']:'' }">\n`;
-_ += `            </label>\n`;
-_ += `          </div>\n`;
-_ += `          <div input-placeholder="input" show-type-1>\n`;
-_ += `            <label name="css" aria-label="${ Lang('css code...') }">\n`;
-_ += `              <textarea name="css" placeholder="${ Lang('css code...') }" style="padding-top:1em;height: 7em;">${ $_?$_.css:"" }</textarea>\n`;
-_ += `            </label>\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x style="padding-top:1em">\n`;
-_ += `            <div space></div>\n`;
-_ += `            <button topluyo-form-confirm-button>${ Lang('update') }</button>\n`;
-_ += `          </div>\n`;
-_ += `        </topluyo-form>\n`;
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_API_KEY 
-$Rendex["Form.PublishEdit_API_KEY"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_API_KEY"];
-let _ = "";
-_ += `        <div flex-y gap>\n`;
-_ += `          <div flex-x center gap>\n`;
-_ += `            <b space>APP_ID</b>\n`;
-_ += `            <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>\n`;
-_ += `            <input readonly type="text" value="${ $Base.get('#revision.id') }">\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x center gap>\n`;
-_ += `            <b space>APP_KEY</b>\n`;
-_ += `            <div down over padding onclick="\n`;
-_ += `              Button.loader(this,Route.api({api:'/!api/market/api/reset',data:{app_id:$Base.get('#revision.id')},'setify':'#revision.app_key' }))\n`;
-_ += `            ">RESET</div>\n`;
-_ += `            <div icon-button aria-label="Göster/Gizle" onclick="Input.toggleVisibility(this.next.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg></div>\n`;
-_ += `            <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>\n`;
-_ += `            <input readonly type="password" value="${ $Base.get('#revision.app_key') }">\n`;
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Form.PublishEdit.html -> Form.PublishEdit_Request 
-$Rendex["Form.PublishEdit_Request"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.PublishEdit_Request"];
-let _ = "";
-if ($_.reason=="" && $_.request) {
-_ += `          <div flex-x gap center style="margin-top:1em;">\n`;
-_ += `            <svg class="em-icon em-icon--success" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg>\n`;
-_ += `            <div space>${ $_.request_time ? Lang("request sended at $0",$_.request_time) : Lang('you can publish request') }</div>\n`;
-_ += `          </div>\n`;
-} else if ($_.reason!="") {
-_ += `        <div flex-x gap center style="margin-top:1em;">\n`;
-_ += `            <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>\n`;
-_ += `            <div space>${ $_.reason }</div>\n`;
-_ += `          </div>\n`;
-}
-if ($_.request==0 || $_.request==null) {
-_ += `          <topluyo-form flex-x gap center style="padding-top:1em" \n`;
-_ += `            api="/!api/market/revision/publish"\n`;
-_ += `          >\n`;
-_ += `            <input type="number" name="app_id" value="${ $_.id }" style="display:none">\n`;
-_ += `            <div space></div>\n`;
-_ += `            <button down topluyo-form-confirm-button>${ Lang('publish request') }</button>\n`;
-_ += `          </topluyo-form>\n`;
+for (let [$i , $user ] of Object.entries($_ || {})) {
+_ += `      <img user-in-channel $del="${ $_1 }.${ $user.id }" src='${ Components.CdnUrl($user.image || "") || Components.DefaultAvatar($user.id, "") }' hint="${ $user.name }">\n`;
 }
 ;return _; };
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html
-$Rendex["LeftMenu_Market"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenu_Market"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html -> Channel.Item_List_User 
+$Rendex["Channel.Item_List_User"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Channel.Item_List_User"];
 let _ = "";
-_ += `<div view="LeftMenu_Market" style="padding:0 .5em;height: 100%;overflow: auto;">\n`;
+_ += `    <img user-in-channel src='${ Components.CdnUrl($_.image || "") || Components.DefaultAvatar($_.id, "") }' hint="${ $_.name }">\n`;
+;return _; };
 
-
-_ += `  <div flex-x gap center menu-title save-class="market">\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('market') }</div>\n`;
-_ += `    <space></space>\n`;
-_ += `    <div toggle-next-button menu-settings over down></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div flex-y>\n`;
-for (let [$i , $type ] of Object.entries(App.Market.Types )) {
-_ += `      <div item flex-x gap center menu menu-channel user-count="0">\n`;
-_ += `        <div menu-icon documenter-icon="${ $type }"></div>\n`;
-_ += `        <a menu-link padding flex-x center space gap down over href="${ $i==0 ? base("~market/")  : base("~market/type/",($i)) }">\n`;
-_ += `          ${ Lang($type) }\n`;
-_ += `        </a>\n`;
-_ += `      </div>\n`;
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Channel.Item.html -> Channel.Icon 
+$Rendex["Channel.Icon"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Channel.Icon"];
+let _ = "";
+if (emoji_emoji($_["title"])) {
+_ += `    <div menu-icon channel-sort-icon>${ emoji_emoji($_['title']) }</div>\n`;
+} else if ($_["type"]=='-20') {
+_ += `    <img menu-icon channel-sort-icon src='${ Components.CdnUrl( ($Base.get("$myapps",{})[$_["data"]] || {}).icon || "" ) || "/_market.svg" }' onerror="this.style.display='none'">\n`;
+} else if ($_["type"]==2) {
+_ += `    <div menu-icon channel-sort-icon><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg></div>\n`;
+} else if ($_['type']==10 || $_['type']==20) {
+_ += `    <div menu-icon channel-sort-icon><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-monitor"/></svg></div>\n`;
+} else {
+_ += `    <div menu-icon channel-sort-icon><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-hash"/></svg></div>\n`;
 }
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/ContextMenuChannel.html
+$Rendex["ContextMenuChannel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuChannel"];
+let _ = "";
+
+_ += `<div id="context-menu-channel" class="context-menu" role="menu" aria-label="Kanal menüsü">\n`;
+
+
+_ += `  <div class="context-menu-item" onclick="\n`;
+_ += `      Route.api({api:'/!api/favorite/toggle', data:{channel_id:$Base.get('#channel.id')} , alert:1});\n`;
+_ += `      Components.Book.hide()\n`;
+_ += `    "\n`;
+_ += `    $on="#channel"\n`;
+_ += `    $call="\n`;
+_ += `      if($Base.get('$favorite.'+$Base.get('#channel.id'))){\n`;
+_ += `        this.attr('auto-color','var(--danger-text)')\n`;
+_ += `        this.attr('text',Lang('remove my favorite'))\n`;
+_ += `      }else{\n`;
+_ += `        this.attr('auto-color','var(--text-muted)')\n`;
+_ += `        this.attr('text',Lang('add my favorite'))\n`;
+_ += `      }\n`;
+_ += `    "\n`;
+_ += `  >\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
+_ += `    <div text>${ Lang('add my favorite') }</div>\n`;
 _ += `  </div>\n`;
 
 
 
-
-_ += `  <div flex-x gap center menu-title save-class="myapps">\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('my apps') }</div>\n`;
-_ += `    <space></space>\n`;
-_ += `    <div menu-settings documenter-icon="plus" over down onclick="Components.Modal({\n`;
-_ += `      title:Lang('upload application'),\n`;
-_ += `      text:$Rendex['Form.Publish'](),\n`;
-_ += `      button:false\n`;
-_ += `    })"></div>\n`;
-_ += `    <div toggle-next-button menu-settings over down></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div flex-y $add="$myapps." $rendex>\n`;
-for (let [$i , $app ] of Object.entries($Base.get("$myapps",{}) )) {
-_ += `      ${ $Rendex['LeftMenuMarket_MyAppItem']($app) }\n`;
-}
+_ += `  <div hide-permission-channel-0 class="context-menu-item" onclick="\n`;
+_ += `    Components.Book.hide()\n`;
+_ += `    Components.Modal({title:Lang('edit channel'),text:$Rendex['Form.Channel']( $Base.get('#channel') ),button:false})\n`;
+_ += `    Route.api({'api':'/!api/channel/detail', data:{channel_id:$Base.get('#channel').id}, setify:'#channel-details' })\n`;
+_ += `  ">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
+_ += `    ${ Lang('edit channel') }\n`;
 _ += `  </div>\n`;
 
 
+_ += `  <div hide-permission-channel-0 class="context-menu-item" style="color:var(--danger-text);" onclick="\n`;
+_ += `    Components.Question.alert.action({\n`;
+_ += `      title: Lang('are you sure?'),\n`;
+_ += `      text : Lang('are you sure remove $0 channel',$Base.get('#channel.nick')),\n`;
+_ += `      button: Lang('delete'),\n`;
+_ += `      api: '/!api/channel/del',\n`;
+_ += `      data:{channel_id:$Base.get('#channel.id')}\n`;
+_ += `    });\n`;
+_ += `    Components.Book.hide();\n`;
+_ += `  ">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
+_ += `    ${ Lang('remove channel') }\n`;
+_ += `  </div>\n`;
 
-_ += `  <div flex-x gap center menu-title save-class="mylibrary">\n`;
-_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang('my library') }</div>\n`;
-_ += `    <space></space>\n`;
-_ += `    <div toggle-next-button menu-settings over down></div>\n`;
-_ += `  </div>\n`;
-_ += `  <div>\n`;
-_ += `    <div $add="$app_library." $rendex="LeftMenu_Market.Item">\n`;
-for (let [$i , $item] of Object.entries($Base.get('$app_library',{}))) {
-_ += `        ${ $Rendex['LeftMenu_Market.Item']($item) }\n`;
-}
-_ += `    </div>\n`;
-_ += `  </div>\n`;
 _ += `</div>\n`;
-
-
-
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> LeftMenuMarket_MyAppItem 
-$Rendex["LeftMenuMarket_MyAppItem"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenuMarket_MyAppItem"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html
+$Rendex["Form.Channel"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Channel"];
 let _ = "";
-_ += `      <div item flex-x gap center menu menu-channel user-count="0" (on)="$myapps.${ $_.id }.hide -> this.attr('app-hide',value)">\n`;
-_ += `        <img $src="$myapps.${ $_.id }.icon" src="${ $_.icon }" menu-icon>\n`;
-_ += `        <a $html="$myapps.${ $_.id }.name" menu-link padding flex-x center space gap down over href="${ base("~market/app/",$_.id) }">\n`;
-_ += `          ${ $_.name }\n`;
-_ += `        </a>\n`;
-_ += `        <div menu-settings documenter-icon="edit" over down\n`;
-_ += `        onclick="Components.Modal({\n`;
-_ += `          title:Lang('update application'),\n`;
-_ += `          text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+${ $_.id })),\n`;
-_ += `          button:false\n`;
-_ += `        })"></div>\n`;
-_ += `      </div>\n`;
-;return _; };
+_ += `<topluyo-form flex-y padding\n`;
+_ += `  channel-type="${ $_?$_['type']:$_1 }"\n`;
+_ += `  api="/!api/channel/${ $_ ? 'set' : 'add' }" \n`;
+_ += `  ondone="Components.Modal.hide()" \n`;
+_ += `  success-message="${ Lang('channel '+ ($_?'updated':'created') ) }"\n`;
+_ += `  style="max-width: 480px; margin: auto;"\n`;
+_ += `>\n`;
+_ += `  <style>\n`;
+_ += `    .topluyo-modal-container{\n`;
+_ += `      width: 480px!important;\n`;
+_ += `    }\n`;
+_ += `  </style>\n`;
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> LeftMenu_Market.Item 
-$Rendex["LeftMenu_Market.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["LeftMenu_Market.Item"];
-let _ = "";
-_ += `        <div flex-x gap center menu menu-channel user-count="0" $del="$app_library.${ $_.id }">\n`;
-_ += `          <img src="${ $_.icon }" menu-icon>\n`;
-_ += `          <a menu-link padding flex-x center space gap down over $html="$app_library.${ $_.id }.name" href="${ base("~market/app/",$_.id) }">\n`;
-_ += `            ${ $_.name }\n`;
-_ += `          </a>\n`;
-_ += `          <!--\n`;
-_ += `          <div menu-settings over down documenter-icon="more" onclick="Components.Book.show(this,ContextMenu.LibraryItem);$Base.set('#app_library',${ $_.id })"></div>\n`;
-_ += `          -->\n`;
-_ += `        </div>\n`;
-;return _; };
+_ += `  <style>\n`;
+_ += `    topluyo-form label{\n`;
+_ += `      margin-top:1em;\n`;
+_ += `    }\n`;
 
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/LeftMenu_Market.html -> ContextMenuLibraryItem 
-$Rendex["ContextMenuLibraryItem"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuLibraryItem"];
-let _ = "";
-_ += `  <div id="context-menu-market-member" class="context-menu">\n`;
-_ += `    <div hide-permission-channel-0 class="context-menu-item" \n`;
-_ += `      auto-color="#FF0000" style="color:var(--color)"\n`;
-_ += `      onclick="Components.Question.alert.action({\n`;
-_ += `        text : Lang('are you sure delete application from library'),\n`;
-_ += `        api  : '/!api/market/library/del',\n`;
-_ += `        data : {app_id: $Base.get('#app_library') }\n`;
-_ += `      })"\n`;
-_ += `    >\n`;
-_ += `      <svg class="em-icon em-icon--danger" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
-_ += `      ${ Lang('delete') }\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market.html
-$Rendex["Market"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market"];
-let _ = "";
-if (!$Base.get('$market')) {
-
-_ += `  <div class="loading" style="width:100%;height:100%">\n`;
-
-_ += `  </div>\n`;
-
+_ += `  </style>\n`;
+_ += `  <input style="display:none" type="number" name="group_id" value="${ $Base.get('group.id') }">\n`;
+if ( $_ ) {
+_ += `  <input style="display:none" type="number" name="channel_id" value="${ $_['id'] }">\n`;
 }
+_ += `  <div flex-x gap-1>\n`;
+_ += `    <div flex-cx>\n`;
+_ += `      <img image-selector="channel,128,100" favicon down src="${ $_ ? $_['image'] : '' }">\n`;
+_ += `      <input style="display:none" type="text" name="image" value="${ $_ ? $_['image'] : '' }">\n`;
+_ += `    </div>\n`;
+_ += `    <div flex-y space gap>\n`;
+_ += `      <input name="title" slugify="[name=nick]" placeholder="${ Lang('channel name...') }" value="${ $_?$_['title']:'' }">\n`;
+_ += `      <input name="nick" disabled value="#${ $_?$_['nick']:'' }" style="font-size:.7em;">\n`;
+_ += `      <div flex-sx gap topluyo-form-color value="${ $_?$_['color']:'' }">\n`;
+_ += `        <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>\n`;
+_ += `        <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>\n`;
+_ += `      </div>\n`;
+_ += `      <input type="color" name="color" style="display:none;">\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
 
-_ += `<div view="Market.Index" page="market" padding>\n`;
 
-_ += `  <div class="em-tabs" role="tablist" aria-label="Uygulama türleri">\n`;
+_ += `  <div input-placeholder style="font-size:.8em;">\n`;
+_ += `    <label aria-label="${ Lang('channel description') }">\n`;
+_ += `      <input name="description" placeholder="${ Lang('channel description') }" value="${ $_?$_['description']:'' }">\n`;
+_ += `    </label>\n`;
+_ += `  </div>\n`;
 
-for (let [$i , $type ] of Object.entries(App.Market.Types )) {
-_ += `      <a class="em-tab" flex-x center gap down over href="${ $i==0 ? base("~market/")  : base("~market/type/",($i)) }">\n`;
-if (documenter.icons[$type]) {
-_ += `          <div documenter-icon="${ $type }"></div>\n`;
+_ += `  <label muted channel-type-box name="type">${ Lang('channel type:') }</label>\n`;
+_ += `  <select type="number" channel-type-box channel-dropdown-type name="type" value="${ $_?($_['type']==20?10:$_['type']):$_1 }">\n`;
+_ += `    <!-- <div value="-20">📄 market uygulaması</div> -->\n`;
+_ += `    <option value="1">💬 ${ Lang('channel type:message') } </option>\n`;
+_ += `    <option value="10">🖥️ ${ Lang('channel type:website application') }</option>\n`;
+_ += `    <option value="0">📄 ${ Lang('channel type:page') }</option>\n`;
+_ += `    <!--<div value="3">⬆️ soru-cevap [İLERDE]</div>-->\n`;
+_ += `  </select>\n`;
+
+
+_ += `  <style>\n`;
+_ += `    [channel-type="0"] [name=data],\n`;
+_ += `    [channel-type="1"] [name=data],\n`;
+_ += `    [channel-type="2"] [name=data],\n`;
+_ += `    [channel-type="3"] [name=data]{\n`;
+_ += `      display:none!important;\n`;
+_ += `    }\n`;
+
+_ += `    [channel-type="-20"] [name=data],\n`;
+_ += `    [channel-type="-20"] [name=type]{\n`;
+_ += `      display:none!important;\n`;
+_ += `    }\n`;
+_ += `  </style>\n`;
+
+
+
+_ += `  <div name="data" input-placeholder style="font-size:.8em;">\n`;
+_ += `    <label aria-label="${ Lang('source url') }">\n`;
+_ += `      <input name="data" placeholder="${ Lang('source url') }" value="${ $_?$_['data']:'' }">\n`;
+_ += `    </label>\n`;
+_ += `  </div>\n`;
+
+
+
+
+_ += `  <style>\n`;
+_ += `    [topluyo-form-multiple-select]{\n`;
+_ += `      display: flex;\n`;
+_ += `      flex-wrap: wrap;\n`;
+_ += `      gap: .4em;\n`;
+_ += `      font-size: .8em;\n`;
+_ += `      margin-top:2em;\n`;
+_ += `      position:relative;\n`;
+_ += `      min-height:2em;\n`;
+_ += `      min-height: 3.3em;\n`;
+_ += `    }\n`;
+_ += `    [topluyo-form-multiple-select] [label]{\n`;
+_ += `      position: absolute;\n`;
+_ += `      margin: 0;\n`;
+_ += `      top: -1em;\n`;
+_ += `      font-size: .8em;\n`;
+_ += `      background: var(--back);\n`;
+_ += `      padding: 0 .6em;\n`;
+_ += `      left: .6em;\n`;
+_ += `    }\n`;
+
+_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option]{\n`;
+_ += `      border-radius:100px;\n`;
+_ += `      padding:.25em .5em;\n`;
+_ += `    }\n`;
+_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option][auto-color].selected{\n`;
+_ += `      background:var(--color);\n`;
+_ += `      color:var(--color-text);\n`;
+_ += `    }\n`;
+_ += `    [topluyo-form-multiple-select] [topluyo-form-multiple-option][auto-color]{\n`;
+_ += `      color:var(--color);\n`;
+_ += `    }\n`;
+
+
+
+_ += `    /* CUSTOM CSS */\n`;
+_ += `    [topluyo-form-multiple-select]{\n`;
+_ += `      border:2px solid #8884;\n`;
+_ += `      border-radius:1em;\n`;
+_ += `      padding:.5em;\n`;
+_ += `    }\n`;
+
+_ += `  </style>\n`;
+
+
+_ += `  <div topluyo-form-multiple-select>\n`;
+_ += `    <div label>${ Lang('channel read roles') } </div>\n`;
+_ += `    <input name="read_role_ids" value="${ $_?$_['read_role_ids']:'' }" style="display:none;">\n`;
+_ += `    <div topluyo-form-multiple-option="-1" class="" hover down auto-color="#000000">${ Lang('role everyone') }</div>\n`;
+_ += `    <div topluyo-form-multiple-option="0" class="" hover down auto-color="#000000">${ Lang('role members') }</div>\n`;
+
+for (let [$i , $role] of Object.entries($Group.$role)) {
+_ += `      <div \n`;
+_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
+_ += `        class=""\n`;
+_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
+_ += `        style="order:${ $role['order'] };"\n`;
+_ += `      >\n`;
+_ += `        ${ $role['name'] }\n`;
+_ += `      </div>\n`;
 }
-_ += `        <b>${ Lang($type) }</b>\n`;
-_ += `      </a>\n`;
-}
-_ += `  </div>\n`;
+_ += `  </div>\n`;
 
-_ += `  <div class="em-app-grid">\n`;
-for (let [$i  , $app] of Object.entries($Base.get("$market",{}) )) {
-_ += `      ${ $Rendex["Market_Item"]($app) }\n`;
+
+_ += `  <div topluyo-form-multiple-select>\n`;
+_ += `    <div label>${ Lang('channel write roles') } </div>\n`;
+_ += `    <input name="write_role_ids" value="${ $_?$_['write_role_ids']:'' }" style="display:none;">\n`;
+_ += `    <div topluyo-form-multiple-option="-1" class="" hover down auto-color="#000000">${ Lang('role everyone') }</div>\n`;
+_ += `    <div topluyo-form-multiple-option="0" class="" hover down auto-color="#000000">${ Lang('role members') }</div>\n`;
+for (let [$i , $role] of Object.entries($Group.$role)) {
+_ += `      <div \n`;
+_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
+_ += `        class=""\n`;
+_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
+_ += `        style="order:${ $role['order'] };"\n`;
+_ += `      >\n`;
+_ += `        ${ $role['name'] }\n`;
+_ += `      </div>\n`;
 }
-_ += `  </div>\n`;
-_ += `</div>\n`;
+_ += `  </div>\n`;
+
+
+
+_ += `  <div topluyo-form-multiple-select>\n`;
+_ += `    <div label>${ Lang('channel control roles') } </div>\n`;
+_ += `    <input name="control_role_ids" value="${ $_?$_['control_role_ids']:'' }" style="display:none;">\n`;
+for (let [$i , $role] of Object.entries($Group.$role)) {
+_ += `      <div \n`;
+_ += `        topluyo-form-multiple-option="${ $role['id'] }"\n`;
+_ += `        class=""\n`;
+_ += `        hover down auto-color="${ Color.nearest($role['color']) }" \n`;
+_ += `        style="order:${ $role['order'] };"\n`;
+_ += `      >\n`;
+_ += `        ${ $role['name'] }\n`;
+_ += `      </div>\n`;
+}
+_ += `  </div>\n`;
+
+
+
+
+
+
+_ += `  <div topluyo-form-multiple-select>\n`;
+_ += `    <div label>${ Lang('channel readeable users') }</div>\n`;
+_ += `    <div user-list="read_plus_users" name="read_plus_user_ids">${ $Rendex['Components.UserList']({name:"read_plus_user_ids",users:[]}) }</div>\n`;
+_ += `  </div>\n`;
+
+_ += `  <div topluyo-form-multiple-select>\n`;
+_ += `    <div label>${ Lang('channel blocked users') }</div>\n`;
+_ += `    <div user-list="read_minus_users" name="read_minus_user_ids">${ $Rendex['Components.UserList']({name:"read_minus_user_ids",users:[]}) }</div>\n`;
+_ += `  </div>\n`;
+
+ that.Details()
+
+
+
+_ += `  <br>\n`;
+_ += `  <button button down topluyo-modal-confirm-button>${ $_ ? Lang('update') : Lang('create') }</button>\n`;
+_ += `</topluyo-form>\n`;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html
-$Rendex["Market_App"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html -> Components.UserList 
+$Rendex["Components.UserList"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Components.UserList"];
 let _ = "";
+_ += `    <div flex-y gap user-list-component>\n`;
+_ += `      <input name="${ $_.name }" value="${ $_.users.map(e=>e.id).join(',') }" style="display:none;">\n`;
+_ += `      <base-search user-search user-search-add-next list="" placeholder="arama" style="--border-radius:.7em;"></base-search>\n`;
+_ += `      <!-- <input placeholder="${ Lang('search') }"> -->\n`;
+for (let [i , user ] of Object.entries($_.users )) {
+_ += `        ${ $Rendex["Components.UserList.Item"](user) }\n`;
+}
+_ += `    </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/Form.Channel.html -> Components.UserList.Item 
+$Rendex["Components.UserList.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Components.UserList.Item"];
+let _ = "";
+_ += `    <div user-id="${ $_.id }" flex-x center gap>\n`;
+_ += `      <img src="${ $_.image }" style="width: 1.5em;height: 1.5em;border-radius: 10%;object-fit: cover;">\n`;
+_ += `      <space>${ $_.nick }</space>\n`;
+_ += `      <div round over documenter-icon="close" muted padding\n`;
+_ += `        onclick="let parent=this.parent.parent; this.parent.remove();Components.UserList.Update(parent)"\n`;
+_ += `      ></div>\n`;
+_ += `    </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu.html
+$Rendex["GroupLeftMenu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupLeftMenu"];
+let _ = "";
+_ += `<div view="group-left-menu" group="${ Route.group_id }" $set="${ $GROUP }.=ready" $rendex="GroupLeftMenu_Content" style="padding:0 .5em;padding-left:0;height: 100%;overflow: auto;">\n`;
+_ += `${ $Rendex['GroupLeftMenu_Content']($_) }\n`;
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/LeftMenu/GroupLeftMenu_Content.html
+$Rendex["GroupLeftMenu_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupLeftMenu_Content"];
+let _ = "";
+ $$GROUP = $GROUP
+ $_ = $Base.get($$GROUP)
+
 if ($_==null) {
-_ += `<div flex-y padding-1>\n`;
 
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div favicon style="font-size:5.8em;">\n`;
-_ += `      <img src=""/>\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y gap space>\n`;
-_ += `      <div flex-x center gap>\n`;
-_ += `        <div loading-box>APPLICATION NAME</div>\n`;
-_ += `      </div>\n`;
-_ += `      <b mute loading-box>APPLICATION DESCRIPTION</b>\n`;
-_ += `      <div flex-x center gap style="font-size: .75em;line-height:0">\n`;
-_ += `        <img favicon style="font-size:1em;" src=""/>\n`;
-_ += `        <b loading-box>MARKET NICK</b>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
+_ += `<div class="loading-box" style="border-radius: .7em;overflow: hidden;">\n`;
+_ += `  <div flex-x center gap>\n`;
+_ += `    <a href="/" class="group-header-link" aria-label="${ Lang('home') }" flex-x center gap space down over>\n`;
+_ += `      <img src="" alt="" favicon style="font-size: 2.5em;box-shadow: none;background:none;">\n`;
+_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;"></h1>\n`;
+_ += `    </a>\n`;
+_ += `    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
 
-_ += `</div>\n`;
+
+for (let [i , text ] of Object.entries(["application channels","text channels"] )) {
+_ += `  <div flex-x center menu-title>\n`;
+_ += `    <div single style="opacity: .7;font-size: 0.8em;">${ uppercase(Lang(text)) } </div>\n`;
+_ += `  </div>\n`;
+_ += `  <div class="loading-box">\n`;
+_ += `    User\n`;
+_ += `  </div>\n`;
+}
  return _
 }
 
- $Base.set("#current_app",$_)
-_ += `<div flex-y gap style="width:100%;" padding-1>\n`;
+ $_['$channel'] = $_['$channel'] || {}
 
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div padding flex-x center gap down over href="${ base("~market/type/",$_.app_type_id) }">\n`;
-_ += `      <div documenter-icon="${ App.Market.Types[$_.app_type_id] }"></div>\n`;
-_ += `      ${ Lang(App.Market.Types[+$_.app_type_id]) }\n`;
-_ += `    </div>\n`;
-_ += `    <div padding flex-x center gap down over href="${ base("~market/publisher/",$_.publisher_id) }">\n`;
-_ += `      <img favicon style="font-size:1em;" src="${ $_.publisher_image }" />\n`;
-_ += `      <b>${ $_.publisher_nick }</b>\n`;
-_ += `    </div>\n`;
+_ += `<style>\n`;
+_ += `  [channels] [channel-type]{\n`;
+_ += `    display:none;\n`;
+_ += `  }\n`;
+_ += `  [visible-channel-20] [channel-type="20"],\n`;
+_ += `  [visible-channel--20] [channel-type="-20"],\n`;
+_ += `  [visible-channel-10] [channel-type="10"],\n`;
+_ += `  [visible-channel-0] [channel-type="0"],\n`;
+_ += `  [visible-channel-1] [channel-type="1"],\n`;
+_ += `  [visible-channel-2] [channel-type="2"]{\n`;
+_ += `    display:flex;\n`;
+_ += `  }\n`;
+_ += `  .group-header-link:focus-visible{\n`;
+_ += `    outline:3px solid var(--em-focus, var(--primary));\n`;
+_ += `    outline-offset:2px;\n`;
+_ += `    border-radius:.4em;\n`;
+_ += `  }\n`;
+
+_ += `</style>\n`;
+
+
+
+
+_ += `<div\n`;
+_ += `  app_image_get_palette="${ MARKTOP.fixurl($_.image) }"\n`;
+_ += `  style="border-radius: .7em;overflow: hidden;background: linear-gradient(45deg,color-mix(in srgb, var(--primary, transparent) 20%, transparent),color-mix(in srgb, var(--secondary, transparent) 10%, transparent));transition:background .2s;">\n`;
+_ += `  <div flex-x center gap>\n`;
+_ += `    <a href="/${ $_.nick }" class="group-header-link" flex-x center gap space down over>\n`;
+_ += `      <img src="${ Components.CdnUrl($Base.get($$GROUP+'.image') || '') || '/_logo.svg' }" onerror="this.src='/_logo.svg'" favicon style="font-size: 2.5em;box-shadow: none;background:none;padding:.1em;">\n`;
+_ += `      <h1 single space style="margin: 0;padding: 0;font-size: 1em;" $html="${ $$GROUP }.name">${ $_.name }</h1>\n`;
+_ += `    </a>\n`;
+_ += `    <div hide-permission-group-0 icon-button aria-label="Grup Ayarları" onclick="Components.Book.hide();Components.Modal({title:Lang('settings'),text:$Rendex['Form.Group'](),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-settings"/></svg></div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+_ += `<div flex-x gap center menu-title>\n`;
+_ += `  <div single style="opacity: .7;font-size: 0.8em;">${ Lang('application channels') }</div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div hide-permission-channel-0 new-channel-button="20" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,10),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
+_ += `  <div toggle-next-button menu-settings over down aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `</div>\n`;
+_ += `<div $add="${ $GROUP }.$channel." $rendex="Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>\n`;
+for (let [$key , $channel] of Object.entries(order(Object.values($_['$channel'])))) {
+_ += `  ${ $Rendex["Channel.Item"]($channel,$_) }\n`;
+}
+_ += `</div>\n`;
+
+
+
+
+_ += `<div flex-x gap center menu-title>\n`;
+_ += `  <div single style="opacity: .7;font-size: 0.8em;">${ Lang('text channels') }</div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div hide-permission-channel-0 new-channel-button="1" menu-settings aria-label="Yeni kanal" over down onclick="Components.Modal({title:Lang('new channel'),text:$Rendex['Form.Channel'](null,1),button:false})"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
+_ += `  <div toggle-next-button menu-settings over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
+_ += `</div>\n`;
+_ += `<div $add="${ $GROUP }.$channel." $rendex="Channel.Item" channels visible-channel-1 visible-channel-0>\n`;
+for (let [$key , $channel] of Object.entries(order(Object.values($_['$channel'])))) {
+_ += `  ${ $Rendex["Channel.Item"]($channel,$_) }\n`;
+}
+_ += `</div>\n`;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html
+$Rendex["ContextMenuCrew"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuCrew"];
+let _ = "";
+_ += `<div id="context-menu-crew" class="context-menu">\n`;
+_ += `  <div class="context-menu-item" onclick="Components.Question({\n`;
+_ += `    title: Lang('update crew'),\n`;
+_ += `    text : $Rendex['Form.Crew']($Base.get($$GROUP+'.$crew.'+Components.Book.book.button.attr('crew-id'))),\n`;
+_ += `    button: Lang('update')\n`;
+_ += `  });Components.Book.hide()">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
+_ += `    ${ Lang('edit crew') }\n`;
 _ += `  </div>\n`;
-
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div favicon class="em-uygulama-ikon">\n`;
-_ += `      <img src="${ $_['app_type_id']==13 ? $_['icon'] : $_['image'] }" alt="" />\n`;
-_ += `    </div>\n`;
-_ += `    <div flex-y gap space>\n`;
-_ += `      <div flex-x center gap>\n`;
-if ($_.verify) {
-_ += `        <div style="color:var(--primary)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg></div>\n`;
-}
-_ += `        <h1 class="em-uygulama-ad">${ $_['name'] }</h1>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center gap style="font-size: .75em;line-height:0">\n`;
-if ($_.rate!=-1) {
-_ += `        <div style="color:var(--primary)"><svg class="em-icon em-icon--solid" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>\n`;
-_ += `        <b style="color:var(--primary);font-weight:bold;"> ${ ($_.rate).toFixed(1) } </b>\n`;
-}
-_ += `        <img favicon style="font-size:1em;" src="${ $_.publisher_image }" />\n`;
-_ += `        <b underline href="${ base("/@"+$_.publisher_nick) }">${ $_.publisher_nick }</b>\n`;
-_ += `        <div flex-cx gap>\n`;
-_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-download"/></svg>\n`;
-_ += `          ${ $_.install_count }\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center gap style="font-size:.75em;">\n`;
-if ($_.app_type_id!=1 && $_.app_type_id!=13) {
-_ += `          <button down flex-x center gap onclick="App.Market.show($Base.get('$market.${ $_.id }'))">\n`;
-_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
-_ += `            ${ Lang('run app') }\n`;
-_ += `          </button>\n`;
-}
-if ($Base.get('user')) {
-if ($_.app_type_id!=1) {
-_ += `            <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/market/library/add',data:{app_id:${ $_.id } }}).then(documenter.alert.status))">\n`;
-_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
-_ += `              ${ Lang('add app into library') }\n`;
-_ += `            </button>\n`;
-}
-}
-
-if ($Base.get('user') && ($_.verify || $_.publisher_id == $Base.get('user.id'))) {
- console.log($_)
- debugger
-if ($_.app_type_id==1) {
- // THEME
-_ += `            <button down flex-x center gap onclick="\n`;
-_ += `              $('[my_topluyo_theme]').innerHTML=Decoder.HTML($Data['#current_app'].css)\n`;
-_ += `              Components.Question({\n`;
-_ += `                title:Lang('are you sure?'),\n`;
-_ += `                text:$Rendex['Market_Theme_Install'](),\n`;
-_ += `                footer: ''\n`;
-_ += `              },()=>{\n`;
-_ += `                console.log('action')\n`;
-_ += `              },()=>{\n`;
-_ += `                $('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';\n`;
-_ += `              })\n`;
-_ += `            ">\n`;
-_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
-_ += `              ${ Lang('install theme') }\n`;
-_ += `            </button>\n`;
-
-
-} else if ($_.app_type_id==13) {
-if ($_.price==0) {
-_ += `              <button down flex-x center gap onclick="Button.loader(this,Route.api({api:'/!api/user/set/slide',data:{app_id: ${ $_.id } }}))">\n`;
-_ += `                <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
-_ += `                ${ Lang('setup slide') }\n`;
-_ += `              </button>\n`;
-}
-} else if ($_.app_type_id==11) {
- // Bot
-_ += `            <button down flex-x center gap onclick="\n`;
-_ += `              if($Base.get('mygroups')==null){\n`;
-_ += `                return Components.Modal.alert({text:Lang('you have not a group')})\n`;
-_ += `              }\n`;
-_ += `              Components.Question.action({\n`;
-_ += `                title:Lang('install bot'),\n`;
-_ += `                text:$Rendex['Market_Bot_Install'](),\n`;
-_ += `                api:'/!api/market/app/install',\n`;
-_ += `                data:()=>({app_id: ${ $_.id }, group_id: parseInt($('#install_app_group_id').value) }),\n`;
-_ += `                button: Lang('install bot')\n`;
-_ += `              })\n`;
-_ += `            ">\n`;
-_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
-_ += `              ${ Lang('add bot into group') }\n`;
-_ += `            </button>\n`;
-
-} else {
-_ += `            <button down flex-x center gap onclick="\n`;
-_ += `              if($Base.get('$mygroups')==null){\n`;
-_ += `                return Components.Modal.alert({text:Lang('you have not a group')})\n`;
-_ += `              }\n`;
-_ += `              Components.Question.action({\n`;
-_ += `                title:Lang('install app'),\n`;
-_ += `                text:$Rendex['Market_App_Install'](),\n`;
-_ += `                api:'/!api/market/app/install',\n`;
-_ += `                data:()=>({app_id: ${ $_.id }, group_id: parseInt($('#install_app_group_id').value) }),\n`;
-_ += `                button: Lang('install app')\n`;
-_ += `              })\n`;
-_ += `            ">\n`;
-_ += `              <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>\n`;
-_ += `              ${ Lang('add app into group') }\n`;
-_ += `            </button>\n`;
-
-
-}
-}
-
-
-if ($Base.get('user.id')==$_.publisher_id) {
-_ += `          <button down flex-x center gap onclick="Components.Modal({\n`;
-_ += `            title:Lang('update application'),\n`;
-_ += `            text:$Rendex['Form.PublishEdit']($Base.get('$myapps.'+${ $_.id })),\n`;
-_ += `            button:false\n`;
-_ += `          })">\n`;
-_ += `            <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
-_ += `            ${ Lang('edit') }\n`;
-_ += `          </button>\n`;
-}
-
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  <div></div>\n`;
-
-if ($_.app_type_id!=13) {
-_ += `    <div header>${ Lang('app about') }</div>\n`;
-_ += `    <a href="${ $_.link }" underline style="color:#4AF">${ $_.link }</a>\n`;
-_ += `    <div style="line-break: auto;white-space: pre-line;" markdown>${ $_['description'] }</div>\n`;
-}
-
-if ($_.app_type_id==13) {
-_ += `    <div header>${ Lang('background show ground') }</div>\n`;
-_ += `    <div page="user" style="width: 36em;max-width: 100%;" flex-y gap>\n`;
-_ += `      <div flex-x center gap style="--slide-background:${ $_.css }" slide-position="right" book="user">\n`;
-_ += `        <div favicon style="font-size:4.5em;">\n`;
-_ += `          <img src="${ $Base.get('user.image', '/_logo.svg') }">\n`;
-_ += `        </div>\n`;
-_ += `        <div flex-y space style="font-size:1.25em">\n`;
-_ += `          <div flex-x center gap-1>\n`;
-_ += `            <div style="font-weight:bold;">${ $Base.get("user.name","Polat Alemdar") }</div>\n`;
-_ += `            <div set-tp-badge="#user.badges"></div>\n`;
-_ += `          </div>\n`;
-_ += `          <div flex-x center gap-1 muted>\n`;
-_ += `            <div flex-x center>\n`;
-_ += `              @<div>${ $Base.get("user.nick","fiyakalı_karizma_40") }</div>\n`;
-_ += `            </div>\n`;
-_ += `            <div flex-x center>\n`;
-_ += `              #<div>${ $Base.get("user.id","1453") }</div>\n`;
-_ += `            </div>\n`;
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-}
-
-_ += `<style>\n`;
-
-_ += `[star]{\n`;
-_ += `  color:var(--front);\n`;
-_ += `  opacity:.5;\n`;
-_ += `}\n`;
-_ += `[rate="1"] [star="1"],\n`;
-_ += `[rate="2"] [star="1"],[rate="2"] [star="2"],\n`;
-_ += `[rate="3"] [star="1"],[rate="3"] [star="2"],[rate="3"] [star="3"],\n`;
-_ += `[rate="4"] [star="1"],[rate="4"] [star="2"],[rate="4"] [star="3"],[rate="4"] [star="4"],\n`;
-_ += `[rate="5"] [star="1"],[rate="5"] [star="2"],[rate="5"] [star="3"],[rate="5"] [star="4"],[rate="5"] [star="5"]{\n`;
-_ += `  color:var(--primary);\n`;
-_ += `  opacity:1;\n`;
-_ += `}\n`;
-
-_ += `</style>\n`;
-
-_ += `  <div>\n`;
-
-if ( $Base.get('user') ) {
-_ += `      <topluyo-form padding\n`;
-_ += `        api="/!api/market/comment/add"\n`;
-_ += `        ondone="if(response.status=='success'){ topluyo_form.remove() }"\n`;
-_ += `      >\n`;
-_ += `        <div muted style="text-transform:uppercase;font-weight:bold;">${ Lang('comment') }</div>\n`;
-_ += `        <div flex-x gap>\n`;
-_ += `          <input type="number" name="app_id" value="${ $_.id }" style="display:none;">\n`;
-_ += `          <img favicon style="font-size:4em;" src="${ $Base.get('user.image') }">\n`;
-_ += `          <div flex-y style="gap:0.2em;">\n`;
-_ += `            <input type="number" name="rate" value="5" style="display:none;">\n`;
-_ += `            <div flex-x center style="font-size:1.2em;" rate="5">\n`;
-for (let [$i , $star ] of Object.entries([1,2,3,4,5] )) {
-_ += `                <div star="${ $star }" style="cursor:pointer;" \n`;
-_ += `                    onclick="this.parent.attr('rate',${ $star });this.parent.prev.value=${ $star }"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-star"/></svg></div>\n`;
-}
-_ += `            </div>\n`;
-_ += `            <div flex-x gap center space>\n`;
-_ += `              <input  style="font-size:0.8em;" space name="text" type="text" value="">\n`;
-_ += `              <button style="font-size:0.8em;" topluyo-form-confirm-button>${ Lang('comment') }</button>\n`;
-_ += `            </div>\n`;
-_ += `          </div>\n`;
-_ += `        </div>\n`;
-_ += `      </topluyo-form>\n`;
-}
-
-_ += `    <div padding muted style="text-transform:uppercase;font-weight:bold;">${ Lang('comments') }</div>\n`;
- $Base.define("$market_comment."+$_.id)
- Route.api({api:'/!api/market/comment/list', data:{app_id:$_.id }, "idfy": "$market_comment."+$_.id })
-_ += `    <div $set="$market_comment.${ $_.id }" $rendex="Market_App_Comment" flex-y gap>\n`;
-if ( Object.values($Base.get("$market_comment."+$_.id,{}))!=0) {
-_ += `        ${ $Rendex["Market_App_Comment"]($Base.get("$market_comment."+$_.id)) }\n`;
-} else {
-_ += `        <div loading-box>Comment</div>\n`;
-}
-_ += `    </div>\n`;
+_ += `  <div class="context-menu-item" style="color:var(--danger-text)" onclick="Components.Question.alert.action({\n`;
+_ += `    title: Lang('are you sure?'),\n`;
+_ += `    text : Lang('are you sure delete $0 crew?', $Base.get($$GROUP+'.$crew.'+Components.Book.book.button.attr('crew-id')+'.name') ),\n`;
+_ += `    button: Lang('delete'),\n`;
+_ += `    api: '/!api/crew/del',\n`;
+_ += `    data: { 'crew_id': parseInt(Components.Book.book.button.attr('crew-id')) }\n`;
+_ += `  });Components.Book.hide()">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
+_ += `    ${ Lang('delete crew') }\n`;
 _ += `  </div>\n`;
 _ += `</div>\n`;
-
-
-
-
-
-
-
-
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_Theme_Install 
-$Rendex["Market_Theme_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Theme_Install"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMember.html
+$Rendex["ContextMenuMember"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMember"];
 let _ = "";
-_ += `              <div flex-x gap style="padding-bottom:1em;">\n`;
-_ += `                <space></space>\n`;
-_ += `                <div button down onclick="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();">\n`;
-_ += `                  ${ Lang('cancel') } \n`;
-_ += `                  (<div on-countdown-second="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();" countdown-second="10"></div>s)\n`;
-_ += `                </div>\n`;
-_ += `                <div button down onclick="localStorage.setItem('my_topluyo_theme',Decoder.HTML($Data['#current_app'].css));Components.Question.hide();">${ Lang('accept') }</div>\n`;
-_ += `              </div>\n`;
+_ += `<div id="context-menu-member" class="context-menu" role="menu" aria-label="Üye menüsü" style="min-width:16em;">\n`;
+_ += `</div>\n`;
 ;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_Bot_Install 
-$Rendex["Market_Bot_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Bot_Install"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberCard.html
+$Rendex["ContextMenuMemberCard"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMemberCard"];
 let _ = "";
-_ += `              <div input-placehoder="select">\n`;
-_ += `                <label name="install_app_group_id">${ Lang('group name') }</label>\n`;
-_ += `                <select id="install_app_group_id" name="install_app_group_id" type="number" style="background: var(--back);width:100%">\n`;
-for (let [$i , $item] of Object.entries($Base.get('mygroups',{}) )) {
-_ += `                    <option value="${ $item.id }">${ $item.name }</option>\n`;
-}
-_ += `                </select>\n`;
-_ += `              </div>\n`;
+_ += `<div id="context-menu-member-card" class="context-menu" role="dialog" aria-label="Üye kartı"\n`;
+_ += `  style="padding:0;background:transparent;box-shadow:none;border:0;min-width:0;overflow:visible;">\n`;
+_ += `</div>\n`;
 ;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_App.html -> Market_App_Install 
-$Rendex["Market_App_Install"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Install"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo.html
+$Rendex["ContextMenuMemberInfo"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMemberInfo"];
 let _ = "";
-_ += `              <div input-placehoder="select">\n`;
-_ += `                <label name="install_app_group_id">${ Lang('group name') }</label>\n`;
-_ += `                <select id="install_app_group_id" name="install_app_group_id" type="number" style="background: var(--back);width:100%">\n`;
-for (let [$i , $item] of Object.entries($Base.get('$mygroups',{}) )) {
-_ += `                    <option value="${ $item.id }">${ $item.name }</option>\n`;
-}
-_ += `                </select>\n`;
-_ += `              </div>\n`;
-;return _; };
-
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment.html
-$Rendex["Market_App_Comment"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Comment"];
-let _ = "";
-_ += `<div $add="$market_comments.${ $_1 }." $rendex="Market_App_Comment_Item">\n`;
-for (let [$i , $comment] of Object.entries($_ || [] )) {
-_ += `    ${ $Rendex['Market_App_Comment_Item']($comment) }\n`;
-}
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_App_Comment_Item.html
-$Rendex["Market_App_Comment_Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_App_Comment_Item"];
-let _ = "";
- $comment = $_
-_ += `<div padding>\n`;
-_ += `  <div flex-x center gap>\n`;
-_ += `    <img favicon style="font-size:2em;" src="${ $comment['image'] }">\n`;
-_ += `    <div flex-y>\n`;
-_ += `      <div flex-x center gap>\n`;
-_ += `        <b muted>${ $comment['name'] }</b>\n`;
-_ += `        <b muted>@${ $comment['nick'] }</b>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x center style="color:var(--primary);font-size:.8em;gap:0.1em;">\n`;
-for (let [$i , $star ] of Object.entries(new Array($comment['rate']).fill(1) )) {
-_ += `          <div documenter-icon="star"></div>\n`;
-}
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  <div style="padding-left:2.5em;">\n`;
-_ += `    ${ $comment['text'] }\n`;
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_Item.html
-$Rendex["Market_Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Item"];
-let _ = "";
-_ += `<a class="em-app-card"\n`;
-_ += `  href="${ base( "~market/app/",$_['id']) }" \n`;
-_ += `  style="order:var(--order);--order:${ -$_.rate }"\n`;
+_ += `<div book="user" style="max-width:19em;min-width:0;margin:.5em;" \n`;
+_ += `  on-call="#member.background -> this.style.setProperty('--slide-background', value ? 'url(' + Components.CdnUrl(value, {w:960,h:339,q:80}) + ')' : 'none')"\n`;
 _ += `>\n`;
-_ += `  <header class="em-app-card__head">\n`;
-_ += `    <div class="em-app-card__icon">\n`;
-_ += `      <img src="${ $_['icon'] }" onerror="this.src='/icons/app/market.svg'" alt="" />\n`;
+_ += `  <div flex-x center gap>\n`;
+_ += `    <div flex-cx favicon role="button" tabindex="0" aria-label="Kapat" style="font-size:4.5em;min-width:1em;" onclick="Components.Book.hide()">\n`;
+_ += `      <img member-card-avatar\n`;
+_ += `        $on="member.image"\n`;
+_ += `        $call="this.src = Components.CdnUrl($Base.get('#member.image') || '') || Components.DefaultAvatar($Base.get('#member.nick'), '')"\n`;
+_ += `        onerror="this.src = Components.DefaultAvatar('', '')"\n`;
+_ += `        src="${ Components.DefaultAvatar('', '') }"\n`;
+_ += `        alt=""\n`;
+_ += `      >\n`;
 _ += `    </div>\n`;
-_ += `    <div style="min-width:0">\n`;
-_ += `      <h2 class="em-app-card__name">${ $_['name'] }</h2>\n`;
-_ += `      <p class="em-app-card__meta">\n`;
-if ($_.rate!=-1) {
-_ += `          ★ ${ ($_.rate).toFixed(1) } ·\n`;
-}
-_ += `        ${ $_['publisher_nick'] }\n`;
-_ += `      </p>\n`;
+_ += `    <div space flex-y onclick="Components.Book.hide()" down (on)="#member.nick -> this.setAttribute('href','/@'+value);" style="white-space: pre;text-overflow: ellipsis;overflow: hidden;">\n`;
+_ += `      <div bold style="text-overflow: ellipsis;width: 100%;overflow: hidden;"><div $html="#member.name"></div></div>\n`;
+_ += `      <div flex-x muted style="text-overflow: ellipsis;width: 100%;overflow: hidden;">@<div (on)="#member.nick -> this.innerText=value"></div></div>\n`;
+_ += `      <div context-menu-member-crews style="display: flex;flex-wrap: wrap;gap: .4em;font-size: .8em;white-space: normal;" $set="#member" $rendex="ContextMenuMemberInfo_Crews"></div>\n`;
 _ += `    </div>\n`;
-_ += `  </header>\n`;
-_ += `  <p class="em-app-card__desc">${ $_['description'] }</p>\n`;
-_ += `  <footer class="em-app-card__foot">\n`;
-if ($_.verify) {
-_ += `      <span class="em-app-card__verified">\n`;
-_ += `        <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-badge-check"/></svg>\n`;
-_ += `        Doğrulanmış\n`;
-_ += `      </span>\n`;
-} else {
-_ += `      <span class="em-app-card__tag">Uygulama</span>\n`;
-}
-_ += `    <span class="em-btn em-btn--primary em-btn--sm">Aç</span>\n`;
-_ += `  </footer>\n`;
-_ += `</a>\n`;
+_ += `    <button type="button" icon-button aria-label="Mesaj Gönder" onclick="Components.Book.hide();$Rendex['Footer.Message.Panel.Preview'].Show($Base.get('#member.id'))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-mail"/></svg></button>\n`;
+_ += `  </div>\n`;
+
+_ += `  <style>\n`;
+_ += `    [context-menu-member-info-crew] img{\n`;
+_ += `      width:1.4em;\n`;
+_ += `      height:1.4em;\n`;
+_ += `      object-fit:contains;\n`;
+_ += `    }\n`;
+
+_ += `    [context-menu-member-info-roles] [context-menu-member-info-role]{\n`;
+_ += `      border-radius:100px;\n`;
+_ += `      padding:.25em .5em;\n`;
+_ += `    }\n`;
+_ += `    [context-menu-member-info-roles] [context-menu-member-info-role][auto-color].selected{\n`;
+_ += `      background:var(--color);\n`;
+_ += `      color:var(--color-text);\n`;
+_ += `    }\n`;
+_ += `    [context-menu-member-info-roles] [context-menu-member-info-role][auto-color]{\n`;
+_ += `      color:var(--color);\n`;
+_ += `    }\n`;
+_ += `  </style>\n`;
+
+
+_ += `  <div context-menu-member-info-roles style="margin-top: 1.5em;display: flex;flex-wrap: wrap;gap: .4em;font-size: .8em;" $set="#member" $rendex="ContextMenuMemberInfo_Roles"></div>\n`;
+
+_ += `  <div flex-x style="display:none;" $on="#member" $call="this.style.display='none'">\n`;
+_ += `    <space></space>\n`;
+_ += `    <button type="button" button style="font-size: .8em;" onclick="ContextMenuMemberInfo.SetRole(this)">${ Lang('save') }</button>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;
+
+
 
 
 
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Market/Market_Publisher.html
-$Rendex["Market_Publisher"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Market_Publisher"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Crews.html
+$Rendex["ContextMenuMemberInfo_Crews"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMemberInfo_Crews"];
 let _ = "";
-if ( $Base.get('#publisher')==null ) {
-_ += `  <div loading-box>LOADING</div>\n`;
- return _
+for (let [$i , $crew] of Object.entries($Base.get("groups."+Route.group_id+".$crew",{}) )) {
+if ( $Base.get("#member.crew_ids","").split(',').includes($crew.id.toString()) ) {
+_ += `    <div \n`;
+_ += `      context-menu-member-info-crew="${ $crew['id'] }" \n`;
+_ += `      auto-color="${ Color.nearest($crew['color']) }" \n`;
+_ += `      style="order:${ $crew['order'] };"\n`;
+_ += `    >\n`;
+if ($crew['image']) {
+_ += `        <img src='${ $crew['image'] }'>\n`;
+} else {
+_ += `        ${ $crew['name'] }\n`;
 }
-
-
- $publisher = $Base.get('#publisher')
- $apps = $Base.get("$market")
-_ += `<div padding-1 flex-y gap>\n`;
-
-_ += `  <div flex-x center gap>\n`;
-_ += `    <div padding flex-x center gap down over href="${ base("~market/") }">\n`;
-_ += `      <img icon src="/_market.svg">\n`;
-_ += `      Market\n`;
 _ += `    </div>\n`;
-_ += `    <div padding flex-x center gap down over href="${ base("~market/publisher/",$publisher.id) }">\n`;
-_ += `      <img favicon style="font-size:1em;" src="${ $publisher.image }" />\n`;
-_ += `      <b>${ $publisher.nick }</b>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-_ += `  <div flex-x center gap>\n`;
-_ += `    <img src="${ $publisher.image }" favicon style="font-size:4em">\n`;
-_ += `    <div flex-y style="font-size:1.2em;">\n`;
-_ += `      <div>${ $publisher.name }</div>\n`;
-_ += `      <div flex-x gap muted>\n`;
-_ += `        <b underline href="${ base("/@"+$publisher.nick) }">@${ $publisher.nick }</b>\n`;
-_ += `        <b>#${ $publisher.id }</b>\n`;
-_ += `      </div>\n`;
-_ += `      <div flex-x gap muted style="color:var(--primary)">\n`;
-_ += `        <b>${ $publisher.app_count }</b>\n`;
-_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-play"/></svg>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-_ += `  <empty></empty>\n`;
-_ += `  <div header>${ Lang('publisher about') }</div>\n`;
-_ += `  <div>${ $publisher.about_me }</div>\n`;
-
-_ += `  <empty></empty>\n`;
-_ += `  <div header>${ Lang('publisher apps') }</div>\n`;
-_ += `  <div class="em-app-grid">\n`;
-for (let [$i  , $app] of Object.entries($Base.get("$market",{}) )) {
-_ += `      ${ $Rendex["Market_Item"]($app) }\n`;
 }
-_ += `  </div>\n`;
-_ += `</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Post/Post.Posts.html
-$Rendex["Post.Posts"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Post.Posts"];
+};return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuMemberInfo_Roles.html
+$Rendex["ContextMenuMemberInfo_Roles"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuMemberInfo_Roles"];
 let _ = "";
-
-for (let [$key, $post] of Object.entries($_ )) {
-_ += `  <div class="post" user-nick="${ $post['nick'] }" post-id="${ $post['id'] }" post-time="${ $post['created_at'] }" can-edit="${ $post['can_control'] }">\n`;
-if ($_1) {
-_ += `      <a class='post-user' in-content flex-x center gap href="${ base(concat("/@",$post['nick'])) }">\n`;
-_ += `        <img src="${ $post['image'] }"/>\n`;
-_ += `        <span>${ $post['nick'] }</span>\n`;
-_ += `        <div tp-badge="${ $post['badges'] }"></div>\n`;
-_ += `      </a>\n`;
-_ += `      <time></time>\n`;
-}
-_ += `    <div markdown>${ $post['text'] }</div>\n`;
+for (let [$i , $role] of Object.entries($Base.get($GROUP+".$role",{}) )) {
+_ += `  <div \n`;
+_ += `    context-menu-member-info-role="${ $role['id'] }" \n`;
+_ += `    class="${ $Base.get("#member.role_ids","").split(',').includes($role.id.toString()) ? 'selected':'' }" \n`;
+_ += `    hover down auto-color="${ Color.nearest($role['color']) }" \n`;
+_ += `    style="order:${ $role['order'] };"\n`;
+_ += `  >\n`;
+_ += `    ${ $role['name'] }\n`;
 _ += `  </div>\n`;
 };return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Profile/Profile.Share.html
-$Rendex["Profile.Share"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Profile.Share"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuRole.html
+$Rendex["ContextMenuRole"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["ContextMenuRole"];
 let _ = "";
-_ += `<div view="profile.share" flex-y gap>\n`;
-
-
-_ += `  <h2>Profil</h2>\n`;
-
-_ += `  <div flex-x gap>\n`;
-_ += `    <input style="font-size:18px" value="topluyo.com/@${ $_['user_nick'] }">\n`;
-_ += `    <div onclick="Copier( 'topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button role="button" tabindex="0" aria-label="Kopyala" style="border-radius:.5em">\n`;
-_ += `        <div documenter-icon="copy"></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
+_ += `<div id="context-menu-role" class="context-menu">\n`;
+_ += `  <div class="context-menu-item" onclick="Components.Question({\n`;
+_ += `    title: Lang('update role'),\n`;
+_ += `    text : $Rendex['Form.Role.Edit']($Base.get($$GROUP+'.$role.'+Components.Book.book.button.attr('role-id'))),\n`;
+_ += `    button: Lang('update')\n`;
+_ += `  });Components.Book.hide()">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>\n`;
+_ += `    ${ Lang('edit role') }\n`;
 _ += `  </div>\n`;
-
-
-
-_ += `  <h2>Video Animasyonları</h2>\n`;
-
-
-_ += `  <div flex-x>\n`;
-_ += `    <iframe style="max-height:40px;border: none;aspect-ratio: 8;border-radius: 1000px;" src="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }"></iframe>\n`;
+_ += `  <div class="context-menu-item" style="color:var(--danger-text)" onclick="Components.Question.alert.action({\n`;
+_ += `    title: Lang('are you sure?'),\n`;
+_ += `    text : Lang('are you sure delete $0 role?', $Base.get($$GROUP+'.$role.'+Components.Book.book.button.attr('role-id')+'.name') ),\n`;
+_ += `    button: Lang('delete'),\n`;
+_ += `    api: '/!api/role/del',\n`;
+_ += `    data: { 'role_id': parseInt(Components.Book.book.button.attr('role-id')) }\n`;
+_ += `  });Components.Book.hide()">\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>\n`;
+_ += `    ${ Lang('delete role') }\n`;
 _ += `  </div>\n`;
-
-_ += `  <div flex-x gap>\n`;
-_ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }">\n`;
-_ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/@${ $_['user_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button role="button" tabindex="0" aria-label="Kopyala" style="border-radius:.5em">\n`;
-_ += `        <div documenter-icon="copy"></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-
-_ += `  <div flex-x>\n`;
-_ += `    <iframe style="max-height:40px;border: none;aspect-ratio: 8;border-radius: 1000px;" src="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }"></iframe>\n`;
-_ += `  </div>\n`;
-_ += `  <div flex-x gap>\n`;
-_ += `    <input style="font-size:18px" value="https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }">\n`;
-_ += `    <div onclick="Copier( 'https://topluyo.github.io/banner/default.html?group_nick=topluyo.com/${ $_['group_nick'] }' ); Tooltip(Lang('copied')+'✅',this);">\n`;
-_ += `      <div light icon-button role="button" tabindex="0" aria-label="Kopyala" style="border-radius:.5em">\n`;
-_ += `        <div documenter-icon="copy"></div>\n`;
-_ += `      </div>\n`;
-_ += `    </div>\n`;
-_ += `  </div>\n`;
-
-
 _ += `</div>\n`;
 ;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Test/Alfa.Info.html
-$Rendex["Alfa.Info"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Alfa.Info"];
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Crew.Item.html
+$Rendex["Crew.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Crew.Item"];
 let _ = "";
-
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Test/Debug.html
-$Rendex["Debug"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Debug"];
-let _ = "";
-;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Iframe.html
-$Rendex["Turbo.Iframe"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Turbo.Iframe"];
-let _ = "";
-_ += `<style> \n`;
-_ += `@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap'); \n`;
-_ += `*{\n`;
-_ += `  box-sizing:border-box;\n`;
-_ += `}\n`;
-_ += `html,body{padding:0;margin:0;}\n`;
-_ += `body{\n`;
-_ += `  font-family: "Nunito", sans-serif;\n`;
-_ += `  font-optical-sizing: auto;\n`;
-_ += `  font-size:60px;\n`;
-_ += `  font-weight:bold;\n`;
-_ += `  background:#F50;\n`;
-_ += `  color:white;\n`;
-_ += `  display:flex;\n`;
-_ += `  flex-direction:column;\n`;
-_ += `  align-items:center;\n`;
-_ += `  justify-content:center;\n`;
-_ += `  min-height:100%;\n`;
-_ += `  padding:8px;\n`;
-_ += `  text-align:center;\n`;
-_ += `}\n`;
-
-_ += `</style>\n`;
-
-
-if ($_) {
-_ += `  <div>+0.01 Turbo Kazandınız 🔥</div>\n`;
-if ($_2) {
-_ += `    <div style="opacity:0.9;font-size:.9em">Arkadaşın ${ $_2['nick'] } +0.01 Turbo kazandı. 🔥</div>\n`;
+ $$CREW = $_1
+_ += `<div flex-y style="order:${ $Base.get($$CREW+$_['id']+".order") }" $del="${ $$CREW }${ $_['id'] }">\n`;
+_ += `  <div flex-x center menu-title \n`;
+_ += `    $on="${ $$CREW }${ $_.id }.$member.${ $Base.get('user.id') }" \n`;
+_ += `    $call="this.attr('im-here', $Base.get('${ $$CREW }${ $_.id }.$member.${ $Base.get('user.id') }',0)?'1':'0')"\n`;
+_ += `    ${ ($Base.get($$CREW+$_.id+".$member."+$Base.get('user.id'),0) ? 'im-here="1"':'im-here="0"') }\n`;
+_ += `  >\n`;
+_ += `    <img menu-icon $src="${ $$CREW }${ $_.id }.image" src="${ $_['image'] }">\n`;
+_ += `    <div menu-link flex-x space center space class="menu-link" \n`;
+_ += `      $auto-color-front="${ $$CREW }${ $_.id }.color" \n`;
+_ += `      auto-color-front="${ Color.nearest($_['color']).toLowerCase() }" \n`;
+_ += `      $html="${ $$CREW }${ $_.id }.name"\n`;
+_ += `    >${ $_['name'] }</div>\n`;
+if ($Base.get("group.$member." + $Base.get("user.id",0) + ".crew_ids" ,"").split(",").includes( $Base.get('user.id',0).toString() )) {
+_ += `      <!-- Kişi Bu Rolde -->\n`;
 }
-} else {
-_ += `  <div>${ $_1 } Turboya sahipsin</div>\n`;
+
+_ += `    <div hide-permission-is-member-0 show-when="[im-here=1]" style="color:var(--danger-text)" aria-label="Ekipten ayrıl" over down menu-settings onclick="Route.api({'api':'/!api/crew/leave',data:{crew_id: ${ $_.id } } })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-x"/></svg></div>\n`;
+_ += `    <div hide-permission-is-member-0 show-when="[im-here=0]" style="color:var(--success-text)" aria-label="Ekibe katıl" over down menu-settings onclick="Route.api({'api':'/!api/crew/join',data:{crew_id: ${ $_.id } } })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-plus"/></svg></div>\n`;
+
+_ += `    <div hide-permission-role-0 aria-label="Ekip işlemleri" crew-id="${ $_['id'] }" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Crew)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
+
+_ += `    <div toggle-next-button flex-cx over menu-settings aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `  </div>\n`;
+ let source = $$CREW + $_.id + ".$member."
+_ += `  <div flex-y $add="${ source }" $rendex="Member.Item">\n`;
+ $list = $Base.get($$CREW+$_['id'] +".$member",{})
+for (let [$i , $user ] of Object.entries($list )) {
+_ += `      ${ $Rendex["Member.Item"]($user, source) }\n`;
 }
-_ += `<div style="opacity:0.8;font-size:.8em">Davet linki ile arkadaşlarınızı davet ederek daha fazla 🔥 Turbo kazanabilirsiniz =)</div>\n`;;return _; };
-;// D:\TOPLUYO_v21-tasarim-gecisi\sites\app.topluyo.com\frontend/rendex/Turbo/Turbo.Send.html
-$Rendex["Turbo.Send"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Turbo.Send"];
+_ += `  </div>\n`;
+_ += `</div>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Crew.html
+$Rendex["Form.Crew"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Crew"];
 let _ = "";
-_ += `<div style="max-width: 420px;margin: auto;">\n`;
-_ += `  <form action="/!api/turbo/transfer" flex-y gap ondone="var res = JSON.parse(response); documenter.info(Lang(res.message)); if(res.status=='success') Components.Question.hide();">\n`;
-_ += `    <input type="hidden" name="target_user_id" value="${ $_['id'] }">\n`;
-_ += `    <div flex-x center gap>\n`;
-_ += `      <img src="${ $_['image'] }" style="width: 4em;border-radius: 100%;object-fit: cover;height: 4em;">\n`;
-_ += `      <div flex-y>\n`;
-_ += `        <div>${ $_['name'] }</div>\n`;
-_ += `        <div muted>@${ $_['nick'] }</div>\n`;
+_ += `<div box>\n`;
+_ += `  <topluyo-form api="/!api/crew/${ $_ ? 'set' : 'add' }" ondone="console.log('WRITE HERE')" success-message="${ Lang('crew '+ ($_?'updated':'created') ) }">\n`;
+_ += `    <input style="display:none" type="number" name="group_id" value="${ $Base.get('group.id') }">\n`;
+if ( $_ ) {
+_ += `    <input style="display:none" type="number" name="crew_id" value="${ $_['id'] }">\n`;
+}
+_ += `    <div flex-x gap-1>\n`;
+_ += `      <div flex-cx>\n`;
+_ += `        <img image-selector="crew,128,100" favicon down src="${ $_ ? $_['image'] : '' }">\n`;
+_ += `        <input style="display:none" type="text" name="image" value="${ $_ ? $_['image'] : '' }">\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-y space gap>\n`;
+_ += `        <input name="name" style="width: 15.5em;" placeholder="${ Lang('crew name...') }" value="${ $_?$_['name']:'' }">\n`;
+_ += `        <div flex-x gap topluyo-form-color value="${ $_?$_['color']:'' }">\n`;
+_ += `          <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>\n`;
+_ += `        </div>\n`;
+_ += `        <input type="color" name="color" style="display:none;">\n`;
 _ += `      </div>\n`;
 _ += `    </div>\n`;
-_ += `    <hr>\n`;
-_ += `    <div mute>Miktar:</div>\n`;
-_ += `    <div flex-x center gap>\n`;
-_ += `      <input type="number" name="quantity" step="0.01" min="0" value="0.01" max="${ $_['max'] }">\n`;
-_ += `      🔥 Turbo\n`;
+_ += `  </topluyo-form>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.Edit.html
+$Rendex["Form.Role.Edit"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Role.Edit"];
+let _ = "";
+_ += `<div box>\n`;
+_ += `  <topluyo-form api="/!api/role/set" onsubmit="console.log('WRITE HERE')" success-message="${ Lang('role edited') }">\n`;
+_ += `    <input style="display:none" type="number" name="group_id" value="${ $Base.get('group.id') }">\n`;
+_ += `    <input style="display:none" type="number" name="role_id" value="${ $_.id }">\n`;
+_ += `    <div flex-x gap-1>\n`;
+_ += `      <div flex-cx>\n`;
+_ += `        <img image-selector="role,128,100" favicon down src="${ $_.image }">\n`;
+_ += `        <input style="display:none" type="text" name="image" value="${ $_.image }">\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-y space gap>\n`;
+_ += `        <input name="name" style="width: 15.5em;" placeholder="${ Lang('role name...') }" value="${ $_.name }">\n`;
+_ += `        <div flex-x gap topluyo-form-color value="${ $_.color }">\n`;
+_ += `          <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>\n`;
+_ += `        </div>\n`;
+_ += `        <input type="color" name="color" style="display:none;">\n`;
+_ += `      </div>\n`;
 _ += `    </div>\n`;
-_ += `    <div mute>Doğrulama Kodu</div>\n`;
-_ += `    <input type="number" name="verify" min="0" value="">\n`;
-_ += `    <div flex-x center gap>\n`;
-_ += `      <button space>Gönder</button>\n`;
+
+_ += `    <br>\n`;
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power_group" value="${ $_.power_group }" name="power_group" type="checkbox">\n`;
+_ += `      <label for="power_group" style="cursor:pointer;">${ Lang('change group settings') }</label>\n`;
 _ += `    </div>\n`;
-_ += `  </form>\n`;
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power_role" value="${ $_.power_role }" name="power_role" type="checkbox">\n`;
+_ += `      <label for="power_role" style="cursor:pointer;">${ Lang('role add set del') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power_channel" value="${ $_.power_channel }" name="power_channel" type="checkbox">\n`;
+_ += `      <label for="power_channel" style="cursor:pointer;">${ Lang('channel add set del') }</label>\n`;
+_ += `    </div>\n`;
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power_member" value="${ $_.power_member }" name="power_member" type="checkbox">\n`;
+_ += `      <label for="power_member" style="cursor:pointer;">${ Lang('member accept block kick role') }</label>\n`;
+_ += `    </div>\n`;
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power_post" value="${ $_.power_post }" name="power_post" type="checkbox">\n`;
+_ += `      <label for="power_post" style="cursor:pointer;">${ Lang('post set del') }</label>\n`;
+_ += `    </div>\n`;
+
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power_room" value="${ $_.power_room }" name="power_room" type="checkbox">\n`;
+_ += `      <label for="power_room" style="cursor:pointer;">${ Lang('room accept kick') }</label>\n`;
+_ += `    </div>\n`;
+
+
+_ += `     <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power_mention" value="${ $_.power_mention }" name="power_mention" type="checkbox">\n`;
+_ += `      <label for="power_mention" style="cursor:pointer;">${ Lang('mention permission role') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <!--\n`;
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power_team" value="${ $_.power_team }" name="power_team" type="checkbox">\n`;
+_ += `      <label for="power_team" style="cursor:pointer;">${ Lang('team create manage') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    -->  \n`;
+
+_ += `  </topluyo-form>\n`;
+_ += `</div>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Form.Role.New.html
+$Rendex["Form.Role.New"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Form.Role.New"];
+let _ = "";
+_ += `<div box>\n`;
+_ += `  <topluyo-form api="/!api/role/add" onsubmit="console.log('WRITE HERE')" success-message="${ Lang('role created') }">\n`;
+_ += `    <input style="display:none" type="number" name="group_id" value="${ $Base.get('group.id') }">\n`;
+_ += `    <div flex-x gap-1>\n`;
+_ += `      <div flex-cx>\n`;
+_ += `        <img image-selector="role,128,100" favicon down src="">\n`;
+_ += `        <input style="display:none" type="text" name="image" value="">\n`;
+_ += `      </div>\n`;
+_ += `      <div flex-y space gap>\n`;
+_ += `        <input name="name" style="width: 15.5em;" placeholder="${ Lang('role name...') }" value>\n`;
+_ += `        <div flex-x gap topluyo-form-color value="#000000">\n`;
+_ += `          <div favicon down auto-color-background value="#000000" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF0000" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF8800" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FFFF00" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#00FF00" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#0000FF" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF00FF" style="font-size:1.5em;"></div>\n`;
+_ += `          <div favicon down auto-color-background value="#FF0088" style="font-size:1.5em;"></div>\n`;
+_ += `        </div>\n`;
+_ += `        <input type="color" name="color" style="display:none;">\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+
+_ += `    <br>\n`;
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power-group" name="power_group" type="checkbox">\n`;
+_ += `      <label for="power-group" style="cursor:pointer;">${ Lang('change group settings') }</label>\n`;
+_ += `    </div>\n`;
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power-role" name="power_role" type="checkbox">\n`;
+_ += `      <label for="power-role" style="cursor:pointer;">${ Lang('role add set del') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power-channel" name="power_channel" type="checkbox">\n`;
+_ += `      <label for="power-channel" style="cursor:pointer;">${ Lang('channel add set del') }</label>\n`;
+_ += `    </div>\n`;
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power-member" name="power_member" type="checkbox">\n`;
+_ += `      <label for="power-member" style="cursor:pointer;">${ Lang('member accept block kick role') }</label>\n`;
+_ += `    </div>\n`;
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power-post" name="power_post" type="checkbox">\n`;
+_ += `      <label for="power-post" style="cursor:pointer;">${ Lang('post set del') }</label>\n`;
+_ += `    </div>\n`;
+
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power-room" name="power_room" type="checkbox">\n`;
+_ += `      <label for="power-room" style="cursor:pointer;">${ Lang('room accept kick') }</label>\n`;
+_ += `    </div>\n`;
+
+
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power-mention" name="power_mention" type="checkbox">\n`;
+_ += `      <label for="power-mention" style="cursor:pointer;">${ Lang('mention permission role') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    <!--\n`;
+_ += `    <label></label>\n`;
+_ += `    <div flex-x center gap checkbox-group>\n`;
+_ += `      <input id="power-team" name="power_team" type="checkbox">\n`;
+_ += `      <label for="power-team" style="cursor:pointer;">${ Lang('team create manage') }</label>\n`;
+_ += `    </div>\n`;
+_ += `    -->\n`;
+_ += `  </topluyo-form>\n`;
+_ += `</div>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu.html
+$Rendex["GroupRightMenu"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupRightMenu"];
+let _ = "";
+_ += `<div view="group-right-menu" view="members" group="${ Route.group_id }" $set="${ $GROUP }.=ready" $rendex="GroupRightMenu_Content" style="height:100%;width:100%;overflow-y:auto;padding:0 .5em;">\n`;
+_ += `  ${ $Rendex['GroupRightMenu_Content']($_) }\n`;
+_ += `</div>\n`;
+
+
+
+
+
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/GroupRightMenu_Content.html
+$Rendex["GroupRightMenu_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["GroupRightMenu_Content"];
+let _ = "";
+ $$GROUP = $GROUP
+ $_ = $Base.get($$GROUP)
+
+if ($_==null) {
+for (let [i , text ] of Object.entries(["founder","online","roles","crews","offline"] )) {
+_ += `  <div flex-x center menu-title>\n`;
+_ += `    <div style="opacity: .7;font-size: 0.8em;">${ Lang(text) } </div>\n`;
+_ += `  </div>\n`;
+_ += `  <div class="loading-box">\n`;
+_ += `    User\n`;
+_ += `  </div>\n`;
+}
+ return _
+}
+
+_ += `<div flex-x center menu-title>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("founder") } </div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `</div>\n`;
+_ += `<div>\n`;
+if ( $Base.get($$GROUP+".>founder") ) {
+ $Base.set($$GROUP+".$member."+ $Base.get($$GROUP+".>founder").id , $Base.get($$GROUP+".>founder") )
+_ += `    ${ $Rendex["Member.Item"]( $Base.get($$GROUP+".$member."+ $Base.get($$GROUP+".>founder").id), $$GROUP+".$member." ) }\n`;
+}
+_ += `</div>\n`;
+
+_ += `<div flex-x center menu-title>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("online") } </div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `</div>\n`;
+_ += `<div hide-offlines flex-y $add="${ $$GROUP }.$member." $rendex="Member.Item">\n`;
+for (let [$key , $user] of Object.entries($Base.get($$GROUP+".$member",{}))) {
+if ($user['id'] != $Base.get($$GROUP+".>founder.id")) {
+_ += `    ${ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }\n`;
+}
+}
+_ += `</div>\n`;
+
+_ += `<div flex-x center menu-title>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("roles") } </div>\n`;
+_ += `  <space></space>\n`;
+
+_ += `  <div hide-permission-role-0 down over menu-settings aria-label="Yeni rol" onclick="Components.Question({\n`;
+_ += `    title: Lang('create new role'),\n`;
+_ += `    text : $Rendex['Form.Role.New'](),\n`;
+_ += `    button: Lang('create')\n`;
+_ += `  })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
+
+_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `</div>\n`;
+ let source = $$GROUP + ".$role."
+_ += `<div flex-y $add="${ source }" $rendex="Role.Item">\n`;
+for (let [$key , $role] of Object.entries($_['$role'] || {})) {
+_ += `  ${ $Rendex["Role.Item"]($role, source ) }\n`;
+}
+_ += `</div>\n`;
+
+_ += `<div flex-x center menu-title>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("crews") } </div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div hide-permission-role-0 down over menu-settings aria-label="Yeni ekip" onclick="Components.Question({\n`;
+_ += `    title: Lang('create new crew'),\n`;
+_ += `    text : $Rendex['Form.Crew'](),\n`;
+_ += `    button: Lang('create')\n`;
+_ += `  })"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-plus"/></svg></div>\n`;
+_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `</div>\n`;
+ source = $$GROUP + ".$crew."
+_ += `<div flex-y $add="${ source }" $rendex="Crew.Item">\n`;
+for (let [$key , $crew] of Object.entries($_['$crew'] || {})) {
+_ += `  ${ $Rendex["Crew.Item"]($crew, source ) }\n`;
+}
+_ += `</div>\n`;
+
+_ += `<div flex-x center menu-title hide-permission-member-0>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("group join list") } </div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `</div>\n`;
+_ += `<div flex-y $add="${ $GROUP }.$joinlist." $rendex="Waiter.Item" hide-permission-member-0>\n`;
+for (let [$key , $user] of Object.entries($_['$joinlist'] || {} )) {
+_ += `  ${ $Rendex["Waiter.Item"]($user, $$GROUP + ".$joinlist.") }\n`;
+}
+_ += `</div>\n`;
+
+_ += `<div flex-x center menu-title>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang("offline") } </div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `</div>\n`;
+_ += `<!-- BURADA FARKLI BIR OLAY OLACAK -->\n`;
+_ += `<div hide-onlines flex-y $add="${ $$GROUP }.$member." $rendex="Member.Item">\n`;
+for (let [$key , $user] of Object.entries($Base.get($$GROUP+".$member",{}))) {
+if ($user['id'] != $Base.get($$GROUP+".>founder.id")) {
+_ += `    ${ $Rendex["Member.Item"]($user, $$GROUP + ".$member.") }\n`;
+}
+}
+_ += `</div>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Member.Item.html
+$Rendex["Member.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Member.Item"];
+let _ = "";
+ $$PATH = $_1
+_ += `<div flex-x center menu-item \n`;
+_ += `  $del="${ $$PATH }${ $_.id }" \n`;
+_ += `  one="${ $$PATH }${ $_.id }" \n`;
+_ += `  $online="$online.${ $_.id }.id" \n`;
+_ += `  online="${ $Base.get('$online.'+$_.id,'null') }" \n`;
+_ += `  user="${ $_.id }"\n`;
+_ += `  $nick="=member.${ $_.id }.name" nick="${ $_.nick }"\n`;
+_ += `>\n`;
+_ += `  <img menu-icon $src="=member.${ $_.id }.image" src="${ $_.image }" style="border-radius:1em;" />\n`;
+_ += `  <div menu-link flex-x center gap>\n`;
+_ += `    <div $html="=member.${ $_.id }.name">${ $_.name }</div>\n`;
+_ += `    <div tp-badge="${ $_.badges }"></div>\n`;
+_ += `  </div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html
+$Rendex["MemberCard"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["MemberCard"];
+let _ = "";
+
+
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html -> Member.Card 
+$Rendex["Member.Card"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Member.Card"];
+let _ = "";
+ let u = $_ || {}
+ let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
+ let about = String(u.about_me || '').trim()
+ let group_id = Route.group_id
+ let role_ids = String($Base.get('groups.'+group_id+'.$member.'+u.id+'.role_ids','')).split(',')
+ let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r => role_ids.includes(String(r.id)))
+ let apps = Object.values($Base.get('$app_library',{}))
+ let isOnline = !!u.online
+_ += `  <div member-card flex-y>\n`;
+_ += `    <div member-card-banner style="${ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:600,h:212,q:80}) + ')' : '' }"></div>\n`;
+_ += `    <div member-card-avatar-wrap>\n`;
+_ += `      <img member-card-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
+_ += `      <span member-card-status data-online="${ isOnline ? '1' : '0' }" aria-label="${ isOnline ? Lang('online') : Lang('offline') }" title="${ isOnline ? Lang('online') : Lang('offline') }"></span>\n`;
+_ += `    </div>\n`;
+_ += `    <div member-card-body flex-y gap>\n`;
+_ += `      <div>\n`;
+_ += `        <b member-card-name>${ u.name }</b>\n`;
+_ += `        <div muted member-card-nick>@${ u.nick }</div>\n`;
+_ += `      </div>\n`;
+if (badges.length) {
+_ += `        <div flex-x gap wrap member-card-badges>\n`;
+for (let [$i , $badge] of Object.entries(badges )) {
+_ += `            <span member-card-badge>${ $badge }</span>\n`;
+}
+_ += `        </div>\n`;
+}
+if (about) {
+_ += `        <div member-card-section>\n`;
+_ += `          <div member-card-label>Hakkında</div>\n`;
+_ += `          <div member-card-about>${ about }</div>\n`;
+_ += `        </div>\n`;
+}
+_ += `      <div member-card-section>\n`;
+_ += `        <div member-card-label>${ Lang('roles') }</div>\n`;
+if (roles.length) {
+_ += `          <div flex-x gap wrap member-card-roles>\n`;
+for (let [$i , $role] of Object.entries(roles )) {
+_ += `              <span member-card-role style="color:${ $role.color };border-color:${ $role.color }">${ $role.name }</span>\n`;
+}
+_ += `          </div>\n`;
+} else {
+_ += `          <div muted style="font-size:.85em">${ Lang('no role') }</div>\n`;
+}
+_ += `      </div>\n`;
+_ += `      <div member-card-section>\n`;
+_ += `        <div member-card-label>${ Lang('apps') }</div>\n`;
+for (let [$i , $app] of Object.entries(apps )) {
+_ += `          <div member-card-app flex-x center gap onclick="App.Market.show($Base.get('$app_library.${ $app['id'] }'));Components.Book.hide();">\n`;
+_ += `            <img src="${ $app['image'] }" alt=""/>\n`;
+_ += `            <span>${ $app['name'] }</span>\n`;
+_ += `          </div>\n`;
+}
+if (apps.length == 0) {
+_ += `          <div muted style="font-size:.85em">${ Lang('no app installed') }</div>\n`;
+}
+_ += `      </div>\n`;
+_ += `      <div member-card-actions flex-x gap>\n`;
+_ += `        <button type="button" class="em-btn em-btn--primary em-btn--sm" member-card-action="message">\n`;
+_ += `          <svg class="em-icon em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send"/></svg>\n`;
+_ += `          ${ Lang('send message') }\n`;
+_ += `        </button>\n`;
+_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm member-card-icon-btn" member-card-action="profile" aria-label="${ Lang('profile') }" title="${ Lang('profile') }">\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-user-round"/></svg>\n`;
+_ += `        </button>\n`;
+_ += `        <button type="button" class="em-btn em-btn--ghost em-btn--sm member-card-icon-btn" member-card-action="copy-id" aria-label="${ Lang('copy user id') }" title="${ Lang('copy user id') }">\n`;
+_ += `          <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
+_ += `        </button>\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/MemberCard.html -> Member.Profile 
+$Rendex["Member.Profile"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Member.Profile"];
+let _ = "";
+ let u = $_ || {}
+ let badges = String(u.badges || '').split(',').map(e => e.trim()).filter(Boolean)
+ let about = String(u.about_me || '').trim()
+ let group_id = Route.group_id
+ let role_ids = String($Base.get('groups.'+group_id+'.$member.'+u.id+'.role_ids','')).split(',')
+ let roles = Object.values($Base.get('groups.'+group_id+'.$role',{})).filter(r => role_ids.includes(String(r.id)))
+ let apps = Object.values($Base.get('$app_library',{}))
+_ += `  <div member-profile flex-y>\n`;
+_ += `    <div member-card-banner style="${ u.background ? 'background-image:url(' + Components.CdnUrl(u.background, {w:960,h:339,q:80}) + ')' : '' }"></div>\n`;
+_ += `    <div member-card-avatar-wrap>\n`;
+_ += `      <img member-card-avatar src="${ Components.DefaultAvatar(u.id, u.image) }" onerror="this.src='/_logo.svg'" alt=""/>\n`;
+_ += `    </div>\n`;
+_ += `    <div member-card-body flex-y gap>\n`;
+_ += `      <div>\n`;
+_ += `        <b member-card-name>${ u.name }</b>\n`;
+_ += `        <div muted member-card-nick>@${ u.nick } · #${ u.id }</div>\n`;
+_ += `      </div>\n`;
+if (badges.length) {
+_ += `        <div flex-x gap wrap member-card-badges>\n`;
+for (let [$i , $badge] of Object.entries(badges )) {
+_ += `            <span member-card-badge>${ $badge }</span>\n`;
+}
+_ += `        </div>\n`;
+}
+if (about) {
+_ += `        <div member-card-section>\n`;
+_ += `          <div member-card-label>Hakkında</div>\n`;
+_ += `          <div member-card-about>${ about }</div>\n`;
+_ += `        </div>\n`;
+}
+_ += `      <div member-card-section>\n`;
+_ += `        <div member-card-label>${ Lang('roles') }</div>\n`;
+if (roles.length) {
+_ += `          <div flex-x gap wrap member-card-roles>\n`;
+for (let [$i , $role] of Object.entries(roles )) {
+_ += `              <span member-card-role style="color:${ $role.color };border-color:${ $role.color }">${ $role.name }</span>\n`;
+}
+_ += `          </div>\n`;
+} else {
+_ += `          <div muted style="font-size:.85em">${ Lang('no role') }</div>\n`;
+}
+_ += `      </div>\n`;
+_ += `      <div member-card-section>\n`;
+_ += `        <div member-card-label>${ Lang('apps') }</div>\n`;
+for (let [$i , $app] of Object.entries(apps )) {
+_ += `          <div member-card-app flex-x center gap onclick="App.Market.show($Base.get('$app_library.${ $app['id'] }'));Components.Modal.hide();">\n`;
+_ += `            <img src="${ $app['image'] }" alt=""/>\n`;
+_ += `            <span>${ $app['name'] }</span>\n`;
+_ += `          </div>\n`;
+}
+if (apps.length == 0) {
+_ += `          <div muted style="font-size:.85em">${ Lang('no app installed') }</div>\n`;
+}
+_ += `      </div>\n`;
+_ += `      <div class="context-menu-item" onclick="Copier(String(${ u.id }));documenter.alert(Lang('copied'))">\n`;
+_ += `        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg>\n`;
+_ += `        ${ Lang('copy user id') }\n`;
+_ += `      </div>\n`;
+_ += `    </div>\n`;
+_ += `  </div>\n`;
+;return _; };
+
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Role.Item.html
+$Rendex["Role.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Role.Item"];
+let _ = "";
+ $$ROLE = $_1
+_ += `<div flex-y style="order:${ $_['order'] }" $del="${ $$ROLE }${ $_['id'] }">\n`;
+_ += `  <div flex-x center menu-title class="toggle-next">\n`;
+_ += `    <img menu-icon $src="${ $$ROLE }${ $_['id'] }.image" src="${ $_['image'] }">\n`;
+_ += `    <div menu-link flex-x space center space class="menu-link" \n`;
+_ += `      $auto-color="${ $$ROLE }${ $_['id'] }.color" \n`;
+_ += `      auto-color="${ Color.nearest($_['color']) }" \n`;
+_ += `      $html="${ $$ROLE }${ $_['id'] }.name"\n`;
+_ += `    >${ $_['name'] }</div>\n`;
+
+_ += `    <div hide-permission-role-0 role-id="${ $_['id'] }" over down menu-settings onclick="Components.Book.show(this,ContextMenu.Role)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>\n`;
+
+_ += `    <div toggle-next-button flex-cx over menu-settings aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div flex-y $add="${ $$ROLE }${ $_.id }.$member." $rendex="Member.Item">\n`;
+ $list = $Base.get($$ROLE+$_['id'] +".$member",{})
+for (let [$i , $user ] of Object.entries($list )) {
+_ += `      ${ $Rendex["Member.Item"]($user,$$ROLE+$_.id+".$member.") }\n`;
+}
+_ += `  </div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Team.Item.html
+$Rendex["Team.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Team.Item"];
+let _ = "";
+_ += `<div flex-y class="menu-item">\n`;
+_ += `  <div flex-x gap center class="toggle-next">\n`;
+_ += `    <img menu-icon src="${ $_['image'] }">\n`;
+_ += `    <a menu-link flex-x space center style="font-weight:bold;" href="${ base($group_nick,"/",slugify($_['name']),"@",$_['id']) }/" space class="menu-link" hover>${ $_['name'] }</a>\n`;
+if ( $Base.get("user.id",0) == $_['owner_id'] || $_['member_ids'].split(",").includes( $Base.get("user.id",0).toString() ) ) {
+_ += `      <a flex-cx over menu-settings aria-label="Sesli odaya katıl" href="${ base($group_nick,"/",slugify($_['name']),"@",$_['id'],"/ses") }/"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-phone"/></svg></a>\n`;
+}
+_ += `    <div toggle-next-button flex-cx over menu-settings aria-label="Menüyü aç/kapat"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>\n`;
+_ += `  </div>\n`;
+_ += `  <div flex-y style="padding-left:2.3em">\n`;
+for (let [$i , $user ] of Object.entries([$_['owner_id'],...$_['member_ids'].split(",")] )) {
+if ( $Base.get("group.$member."+$user) && $user ) {
+_ += `        <div flex-x gap center $online="group.$online.${ $user }.id" user="${ $user }">\n`;
+_ += `          <img menu-icon src="${ $Base.get("group.$member."+$user+".image") }"  style="border-radius:1em;" />\n`;
+_ += `          <div menu-link>${ $Base.get("group.$member."+$user+".name") }</div>\n`;
+_ += `        </div>\n`;
+}
+}
+_ += `  </div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Group/RightMenu/Waiter.Item.html
+$Rendex["Waiter.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Waiter.Item"];
+let _ = "";
+ $$PATH = $_1
+_ += `<div flex-x center menu-item \n`;
+_ += `  $del="${ $$PATH }${ $_.id }" \n`;
+_ += `  one="${ $$PATH }${ $_.id }" \n`;
+_ += `  $online="$online.${ $_.id }.id" \n`;
+_ += `  online="${ $Base.get('$online.'+$_.id,'null') }" \n`;
+_ += `  user="${ $_.id }"\n`;
+_ += `  $nick="=member.${ $_.id }.name" nick="${ $_.nick }"\n`;
+_ += `>\n`;
+_ += `  <img menu-icon $src="=member.${ $_.id }.image" src="${ $_.image }" style="border-radius:1em;" />\n`;
+_ += `  <div menu-link $html="=member.${ $_.id }.name">${ $_.name }</div>\n`;
+
+_ += `  <div menu-settings over down aria-label="Katılım isteğini reddet"\n`;
+_ += `    style="color:var(--danger-text);"\n`;
+_ += `    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/reject',data:{ group_id: Route.group_id ,user_id: ${ $_.id } }}).then(documenter.alert.status))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg></div>\n`;
+
+_ += `  <div menu-settings over down aria-label="Katılım isteğini kabul et"\n`;
+_ += `    style="color:var(--success-text);"\n`;
+_ += `    onclick="Button.loader(this,Route.api({api:'/!api/member/waiter/accept',data:{ group_id: Route.group_id ,user_id: ${ $_.id } }}).then(documenter.alert.status))"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-check"/></svg></div>\n`;
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites.html
+$Rendex["Favorites"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Favorites"];
+let _ = "";
+_ += `<div view="favorites" style="padding:0 .5em;height: 100%;overflow: auto;">\n`;
+_ += `  ${ $Rendex['Favorites_Content']($_) }\n`;
+_ += `</div>\n`;
+;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Channel.Item.html
+$Rendex["Favorites_Channel.Item"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Favorites_Channel.Item"];
+let _ = "";
+ typeICONS = {"0":"hashtag","1":"hashtag","2":"speaker","10":"computer","20":"computer"}
+ $$GROUP = "groups."+$_.group_id
+_ += `<div flex-x gap center menu menu-channel\n`;
+_ += `  $del0="$favorite.${ $_['id'] }"\n`;
+_ += `  channel-type="${ $_["type"] }" \n`;
+_ += `  channel-nick="${ ($_["nick"]) }" \n`;
+_ += `  user-count="0"\n`;
+_ += `>\n`;
+_ += `  <div menu-users></div>\n`;
+
+_ += `  <img src="${ $_.group_image }" favicon style="font-size:1.5em">\n`;
+
+_ += `  <a menu-link down href="${ base($_["group_nick"],"/",$_["nick"]) }" class="unreaded" hover flex-x center gap space\n`;
+_ += `    $on="${ $$GROUP }.$channel.${ $_.id }.nick"\n`;
+_ += `    $call="if($Base.get('${ $$GROUP }')!=null) this.href = base($Group.nick,'/', $Base.get('${ $$GROUP }.$channel.${ $_.id }.nick') )"\n`;
+_ += `  >\n`;
+_ += `    <div \n`;
+_ += `      $on="${ $$GROUP }.$channel.${ $_.id }.title"\n`;
+_ += `      $call="if($Base.get('${ $$GROUP }')!=null) this.innerHTML = emoji_text( $Base.get('${ $$GROUP }.$channel.${ $_.id }.title') )"\n`;
+_ += `    >${ emoji_text($_["title"]) }</div>\n`;
+_ += `    <div class="channel-message"></div>\n`;
+_ += `  </a>\n`;
+
+
+_ += `  <button type="button" hide-permission-channel-0 hide-user-0 hide-page-main over down menu-settings aria-label="Kanal işlemleri" onclick="\n`;
+_ += `    $Base.set('#channel',$Base.get($$GROUP+'.$channel.'+${ $_.id }));\n`;
+_ += `    Components.Book.show(this,ContextMenu.Channel);\n`;
+_ += `  "><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></button>\n`;
+
+
+_ += `  <button type="button" hide-permission-channel-1 hide-user-0 hide-page-main over down menu-settings aria-label="Favorilere ekle veya çıkar" onclick="\n`;
+_ += `      Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))\n`;
+_ += `    "\n`;
+_ += `    $on="$favorite.${ $_.id }"\n`;
+_ += `    $call="\n`;
+_ += `      let ic = this.querySelector('svg');\n`;
+_ += `      if(ic) ic.style.color = $Base.get('$favorite.${ $_.id }') ? 'var(--danger-text)' : 'var(--text-muted)';\n`;
+_ += `    "\n`;
+_ += `  >\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
+_ += `  </button>\n`;
+
+_ += `   <button type="button" hide-page-group over down menu-settings aria-label="Favorilere ekle veya çıkar" onclick="\n`;
+_ += `      Button.loader(this, Route.api({api:'/!api/favorite/toggle', data:{channel_id:${ $_.id }} , alert:1}))\n`;
+_ += `    "\n`;
+_ += `    $on="$favorite.${ $_.id }"\n`;
+_ += `    $call="\n`;
+_ += `      let ic = this.querySelector('svg');\n`;
+_ += `      if(ic) ic.style.color = $Base.get('$favorite.${ $_.id }') ? 'var(--danger-text)' : 'var(--text-muted)';\n`;
+_ += `    "\n`;
+_ += `  >\n`;
+_ += `    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>\n`;
+_ += `  </button>\n`;
+
+
+_ += `</div>\n`;;return _; };
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/LeftRightMenu/Home/LeftMenu/Favorites_Content.html
+$Rendex["Favorites_Content"] = function($_,$_1=null,$_2=null,$_3=null){ let that=$Rendex["Favorites_Content"];
+let _ = "";
+_ += `<style>\n`;
+_ += `  [channels] [channel-type]{\n`;
+_ += `    display:none;\n`;
+_ += `  }\n`;
+_ += `  [visible-channel-20] [channel-type="20"],\n`;
+_ += `  [visible-channel--20] [channel-type="-20"],\n`;
+_ += `  [visible-channel-10] [channel-type="10"],\n`;
+_ += `  [visible-channel-0] [channel-type="0"],\n`;
+_ += `  [visible-channel-1] [channel-type="1"],\n`;
+_ += `  [visible-channel-2] [channel-type="2"]{\n`;
+_ += `    display:flex;\n`;
+_ += `  }\n`;
+
+_ += `</style>\n`;
+
+_ += `<div flex-x gap center menu-title>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('application channels') }</div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down></div>\n`;
+_ += `</div>\n`;
+_ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-10 visible-channel-20 visible-channel--20>\n`;
+for (let [$key , $channel] of Object.entries($_)) {
+_ += `  ${ $Rendex["Favorites_Channel.Item"]($channel,$_) }\n`;
+}
+_ += `</div>\n`;
+
+
+
+
+_ += `<div flex-x gap center menu-title>\n`;
+_ += `  <div style="opacity: .7;font-size: 0.8em;">${ Lang('text channels') }</div>\n`;
+_ += `  <space></space>\n`;
+_ += `  <div toggle-next-button menu-settings documenter-icon="double_arrow_down" over down><svg fill="currentColor" style="width:1.5em;height:1.5em" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-200 240-440l56-56 184 183 184-183 56 56-240 240Zm0-240L240-680l56-56 184 183 184-183 56 56-240 240Z"></path></svg></div>\n`;
+_ += `</div>\n`;
+_ += `<div $add="$favorite." $rendex="Favorites_Channel.Item" channels visible-channel-1 visible-channel-0>\n`;
+for (let [$key , $channel] of Object.entries($_)) {
+_ += `  ${ $Rendex["Favorites_Channel.Item"]($channel,$_) }\n`;
+}
 _ += `</div>\n`;;return _; };

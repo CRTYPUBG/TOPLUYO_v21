@@ -772,7 +772,7 @@
   Components.Landing.closed = false
 
   Components.Landing.Update = function(){
-    let logged = !!$Base.get("#logined")
+    let logged = !!$Base.get("#logined") || document.body.classList.contains("logged-in")
     let show = !logged && !Components.Landing.closed
     let landing = $("#landing-page")
     let explore = $("#explore-home")

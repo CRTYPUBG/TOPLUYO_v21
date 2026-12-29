@@ -4,18 +4,20 @@
   width: 4px;
 }
 .groups .group{
-  width:2.5em;
-  height:2.5em;
-  min-width:2.5em;
-  min-height:2.5em;
-  
+  width:44px;
+  height:44px;
+  min-width:44px;
+  min-height:44px;
+  flex:0 0 44px;
   display:flex;
   align-items:center;
   justify-content: center;
   position:relative;
   margin-bottom:.5rem;
-  border-radius:.5rem;
-  background: var(--surface-2);
+  border-radius:12px;
+  background: var(--light, #ffffff);
+  overflow:hidden;
+  box-sizing:border-box;
 }
 
 .groups .group svg{
@@ -26,5 +28,7 @@
   width:100%;
   height:100%;
   object-fit:cover;
-  border-radius:.5em;
+  border-radius:12px;
+  display:block;
+  aspect-ratio:1/1;
 }

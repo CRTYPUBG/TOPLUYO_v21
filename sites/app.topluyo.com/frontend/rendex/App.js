@@ -524,33 +524,31 @@ function Fit(element, html, callback) {
 documenter.on("ready",function(e){
   Route.firstParameters = Route.parameters()
 
-  setTimeout(e=>{
-    Route.api([
-      {"api": "/!api/user/info","setify":"user"},
-      {"api": "/!api/group/list","idfy":"mygroups"},
-      {"api": "/!api/group/popular","idfy":"populars"},
-      {"api": "/!api/user/friends","idfy":"friends"},
-      {"api": "/!api/user/blocked/users","idfy":"blocked"},
-      {"api": "/!api/favorite/list","idfy":"$favorite"},
-      {"api": "/!api/market/myapps","idfy":"$myapps"},
-      {"api": "/!api/market/library/list","idfy":"$app_library"},
-      {"api": "/!api/user/groups", "idfy":"$mygroups"},
-      {"api": "/!api/message/list/user", "idfy":"$messages::message_code"},
-      {"api": "/!api/notification/list", "idfy":"$notification::id"},
-      {"api": "/!api/user/waiting/list", "idfy":"$waiting_list::id"},
-      {"api": "/!api/user/notification/info", "setify":"user/notification/info"},
-    ]).then(e=>{
-      Route.view()
+  Route.api([
+    {"api": "/!api/user/info","setify":"user"},
+    {"api": "/!api/group/list","idfy":"mygroups"},
+    {"api": "/!api/group/popular","idfy":"populars"},
+    {"api": "/!api/user/friends","idfy":"friends"},
+    {"api": "/!api/user/blocked/users","idfy":"blocked"},
+    {"api": "/!api/favorite/list","idfy":"$favorite"},
+    {"api": "/!api/market/myapps","idfy":"$myapps"},
+    {"api": "/!api/market/library/list","idfy":"$app_library"},
+    {"api": "/!api/user/groups", "idfy":"$mygroups"},
+    {"api": "/!api/message/list/user", "idfy":"$messages::message_code"},
+    {"api": "/!api/notification/list", "idfy":"$notification::id"},
+    {"api": "/!api/user/waiting/list", "idfy":"$waiting_list::id"},
+    {"api": "/!api/user/notification/info", "setify":"user/notification/info"},
+  ]).then(e=>{
+    Route.view()
+  })
+  if(!["","/"].includes(Route.parameters().path)){ 
+    Route.route()
+  }else{
+    $Base.set("#header",{
+      image:"/_logo.svg",
+      name:"Engelsiz Meydan"
     })
-    if(!["","/"].includes(Route.parameters().path)){ 
-      Route.route()
-    }else{
-      $Base.set("#header",{
-        image:"/_logo.svg",
-        name:"Engelsiz Meydan"
-      })
-    }
-  },1000)
+  }
 })
 
 //@ ROUTE SET @//

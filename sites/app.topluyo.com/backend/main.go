@@ -186,6 +186,20 @@ type Cache struct {
 
 var pageCache = &Cache{}
 
+func SessionUserID(r *http.Request) int {
+	for _, cookieName := range []string{"TopluyoACCESS", "auth_session"} {
+		cookie, err := r.Cookie(cookieName)
+		if err != nil || cookie.Value == "" || cookie.Value == "NONE" {
+			continue
+		}
+		var uid int
+		if err := db.QueryRow("SELECT `user_id` FROM `session` WHERE `token` = ? AND `expire` > UNIX_TIMESTAMP()", cookie.Value).Scan(&uid); err == nil && uid > 0 {
+			return uid
+		}
+	}
+	return 0
+}
+
 // var main_template *template.Template
 // var basic_template = template.Must(template.ParseFiles("public/index.html"))
 // setCSRFCookie: JS'in okuyabildigi, sunucunun da dogruladigi cift gonderim belirteci.
@@ -270,7 +284,14 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		"SIGNAL_SOCKET_END_POINT":  endpoints.Signal,
 		"MEET_END_POINT":           endpoints.Meet,
 
-		"Content": "",
+		"Content":       "",
+		"BodyAuthClass": "logged-out",
+	}
+
+	if uid := SessionUserID(r); uid > 0 {
+		data["BodyAuthClass"] = "logged-in"
+	} else {
+		data["BodyAuthClass"] = "logged-out"
 	}
 
 	parts := strings.Split(path, "/")
@@ -285,24 +306,25 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 	if path == "" || path == "~auth" || path == "@~member" || path == "~pass" {
 
 		pageCache.mu.Lock()
-		//defer pageCache.mu.Unlock()
-		if time.Since(pageCache.CreatedTime) > 2*time.Minute {
+		if time.Since(pageCache.CreatedTime) > 2*time.Minute || len(pageCache.HTML) == 0 {
 			populars := GetJson("http://localhost:30301/!api/group/popular", "{}")
 			if populars == nil {
 				populars = map[string]interface{}{}
 			}
-			data["Content"] = Render("#GoExplore", populars)
+			pageCache.HTML = []byte(Render("#GoExplore", populars))
 			pageCache.CreatedTime = time.Now()
-			pageCache.HTML = []byte(rendex.Rendex["index"](data))
 		}
-		//html := pageCache.HTML
+		content := string(pageCache.HTML)
 		pageCache.mu.Unlock()
+
+		data["Content"] = content
+
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		if RELASE {
 			w.Header().Set("Cache-Control", "public, max-age=300, s-maxage=300, stale-while-revalidate=120, stale-if-error=86400")
 		}
 		w.WriteHeader(http.StatusOK)
-		w.Write(pageCache.HTML)
+		w.Write([]byte(rendex.Rendex["index"](data)))
 		return
 
 	} else if path == "channels/@me" || path == "channels/me" || path == "kanallar/@ben" || path == "kanallar/@me" || path == "app" {

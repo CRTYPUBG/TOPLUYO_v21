@@ -102,21 +102,19 @@ footer{
   left: 0;
   top: 0;
   bottom: 0;
-  width: var(--sidebar-width);
+  width: 64px;
+  min-width: 64px;
+  height: 100%;
   background: var(--back, #131210);
   z-index: 11;
-  left: 0;
-  top: 0;
-  height:100%;
-  width: 3.5em;
-  transition: all .2s;
-  overflow-y:auto;
+  overflow-y: auto;
   direction: rtl;
-  z-index: 9;
   padding-right: .5em;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  box-sizing: border-box;
+  transition: left .2s;
 }
 
 .left-menu{
