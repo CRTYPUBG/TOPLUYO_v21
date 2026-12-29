@@ -383,6 +383,7 @@ CODE.WriteString("margin: 0 .5em .5em 0;\n")
 CODE.WriteString("margin-left: auto;\n")
 CODE.WriteString("}\n")
 CODE.WriteString("#footer-actions .widgets{ flex: 0 1 auto !important; height: auto !important; }\n")
+CODE.WriteString("#footer-actions:not(:has(.widgets > *)){ display: none; }\n")
 
 CODE.WriteString("/* Icerik en alta kadar uzansin; paneller kartlarin altinda kalmasin */\n")
 CODE.WriteString("body .main{ bottom: 0 !important; }\n")
@@ -464,6 +465,12 @@ CODE.WriteString("#user-profile-dock #user-profile favicon img{ width:100%; heig
 CODE.WriteString("</style>\n")
 CODE.WriteString("</div>\n")
 
+CODE.WriteString("<div id=\"footer-actions\" flex-x center gap>\n")
+CODE.WriteString("<space class=\"widgets\" flex-x center style=\"height:100%\"></space>\n")
+CODE.WriteString("<div icon-button id=\"button-widget\" role=\"button\" tabindex=\"0\" aria-label=\"Widgetlar\">\n")
+CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-plus\"/></svg>\n")
+CODE.WriteString("<div badge=\"widget\"></div>\n")
+CODE.WriteString("</div>\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("</footer>\n")
 

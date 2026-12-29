@@ -7533,9 +7533,12 @@ documenter.on("keyup","[footer-search-panel-search-input]",function(){
     localStorage.setItem( "widgets", JSON.stringify(widgets) )
   }
 
+  $Rendex.Widget.OpenMenu = function(button){
+    Components.Book.show(button,documenter.render($Rendex["AddWidgetMenu"]()))
+  }
+
   documenter.on("click","#button-widget",function(){
-    Components.Book.show(this,documenter.render($Rendex["AddWidgetMenu"]()))
-    //let url = prompt("url?","https://topluyo.com/!app/bozkurt/v2")
+    $Rendex.Widget.OpenMenu(this)
   })
 
   documenter.on("ready",function(){

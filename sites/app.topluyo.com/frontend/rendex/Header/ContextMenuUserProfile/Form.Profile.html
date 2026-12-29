@@ -245,14 +245,14 @@
       <h2>Widgetlar</h2>
       <p muted>Uygulama widgetlarını buradan açıp yönetebilirsin.</p>
       <div style="margin-top:1em;">
-        <button type="button" class="em-btn em-btn--primary" onclick="document.getElementById('button-widget') && document.getElementById('button-widget').click()">Widgetları Aç</button>
+        <button type="button" class="em-btn em-btn--primary" onclick="$Rendex.Widget.OpenMenu(this)">Widgetları Aç</button>
       </div>
     </div>
     <div tab-area>
       <h2>Diller</h2>
       <p muted>Uygulama dilini buradan değiştirebilirsin.</p>
       <div style="margin-top:1em;">
-        <button type="button" class="em-btn em-btn--primary" onclick="(document.querySelector('[button-language-selector]')||{}).click && document.querySelector('[button-language-selector]').click()">Dil Seç</button>
+        <button type="button" class="em-btn em-btn--primary" onclick="Components.Modal({title:Lang('select language'),text:$Rendex['LanguageSelector'](),button:false})">Dil Seç</button>
       </div>
     </div>
 </div>
