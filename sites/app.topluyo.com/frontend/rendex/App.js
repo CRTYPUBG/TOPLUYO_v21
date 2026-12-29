@@ -42,6 +42,24 @@ const Cookie = {
 }
 
 
+Route.safeNext = function(next){
+  try{
+    if(typeof next !== 'string') return null
+    next = next.trim()
+    if(!next) return null
+    // allow only same-origin relative paths
+    if(!next.startsWith('/')) return null
+    if(next.startsWith('//')) return null
+    if(next.includes('\\')) return null
+    // block protocol-ish / javascript:
+    if(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(next)) return null
+    // normalize via URL
+    const u = new URL(next, window.location.origin)
+    if(u.origin !== window.location.origin) return null
+    return u.pathname + u.search + u.hash
+  }catch(e){ return null }
+}
+
 Route.handleAuthError = function(source){
   try{
     const wasLogged = !!($Base.get("user") || $Base.get("#logined") || document.body.classList.contains("logged-in"))
@@ -92,11 +110,18 @@ Route.sync = function(){
         }else{
           const reqApi = (order[0] && order[0][0] && order[0][0].api) || ''
           const msg = (d && (d.message || d.error || '') + '').toLowerCase()
-          if(d && d.status === 'error' && (msg.includes('not logined') || msg.includes('not logged') || msg.includes('unauthorized') || msg.includes('session expired') || msg.includes('csrf token invalid'))){
-            // Sadece oturum gerektiren tipik akışlarda merkezi auth handling tetikle
-            if(reqApi==='/!api/user/info' || reqApi==='/!api/user/logout' || reqApi==='/!api/notification/list' || reqApi==='/!api/message/list/user'){
-              Route.handleAuthError(reqApi + ':' + msg)
-            }
+          // HTTP 401 is handled above; JSON-level session/auth errors handled centrally.
+          const isSessionError = (
+            msg.includes('not logined') || msg.includes('not logged in') || msg.includes('not logged') ||
+            msg.includes('session expired') || msg.includes('session not found') ||
+            msg.includes('csrf token invalid') || msg.includes('invalid session') ||
+            msg.includes('giriş yapılmadı') || msg.includes('giris yapilmadi') || msg.includes('oturum bulunamad')
+          )
+          const isPermissionError = (
+            msg.includes('permission') || msg.includes('forbidden') || msg.includes('yetki')
+          )
+          if(d && d.status === 'error' && isSessionError && !isPermissionError){
+            Route.handleAuthError(reqApi + ':' + msg)
           }
           if( order[0][0].callify!=null){
             order[0][0].callify(d.data)
@@ -656,13 +681,14 @@ $Base.on("user",function(){
     const p = location.pathname;
     const isAppHome = p === '/' || p === '/app' || p === '/channels/@me' || p === '/channels/me' || p === '/kanallar/@ben' || p === '/kanallar/@me';
     if (logged) {
-      const next = localStorage.getItem('post_next') || sessionStorage.getItem('post_next')
-      if(next){ localStorage.removeItem('post_next'); sessionStorage.removeItem('post_next'); if(location.pathname + location.hash !== next) { location.href = next; return; } }
+      const next = Route.safeNext(localStorage.getItem('post_next') || sessionStorage.getItem('post_next'))
+      localStorage.removeItem('post_next'); sessionStorage.removeItem('post_next')
+      if(next){ if(location.pathname + location.hash !== next) { location.href = next; return; } }
       if (isAppHome || p === '/') history.replaceState({}, '', '/app');
     } else {
       if (p.startsWith('/channels/') || p.startsWith('/kanallar/')) history.replaceState({}, '', '/');
       if (p === '/app') {
-        const next = localStorage.getItem('post_next') || sessionStorage.getItem('post_next')
+        const next = Route.safeNext(localStorage.getItem('post_next') || sessionStorage.getItem('post_next'))
         if(!next){
           history.replaceState({}, '', '/app');
           if (window.Components && Components.Landing && Components.Landing.ShowAuth) Components.Landing.ShowAuth('login');
