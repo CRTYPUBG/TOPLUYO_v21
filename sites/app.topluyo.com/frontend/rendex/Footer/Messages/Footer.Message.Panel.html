@@ -96,7 +96,7 @@ $> this.users = this.users ? this.users : (_mc2 ? idfy($Base.get(_mc2).users) : 
       <div dm-reply-line flex-x center gap onclick="App.DMReply.Scroll({{ $_['reply_to'] }})">
         <div dm-reply-stick></div>
         <b style="font-size:.85em;">{{ (this.users && this.users[_r.source_user_id]) ? this.users[_r.source_user_id].name : 'Yanıt' }}</b>
-        <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;">{{ (_r.text||'').replace(/<[^>]*>/g,'').slice(0,80) }}</span>
+        <span single muted style="font-size:.8em;min-width:0;overflow:hidden;text-overflow:ellipsis;">{{ (_r.text||'').replace(/[<>]/g,'').slice(0,80) }}</span>
       </div>
     @end
     <div message-user>
