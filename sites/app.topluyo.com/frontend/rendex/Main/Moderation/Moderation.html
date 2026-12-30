@@ -1,0 +1,81 @@
+<rendex Moderation.Queue>
+  <div moderation-queue flex-y gap>
+    <div flex-x center gap wrap moderation-toolbar>
+      <label flex-x center gap style="font-size:.85em">
+        Durum
+        <select moderation-status onchange="App.Moderation.Load(1)">
+          <option value="open">Açık</option>
+          <option value="reviewing">İncelemede</option>
+          <option value="resolved">Çözüldü</option>
+          <option value="rejected">Reddedildi</option>
+          <option value="all">Tümü</option>
+        </select>
+      </label>
+      <label flex-x center gap style="font-size:.85em">
+        Tür
+        <select moderation-type onchange="App.Moderation.Load(1)">
+          <option value="">Tümü</option>
+          <option value="message">Mesaj</option>
+          <option value="post">Gönderi</option>
+          <option value="market">Market</option>
+        </select>
+      </label>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Load(App.Moderation.page)" moderation-refresh>Yenile</button>
+      <space></space>
+      <span muted moderation-count aria-live="polite"></span>
+    </div>
+    <div moderation-body flex-y gap>
+      <div class="loading-box" role="status">Yükleniyor…</div>
+    </div>
+    <div flex-x center gap moderation-pager>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Prev()" moderation-prev>Önceki</button>
+      <span muted moderation-page></span>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Next()" moderation-next>Sonraki</button>
+    </div>
+  </div>
+</rendex>
+
+
+<rendex Moderation.Item>
+  $> let item = $_ || {}
+  $> let safety = item.safety || null
+  <article class="em-panel moderation-item" moderation-item-id="{{ item.id }}" aria-label="{{ 'Şikâyet #' + item.id }}">
+    <div flex-x center gap wrap>
+      <span moderation-type>{{ item.type }}</span>
+      <span muted>#{{ item.source_id }}</span>
+      <span moderation-status-badge data-status="{{ item.status }}">{{ item.status }}</span>
+      <space></space>
+      <span muted style="font-size:.8em">{{ TimeDiff(item.created_at) }}</span>
+    </div>
+    <div moderation-reason>{{ item.reporter_user_text }}</div>
+    <div flex-x center gap wrap muted style="font-size:.85em">
+      <span>Bildiren: #{{ item.reporter_user_id }}</span>
+      @if(safety)
+        <span moderation-safety data-ok="{{ safety.ok ? '1' : '0' }}">
+          Güvenlik:
+          @if(safety.ok)
+            <b>{{ safety.score }}</b>
+            @foreach(safety.flags ; $i ; $flag)
+              <span moderation-flag>{{ $flag }}</span>
+            @end
+            @if(safety.partial)
+              <span moderation-flag>kısmi</span>
+            @end
+          @else
+            <b>analiz edilemedi</b>
+          @end
+        </span>
+      @else
+        <span moderation-safety data-ok="-1">Güvenlik: analiz yok</span>
+      @end
+      @if(!item.source_exists)
+        <span moderation-missing>kaynak bulunamadı</span>
+      @end
+    </div>
+    <div flex-x gap wrap moderation-actions>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Set({{ item.id }},'reviewing')">İncelemede</button>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Set({{ item.id }},'resolved')">Çözüldü</button>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" onclick="App.Moderation.Set({{ item.id }},'rejected')">Reddet</button>
+    </div>
+  </article>
+</rendex>

@@ -1,0 +1,77 @@
+/* Topluluk yönetimi (Community RBAC) — Admin paneli ile aynı dil. */
+
+[community-member],
+[community-channel-row],
+[community-abuse-row] {
+  min-width: 0;
+  padding: .65em .8em;
+  border: 1px solid var(--border, #2C2924);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface-1, #1A1815);
+}
+
+[community-member][flex-x] {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+[community-member] > * {
+  min-width: 0;
+}
+
+[community-member-actions][flex-x] {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+[community-member-avatar] {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 25%;
+  background: var(--surface-3, #2A2621);
+}
+
+[community-role-badge],
+[community-visibility],
+[community-audit-action] {
+  padding: .15em .6em;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-3, #2A2621);
+  color: var(--text-muted);
+  font-size: .8em;
+  font-weight: 600;
+}
+
+[community-audit-row] {
+  padding: .6em .8em;
+  border: 1px solid var(--border, #2C2924);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface-1, #1A1815);
+}
+
+[community-empty],
+[community-error] {
+  padding: 1em;
+  text-align: center;
+}
+
+[community-error] {
+  color: var(--em-danger-text, #F08A8A);
+}
+
+[community-search],
+[community-pager] {
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  [community-member-actions] {
+    width: 100%;
+  }
+  [community-member-actions] .em-btn {
+    flex: 1 1 auto;
+  }
+}

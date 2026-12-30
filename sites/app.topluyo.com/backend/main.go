@@ -10,10 +10,12 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io/fs"
 	"log"
 	"mime"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -40,6 +42,33 @@ func ReadText(path string) string {
 		panic(err)
 	}
 	return string(data)
+}
+
+// mysqlDSNFromEnv, MYSQL_DSN ortam degiskeninden surucu DSN'i uretir.
+func mysqlDSNFromEnv(dbName string) string {
+	v := strings.TrimSpace(os.Getenv("MYSQL_DSN"))
+	if v == "" {
+		return ""
+	}
+	if strings.HasPrefix(v, "mysql://") {
+		u, err := url.Parse(v)
+		if err != nil || u.Host == "" || u.User == nil {
+			return ""
+		}
+		name := strings.TrimPrefix(u.Path, "/")
+		if dbName != "" {
+			name = dbName
+		}
+		query := u.RawQuery
+		if query == "" {
+			query = "parseTime=true"
+		}
+		return fmt.Sprintf("%s@tcp(%s)/%s?%s", u.User.String(), u.Host, name, query)
+	}
+	if !strings.Contains(v, "?") {
+		v += "?parseTime=true"
+	}
+	return v
 }
 
 func GetPreferredLanguage(r *http.Request) string {
@@ -116,7 +145,14 @@ func main() {
 
 	table("STARTING:" + PORT)
 	write("RELASE:", RELASE)
-	db, _ = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db")
+	mainDSN := mysqlDSNFromEnv("")
+	if mainDSN == "" {
+		log.Fatal("MYSQL_DSN ortam degiskeni tanimli degil (bkz. .env.local); servis baslatilamiyor")
+	}
+	db, _ = sql.Open("mysql", mainDSN)
+	db.SetMaxOpenConns(50)
+	db.SetMaxIdleConns(50)
+	db.SetConnMaxLifetime(5 * time.Minute)
 
 	viewsData, err := publicFiles.ReadFile("public/_views.js")
 	if err != nil {
@@ -175,7 +211,13 @@ func main() {
 	write("")
 
 	http.HandleFunc("/", MainPage)
-	http.ListenAndServe(":"+PORT, nil)
+	server := &http.Server{
+		Addr:              ":" + PORT,
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       120 * time.Second,
+		MaxHeaderBytes:    1 << 20,
+	}
+	log.Fatal(server.ListenAndServe())
 }
 
 type Cache struct {
@@ -209,6 +251,13 @@ func setCSRFCookie(w http.ResponseWriter, r *http.Request) {
 }
 
 func MainPage(w http.ResponseWriter, r *http.Request) {
+
+	// Guvenlik basliklari: CSP ilk adimda Report-Only (mevcut davranisi bozmadan izlenir).
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+	w.Header().Set("X-Frame-Options", "SAMEORIGIN")
+	w.Header().Set("Permissions-Policy", "microphone=(self), camera=(self), geolocation=(), payment=()")
+	w.Header().Set("Content-Security-Policy-Report-Only", "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self' data: https:; connect-src 'self' ws: wss: https:; frame-src https: http:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'")
 
 	setCSRFCookie(w, r)
 
@@ -309,14 +358,14 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		// Istemci tarafindan cizilen statik sayfalar (market, kutuphane, uye ...)
 		data["Content"] = ""
 	} else if strings.HasPrefix(path, "@") {
-		user := GetJson("http://localhost:30301/!api/user/info", "{\"nick\":\""+strings.TrimPrefix(path, "@")+"\"}")
+		user := GetJson("http://localhost:30301/!api/user/info", mustJSON(map[string]string{"nick": strings.TrimPrefix(path, "@")}))
 		u, ok := user.(map[string]interface{})
 		if ok {
 			name, _ := u["name"].(string)
 			nick, _ := u["nick"].(string)
 			about, _ := u["about_me"].(string)
-			data["PageTitle"] = name + " @" + nick
-			data["PageDescription"] = about
+			data["PageTitle"] = html.EscapeString(name + " @" + nick)
+			data["PageDescription"] = html.EscapeString(about)
 			data["Content"] = Render("#GoUser", user)
 		} else {
 			NotFoundContent(data)
@@ -324,15 +373,15 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		}
 	} else if len(parts) == 1 {
 		group_nick := parts[0]
-		group := GetJson("http://localhost:30301/!api/group/get", "{\"nick\":\""+group_nick+"\"}")
+		group := GetJson("http://localhost:30301/!api/group/get", mustJSON(map[string]string{"nick": group_nick}))
 
 		u, ok := group.(map[string]interface{})
 		if ok {
 			name, _ := u["name"].(string)
 			nick, _ := u["nick"].(string)
 			about, _ := u["description"].(string)
-			data["PageTitle"] = name + " /" + nick
-			data["PageDescription"] = about
+			data["PageTitle"] = html.EscapeString(name + " /" + nick)
+			data["PageDescription"] = html.EscapeString(about)
 			data["Content"] = Render("#GoGroup", group)
 		} else {
 			w.Header().Set("Asena-Drop", "60")
@@ -343,7 +392,7 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 		group_nick := parts[0]
 		channel_nick := parts[1]
 
-		group := GetJson("http://localhost:30301/!api/group/get", "{\"nick\":\""+group_nick+"\"}")
+		group := GetJson("http://localhost:30301/!api/group/get", mustJSON(map[string]string{"nick": group_nick}))
 		//channel :=
 		u, ok := group.(map[string]interface{})
 		if ok {
@@ -357,8 +406,8 @@ func MainPage(w http.ResponseWriter, r *http.Request) {
 			channel := Single("SELECT * FROM `channel` WHERE `nick`=? AND `group_id`=? LIMIT 1", channel_nick, group_id)
 			if channel != nil {
 
-				data["PageTitle"] = channel["title"] + " | " + name
-				data["PageDescription"] = channel["description"]
+				data["PageTitle"] = html.EscapeString(channel["title"] + " | " + name)
+				data["PageDescription"] = html.EscapeString(channel["description"])
 				data["Content"] = Render("#GoGroup", group)
 
 			} else {
@@ -580,8 +629,19 @@ func Last[T any](list []T) *T {
 	return &list[len(list)-1]
 }
 
+// mustJSON, degeri guvenli bicimde JSON govdesine cevirir
+// (el ile string birlestirme yerine; URL'den gelen nick'lerde kacis hatasini onler).
+func mustJSON(v interface{}) string {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return "{}"
+	}
+	return string(b)
+}
+
 func GetJson(url string, params string) interface{} {
-	resp, err := http.Post(
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Post(
 		url,
 		"application/json",
 		bytes.NewBufferString(params),

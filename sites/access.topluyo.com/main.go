@@ -43,6 +43,12 @@ func accessHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	token := r.FormValue("access")
+	// Oturum belirtecleri hex bicimlidir (apis 64, OAuth 128 karakter).
+	// Bicime uymayan degerler cereze yazilmaz (fixation yuzeyini daraltir).
+	if token != "EXIT" && !isSessionTokenFormat(token) {
+		http.Error(w, "invalid token format", http.StatusBadRequest)
+		return
+	}
 	domain := cookieDomain(r.Host)
 
 	// Yalnızca geçerli bir domain varsa (IP adresi değilse) Secure bayrağını aktif et
@@ -59,7 +65,8 @@ func accessHandler(w http.ResponseWriter, r *http.Request) {
 
 	if token == "EXIT" {
 		cookie.Value = "NONE"
-		cookie.Expires = time.Now().Add(-3600 * 1000 * time.Second)
+		cookie.MaxAge = -1
+		cookie.Expires = time.Unix(0, 0)
 	} else {
 		cookie.Value = token
 		cookie.Expires = time.Now().Add(86400 * 30 * 12 * time.Second)
@@ -69,6 +76,23 @@ func accessHandler(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(statusResponse{Status: "success"})
+}
+
+// isSessionTokenFormat, degerin bilinen oturum belirteci bicimine uyup
+// uymadigini denetler (apis: 64 hex, OAuth: 128 hex).
+func isSessionTokenFormat(token string) bool {
+	if len(token) != 64 && len(token) != 128 {
+		return false
+	}
+	for _, c := range token {
+		isDigit := c >= '0' && c <= '9'
+		isLower := c >= 'a' && c <= 'f'
+		isUpper := c >= 'A' && c <= 'F'
+		if !isDigit && !isLower && !isUpper {
+			return false
+		}
+	}
+	return true
 }
 
 func isHTTPS(r *http.Request) bool {
@@ -136,7 +160,7 @@ func main() {
 
 	addr := ":" + argument("port", "30331")
 	log.Printf("Sunucu %s adresinde dinleniyor...", addr)
-	if err := http.ListenAndServe(addr, nil); err != nil {
+	if err := (&http.Server{Addr: addr, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 120 * time.Second, MaxHeaderBytes: 1 << 20}).ListenAndServe(); err != nil {
 		log.Fatal(err)
 	}
 }

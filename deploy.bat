@@ -13,6 +13,13 @@ for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyy-MM-dd_HHmm
 
 echo [deploy] degisiklikler kontrol ediliyor...
 git add -A
+REM Guvenlik: gizli dosya veya arsivler sahneye alindiysa commit/push iptal edilir.
+powershell -NoProfile -Command "$f = git diff --cached --name-only | Where-Object { $_ -match '(^|/)\.env($|\.)' -or $_ -match '\.cloudflared-token\.txt$' -or $_ -match '(^|/)sites\.rar$' }; if ($f) { $f | ForEach-Object { Write-Host ('  staged: ' + $_) }; exit 1 }"
+if errorlevel 1 (
+  echo [deploy] HATA: .env / token / sites.rar gibi gizli dosya staged. Islem iptal edildi.
+  git reset -q
+  exit /b 1
+)
 git diff --cached --quiet
 if errorlevel 1 (
   git commit -m "deploy: %TAG%"

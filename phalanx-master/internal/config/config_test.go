@@ -12,6 +12,8 @@ func TestLoadProjectConfig(t *testing.T) {
 	if _, err := os.Stat(path); err != nil {
 		t.Skip("config.yaml yok")
 	}
+	t.Setenv("PHALANX_ADMIN_TOKEN", "test-admin-token-0123456789")
+	t.Setenv("PHALANX_CHALLENGE_SECRET", "test-challenge-secret-0123456789")
 	cfg, err := Load(path)
 	if err != nil {
 		t.Fatalf("Load: %v", err)
@@ -106,5 +108,17 @@ func TestValidateRejectsBadCIDR(t *testing.T) {
 	}
 	if _, err := Load(path); err == nil {
 		t.Fatal("gecersiz CIDR kabul edildi")
+	}
+}
+
+func TestLoadProjectConfigRequiresSecretsFromEnv(t *testing.T) {
+	path := filepath.Join("..", "..", "config.docker.yaml")
+	if _, err := os.Stat(path); err != nil {
+		t.Skip("config.docker.yaml yok")
+	}
+	t.Setenv("PHALANX_ADMIN_TOKEN", "")
+	t.Setenv("PHALANX_CHALLENGE_SECRET", "")
+	if _, err := Load(path); err == nil {
+		t.Fatal("gizli degerler ortam degiskeni olmadan proje yapilandirmasi yuklendi")
 	}
 }

@@ -164,6 +164,14 @@ func Load(path string) (*Config, error) {
 		return nil, fmt.Errorf("config cozulemedi: %w", err)
 	}
 	apply(cfg, m)
+	// Gizli degerler ortam degiskenleriyle ezilebilir; boylece config
+	// dosyasinda gercek token/secret tutulmasi gerekmez.
+	if v := strings.TrimSpace(os.Getenv("PHALANX_ADMIN_TOKEN")); v != "" {
+		cfg.Admin.Token = v
+	}
+	if v := strings.TrimSpace(os.Getenv("PHALANX_CHALLENGE_SECRET")); v != "" {
+		cfg.Challenge.Secret = v
+	}
 	if err := validate(cfg); err != nil {
 		return nil, err
 	}
@@ -290,8 +298,20 @@ func validate(c *Config) error {
 			return fmt.Errorf("gecersiz CIDR: %s", cidr)
 		}
 	}
+	if isPlaceholderSecret(c.Admin.Token) {
+		return fmt.Errorf("admin.token ornek/yer tutucu deger olamaz (PHALANX_ADMIN_TOKEN kullanin)")
+	}
+	if c.Admin.Token != "" && len(c.Admin.Token) < 16 {
+		return fmt.Errorf("admin.token en az 16 karakter olmali")
+	}
 	if c.Challenge.Enabled && c.Challenge.Secret == "" {
-		return fmt.Errorf("challenge.secret bos olamaz")
+		return fmt.Errorf("challenge.secret bos olamaz (PHALANX_CHALLENGE_SECRET kullanin)")
+	}
+	if isPlaceholderSecret(c.Challenge.Secret) {
+		return fmt.Errorf("challenge.secret ornek/yer tutucu deger olamaz (PHALANX_CHALLENGE_SECRET kullanin)")
+	}
+	if c.Challenge.Enabled && len(c.Challenge.Secret) < 16 {
+		return fmt.Errorf("challenge.secret en az 16 karakter olmali")
 	}
 	if c.Challenge.Difficulty < 1 || c.Challenge.Difficulty > 6 {
 		return fmt.Errorf("challenge.difficulty 1..6 araliginda olmali")
@@ -300,6 +320,21 @@ func validate(c *Config) error {
 		return fmt.Errorf("jail.levels bos olamaz")
 	}
 	return nil
+}
+
+// isPlaceholderSecret, depoda/README'de ornek olarak gecen yer tutucu
+// degerlerin canliya alinmasini engeller.
+func isPlaceholderSecret(v string) bool {
+	s := strings.ToLower(strings.TrimSpace(v))
+	if s == "" {
+		return false
+	}
+	for _, prefix := range []string{"change-me", "changeme", "değiştir", "degistir", "replace-me", "example", "sample"} {
+		if strings.HasPrefix(s, prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 func getString(m map[string]any, key, def string) string {

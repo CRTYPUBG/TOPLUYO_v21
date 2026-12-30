@@ -936,6 +936,13 @@ Components.ServersPanel.Load = function(button){
   })
 }
 
+// Sunucu adi/gorseli HTML'e yazilmadan once kacislanir (depolanmis XSS onlemi).
+Components.ServersPanel.Escape = function(value){
+  return String(value == null ? "" : value).replace(/[&<>"'`]/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;"
+  })[ch])
+}
+
 // Yazarken her tus vurusunda istek atma, 300ms bekle
 Components.ServersPanel.Search = function(value){
   clearTimeout(Components.ServersPanel.filterTimer)
@@ -963,13 +970,14 @@ Components.ServersPanel.Filter = function(query){
   }
   query = String(query || "").trim()
   let list = Components.ServersPanel.List(query)
+  const esc = Components.ServersPanel.Escape
   box.innerHTML = list.map(g => {
     let img = g.image || "/_logo.svg"
-    return '<a class="context-menu-item" role="menuitem" href="/' + g.nick + '" onclick="Components.Book.hide()">'
-      + '<img src="' + img + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
+    return '<a class="context-menu-item" role="menuitem" href="/' + esc(encodeURIComponent(g.nick || "")) + '" onclick="Components.Book.hide()">'
+      + '<img src="' + esc(img) + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
       + '<div flex-y style="min-width:0;line-height:1.2">'
-      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (g.name || "") + '</b>'
-      + '<span muted style="font-size:.75em">● ' + (g.actives || 0) + ' çevrimiçi · ' + (g.readonly_member_count || 0) + ' üye</span>'
+      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(g.name || "") + '</b>'
+      + '<span muted style="font-size:.75em">● ' + esc(Number(g.actives || 0)) + ' çevrimiçi · ' + esc(Number(g.readonly_member_count || 0)) + ' üye</span>'
       + '</div></a>'
   }).join("")
   if(list.length == 0){

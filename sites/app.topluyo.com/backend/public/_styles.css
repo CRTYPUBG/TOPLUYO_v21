@@ -6053,3 +6053,321 @@ body[user="1"] [hide-user-1]{
     animation: none;
   }
 }
+
+/* /web/sites/app.topluyo.com/frontend/Main/Moderation/Moderation.css */
+[moderation-queue] {
+  min-width: 0;
+}
+
+[moderation-toolbar] {
+  border-bottom: 1px solid var(--border, #2C2924);
+  padding-bottom: .5em;
+}
+
+[moderation-body] {
+  max-height: min(60vh, 34em);
+  overflow: auto;
+  min-height: 8em;
+  padding-right: .2em;
+}
+
+[moderation-pager] button:disabled {
+  opacity: .45;
+  pointer-events: none;
+}
+
+.moderation-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border, #2C2924);
+  background: var(--surface-1, #1A1815);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+[moderation-type] {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+[moderation-status-badge] {
+  font-size: 11px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #2C2924);
+}
+
+[moderation-status-badge][data-status="open"] {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+[moderation-status-badge][data-status="resolved"] {
+  color: #3ba55d;
+  border-color: #3ba55d;
+}
+
+[moderation-status-badge][data-status="rejected"] {
+  color: #d85a4a;
+  border-color: #d85a4a;
+}
+
+[moderation-reason] {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 13.5px;
+}
+
+[moderation-safety] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+[moderation-flag] {
+  font-size: 10.5px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  color: var(--primary);
+}
+
+[moderation-safety][data-ok="0"] b {
+  color: #d85a4a;
+}
+
+[moderation-missing] {
+  color: #d85a4a;
+  font-weight: 600;
+}
+
+.moderation-error {
+  padding: .8em 1em;
+  border-radius: 10px;
+  border: 1px solid #d85a4a;
+  color: #d85a4a;
+}
+
+.moderation-empty {
+  padding: 1.2em 1em;
+  text-align: center;
+  opacity: .7;
+}
+
+@media (max-width: 600px) {
+  [moderation-toolbar] {
+    gap: 6px;
+  }
+  [moderation-actions] .em-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* /web/sites/app.topluyo.com/frontend/Main/Admin/Admin.css */
+[admin-panel] {
+  min-width: 0;
+}
+
+[admin-tabs] {
+  border-bottom: 1px solid var(--border, #2C2924);
+  padding-bottom: .5em;
+}
+
+[admin-tabs] [role="tab"][aria-selected="true"] {
+  background: var(--primary);
+  color: var(--primary-text, #1A1508);
+}
+
+[admin-tabs] [role="tab"]:focus-visible,
+[admin-panel] button:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+[admin-body] {
+  max-height: min(62vh, 36em);
+  overflow: auto;
+  min-height: 10em;
+  padding-right: .2em;
+}
+
+[admin-summary] {
+  align-items: stretch;
+}
+
+[admin-stat] {
+  flex: 1 1 8em;
+  min-width: 7em;
+  padding: .8em 1em;
+  border: 1px solid var(--border, #2C2924);
+  border-radius: 12px;
+  background: var(--surface-1, #1A1815);
+  display: flex;
+  flex-direction: column;
+  gap: .2em;
+}
+
+[admin-stat] b {
+  font-size: 1.3em;
+}
+
+[admin-stat] span {
+  font-size: .8em;
+  opacity: .7;
+}
+
+[admin-search] {
+  padding-bottom: .4em;
+}
+
+[admin-user] {
+  border: 1px solid var(--border, #2C2924);
+  border-radius: 12px;
+  padding: .6em .8em;
+  background: var(--surface-1, #1A1815);
+}
+
+[admin-user-avatar] {
+  width: 2.6em;
+  height: 2.6em;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: 0 0 auto;
+}
+
+[admin-role] {
+  font-size: 11px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+
+[admin-audit-row] {
+  border-bottom: 1px solid var(--border, #2C2924);
+  padding: .5em 0;
+}
+
+[admin-audit-action] {
+  font-weight: 700;
+  font-size: .85em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+[admin-audit-reason] {
+  font-style: italic;
+}
+
+[admin-error] {
+  color: #d85a4a;
+  border: 1px solid #d85a4a;
+  border-radius: 10px;
+  padding: .8em 1em;
+}
+
+[admin-empty] {
+  text-align: center;
+  opacity: .7;
+  padding: 1.2em 1em;
+}
+
+[admin-pager] button:disabled {
+  opacity: .45;
+  pointer-events: none;
+}
+
+@media (max-width: 600px) {
+  [admin-user-actions] {
+    width: 100%;
+  }
+  [admin-user-actions] .em-btn {
+    flex: 1 1 auto;
+  }
+}
+
+/* Topluluk yönetimi (Community RBAC) — Admin paneli ile aynı dil. */
+
+[community-member],
+[community-channel-row],
+[community-abuse-row] {
+  min-width: 0;
+  padding: .65em .8em;
+  border: 1px solid var(--border, #2C2924);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface-1, #1A1815);
+}
+
+[community-member][flex-x] {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+[community-member] > * {
+  min-width: 0;
+}
+
+[community-member-actions][flex-x] {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+[community-member-avatar] {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 25%;
+  background: var(--surface-3, #2A2621);
+}
+
+[community-role-badge],
+[community-visibility],
+[community-audit-action] {
+  padding: .15em .6em;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-3, #2A2621);
+  color: var(--text-muted);
+  font-size: .8em;
+  font-weight: 600;
+}
+
+[community-audit-row] {
+  padding: .6em .8em;
+  border: 1px solid var(--border, #2C2924);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface-1, #1A1815);
+}
+
+[community-empty],
+[community-error] {
+  padding: 1em;
+  text-align: center;
+}
+
+[community-error] {
+  color: var(--em-danger-text, #F08A8A);
+}
+
+[community-search],
+[community-pager] {
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  [community-member-actions] {
+    width: 100%;
+  }
+  [community-member-actions] .em-btn {
+    flex: 1 1 auto;
+  }
+}
+/* Topluluk moderatoru menusu (bkz. UIVisible/Permission.css) */
+body:not([permission-community-role="moderator"]) [hide-community-moderator]{
+  display: none !important;
+}

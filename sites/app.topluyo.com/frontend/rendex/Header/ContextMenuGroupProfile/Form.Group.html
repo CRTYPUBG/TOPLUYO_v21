@@ -30,6 +30,41 @@
         <div muted>Partner programı başvurusu</div>
       </div>
     </div>
+    <div tab-menu onclick="App.CommunityAdmin.LoadSection('members')">
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-users-round"/></svg>
+      <div flex-y>
+        <div>Üyeler</div>
+        <div muted>Roller ve erişim kısıtlaması</div>
+      </div>
+    </div>
+    <div tab-menu onclick="App.CommunityAdmin.LoadSection('roles')">
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-key-round"/></svg>
+      <div flex-y>
+        <div>Roller</div>
+        <div muted>Sahip, yönetici ve moderatörler</div>
+      </div>
+    </div>
+    <div tab-menu onclick="App.CommunityAdmin.LoadSection('channels')">
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-messages-square"/></svg>
+      <div flex-y>
+        <div>Kanallar</div>
+        <div muted>Görünürlük özeti</div>
+      </div>
+    </div>
+    <div tab-menu onclick="App.CommunityAdmin.LoadSection('moderation')">
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-shield"/></svg>
+      <div flex-y>
+        <div>Moderasyon</div>
+        <div muted>Bu topluluğun şikâyetleri</div>
+      </div>
+    </div>
+    <div tab-menu onclick="App.CommunityAdmin.LoadSection('audit')">
+      <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-scroll-text"/></svg>
+      <div flex-y>
+        <div>Denetim Geçmişi</div>
+        <div muted>Rol değişiklikleri</div>
+      </div>
+    </div>
   </div>
   <div tab-areas>
     <div tab-area>
@@ -244,6 +279,54 @@
 
     <div tab-area>
       <div $set="groups.{{ Route.group_id }}.partner_status" $rendex="Group.Partner.Area">{{ $Rendex['Group.Partner.Area']() }}</div>
+    </div>
+
+    <div tab-area>
+      <div flex-y gap>
+        <div community-search flex-x gap wrap>
+          <label flex-y gap style="flex:1;min-width:12em">
+            <span style="font-size:.85em">Üye ara</span>
+            <input community-search-input type="search" placeholder="ad, @nick veya id" aria-label="Üye ara">
+          </label>
+          <button type="button" class="em-btn em-btn--primary em-btn--sm" onclick="App.CommunityAdmin.DoSearch()">Ara</button>
+        </div>
+        <div community-members-body flex-y gap>
+          <div class="loading-box" role="status">Yükleniyor…</div>
+        </div>
+        <div community-pager flex-x center gap>
+          <button type="button" class="em-btn em-btn--ghost em-btn--sm" community-members-prev onclick="App.CommunityAdmin.MembersPage(-1)">Önceki</button>
+          <span muted community-members-page></span>
+          <button type="button" class="em-btn em-btn--ghost em-btn--sm" community-members-next onclick="App.CommunityAdmin.MembersPage(1)">Sonraki</button>
+        </div>
+        <span muted>Rol değişiklikleri gerekçeyle denetim geçmişine yazılır. Sahip yalnızca sahiplik devriyle değişir.</span>
+      </div>
+    </div>
+
+    <div tab-area>
+      <div community-roles-body flex-y gap>
+        <div class="loading-box" role="status">Yükleniyor…</div>
+      </div>
+    </div>
+
+    <div tab-area>
+      <div flex-y gap>
+        <span muted>Kanal görünürlükleri: <b>Herkese açık</b> herkes, <b>Topluluk</b> üyeler, <b>Özel</b> yalnızca açıkça yetkili üyeler. Kanal ekleme/düzenleme kenar çubuğundaki kanal menülerinden yapılır.</span>
+        <div community-channels-body flex-y gap>
+          <div class="loading-box" role="status">Yükleniyor…</div>
+        </div>
+      </div>
+    </div>
+
+    <div tab-area>
+      <div community-moderation-body flex-y gap>
+        <div class="loading-box" role="status">Yükleniyor…</div>
+      </div>
+    </div>
+
+    <div tab-area>
+      <div community-audit-body flex-y gap>
+        <div class="loading-box" role="status">Yükleniyor…</div>
+      </div>
     </div>
 
   </div>

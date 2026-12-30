@@ -1405,6 +1405,13 @@ Components.ServersPanel.Load = function(button){
   })
 }
 
+// Sunucu adi/gorseli HTML'e yazilmadan once kacislanir (depolanmis XSS onlemi).
+Components.ServersPanel.Escape = function(value){
+  return String(value == null ? "" : value).replace(/[&<>"'`]/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;"
+  })[ch])
+}
+
 // Yazarken her tus vurusunda istek atma, 300ms bekle
 Components.ServersPanel.Search = function(value){
   clearTimeout(Components.ServersPanel.filterTimer)
@@ -1432,13 +1439,14 @@ Components.ServersPanel.Filter = function(query){
   }
   query = String(query || "").trim()
   let list = Components.ServersPanel.List(query)
+  const esc = Components.ServersPanel.Escape
   box.innerHTML = list.map(g => {
     let img = g.image || "/_logo.svg"
-    return '<a class="context-menu-item" role="menuitem" href="/' + g.nick + '" onclick="Components.Book.hide()">'
-      + '<img src="' + img + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
+    return '<a class="context-menu-item" role="menuitem" href="/' + esc(encodeURIComponent(g.nick || "")) + '" onclick="Components.Book.hide()">'
+      + '<img src="' + esc(img) + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
       + '<div flex-y style="min-width:0;line-height:1.2">'
-      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (g.name || "") + '</b>'
-      + '<span muted style="font-size:.75em">● ' + (g.actives || 0) + ' çevrimiçi · ' + (g.readonly_member_count || 0) + ' üye</span>'
+      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(g.name || "") + '</b>'
+      + '<span muted style="font-size:.75em">● ' + esc(Number(g.actives || 0)) + ' çevrimiçi · ' + esc(Number(g.readonly_member_count || 0)) + ' üye</span>'
       + '</div></a>'
   }).join("")
   if(list.length == 0){
@@ -1686,6 +1694,44 @@ Decoder.HTML = function(val){
   let textarea = document.createElement("textarea")
   textarea.innerHTML = val
   return textarea.textContent
+}
+
+// Ozel tema CSS'i: kullanici onayi olmadan uygulanmaz; uygulanmadan once
+// harici stil/script vektorleri temizlenir.
+const Theme = {}
+
+Theme.Sanitize = function(css){
+  let out = String(css == null ? "" : css)
+  out = out.replace(/\u0000/g, "")
+  out = out.replace(/\/\*[\s\S]*?\*\//g, "")
+  // CSS kacis dizileri (\75rl gibi) regex filtrelerini atlatamaz: ters bolu
+  // tamamen kaldirilir, boylece kacisli @import/url/expression olusamaz.
+  out = out.replace(/\\/g, "")
+  out = out.replace(/@import[^;]*;?/gi, "")
+  out = out.replace(/@namespace[^;]*;?/gi, "")
+  // Dis kaynaga istek atan url(...) kullanimi engellenir (veri sizintisi/takip).
+  out = out.replace(/url\s*\(\s*(['"]?)\s*(?:[a-z][a-z0-9+.-]*:)?\/\/[^)]*\)/gi, "none")
+  out = out.replace(/expression\s*\(/gi, "(")
+  out = out.replace(/(javascript|vbscript)\s*:/gi, "")
+  out = out.replace(/-moz-binding\s*:/gi, "x-binding:")
+  out = out.replace(/behavior\s*:/gi, "x-behavior:")
+  return out
+}
+
+Theme.Apply = function(css){
+  let el = $("[my_topluyo_theme]")
+  if(!el){
+    el = document.createElement("style")
+    el.setAttribute("my_topluyo_theme", "my_topluyo_theme")
+    document.head.append(el)
+  }
+  el.textContent = Theme.Sanitize(css)
+}
+
+Theme.Save = function(css){
+  const clean = Theme.Sanitize(css)
+  try { localStorage.setItem("my_topluyo_theme", clean) } catch(_) {}
+  Theme.Apply(clean)
 }
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/FCM.js
@@ -4127,7 +4173,11 @@ App.Channel.Show = function(show){
   if(show.channel.type==-20 || show.channel.type==10 || show.channel.type==20){
     //Route.signalWS.send("<signal/leave")
     //1d791c42d8af96d5b5428453a186c2cf.kodluyo.com
-    $(".content").innerHTML = `<iframe page="app" app="app" channel-id="${show.channel.id}" src="${ documenter.fixurl(show.link) }" 
+    // Ucuncu taraf uygulama iframe'i sandbox'lanir: ust pencereye gezinme ve
+    // ebeveyn DOM'a erisim engellenir; uygulama calismasi icin gerekli izinler acik.
+    $(".content").innerHTML = `<iframe page="app" app="app" channel-id="${show.channel.id}" src="${ documenter.fixurl(show.link) }"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-presentation"
+      referrerpolicy="origin"
       allow="autoplay; camera ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; microphone ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; display-capture ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com;"
     ></iframe>`
     App.Channel.Iframe = $("[channel-id='"+show.channel.id+"']")
@@ -4546,6 +4596,12 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     let textarea = document.createElement("textarea")
     textarea.innerHTML = code
     return textarea.value
+  };
+
+  $Rendex["Posts"].EscapeHTML = function(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   };
 
 
@@ -5177,7 +5233,8 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     if(!$Base.get("#logined") && $("#landing-page")){
       Components.Landing.ShowMarketing()
     }
-  })}).bind($Rendex['Explore.Index'])()
+  })
+}).bind($Rendex['Explore.Index'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/toggle-next.js
 documenter.on("click","[toggle-next-button]",function(){
@@ -5709,7 +5766,8 @@ App.Image.BestTextColor = function(c) {
     return l > 0.55
         ? "#111"
         : "#fff";
-}}).bind($Rendex['GroupLeftMenu_Content'])()
+}
+}).bind($Rendex['GroupLeftMenu_Content'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/LeftRightMenu/Group/RightMenu/ContextMenuCrew.html <script>
  (function(){ let that=$Rendex['ContextMenuCrew'];
@@ -9029,7 +9087,8 @@ function slugify(str) {
       if(number>9) number = "9+";  
     }
     return number
-  }}).bind($Rendex['Badge'])()
+  }
+}).bind($Rendex['Badge'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Footer/Main.Footer.html <script>
  (function(){ let that=$Rendex['Main.Footer'];
@@ -9820,10 +9879,7 @@ documenter.when("#install-2fa",function(){
 
 
 
-  let theme = document.createElement("style")
-  theme.setAttribute('my_topluyo_theme','my_topluyo_theme')
-  theme.textContent = localStorage.getItem("my_topluyo_theme") || ""
-  document.head.append(theme)
+  Theme.Apply(localStorage.getItem("my_topluyo_theme") || "")
 
 
 
@@ -10064,7 +10120,8 @@ base.scanner = function(){
     }
   );
   return base._scanner
-} }).bind($Rendex['Login_WithQR_Camera'])()
+} 
+}).bind($Rendex['Login_WithQR_Camera'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Header/ContextMenuGroupProfile/ContextMenuGroupProfile.html <script>
  (function(){ let that=$Rendex['ContextMenuGroupProfile'];
@@ -10133,7 +10190,8 @@ base.scanner = function(){
         $Base.set('groups.' + Route.group_id + '.partner_status', e.data)
       }
     }))
-  }}).bind($Rendex['Form.Group'])()
+  }
+}).bind($Rendex['Form.Group'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Post/Image.js
 window.addEventListener('message', function(event) {
@@ -10159,7 +10217,8 @@ documenter.on("ready",function(){
 
 
 
-    window.parent.postMessage(JSON.stringify({action:"update:turbo"}));}).bind($Rendex['Turbo.Iframe'])()
+    window.parent.postMessage(JSON.stringify({action:"update:turbo"}));
+}).bind($Rendex['Turbo.Iframe'])()
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/Turbo/Turbo.Send.html <script>
  (function(){ let that=$Rendex['Turbo.Send'];
@@ -10947,4 +11006,553 @@ documenter.on("ready", function(){
   } else {
     boot(document);
   }
+})();
+
+;// /web/sites/app.topluyo.com/frontend/Main/Moderation/Moderation.js
+(function () {
+  "use strict";
+
+  App.Moderation = App.Moderation || {};
+  App.Moderation.page = 1;
+
+  function body() {
+    return document.querySelector("[moderation-body]");
+  }
+
+  App.Moderation.Open = function () {
+    Components.Modal({
+      title: "Moderasyon",
+      text: $Rendex["Moderation.Queue"](),
+      button: false,
+    });
+    App.Moderation.Load(1);
+  };
+
+  App.Moderation.Load = function (page) {
+    const target = body();
+    if (!target) return;
+    App.Moderation.page = Math.max(1, parseInt(page, 10) || 1);
+
+    const statusEl = document.querySelector("[moderation-status]");
+    const typeEl = document.querySelector("[moderation-type]");
+    const status = statusEl ? statusEl.value : "open";
+    const type = typeEl ? typeEl.value : "";
+
+    target.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({
+      api: "/!api/moderation/abuse/list",
+      data: { status: status, type: type, page: App.Moderation.page, limit: 20 },
+    }).then((response) => {
+      const container = body();
+      if (!container) return;
+      if (!response || response.status !== "success") {
+        const message = (response && response.message) || "hata";
+        container.innerHTML = '<div role="alert" class="moderation-error">Liste yüklenemedi: ' + message + "</div>";
+        return;
+      }
+      const data = response.data || {};
+      App.Moderation.last = data;
+      const items = data.items || [];
+      container.innerHTML = items.length
+        ? items.map((item) => $Rendex["Moderation.Item"](item)).join("")
+        : '<div class="moderation-empty" role="status">Bekleyen şikâyet yok.</div>';
+
+      const count = document.querySelector("[moderation-count]");
+      if (count) count.textContent = (data.total || 0) + " kayıt";
+      const pageEl = document.querySelector("[moderation-page]");
+      const pages = Math.max(1, Math.ceil((data.total || 0) / (data.limit || 20)));
+      if (pageEl) pageEl.textContent = "Sayfa " + (data.page || 1) + " / " + pages;
+      const prev = document.querySelector("[moderation-prev]");
+      if (prev) prev.disabled = (data.page || 1) <= 1;
+      const next = document.querySelector("[moderation-next]");
+      if (next) next.disabled = !data.has_more;
+    }).catch(() => {
+      const container = body();
+      if (container) container.innerHTML = '<div role="alert" class="moderation-error">Liste yüklenemedi.</div>';
+    });
+  };
+
+  App.Moderation.Prev = function () {
+    if (App.Moderation.page > 1) App.Moderation.Load(App.Moderation.page - 1);
+  };
+
+  App.Moderation.Next = function () {
+    const last = App.Moderation.last || {};
+    if (last.has_more) App.Moderation.Load(App.Moderation.page + 1);
+  };
+
+  App.Moderation.Set = function (id, status) {
+    Route.api({ api: "/!api/moderation/abuse/set", data: { id: id, status: status } }).then((response) => {
+      if (response && response.status === "success") {
+        App.Moderation.Load(App.Moderation.page);
+      } else {
+        documenter.alert.status(response);
+      }
+    });
+  };
+})();
+
+;// /web/sites/app.topluyo.com/frontend/Main/Admin/Admin.js
+(function () {
+  "use strict";
+
+  App.Admin = App.Admin || {};
+  App.Admin.tab = "summary";
+  App.Admin.page = 1;
+  App.Admin.search = "";
+  App.Admin.last = {};
+
+  function body() {
+    return document.querySelector("[admin-body]");
+  }
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  App.Admin.Open = function () {
+    Components.Modal({ title: "Yönetim", text: $Rendex["Admin.Panel"](), button: false });
+    App.Admin.Tab("summary");
+  };
+
+  App.Admin.Tab = function (tab) {
+    App.Admin.tab = tab;
+    App.Admin.page = 1;
+    document.querySelectorAll("[admin-tabs] [role=tab]").forEach(function (element) {
+      element.setAttribute("aria-selected", String((element.getAttribute("onclick") || "").includes("'" + tab + "'")));
+    });
+    App.Admin.Load();
+  };
+
+  App.Admin.Load = function (page) {
+    const container = body();
+    if (!container) return;
+    if (page) App.Admin.page = page;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    let request;
+    if (App.Admin.tab === "summary") {
+      request = Route.api({ api: "/!api/admin/summary", data: {} });
+    } else if (App.Admin.tab === "users") {
+      request = Route.api({ api: "/!api/admin/users/list", data: { q: App.Admin.search, page: App.Admin.page, limit: 20 } });
+    } else {
+      request = Route.api({ api: "/!api/admin/roles/audit", data: { page: App.Admin.page, limit: 20 } });
+    }
+
+    request.then(function (response) {
+      const target = body();
+      if (!target) return;
+      if (!response || response.status !== "success") {
+        target.innerHTML = '<div role="alert" admin-error>Yüklenemedi: ' + esc((response && response.message) || "hata") + "</div>";
+        return;
+      }
+      App.Admin.last = response.data || {};
+      App.Admin.Render(response.data || {});
+    }).catch(function () {
+      const target = body();
+      if (target) target.innerHTML = '<div role="alert" admin-error>Yüklenemedi.</div>';
+    });
+  };
+
+  App.Admin.Render = function (data) {
+    const container = body();
+    if (!container) return;
+
+    if (App.Admin.tab === "summary") {
+      container.innerHTML = $Rendex["Admin.Summary"](data);
+    } else if (App.Admin.tab === "users") {
+      const items = data.items || [];
+      container.innerHTML =
+        '<div flex-x center gap wrap admin-search">' +
+        '<label flex-y gap style="flex:1;min-width:12em">' +
+        '<span style="font-size:.8em">Kullanıcı ara</span>' +
+        '<input admin-search-input type="search" placeholder="ad, @nick veya id" aria-label="Kullanıcı ara" value="' + esc(App.Admin.search) + '">' +
+        "</label>" +
+        '<button type="button" class="em-btn em-btn--primary em-btn--sm" onclick="App.Admin.DoSearch()">Ara</button>' +
+        "</div>" +
+        (items.length ? items.map(function (item) { return $Rendex["Admin.User"](item); }).join("") : '<div admin-empty role="status">Kullanıcı bulunamadı.</div>');
+      const input = container.querySelector("[admin-search-input]");
+      if (input) input.addEventListener("keydown", function (event) { if (event.key === "Enter") App.Admin.DoSearch(); });
+    } else {
+      const items = data.items || [];
+      container.innerHTML = items.length
+        ? items.map(function (item) { return $Rendex["Admin.Audit"](item); }).join("")
+        : '<div admin-empty role="status">Denetim kaydı yok.</div>';
+    }
+
+    App.Admin.UpdatePager(data);
+  };
+
+  App.Admin.UpdatePager = function (data) {
+    const pageElement = document.querySelector("[admin-page]");
+    const pager = document.querySelector("[admin-pager]");
+    if (pager) pager.style.display = App.Admin.tab === "summary" ? "none" : null;
+    if (!pageElement) return;
+    const limit = data.limit || 20;
+    const pages = Math.max(1, Math.ceil((data.total || 0) / limit));
+    pageElement.textContent = "Sayfa " + (data.page || 1) + " / " + pages + " · " + (data.total || 0) + " kayıt";
+    const prev = document.querySelector("[admin-prev]");
+    if (prev) prev.disabled = (data.page || 1) <= 1;
+    const next = document.querySelector("[admin-next]");
+    if (next) next.disabled = !data.has_more;
+  };
+
+  App.Admin.DoSearch = function () {
+    const input = document.querySelector("[admin-search-input]");
+    App.Admin.search = input ? input.value.trim() : "";
+    App.Admin.Load(1);
+  };
+
+  App.Admin.Prev = function () { if (App.Admin.page > 1) App.Admin.Load(App.Admin.page - 1); };
+  App.Admin.Next = function () { if (App.Admin.last && App.Admin.last.has_more) App.Admin.Load(App.Admin.page + 1); };
+
+  App.Admin.Role = function (userId, role, assign) {
+    const roleNames = { moderator: "Moderatör", admin: "Admin" };
+    const text =
+      '<div flex-y gap>' +
+      '<div>#' + esc(userId) + ' kullanıcısı için <b>' + esc(roleNames[role] || role) + "</b> rolü " + (assign ? "verilecek" : "kaldırılacak") + ".</div>" +
+      '<label flex-y gap><span style="font-size:.8em">Gerekçe (opsiyonel)</span><textarea admin-reason maxlength="255" style="min-height:4em"></textarea></label>' +
+      "</div>";
+
+    Components.Question({ title: "Rol değişikliği", text: text, button: "Onayla" }, function () {
+      const reasonBox = document.querySelector("[admin-reason]");
+      const reason = reasonBox ? reasonBox.value : "";
+      Button.loader(this, Route.api({
+        api: assign ? "/!api/admin/roles/assign" : "/!api/admin/roles/revoke",
+        data: { user_id: userId, role: role, reason: reason }
+      }).then(function (response) {
+        documenter.alert.status(response);
+        if (response && response.status === "success") {
+          Components.Question.hide();
+          App.Admin.Load();
+        }
+      }));
+    });
+  };
+})();
+
+;// Main/CommunityAdmin/CommunityAdmin.js
+(function () {
+  "use strict";
+
+  App.CommunityAdmin = App.CommunityAdmin || {};
+  App.CommunityAdmin.membersPage = 1;
+  App.CommunityAdmin.membersSearch = "";
+  App.CommunityAdmin.membersHasMore = false;
+  App.CommunityAdmin.myRole = "";
+
+  const roleNames = { owner: "Sahip", admin: "Yönetici", moderator: "Moderatör", member: "Üye" };
+  const rank = { owner: 4, admin: 3, moderator: 2, member: 1 };
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function groupId() {
+    return Route.group_id;
+  }
+
+  function box(selector) {
+    return document.querySelector(selector);
+  }
+
+  function fail(container, response) {
+    container.innerHTML = '<div role="alert" community-error>Yüklenemedi: ' +
+      esc((response && response.message) || "hata") + "</div>";
+  }
+
+  App.CommunityAdmin.LoadSection = function (section) {
+    if (section === "members") App.CommunityAdmin.LoadMembers(App.CommunityAdmin.membersPage || 1);
+    else if (section === "roles") App.CommunityAdmin.LoadRoles();
+    else if (section === "channels") App.CommunityAdmin.LoadChannels();
+    else if (section === "moderation") App.CommunityAdmin.LoadModeration();
+    else if (section === "audit") App.CommunityAdmin.LoadAudit();
+  };
+
+  // ── Üyeler ──────────────────────────────────────────────────────
+
+  App.CommunityAdmin.LoadMembers = function (page) {
+    const container = box("[community-members-body]");
+    if (!container) return;
+    App.CommunityAdmin.membersPage = page || 1;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({
+      api: "/!api/community/members/list",
+      data: { group_id: groupId(), q: App.CommunityAdmin.membersSearch, page: App.CommunityAdmin.membersPage, limit: 20 }
+    }).then(function (response) {
+      const target = box("[community-members-body]");
+      if (!target) return;
+      if (!response || response.status !== "success") { fail(target, response); return; }
+
+      const data = response.data || {};
+      App.CommunityAdmin.myRole = data.my_role || "";
+      App.CommunityAdmin.membersHasMore = !!data.has_more;
+      const items = data.items || [];
+      target.innerHTML = items.length
+        ? items.map(function (item) { return $Rendex["CommunityAdmin.MemberRow"](item); }).join("")
+        : '<div community-empty role="status">Üye bulunamadı.</div>';
+
+      App.CommunityAdmin.AdjustMemberRows(target);
+      App.CommunityAdmin.UpdateMembersPager(data);
+    }).catch(function () {
+      const target = box("[community-members-body]");
+      if (target) target.innerHTML = '<div role="alert" community-error>Yüklenemedi.</div>';
+    });
+  };
+
+  App.CommunityAdmin.UpdateMembersPager = function (data) {
+    const pageElement = box("[community-members-page]");
+    if (pageElement) {
+      const limit = data.limit || 20;
+      const pages = Math.max(1, Math.ceil((data.total || 0) / limit));
+      pageElement.textContent = "Sayfa " + (data.page || 1) + " / " + pages + " · " + (data.total || 0) + " üye";
+    }
+    const prev = box("[community-members-prev]");
+    if (prev) prev.disabled = (data.page || 1) <= 1;
+    const next = box("[community-members-next]");
+    if (next) next.disabled = !data.has_more;
+  };
+
+  App.CommunityAdmin.DoSearch = function () {
+    const input = box("[community-search-input]");
+    App.CommunityAdmin.membersSearch = input ? input.value.trim() : "";
+    App.CommunityAdmin.LoadMembers(1);
+  };
+
+  App.CommunityAdmin.MembersPage = function (delta) {
+    const next = App.CommunityAdmin.membersPage + delta;
+    if (next < 1) return;
+    if (delta > 0 && !App.CommunityAdmin.membersHasMore) return;
+    App.CommunityAdmin.LoadMembers(next);
+  };
+
+  // Satir dugmeleri sunucudaki hiyerarsiyi birebir yansitir; son karar
+  // her zaman API'dedir (buton gizleme yetki yerine gecmez).
+  App.CommunityAdmin.AdjustMemberRows = function (container) {
+    const myRole = App.CommunityAdmin.myRole || "";
+    const myRank = rank[myRole] || 0;
+
+    container.querySelectorAll("[community-member]").forEach(function (row) {
+      const targetRole = row.getAttribute("data-role") || "member";
+      const targetRank = rank[targetRole] || 0;
+      const blocked = row.getAttribute("data-block") === "1";
+
+      const badge = row.querySelector("[community-role-badge]");
+      if (badge) badge.textContent = roleNames[targetRole] || targetRole;
+      const note = row.querySelector("[community-restricted-note]");
+      if (note) note.style.display = blocked ? "" : "none";
+
+      const show = function (act, visible) {
+        const button = row.querySelector('[community-act="' + act + '"]');
+        if (button) button.style.display = visible ? "" : "none";
+      };
+
+      show("assign-admin", myRole === "owner" && targetRole !== "owner" && targetRole !== "admin");
+      show("assign-moderator", (myRole === "owner" || myRole === "admin") && targetRole !== "owner" && targetRole !== "moderator" && targetRole !== "admin");
+      show("revoke", (myRole === "owner" && (targetRole === "admin" || targetRole === "moderator")) ||
+        (myRole === "admin" && targetRole === "moderator"));
+      show("transfer", myRole === "owner" && targetRole !== "owner");
+
+      const restrictButton = row.querySelector('[community-act="restrict"]');
+      if (restrictButton) {
+        const visible = myRank >= 2 && targetRank < myRank && targetRole !== "owner";
+        restrictButton.style.display = visible ? "" : "none";
+        restrictButton.textContent = blocked ? "Kısıtlamayı kaldır" : "Kısıtla";
+        restrictButton.setAttribute("data-restrict", blocked ? "0" : "1");
+      }
+    });
+  };
+
+  function confirmWithReason(title, text, actionLabel, callback) {
+    const body =
+      '<div flex-y gap>' +
+      '<div>' + text + "</div>" +
+      '<label flex-y gap><span style="font-size:.8em">Gerekçe (opsiyonel)</span><textarea community-reason maxlength="255" style="min-height:4em"></textarea></label>' +
+      "</div>";
+    Components.Question({ title: title, text: body, button: actionLabel }, function () {
+      const reasonBox = document.querySelector("[community-reason]");
+      callback.call(this, reasonBox ? reasonBox.value : "");
+    });
+  }
+
+  App.CommunityAdmin.Role = function (userId, role, assign) {
+    const label = role === "member" ? "rol kaldırma" : ((roleNames[role] || role) + " rolü " + (assign ? "atama" : "kaldırma"));
+    confirmWithReason("Topluluk rolü", "#" + esc(userId) + " kullanıcısı için <b>" + esc(label) + "</b> uygulanacak.", "Onayla", function (reason) {
+      Button.loader(this, Route.api({
+        api: assign ? "/!api/community/roles/assign" : "/!api/community/roles/revoke",
+        data: { group_id: groupId(), user_id: userId, role: role === "member" ? "moderator" : role, reason: reason }
+      }).then(function (response) {
+        documenter.alert.status(response);
+        if (response && response.status === "success") {
+          Components.Question.hide();
+          App.CommunityAdmin.LoadMembers(App.CommunityAdmin.membersPage);
+          App.CommunityAdmin.LoadRoles();
+        }
+      }));
+    });
+  };
+
+  App.CommunityAdmin.Transfer = function (userId) {
+    const text = "#" + esc(userId) + " kullanıcısı topluluk sahibi olacak. <b>Bu işlemle birlikte sen normal üye olacaksın.</b> Emin misin?";
+    confirmWithReason("Sahiplik devri", text, "Devret", function (reason) {
+      Button.loader(this, Route.api({
+        api: "/!api/community/ownership/transfer",
+        data: { group_id: groupId(), user_id: userId, reason: reason }
+      }).then(function (response) {
+        documenter.alert.status(response);
+        if (response && response.status === "success") {
+          Components.Question.hide();
+          App.CommunityAdmin.LoadMembers(App.CommunityAdmin.membersPage);
+          App.CommunityAdmin.LoadRoles();
+        }
+      }));
+    });
+  };
+
+  App.CommunityAdmin.RestrictToggle = function (button) {
+    const row = button.closest("[community-member]");
+    if (!row) return;
+    const userId = parseInt(row.getAttribute("data-user-id"), 10);
+    const restrict = button.getAttribute("data-restrict") === "1";
+    const text = restrict
+      ? "#" + esc(userId) + " kullanıcısının topluluk erişimi geçici olarak kısıtlanacak."
+      : "#" + esc(userId) + " kullanıcısının kısıtlaması kaldırılacak.";
+    confirmWithReason(restrict ? "Erişimi kısıtla" : "Kısıtlamayı kaldır", text, "Onayla", function (reason) {
+      Button.loader(this, Route.api({
+        api: "/!api/community/members/restrict",
+        data: { group_id: groupId(), user_id: userId, restrict: restrict ? 1 : 0, reason: reason }
+      }).then(function (response) {
+        documenter.alert.status(response);
+        if (response && response.status === "success") {
+          Components.Question.hide();
+          App.CommunityAdmin.LoadMembers(App.CommunityAdmin.membersPage);
+        }
+      }));
+    });
+  };
+
+  // ── Roller özeti ────────────────────────────────────────────────
+
+  App.CommunityAdmin.LoadRoles = function () {
+    const container = box("[community-roles-body]");
+    if (!container) return;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({ api: "/!api/community/roles/list", data: { group_id: groupId() } })
+      .then(function (response) {
+        const target = box("[community-roles-body]");
+        if (!target) return;
+        if (!response || response.status !== "success") { fail(target, response); return; }
+
+        const data = response.data || {};
+        App.CommunityAdmin.myRole = data.my_role || App.CommunityAdmin.myRole;
+        const one = function (u) {
+          return '<div flex-x center gap wrap>' +
+            '<img community-member-avatar src="' + esc((window.Components && Components.DefaultAvatar) ? Components.DefaultAvatar(u.user_id, u.image) : "") + '" onerror="this.src=\'/_logo.svg\'" alt=""/>' +
+            "<span><b>" + esc(u.name) + "</b> <span muted>@" + esc(u.nick) + " · #" + esc(u.user_id) + "</span></span></div>";
+        };
+        const group = function (title, users) {
+          return '<div flex-y gap><h3 style="margin:0;font-size:1em">' + title + "</h3>" +
+            (users && users.length ? users.map(one).join("") : '<span muted>Yok</span>') + "</div>";
+        };
+        target.innerHTML = '<div flex-y gap>' +
+          group("Sahip", data.owner ? [data.owner] : []) +
+          group("Yöneticiler", data.admins || []) +
+          group("Moderatörler", data.moderators || []) +
+          '<span muted>Normal üyeler sabit rol kaydı taşımaz. Sahip yalnızca sahiplik devriyle değişir.</span>' +
+          "</div>";
+      })
+      .catch(function () {
+        const target = box("[community-roles-body]");
+        if (target) target.innerHTML = '<div role="alert" community-error>Yüklenemedi.</div>';
+      });
+  };
+
+  // ── Kanallar ────────────────────────────────────────────────────
+
+  App.CommunityAdmin.LoadChannels = function () {
+    const container = box("[community-channels-body]");
+    if (!container) return;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({ api: "/!api/channel/list", data: { group_id: groupId() } })
+      .then(function (response) {
+        const target = box("[community-channels-body]");
+        if (!target) return;
+        if (!response || response.status !== "success") { fail(target, response); return; }
+
+        const items = response.data || [];
+        target.innerHTML = items.length
+          ? '<div flex-y gap>' + items.map(function (item) { return $Rendex["CommunityAdmin.ChannelRow"](item); }).join("") + "</div>"
+          : '<div community-empty role="status">Kanal bulunamadı.</div>';
+      })
+      .catch(function () {
+        const target = box("[community-channels-body]");
+        if (target) target.innerHTML = '<div role="alert" community-error>Yüklenemedi.</div>';
+      });
+  };
+
+  // ── Moderasyon ──────────────────────────────────────────────────
+
+  App.CommunityAdmin.LoadModeration = function () {
+    const container = box("[community-moderation-body]");
+    if (!container) return;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({ api: "/!api/community/moderation/abuse/list", data: { group_id: groupId(), page: 1, limit: 20 } })
+      .then(function (response) {
+        const target = box("[community-moderation-body]");
+        if (!target) return;
+        if (!response || response.status !== "success") { fail(target, response); return; }
+
+        const items = (response.data || {}).items || [];
+        target.innerHTML = items.length
+          ? '<div flex-y gap>' + items.map(function (item) { return $Rendex["CommunityAdmin.AbuseRow"](item); }).join("") + "</div>"
+          : '<div community-empty role="status">Bu toplulukta açık şikâyet yok.</div>';
+      })
+      .catch(function () {
+        const target = box("[community-moderation-body]");
+        if (target) target.innerHTML = '<div role="alert" community-error>Yüklenemedi.</div>';
+      });
+  };
+
+  App.CommunityAdmin.SetAbuse = function (select, id) {
+    Button.loader(select, Route.api({
+      api: "/!api/moderation/abuse/set",
+      data: { id: id, status: select.value }
+    }).then(function (response) {
+      documenter.alert.status(response);
+      if (!response || response.status !== "success") App.CommunityAdmin.LoadModeration();
+    }));
+  };
+
+  // ── Denetim geçmişi ─────────────────────────────────────────────
+
+  App.CommunityAdmin.LoadAudit = function () {
+    const container = box("[community-audit-body]");
+    if (!container) return;
+    container.innerHTML = '<div class="loading-box" role="status">Yükleniyor…</div>';
+
+    Route.api({ api: "/!api/community/audit/list", data: { group_id: groupId(), page: 1, limit: 20 } })
+      .then(function (response) {
+        const target = box("[community-audit-body]");
+        if (!target) return;
+        if (!response || response.status !== "success") { fail(target, response); return; }
+
+        const items = (response.data || {}).items || [];
+        target.innerHTML = items.length
+          ? '<div flex-y gap>' + items.map(function (item) { return $Rendex["CommunityAdmin.AuditRow"](item); }).join("") + "</div>"
+          : '<div community-empty role="status">Denetim kaydı yok.</div>';
+      })
+      .catch(function () {
+        const target = box("[community-audit-body]");
+        if (target) target.innerHTML = '<div role="alert" community-error>Yüklenemedi.</div>';
+      });
+  };
 })();

@@ -12,6 +12,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io"
 	"log"
 	"math/big"
@@ -68,14 +69,47 @@ func loadEnv() {
 
 func randHex(n int) string {
 	b := make([]byte, n)
-	rand.Read(b)
+	if _, err := rand.Read(b); err != nil {
+		log.Fatal("crypto/rand okunamadi: ", err)
+	}
 	return hex.EncodeToString(b)
+}
+
+// mysqlDSNFromEnv, MYSQL_DSN ortam degiskeninden surucu DSN'i uretir.
+func mysqlDSNFromEnv(dbName string) string {
+	v := strings.TrimSpace(os.Getenv("MYSQL_DSN"))
+	if v == "" {
+		return ""
+	}
+	if strings.HasPrefix(v, "mysql://") {
+		u, err := url.Parse(v)
+		if err != nil || u.Host == "" || u.User == nil {
+			return ""
+		}
+		name := strings.TrimPrefix(u.Path, "/")
+		if dbName != "" {
+			name = dbName
+		}
+		query := u.RawQuery
+		if query == "" {
+			query = "parseTime=true"
+		}
+		return fmt.Sprintf("%s@tcp(%s)/%s?%s", u.User.String(), u.Host, name, query)
+	}
+	if !strings.Contains(v, "?") {
+		v += "?parseTime=true"
+	}
+	return v
 }
 
 func main() {
 	loadEnv()
 	var err error
-	db, err = sql.Open("mysql", env("MYSQL_DSN", "master:master@tcp(127.0.0.1:3306)/db?parseTime=true"))
+	mainDSN := mysqlDSNFromEnv("")
+	if mainDSN == "" {
+		log.Fatal("MYSQL_DSN ortam degiskeni tanimli degil (bkz. kok .env.local); servis baslatilamiyor")
+	}
+	db, err = sql.Open("mysql", mainDSN)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -88,7 +122,7 @@ func main() {
 
 	port := env("PORT", "3061")
 	log.Println("auth service on :" + port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	log.Fatal((&http.Server{Addr: ":" + port, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 120 * time.Second, MaxHeaderBytes: 1 << 20}).ListenAndServe())
 }
 
 func authBase() string { return strings.TrimSuffix(env("AUTH_BASE", "http://127.0.0.1:8080"), "/") }
@@ -211,6 +245,7 @@ func googleRSAPublicKey(nStr, eStr string) (*rsa.PublicKey, error) {
 }
 
 type googleClaims struct {
+	Sub           string          `json:"sub"`
 	Email         string          `json:"email"`
 	EmailVerified bool            `json:"email_verified"`
 	Name          string          `json:"name"`
@@ -218,6 +253,7 @@ type googleClaims struct {
 	Aud           json.RawMessage `json:"aud"`
 	Iss           string          `json:"iss"`
 	Exp           int64           `json:"exp"`
+	Nonce         string          `json:"nonce"`
 }
 
 func googleAudienceContains(raw json.RawMessage, clientID string) bool {
@@ -261,10 +297,18 @@ func verifyGoogleIDToken(idToken string, keys googleJWKS, clientID string, now t
 	}
 	var key *googleJWK
 	for i := range keys.Keys {
-		if keys.Keys[i].Kid == header.Kid {
-			key = &keys.Keys[i]
-			break
+		k := &keys.Keys[i]
+		if k.Kid != header.Kid || k.Kty != "RSA" {
+			continue
 		}
+		if k.Use != "" && k.Use != "sig" {
+			continue
+		}
+		if k.Alg != "" && k.Alg != "RS256" {
+			continue
+		}
+		key = k
+		break
 	}
 	if key == nil {
 		return nil, fmt.Errorf("imza anahtarı bulunamadı")
@@ -301,6 +345,14 @@ func verifyGoogleIDToken(idToken string, keys googleJWKS, clientID string, now t
 	if claims.Email == "" {
 		return nil, fmt.Errorf("e-posta yok")
 	}
+	// Hesap eslestirmesi e-postaya gore yapildigi icin dogrulanmis e-posta ve
+	// kalici konu (sub) kimligi sarttir; aksi halde baska hesaba eklenme riski.
+	if claims.Sub == "" {
+		return nil, fmt.Errorf("konu kimligi yok")
+	}
+	if !claims.EmailVerified {
+		return nil, fmt.Errorf("e-posta dogrulanmamis")
+	}
 	return &claims, nil
 }
 
@@ -312,44 +364,69 @@ func requestSecure(r *http.Request) bool {
 }
 
 // setOAuthState, OAuth state parametresini tek kullanımlık bir nonce ile üretir
-// ve nonce'u kısa ömürlü HttpOnly çerezde saklar. Dönen değer: "<nonce>|<dönüş host'u>".
+// ve nonce ile dönüş host'unu kısa ömürlü HttpOnly çerezde saklar.
+// Dönen değer: "<nonce>|<dönüş host'u>". Çerezdeki host URL state ile
+// eşleşmezse callback reddedilir; böylece state'in host kısmı değiştirilemez.
 func setOAuthState(w http.ResponseWriter, r *http.Request, goHost string) string {
 	nonce := randHex(16)
+	cookieValue := nonce + "." + base64.RawURLEncoding.EncodeToString([]byte(goHost))
 	http.SetCookie(w, &http.Cookie{
-		Name: "oauth_state", Value: nonce, Path: "/!auth/!login/",
+		Name: "oauth_state", Value: cookieValue, Path: "/!auth/!login/",
 		HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 600, Secure: requestSecure(r),
 	})
 	return nonce + "|" + goHost
 }
 
-// verifyOAuthState, callback'te state nonce'unu çerezle karşılaştırır ve
-// dönüş host'unu doğrular. Çerez tek kullanımlıktır.
+// verifyOAuthState, callback'te state nonce'unu ve host'unu çerezle karşılaştırır
+// ve dönüş host'unu doğrular. Çerez tek kullanımlıktır.
 func verifyOAuthState(w http.ResponseWriter, r *http.Request) (string, bool) {
+	clear := func() {
+		http.SetCookie(w, &http.Cookie{
+			Name: "oauth_state", Value: "", Path: "/!auth/!login/", MaxAge: -1,
+			HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: requestSecure(r),
+		})
+	}
 	parts := strings.SplitN(r.URL.Query().Get("state"), "|", 2)
 	if len(parts) != 2 || parts[0] == "" {
+		clear()
 		return "", false
 	}
 	cookie, err := r.Cookie("oauth_state")
-	if err != nil || cookie.Value == "" ||
-		len(cookie.Value) != len(parts[0]) ||
-		subtle.ConstantTimeCompare([]byte(cookie.Value), []byte(parts[0])) != 1 {
+	if err != nil || cookie.Value == "" {
+		clear()
 		return "", false
 	}
-	http.SetCookie(w, &http.Cookie{
-		Name: "oauth_state", Value: "", Path: "/!auth/!login/", MaxAge: -1,
-		HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: requestSecure(r),
-	})
+	cparts := strings.SplitN(cookie.Value, ".", 2)
+	if len(cparts) != 2 || len(cparts[0]) != len(parts[0]) ||
+		subtle.ConstantTimeCompare([]byte(cparts[0]), []byte(parts[0])) != 1 {
+		clear()
+		return "", false
+	}
+	hostBytes, err := base64.RawURLEncoding.DecodeString(cparts[1])
+	if err != nil || string(hostBytes) != parts[1] {
+		clear()
+		return "", false
+	}
+	clear()
 	return safeReturnHost(parts[1], r.Host), true
 }
 
 func googleLogin(w http.ResponseWriter, r *http.Request) {
 	goHost := safeReturnHost(r.URL.Query().Get("go"), r.Host)
+	// nonce, dönen id_token'ın bu tarayıcı oturumundaki isteğe ait olduğunu
+	// bağlar (id_token yeniden oynatma / karıştırma koruması).
+	loginNonce := randHex(16)
+	http.SetCookie(w, &http.Cookie{
+		Name: "google_nonce", Value: loginNonce, Path: "/!auth/!login/google/",
+		HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: 600, Secure: requestSecure(r),
+	})
 	q := url.Values{
 		"client_id":     {env("GOOGLE_CLIENT_ID", "")},
 		"redirect_uri":  {redirectURI(goHost)},
 		"response_type": {"code"},
 		"scope":         {"openid email profile"},
 		"state":         {setOAuthState(w, r, goHost)},
+		"nonce":         {loginNonce},
 		"access_type":   {"online"},
 	}
 	http.Redirect(w, r, "https://accounts.google.com/o/oauth2/v2/auth?"+q.Encode(), http.StatusFound)
@@ -374,13 +451,14 @@ func googleCallback(w http.ResponseWriter, r *http.Request) {
 		"redirect_uri":  {redirectURI(goHost)},
 		"grant_type":    {"authorization_code"},
 	}
-	resp, err := http.PostForm("https://oauth2.googleapis.com/token", form)
+	tokenClient := &http.Client{Timeout: 10 * time.Second}
+	resp, err := tokenClient.PostForm("https://oauth2.googleapis.com/token", form)
 	if err != nil {
 		fail(w, "token isteği başarısız")
 		return
 	}
 	defer resp.Body.Close()
-	body, _ := io.ReadAll(resp.Body)
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 
 	var tr struct {
 		IDToken string `json:"id_token"`
@@ -403,6 +481,20 @@ func googleCallback(w http.ResponseWriter, r *http.Request) {
 		fail(w, "id_token doğrulanamadı: "+err.Error())
 		return
 	}
+	// nonce çerezdeki değerle birebir eşleşmeli (tek kullanımlık).
+	expectedNonce := ""
+	if c, err := r.Cookie("google_nonce"); err == nil {
+		expectedNonce = c.Value
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name: "google_nonce", Value: "", Path: "/!auth/!login/google/", MaxAge: -1,
+		HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: requestSecure(r),
+	})
+	if expectedNonce == "" || claims.Nonce == "" || len(claims.Nonce) != len(expectedNonce) ||
+		subtle.ConstantTimeCompare([]byte(claims.Nonce), []byte(expectedNonce)) != 1 {
+		fail(w, "id_token nonce doğrulanamadı")
+		return
+	}
 	if claims.Email == "" {
 		fail(w, "e-posta alınamadı")
 		return
@@ -411,7 +503,7 @@ func googleCallback(w http.ResponseWriter, r *http.Request) {
 	userID := 0
 	db.QueryRow("SELECT id FROM `user` WHERE email=? LIMIT 1", claims.Email).Scan(&userID)
 	if userID == 0 {
-		name := claims.Name
+		name := escapeOAuthName(claims.Name)
 		if name == "" {
 			name = "Engelsiz Üye"
 		}
@@ -486,6 +578,8 @@ func kickCallback(w http.ResponseWriter, r *http.Request) {
 	if c, err := r.Cookie("kick_verifier"); err == nil {
 		verifier = c.Value
 	}
+	// PKCE verifier tek kullanimliktir: okunur okunmaz cerez dusurulur.
+	http.SetCookie(w, &http.Cookie{Name: "kick_verifier", Value: "", Path: "/!auth/!login/kick/", HttpOnly: true, SameSite: http.SameSiteLaxMode, MaxAge: -1, Secure: requestSecure(r)})
 	if code == "" || verifier == "" {
 		fail(w, "Kick giriş parametreleri eksik")
 		return
@@ -499,7 +593,8 @@ func kickCallback(w http.ResponseWriter, r *http.Request) {
 		"client_secret": {env("KICK_CLIENT_SECRET", "")},
 		"code_verifier": {verifier},
 	}
-	resp, err := http.PostForm("https://id.kick.com/oauth/token", form)
+	tokenClient := &http.Client{Timeout: 10 * time.Second}
+	resp, err := tokenClient.PostForm("https://id.kick.com/oauth/token", form)
 	if err != nil {
 		fail(w, "Kick token isteği başarısız")
 		return
@@ -509,7 +604,7 @@ func kickCallback(w http.ResponseWriter, r *http.Request) {
 		AccessToken string `json:"access_token"`
 		Error       string `json:"error"`
 	}
-	json.NewDecoder(resp.Body).Decode(&tr)
+	json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&tr)
 	if tr.AccessToken == "" {
 		fail(w, "Kick token alınamadı: "+tr.Error)
 		return
@@ -517,8 +612,8 @@ func kickCallback(w http.ResponseWriter, r *http.Request) {
 
 	req, _ := http.NewRequest("GET", "https://api.kick.com/public/v1/users", nil)
 	req.Header.Set("Authorization", "Bearer "+tr.AccessToken)
-	uresp, err := http.DefaultClient.Do(req)
-	if err != nil {
+	uresp, err := tokenClient.Do(req)
+	if err != nil || uresp.StatusCode != http.StatusOK {
 		fail(w, "Kick kullanıcı bilgisi alınamadı")
 		return
 	}
@@ -530,7 +625,7 @@ func kickCallback(w http.ResponseWriter, r *http.Request) {
 			ProfilePicture string `json:"profile_picture"`
 		} `json:"data"`
 	}
-	json.NewDecoder(uresp.Body).Decode(&ur)
+	json.NewDecoder(io.LimitReader(uresp.Body, 1<<20)).Decode(&ur)
 	if len(ur.Data) == 0 || ur.Data[0].Name == "" {
 		fail(w, "Kick kullanıcı adı alınamadı")
 		return
@@ -544,8 +639,9 @@ func kickCallback(w http.ResponseWriter, r *http.Request) {
 		db.QueryRow("SELECT id FROM `user` WHERE email=? LIMIT 1", email).Scan(&userID)
 	}
 	if userID == 0 {
+		// name gorunum alanidir ve kacislanir; kick_nick arama anahtaridir (ham).
 		res, err := db.Exec("INSERT INTO `user` (hash,nick,name,email,pass,email_verify,kick_nick,created_ip) VALUES (?,?,?,?,?,1,?,?)",
-			randHex(8), "u"+randHex(8), kickName, email, randHex(32), kickName, r.RemoteAddr)
+			randHex(8), "u"+randHex(8), escapeOAuthName(kickName), email, randHex(32), kickName, r.RemoteAddr)
 		if err != nil {
 			fail(w, "Kullanıcı oluşturulamadı: "+err.Error())
 			return
@@ -572,9 +668,23 @@ func kickCallback(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, target, http.StatusFound)
 }
 
+// escapeOAuthName, saglayicidan gelen gorunum adini apis tarafindaki
+// String() kacisi ile ayni bicimde entity'ler (sakli XSS korumasi).
+func escapeOAuthName(s string) string {
+	replacer := strings.NewReplacer(
+		"&", "&amp;",
+		"<", "&lt;",
+		">", "&gt;",
+		`"`, "&quot;",
+		"'", "&#39;",
+	)
+	return replacer.Replace(s)
+}
+
 func fail(w http.ResponseWriter, msg string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
 	fmt.Fprintf(w, `<div style="font-family:sans-serif;padding:2em;max-width:36em;margin:auto">
 		<h2>Giriş tamamlanamadı</h2><p>%s</p>
-		<a href="/">&larr; Geri dön</a></div>`, msg)
+		<a href="/">&larr; Geri dön</a></div>`, html.EscapeString(msg))
 }

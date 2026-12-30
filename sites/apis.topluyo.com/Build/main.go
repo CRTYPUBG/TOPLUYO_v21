@@ -73,6 +73,9 @@ func corsMiddleware(next http.Handler) http.Handler {
 		}
 
 		w.Header().Set("Vary", "Origin")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Requested-With")
 		w.Header().Set("Access-Control-Expose-Headers", "Content-Length, Content-Type")
@@ -88,42 +91,92 @@ func corsMiddleware(next http.Handler) http.Handler {
 	})
 }
 
+// mysqlDSNFromEnv, MYSQL_DSN ortam degiskeninden surucu DSN'i uretir.
+// mysql:// URL bicimi de desteklenir; dbName doluysa veritabani adi degistirilir.
+// Kimlik bilgisi kaynaga gomulmez; ortam degiskeni yoksa servis baslamaz (fail closed).
+func mysqlDSNFromEnv(dbName string) string {
+	v := strings.TrimSpace(os.Getenv("MYSQL_DSN"))
+	if v == "" {
+		return ""
+	}
+	if strings.HasPrefix(v, "mysql://") {
+		u, err := url.Parse(v)
+		if err != nil || u.Host == "" || u.User == nil {
+			return ""
+		}
+		name := strings.TrimPrefix(u.Path, "/")
+		if dbName != "" {
+			name = dbName
+		}
+		query := u.RawQuery
+		if query == "" {
+			query = "parseTime=true"
+		}
+		return fmt.Sprintf("%s@tcp(%s)/%s?%s", u.User.String(), u.Host, name, query)
+	}
+	if dbName != "" {
+		if i := strings.LastIndex(v, "/"); i >= 0 {
+			rest := v[i+1:]
+			q := ""
+			if j := strings.Index(rest, "?"); j >= 0 {
+				q = rest[j:]
+			}
+			v = v[:i+1] + dbName + q
+		}
+	}
+	if !strings.Contains(v, "?") {
+		v += "?parseTime=true"
+	}
+	return v
+}
+
 func main() {
 	var err error
 
-	//db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db")
-	db, err = sql.Open(
-		"mysql",
-		"master:master@tcp(127.0.0.1:3306)/db?parseTime=true",
-	)
+	mainDSN := mysqlDSNFromEnv("")
+	if mainDSN == "" {
+		log.Fatal("MYSQL_DSN ortam degiskeni tanimli degil (bkz. .env.local); servis baslatilamiyor")
+	}
+	db, err = sql.Open("mysql", mainDSN)
+	if err != nil {
+		log.Fatal(err)
+	}
 
 	db.SetMaxOpenConns(50)
 	db.SetMaxIdleConns(50)
 	db.SetConnMaxLifetime(5 * time.Minute)
 
-	dblog, _ = sql.Open(
-		"mysql",
-		"master:master@tcp(127.0.0.1:3306)/log?parseTime=true",
-	)
+	dblog, err = sql.Open("mysql", mysqlDSNFromEnv("log"))
+	if err != nil {
+		log.Fatal(err)
+	}
 	dblog.SetMaxOpenConns(50)
 	dblog.SetMaxIdleConns(50)
 	dblog.SetConnMaxLifetime(5 * time.Minute)
 
-	dbPark, _ = sql.Open(
-		"mysql",
-		"master:master@tcp(127.0.0.1:3306)/park?parseTime=true",
-	)
-	dbPark.SetMaxOpenConns(50)
-	dbPark.SetMaxIdleConns(50)
-	dbPark.SetConnMaxLifetime(5 * time.Minute)
-
+	dbPark, err = sql.Open("mysql", mysqlDSNFromEnv("park"))
 	if err != nil {
 		log.Fatal(err)
 	}
+	dbPark.SetMaxOpenConns(50)
+	dbPark.SetMaxIdleConns(50)
+	dbPark.SetConnMaxLifetime(5 * time.Minute)
 	defer db.Close()
+
+	// CLI: ilk admini guvenli sekilde ata (HTTP uzerinden cagrilamaz).
+	if len(os.Args) > 1 && os.Args[1] == "--bootstrap-admin" {
+		RunBootstrapAdmin(os.Args[2:])
+		return
+	}
 
 	// Eski MD5 parola ozetlerini bcrypt ile sar (arka planda)
 	go Wrap_Legacy_Passwords()
+
+	// Eski @mod yetkisini rol tablosuna aktar (idempotent)
+	go Migrate_Legacy_Moderator()
+
+	// Topluluk rol tablolarini kur (idempotent)
+	go Ensure_Community_Tables()
 
 	Init_Svg_Policy()
 
@@ -159,6 +212,168 @@ func main() {
 			return
 		}
 		AnswerResponse(w, Route_Abuse_Post(r, request))
+	})
+	mux.HandleFunc("/!api/abuse/message", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Abuse_Message(r, request))
+	})
+	mux.HandleFunc("/!api/moderation/abuse/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Moderation_Abuse_List(r, request))
+	})
+	mux.HandleFunc("/!api/moderation/abuse/set", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Moderation_Abuse_Set(r, request))
+	})
+	mux.HandleFunc("/!api/admin/summary", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Summary(r, request))
+	})
+	mux.HandleFunc("/!api/admin/users/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Users_List(r, request))
+	})
+	mux.HandleFunc("/!api/admin/roles/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Roles_List(r, request))
+	})
+	mux.HandleFunc("/!api/admin/roles/assign", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Roles_Assign(r, request))
+	})
+	mux.HandleFunc("/!api/admin/roles/revoke", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Roles_Revoke(r, request))
+	})
+	mux.HandleFunc("/!api/admin/roles/audit", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Admin_Roles_Audit(r, request))
+	})
+	mux.HandleFunc("/!api/community/members/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Members_List(r, request))
+	})
+	mux.HandleFunc("/!api/community/members/restrict", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Members_Restrict(r, request))
+	})
+	mux.HandleFunc("/!api/community/roles/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Roles_List(r, request))
+	})
+	mux.HandleFunc("/!api/community/roles/assign", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Roles_Assign(r, request))
+	})
+	mux.HandleFunc("/!api/community/roles/revoke", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Roles_Revoke(r, request))
+	})
+	mux.HandleFunc("/!api/community/ownership/transfer", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Ownership_Transfer(r, request))
+	})
+	mux.HandleFunc("/!api/community/audit/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Audit_List(r, request))
+	})
+	mux.HandleFunc("/!api/community/channel/permission", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Channel_Permission(r, request))
+	})
+	mux.HandleFunc("/!api/community/moderation/abuse/list", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Community_Moderation_Abuse_List(r, request))
 	})
 	mux.HandleFunc("/!api/badge/add", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1213,6 +1428,15 @@ func main() {
 		}
 		AnswerResponse(w, Route_User_Lang_Set(r, request))
 	})
+	mux.HandleFunc("/!api/safety/analyze", func(w http.ResponseWriter, r *http.Request) {
+		var request map[string]interface{}
+		err := json.NewDecoder(r.Body).Decode(&request)
+		if err != nil {
+			AnswerResponse(w, Error(0, "Invalid JSON"))
+			return
+		}
+		AnswerResponse(w, Route_Safety_Analyze(r, request))
+	})
 	mux.HandleFunc("/!api/user/list", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
 		err := json.NewDecoder(r.Body).Decode(&request)
@@ -1240,7 +1464,12 @@ func main() {
 			AnswerResponse(w, Error(0, "Invalid JSON"))
 			return
 		}
-		AnswerResponse(w, Route_User_Logout(r, request))
+		res := Route_User_Logout(r, request)
+		// Tam cikista (belirli bir cihaz hedeflenmeden) tarayici cerezleri de silinir.
+		if logoutShouldClearCookies(r, res, request) {
+			clearAuthSessionCookies(w, r)
+		}
+		AnswerResponse(w, res)
 	})
 	mux.HandleFunc("/!api/user/notification/info", func(w http.ResponseWriter, r *http.Request) {
 		var request map[string]interface{}
@@ -1395,6 +1624,42 @@ func main() {
 				response[index] = Route_Abuse_Market(r, req.Data)
 			} else if req.API == "/!api/abuse/post" {
 				response[index] = Route_Abuse_Post(r, req.Data)
+			} else if req.API == "/!api/abuse/message" {
+				response[index] = Route_Abuse_Message(r, req.Data)
+			} else if req.API == "/!api/moderation/abuse/list" {
+				response[index] = Route_Moderation_Abuse_List(r, req.Data)
+			} else if req.API == "/!api/moderation/abuse/set" {
+				response[index] = Route_Moderation_Abuse_Set(r, req.Data)
+			} else if req.API == "/!api/admin/summary" {
+				response[index] = Route_Admin_Summary(r, req.Data)
+			} else if req.API == "/!api/admin/users/list" {
+				response[index] = Route_Admin_Users_List(r, req.Data)
+			} else if req.API == "/!api/admin/roles/list" {
+				response[index] = Route_Admin_Roles_List(r, req.Data)
+			} else if req.API == "/!api/admin/roles/assign" {
+				response[index] = Route_Admin_Roles_Assign(r, req.Data)
+			} else if req.API == "/!api/admin/roles/revoke" {
+				response[index] = Route_Admin_Roles_Revoke(r, req.Data)
+			} else if req.API == "/!api/admin/roles/audit" {
+				response[index] = Route_Admin_Roles_Audit(r, req.Data)
+			} else if req.API == "/!api/community/members/list" {
+				response[index] = Route_Community_Members_List(r, req.Data)
+			} else if req.API == "/!api/community/members/restrict" {
+				response[index] = Route_Community_Members_Restrict(r, req.Data)
+			} else if req.API == "/!api/community/roles/list" {
+				response[index] = Route_Community_Roles_List(r, req.Data)
+			} else if req.API == "/!api/community/roles/assign" {
+				response[index] = Route_Community_Roles_Assign(r, req.Data)
+			} else if req.API == "/!api/community/roles/revoke" {
+				response[index] = Route_Community_Roles_Revoke(r, req.Data)
+			} else if req.API == "/!api/community/ownership/transfer" {
+				response[index] = Route_Community_Ownership_Transfer(r, req.Data)
+			} else if req.API == "/!api/community/audit/list" {
+				response[index] = Route_Community_Audit_List(r, req.Data)
+			} else if req.API == "/!api/community/channel/permission" {
+				response[index] = Route_Community_Channel_Permission(r, req.Data)
+			} else if req.API == "/!api/community/moderation/abuse/list" {
+				response[index] = Route_Community_Moderation_Abuse_List(r, req.Data)
 			} else if req.API == "/!api/badge/add" {
 				response[index] = Route_Badge_Add(r, req.Data)
 			} else if req.API == "/!api/badge/all" {
@@ -1629,6 +1894,8 @@ func main() {
 				response[index] = Route_User_Info(r, req.Data)
 			} else if req.API == "/!api/user/lang/set" {
 				response[index] = Route_User_Lang_Set(r, req.Data)
+			} else if req.API == "/!api/safety/analyze" {
+				response[index] = Route_Safety_Analyze(r, req.Data)
 			} else if req.API == "/!api/user/list" {
 				response[index] = Route_User_List(r, req.Data)
 			} else if req.API == "/!api/user/login" {
@@ -1636,6 +1903,9 @@ func main() {
 				maybeSetAuthSessionCookie(w, r, response[index])
 			} else if req.API == "/!api/user/logout" {
 				response[index] = Route_User_Logout(r, req.Data)
+				if logoutShouldClearCookies(r, response[index], req.Data) {
+					clearAuthSessionCookies(w, r)
+				}
 			} else if req.API == "/!api/user/notification/info" {
 				response[index] = Route_User_Notification_Info(r, req.Data)
 			} else if req.API == "/!api/user/notification/set" {
@@ -1691,7 +1961,14 @@ func main() {
 
 	port := argument("port")
 	log.Println("Server started on :" + port)
-	http.ListenAndServe(":"+port, corsMiddleware(mux))
+	server := &http.Server{
+		Addr:              ":" + port,
+		Handler:           corsMiddleware(mux),
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       120 * time.Second,
+		MaxHeaderBytes:    1 << 20,
+	}
+	log.Fatal(server.ListenAndServe())
 }
 
 // # Routers
@@ -2194,17 +2471,19 @@ func Can_Read_Channel_IDS(group_id int, user_id int) []int {
 
 	owner_id := SelectInt("SELECT `owner_id` FROM `group` WHERE `id`=?", group_id)
 	var query string
+	args := []interface{}{group_id}
 	if owner_id == user_id {
 		query = "SELECT `id` FROM `channel` WHERE `group_id`=?"
 	} else {
 		query = "SELECT `id` FROM `channel` WHERE `group_id`=? AND ( FIND_IN_SET(0,`read_role_ids`) OR FIND_IN_SET(-1,`read_role_ids`)"
 		for _, val := range role_ids {
-			query += "OR FIND_IN_SET( " + IntegerToString(val) + ", `read_role_ids`)"
+			query += " OR FIND_IN_SET(?,`read_role_ids`)"
+			args = append(args, val)
 		}
 		query += ")"
 	}
 
-	rows, err := db.Query(query, group_id)
+	rows, err := db.Query(query, args...)
 	if err != nil {
 		return l
 	}
@@ -2514,29 +2793,29 @@ func Route_Channel_Detail(r *http.Request, param map[string]interface{}) Respons
 		control_plus_users:  make([]Struct_List_Users, 0),
 		control_minus_users: make([]Struct_List_Users, 0),
 	}
-	ReadPlusUserIDS := JoinInt(SplitInt(channel.ReadPlusUserIDS))
-	ReadMinusUserIDS := JoinInt(SplitInt(channel.ReadMinusUserIDS))
-	WritePlusUserIDS := JoinInt(SplitInt(channel.WritePlusUserIDS))
-	WriteMinusUserIDS := JoinInt(SplitInt(channel.WriteMinusUserIDS))
-	ControlPlusUserIDS := JoinInt(SplitInt(channel.ControlPlusUserIDS))
-	ControlMinusUserIDS := JoinInt(SplitInt(channel.ControlMinusUserIDS))
+	ReadPlusUserIDS := SplitInt(channel.ReadPlusUserIDS)
+	ReadMinusUserIDS := SplitInt(channel.ReadMinusUserIDS)
+	WritePlusUserIDS := SplitInt(channel.WritePlusUserIDS)
+	WriteMinusUserIDS := SplitInt(channel.WriteMinusUserIDS)
+	ControlPlusUserIDS := SplitInt(channel.ControlPlusUserIDS)
+	ControlMinusUserIDS := SplitInt(channel.ControlMinusUserIDS)
 
-	if ReadPlusUserIDS != "" {
+	if len(ReadPlusUserIDS) > 0 {
 		response.read_plus_users = List_Users(ReadPlusUserIDS)
 	}
-	if ReadMinusUserIDS != "" {
+	if len(ReadMinusUserIDS) > 0 {
 		response.read_minus_users = List_Users(ReadMinusUserIDS)
 	}
-	if WritePlusUserIDS != "" {
+	if len(WritePlusUserIDS) > 0 {
 		response.write_plus_users = List_Users(WritePlusUserIDS)
 	}
-	if WriteMinusUserIDS != "" {
+	if len(WriteMinusUserIDS) > 0 {
 		response.write_minus_users = List_Users(WriteMinusUserIDS)
 	}
-	if ControlPlusUserIDS != "" {
+	if len(ControlPlusUserIDS) > 0 {
 		response.control_plus_users = List_Users(ControlPlusUserIDS)
 	}
-	if ControlMinusUserIDS != "" {
+	if len(ControlMinusUserIDS) > 0 {
 		response.control_minus_users = List_Users(ControlMinusUserIDS)
 	}
 
@@ -2613,9 +2892,10 @@ func Route_Channel_Options_Set(r *http.Request, param map[string]interface{}) Re
 				if val != 0 {
 					x := ToString(val)
 					if t == "add" {
-						updated += Update("UPDATE channel SET "+column+" = CONCAT("+column+", ',"+x+"') WHERE "+column+" NOT LIKE '"+x+"' AND "+column+" NOT LIKE '"+x+",%' AND "+column+" NOT LIKE '%,"+x+"' AND "+column+" NOT LIKE '%,"+x+",%' AND id=?", channel_id)
+						updated += Update("UPDATE channel SET "+column+" = CONCAT("+column+", ?) WHERE "+column+" NOT LIKE ? AND "+column+" NOT LIKE ? AND "+column+" NOT LIKE ? AND "+column+" NOT LIKE ? AND id=?",
+							","+x, x, x+",%", "%,"+x, "%,"+x+",%", channel_id)
 					} else {
-						updated += Update("UPDATE channel SET "+column+" = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', "+column+", ','), ',"+x+",', ',')) WHERE id = ?", channel_id)
+						updated += Update("UPDATE channel SET "+column+" = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', "+column+", ','), ?, ',')) WHERE id = ?", ","+x+",", channel_id)
 					}
 				}
 			}
@@ -4500,6 +4780,7 @@ func Route_Group_Leave(r *http.Request, param map[string]interface{}) Response {
 	power := Func_Permission_Power(group_id, user_id)
 	if power.Block == 0 {
 		res, err := db.Exec("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", user_id, group_id)
+		db.Exec("DELETE FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=?", group_id, user_id)
 		if err != nil {
 			return Error(nil, "a problem occurred")
 		}
@@ -5084,7 +5365,7 @@ func List_Market(app_hide int, app_id int, app_types string, market_id int, veri
 		"GROUP BY `app`.id " +
 		"ORDER BY `rate`, `app`.verify DESC " +
 		"LIMIT ?"
-	rows, err := db.Query(query, app_hide, app_hide, app_id, app_id, app_types, app_types, market_id, market_id, verified, verified, search, search, limit)
+	rows, err := db.Query(query, app_hide, app_hide, app_id, app_id, app_types, app_types, market_id, market_id, verified, verified, search, escapeLike(search), limit)
 	defer rows.Close()
 	if err != nil {
 		log.Println("(List_Market) #SQL:  ", err)
@@ -5744,7 +6025,11 @@ func Route_Market_Revision_Set_Detail(r *http.Request, param map[string]interfac
 	}
 
 	link := String(param, "link")
-	webhook := String(param, "webhooh")
+	// Eski istemciler "webhooh" yazimini gonderebiliyor; ikisi de kabul edilir.
+	webhook := String(param, "webhook")
+	if webhook == "" {
+		webhook = String(param, "webhooh")
+	}
 	css := String(param, "css")
 	app_type_id := Int(param, "app_type_id")
 
@@ -5785,20 +6070,51 @@ func IsValidURL(s string) bool {
 	if u.Scheme != "http" && u.Scheme != "https" {
 		return false
 	}
-	host := u.Hostname()
+	if u.User != nil {
+		return false // URL icinde kimlik bilgisi/SSRF hileleri kabul edilmez
+	}
+	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
 	if host == "" {
 		return false
 	}
-	if strings.EqualFold(host, "localhost") {
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") ||
+		strings.HasSuffix(host, ".local") || strings.HasSuffix(host, ".internal") {
 		return false
 	}
 	if ip := net.ParseIP(host); ip != nil {
+		// Ozel, loopback, link-local, multicast, belirtilmemis ve CGNAT
+		// (100.64.0.0/10) adresler reddedilir.
+		if ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() ||
+			ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified() ||
+			ip.IsInterfaceLocalMulticast() {
+			return false
+		}
+		if v4 := ip.To4(); v4 != nil && v4[0] == 100 && v4[1] >= 64 && v4[1] <= 127 {
+			return false
+		}
 		return true
 	}
-	if strings.Contains(host, ".") {
-		return true
+	// Tek etiketli (noktasiz) ic host adlari ve 127.1 / 0x7f.1 gibi kisa IP
+	// yazimlari reddedilir: son etiket en az 2 harfli alan adi olmalidir.
+	labels := strings.Split(host, ".")
+	if len(labels) < 2 {
+		return false
 	}
-	return false
+	for _, label := range labels {
+		if label == "" || len(label) > 63 || strings.HasPrefix(label, "-") || strings.HasSuffix(label, "-") {
+			return false
+		}
+	}
+	tld := labels[len(labels)-1]
+	if len(tld) < 2 {
+		return false
+	}
+	for _, r := range tld {
+		if r < 'a' || r > 'z' {
+			return false
+		}
+	}
+	return true
 }
 
 // # Member/Add_Group_JoinList
@@ -5948,6 +6264,9 @@ type Struct_List_Member struct {
 	RoleIDS    string `db:"role_ids" json:"role_ids"`
 	CrewIDS    string `db:"crew_ids" json:"crew_ids"`
 	Block      int    `db:"block" json:"block"`
+	// Topluluktaki sabit rol (owner/admin/moderator/member). Yalnizca bilgi
+	// amacli alan; yetkiler sunucuda denetlenir.
+	CommunityRole string `db:"-" json:"community_role"`
 }
 
 func List_Member(group_id int) []Struct_List_Member {
@@ -5988,6 +6307,7 @@ func List_Member(group_id int) []Struct_List_Member {
 			&s.Block,
 		)
 		if err == nil {
+			s.CommunityRole = Get_Community_Role(group_id, s.ID)
 			l = append(l, s)
 		}
 	}
@@ -6006,6 +6326,7 @@ type Struct_Model_Member struct {
 	RoleIDS    string `db:"role_ids" json:"role_ids"`
 	CrewIDS    string `db:"crew_ids" json:"crew_ids"`
 	Block      int    `db:"block" json:"block"`
+	CommunityRole string `db:"-" json:"community_role"`
 }
 
 func Model_Member(group_id int, user_id int) *Struct_Model_Member {
@@ -6042,6 +6363,7 @@ func Model_Member(group_id int, user_id int) *Struct_Model_Member {
 		}
 		return nil
 	}
+	s.CommunityRole = Get_Community_Role(group_id, user_id)
 	return &s
 }
 
@@ -6152,7 +6474,15 @@ func Route_Member_Kick(r *http.Request, param map[string]interface{}) Response {
 		return Error(nil, "the group founder cannot leave the group")
 	}
 
+	// Hiyerarsi: esit veya yuksek siradaki uye atilamaz.
+	actor_role := Get_Community_Role(group_id, user_id)
+	target_role := Get_Community_Role(group_id, member_id)
+	if target_role != "" && Community_Role_Rank(target_role) >= Community_Role_Rank(actor_role) {
+		return Error(0, "permission error")
+	}
+
 	response := Delete("DELETE FROM `member` WHERE `user_id`=? AND `group_id`=?", member_id, group_id)
+	Delete("DELETE FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=?", group_id, member_id)
 	go Signal(group_id, 0, 0, "-groups."+IntegerToString(group_id)+".$member."+IntegerToString(member_id))
 	go Signal(0, 0, member_id, "?mygroups /!api/group/list {} idfy")
 	go Signal(0, 0, member_id, "?groups."+IntegerToString(group_id)+".>permission /!api/permission/power {\"group_id\":"+IntegerToString(group_id)+"} setify")
@@ -6168,6 +6498,10 @@ func Route_Member_List(r *http.Request, param map[string]interface{}) Response {
 
 	if group_id < 1 {
 		return Error(nil, "group not found")
+	}
+
+	if !Can_View_Community(group_id, Func_User_ID(r)) {
+		return Error(nil, "permission denied")
 	}
 
 	return Success(List_Member(group_id), "members")
@@ -6199,6 +6533,16 @@ func Route_Member_Role_Set(r *http.Request, param map[string]interface{}) Respon
 
 	power := Func_Permission_Power(group_id, user_id)
 	if power.Member == 0 {
+		return Error(0, "permission error")
+	}
+
+	// Eski ozel rol atama yolu: kullanici kendisine rol atayamaz ve yalnizca
+	// ozel rol yonetimi yetkisi (power_role) olanlar veya topluluk
+	// sahibi/yöneticileri bu ucu kullanabilir.
+	if member_id == user_id {
+		return Error(0, "permission error")
+	}
+	if power.Role == 0 && !Is_Community_Admin(group_id, user_id) {
 		return Error(0, "permission error")
 	}
 
@@ -6606,7 +6950,7 @@ func Route_Message_Get(r *http.Request, param map[string]interface{}) Response {
 	}
 	code := Func_Message_Code(user_id, remote_id)
 	messages := List_User_Message(code)
-	users := List_Users(JoinInt([]int{user_id, remote_id}))
+	users := List_Users([]int{user_id, remote_id})
 	response := map[string]interface{}{"messages": messages, "users": users}
 
 	Update("UPDATE `message` SET `seen`=1 WHERE `target_user_id`=? AND `source_user_id`=?", user_id, remote_id)
@@ -6690,7 +7034,7 @@ func Route_Message_Send(r *http.Request, param map[string]interface{}) Response 
 			return Error(nil, "user not found")
 		}
 
-		if user_id != 11 { // @mod
+		if !Is_Moderator(user_id) { // @mod
 			// Kullanıcı Seni Engelledi Mi?
 			is_blocked := SelectInt("SELECT `id` FROM `block` WHERE `target_id`=? AND `user_id`=?", user_id, remote_id)
 			if is_blocked > 0 {
@@ -6710,7 +7054,15 @@ func Route_Message_Send(r *http.Request, param map[string]interface{}) Response 
 
 		//+ Burada Mesaj Gönderiyoruz
 		code := Func_Message_Code(remote_id, user_id)
-		id := Add_Message(user_id, remote_id, code, message, "")
+		// Yardimci guvenlik sinyali: mesaj basina yalnizca bir kez, hata toleransli calisir.
+		safety_info := ""
+		raw_message, _ := param["message"].(string)
+		if result, err := SafetyAnalyze(raw_message); err == nil {
+			safety_info = FormatSafetyInfo(result)
+		} else {
+			log.Println("(Route_Message_Send) safety engine atlandi:", err)
+		}
+		id := Add_Message(user_id, remote_id, code, message, safety_info)
 
 		if strings.HasPrefix(target_user.Nick, "bot") || strings.HasSuffix(target_user.Nick, "bot") {
 			go Bot("message/send", 0, remote_id, 0, user_id, 0, message)
@@ -7112,6 +7464,9 @@ func Route_Notification_Set_Push_Endpoint(r *http.Request, param map[string]inte
 
 	token := Func_Client_Key(r)
 	endpoint := String(param, "endpoint")
+	if !IsValidPushEndpoint(endpoint) {
+		return Error(nil, "invalid push endpoint")
+	}
 
 	Update("UPDATE `session` SET push_endpoint=? WHERE `token`=?", endpoint, token)
 
@@ -7168,8 +7523,35 @@ func Push_Notification(notification_id int) {
 	}
 }
 
+// IsValidPushEndpoint, kullanicinin kaydettigi WebPush uc noktasinin
+// sunucudan istek gonderilebilecek bilinen bir push saglayicisina ait
+// oldugunu dogrular (SSRF korumasi). IP literal ve yerel adresler reddedilir.
+func IsValidPushEndpoint(endpoint string) bool {
+	if len(endpoint) < 10 || len(endpoint) > 2048 {
+		return false
+	}
+	parsed, err := url.Parse(endpoint)
+	if err != nil || parsed.Scheme != "https" || parsed.User != nil {
+		return false
+	}
+	host := strings.ToLower(parsed.Hostname())
+	if host == "" || net.ParseIP(host) != nil || !strings.Contains(host, ".") {
+		return false
+	}
+	// Yalnizca bilinen WebPush saglayici uç noktalari kabul edilir; geniş
+	// alan adi son ekleri (or. tum googleapis.com) SSRF icin yuzey acmaz.
+	switch host {
+	case "fcm.googleapis.com", "updates.push.services.mozilla.com", "web.push.apple.com":
+		return true
+	}
+	return strings.HasSuffix(host, ".notify.windows.com")
+}
+
 func CreateFCMSubscription(token string) *webpush.Subscription {
 	keys := strings.Split(token, ";;")
+	if len(keys) < 3 || !IsValidPushEndpoint(keys[0]) {
+		return nil
+	}
 	return &webpush.Subscription{
 		Endpoint: keys[0],
 		Keys: webpush.Keys{
@@ -7197,11 +7579,22 @@ func Send_Notification_ToSession(session_id int, message *Struct_PushNotificatio
 
 	jsonPayload, _ := json.Marshal(message)
 	subscription := CreateFCMSubscription(session.PushEndpoint)
+	if subscription == nil {
+		return
+	}
 
+	// Yonlendirme izlenmez ve istek zaman asimina tabidir (SSRF/saskinlik).
+	pushClient := &http.Client{
+		Timeout: 10 * time.Second,
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			return http.ErrUseLastResponse
+		},
+	}
 	resp, err := webpush.SendNotification(
 		jsonPayload,
 		subscription,
 		&webpush.Options{
+			HTTPClient:      pushClient,
 			Subscriber:      "mailto:[email protected]",
 			VAPIDPublicKey:  session.VapidPublicKey,
 			VAPIDPrivateKey: session.VapidPrivateKey,
@@ -7211,8 +7604,9 @@ func Send_Notification_ToSession(session_id int, message *Struct_PushNotificatio
 
 	if err != nil {
 		log.Println("Push error:", err)
+		return
 	}
-	defer resp.Body.Close()
+	resp.Body.Close()
 }
 
 // # Park/Route_Park_Del
@@ -7408,9 +7802,8 @@ func intersect(a, b []int) []int {
 
 func Func_Permission_Channel(channel_id int, user_id int) int {
 
-	if user_id == 11 {
-		return 7
-	}
+	// Platform rolleri topluluk yetkisi vermez (bkz. Func_Permission_Power).
+	// Topluluk sabit rollerinin override'i asagida uygulanir.
 
 	var channel_GroupID int
 	var channel_ReadRole, channel_WriteRole, channel_ControlRole, channel_ReadPlusUser, channel_ReadMinusUser, channel_WritePlusUser, channel_WriteMinusUser, channel_ControlPlusUser, channel_ControlMinusUser string
@@ -7478,6 +7871,10 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 		return 7
 	}
 
+	// Topluluk sabit rolu: admin tum yetkileri, moderator okuma+kontrolu alir.
+	// Acik yasak (minus) listeleri asagida yine de uygulanir.
+	fixedRole := Get_Community_Role(group_id, user_id)
+
 	// Permission calculation
 	power := 0
 
@@ -7522,6 +7919,12 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 	}
 	//}
 
+	if fixedRole == CommunityRoleAdmin {
+		power = power | 7
+	} else if fixedRole == CommunityRoleModerator {
+		power = power | 5
+	}
+
 	// Explicitly banned
 	for _, uid := range readMinusUsers {
 		if uid == user_id {
@@ -7543,44 +7946,102 @@ func Func_Permission_Channel(channel_id int, user_id int) int {
 }
 
 // # Permission/Func_Permission_Power
+// Platform rolleri topluluk yetkisi vermez: platform moderatoru/yöneticisi
+// yalnizca gercekten uye oldugu toplulukta yetki alir. Topluluk sabit rolleri
+// (owner/admin/moderator) eski ozel rol yetkileriyle (role.power_*) birlestirilir.
 func Func_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_Power {
-	if user_id == 11 {
-		return &Struct_Model_Permission_Power{IsMember: 1, Post: 1, Group: 1, Role: 1, Member: 1, Channel: 1, Room: 1, Team: 1, Mention: 1}
-	}
-
-	var group_owner_number int
-	if user_id < 1 {
-		return &Struct_Model_Permission_Power{}
+	empty := &Struct_Model_Permission_Power{}
+	if user_id < 1 || group_id < 1 {
+		return empty
 	}
 
 	var blocked int
-	db.QueryRow("SELECT `blocked` FROM `user` WHERE `id` = ? LIMIT 1", user_id).Scan(&blocked)
-	if blocked != 0 {
-		return &Struct_Model_Permission_Power{}
+	if err := db.QueryRow("SELECT `blocked` FROM `user` WHERE `id` = ? LIMIT 1", user_id).Scan(&blocked); err != nil || blocked != 0 {
+		return empty
 	}
 
-	db.QueryRow("SELECT `owner_id` FROM `group` WHERE `id` = ?", group_id).Scan(&group_owner_number)
+	var group_owner_number int
+	if err := db.QueryRow("SELECT `owner_id` FROM `group` WHERE `id` = ?", group_id).Scan(&group_owner_number); err != nil {
+		return empty
+	}
 	if group_owner_number == 0 {
-		return &Struct_Model_Permission_Power{}
+		return empty
 	}
+
+	communityRole := Get_Community_Role(group_id, user_id)
 	if group_owner_number == user_id {
-		return &Struct_Model_Permission_Power{IsMember: 1, Post: 1, Group: 1, Role: 1, Member: 1, Channel: 1, Room: 1, Team: 1, Mention: 1}
+		// Sahip, uye satiri kisitli olsa bile toplulugu yonetir; ancak
+		// kisitli (block!=0) uye satiri Get_Community_Role'da bos doner.
+		if communityRole != CommunityRoleOwner {
+			return empty
+		}
+		return &Struct_Model_Permission_Power{IsMember: 1, Post: 1, Group: 1, Role: 1, Member: 1, Channel: 1, Room: 1, Team: 1, Mention: 1, CommunityRole: CommunityRoleOwner}
 	}
-	return Model_Permission_Power(group_id, user_id)
+
+	base := Model_Permission_Power(group_id, user_id)
+	if base == nil {
+		base = &Struct_Model_Permission_Power{}
+	}
+	base.CommunityRole = communityRole
+
+	switch communityRole {
+	case CommunityRoleAdmin:
+		base.IsMember = 1
+		base.Group = 1
+		base.Member = 1
+		base.Channel = 1
+		base.Post = 1
+		base.Room = 1
+		base.Team = 1
+		base.Mention = 1
+	case CommunityRoleModerator:
+		base.IsMember = 1
+		base.Post = 1
+	}
+	return base
 }
 
 // # Permission/Limiter
+// escapeLike, kullanici aramasindaki LIKE joker karakterlerini kacislar.
+func escapeLike(s string) string {
+	replacer := strings.NewReplacer("\\", "\\\\", "%", "\\%", "_", "\\_")
+	return replacer.Replace(s)
+}
+
 func Limiter(namespace string, user_id int, count int, period int) bool {
-	var total int = -1
-	var query string
-	query = "SELECT COUNT(*) as 'total' FROM `limit` WHERE user_id = ? AND namespace = ? AND created_at >= DATE_SUB(NOW(), INTERVAL ? SECOND)"
-	db.QueryRow(query, user_id, namespace, period).Scan(&total)
+	// Sayim + kayit ayni baglanti uzerinde GET_LOCK ile serilestirilir; aksi
+	// halde es zamanli istekler kontrolu yarisarak asabilir.
+	ctx := context.Background()
+	conn, err := db.Conn(ctx)
+	if err != nil {
+		log.Println("(Limiter) #CONN:  ", err)
+		return false
+	}
+	defer conn.Close()
+
+	lockName := fmt.Sprintf("limiter:%s:%d", namespace, user_id)
+	var locked sql.NullInt64
+	if err := conn.QueryRowContext(ctx, "SELECT GET_LOCK(?, 2)", lockName).Scan(&locked); err != nil || !locked.Valid || locked.Int64 != 1 {
+		return false
+	}
+	defer conn.ExecContext(ctx, "SELECT RELEASE_LOCK(?)", lockName)
+
+	var total int
+	query := "SELECT COUNT(*) as 'total' FROM `limit` WHERE user_id = ? AND namespace = ? AND created_at >= DATE_SUB(NOW(), INTERVAL ? SECOND)"
+	// Hata durumunda fail closed: limit sayaci okunamiyorsa islem reddedilir.
+	if err := conn.QueryRowContext(ctx, query, user_id, namespace, period).Scan(&total); err != nil {
+		log.Println("(Limiter) #SQL:  ", err)
+		return false
+	}
 
 	if total >= count {
 		return false
 	}
-	db.Exec("INSERT INTO `limit` (user_id, namespace) VALUES (?, ?)", user_id, namespace)
-	db.Exec("DELETE FROM `limit` WHERE created_at < NOW() - INTERVAL 1 DAY")
+	if _, err := conn.ExecContext(ctx, "INSERT INTO `limit` (user_id, namespace) VALUES (?, ?)", user_id, namespace); err != nil {
+		log.Println("(Limiter) #INSERT:  ", err)
+		return false
+	}
+	conn.ExecContext(ctx, "DELETE FROM `limit` WHERE created_at < NOW() - INTERVAL 1 DAY")
 	return true
 }
 
@@ -7596,6 +8057,10 @@ type Struct_Model_Permission_Power struct {
 	Team     int `db:"team" json:"team"`
 	Mention  int `db:"mention" json:"mention"`
 	Block    int `db:"block" json:"block"`
+	// CommunityRole, kullanicinin bu topluluktaki sabit roludur
+	// (owner/admin/moderator/member; uye degilse bos). Bilgi amacli alan
+	// frontend gorunurlugu icindir; yetki denetimleri sunucuda yapilir.
+	CommunityRole string `db:"-" json:"community_role"`
 }
 
 func Model_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_Power {
@@ -7637,14 +8102,16 @@ func Model_Permission_Power(group_id int, user_id int) *Struct_Model_Permission_
 }
 
 // # Permission/Route_Permission_Channel
+// Izin yalnizca oturum kullanicisi icin hesaplanir; istemcinin gonderdigi
+// user_id alanina guvenilmez.
 func Route_Permission_Channel(r *http.Request, param map[string]interface{}) Response {
-	return Success(Func_Permission_Channel(Int(param, "channel_id"), Int(param, "user_id")))
+	return Success(Func_Permission_Channel(Int(param, "channel_id"), Func_User_ID(r)))
 }
 
 // # Permission/Route_Permission_Power
 func Route_Permission_Power(r *http.Request, param map[string]interface{}) Response {
 	group_id := Func_Group_ID(param)
-	user_id := Int(param, "user_id", Func_User_ID(r))
+	user_id := Func_User_ID(r)
 	return Success(Func_Permission_Power(group_id, user_id))
 }
 
@@ -8210,12 +8677,12 @@ func List_SearchUser(nick string, name string) []Struct_List_SearchUser {
 		"  `nick` LIKE CONCAT( ?, \"%\") OR " +
 		"  `name` LIKE CONCAT( ?, \"%\") " +
 		"LIMIT 10"
-	rows, err := db.Query(query, nick, name)
-	defer rows.Close()
+	rows, err := db.Query(query, escapeLike(nick), escapeLike(name))
 	if err != nil {
 		log.Println("(List_SearchUser) #SQL:  ", err)
 		return l
 	}
+	defer rows.Close()
 	for rows.Next() {
 		var s Struct_List_SearchUser
 		err := rows.Scan(
@@ -9193,18 +9660,25 @@ func Func_Client_Key(r *http.Request) string {
 }
 
 // # User/Func_User_IP_Address
+// Ilerletilmis istemci IP basliklarina yalnizca baglanti yerel/agdan
+// (guvenilir proxy) geliyorsa guvenilir; aksi halde istemcinin kendi
+// gonderdigi X-Forwarded-For dogrudan RemoteAddr kullanilir.
 func Func_User_IP_Address(r *http.Request) string {
-	headers := []string{
-		"CF-Connecting-IP", // Cloudflare
-		"X-Forwarded-For",  // Standard proxies
-		"X-Real-IP",        // Nginx
-	}
+	if isTrustedProxyRemote(r.RemoteAddr) {
+		headers := []string{
+			"CF-Connecting-IP", // Cloudflare
+			"X-Forwarded-For",  // Standard proxies
+			"X-Real-IP",        // Nginx
+		}
 
-	for _, h := range headers {
-		ips := r.Header.Get(h)
-		if ips != "" {
-			ip := strings.Split(ips, ",")[0]
-			return strings.TrimSpace(ip)
+		for _, h := range headers {
+			ips := r.Header.Get(h)
+			if ips != "" {
+				ip := strings.Split(ips, ",")[0]
+				if parsed := net.ParseIP(strings.TrimSpace(ip)); parsed != nil {
+					return parsed.String()
+				}
+			}
 		}
 	}
 
@@ -9213,6 +9687,20 @@ func Func_User_IP_Address(r *http.Request) string {
 		return r.RemoteAddr // as last resort
 	}
 	return ip
+}
+
+// isTrustedProxyRemote, baglantinin loopback veya ozel ag adresinden
+// geldigini (yerel router/tunel) denetler.
+func isTrustedProxyRemote(remote string) bool {
+	host := remote
+	if h, _, err := net.SplitHostPort(remote); err == nil {
+		host = h
+	}
+	ip := net.ParseIP(strings.TrimSpace(host))
+	if ip == nil {
+		return false
+	}
+	return ip.IsLoopback() || ip.IsPrivate()
 }
 
 // # User/Func_User_New_Negative_Hash_Number
@@ -9438,15 +9926,22 @@ type Struct_List_Users struct {
 	Image string `db:"image" json:"image"`
 }
 
-func List_Users(list string) []Struct_List_Users {
-	var l []Struct_List_Users
-	query := "SELECT id, name, nick, image FROM `user` WHERE id IN (" + list + ") LIMIT 20"
-	rows, err := db.Query(query)
-	defer rows.Close()
+func List_Users(list []int) []Struct_List_Users {
+	l := []Struct_List_Users{}
+	if len(list) == 0 {
+		return l
+	}
+	placeholders := strings.TrimSuffix(strings.Repeat("?,", len(list)), ",")
+	args := make([]interface{}, len(list))
+	for i, id := range list {
+		args[i] = id
+	}
+	rows, err := db.Query("SELECT id, name, nick, image FROM `user` WHERE id IN ("+placeholders+") LIMIT 20", args...)
 	if err != nil {
 		log.Println("(List_Users) #SQL:  ", err)
 		return l
 	}
+	defer rows.Close()
 	for rows.Next() {
 		var s Struct_List_Users
 		err := rows.Scan(
@@ -9511,6 +10006,9 @@ type Struct_Model_Private_User struct {
 	BlockedReason                string  `db:"blocked_reason" json:"blocked_reason"`
 	CreatedIp                    string  `db:"created_ip" json:"created_ip"`
 	CreatedAt                    string  `db:"created_at" json:"created_at"`
+	// Hesaplanan alan: yalnizca arayuz kosullari icin; yetki kaniti degildir.
+	IsModerator bool `json:"is_moderator"`
+	IsAdmin     bool `json:"is_admin"`
 }
 
 func Model_Private_User(user_id int) *Struct_Model_Private_User {
@@ -9571,6 +10069,7 @@ func Model_Private_User(user_id int) *Struct_Model_Private_User {
 		}
 		return nil
 	}
+	s.IsModerator, s.IsAdmin = Platform_Permissions(s.ID)
 	return &s
 }
 
@@ -9692,6 +10191,18 @@ func Model_Public_User_From_Nick(user_nick string) *Struct_Model_Public_User_Fro
 	return &s
 }
 
+// clearPrivateSecrets, istemciye donen ozel kullanici nesnesindeki gizli
+// alanlari (parola ozeti, 2FA sirri, e-posta dogrulama kodu) temizler.
+func clearPrivateSecrets(u *Struct_Model_Private_User) *Struct_Model_Private_User {
+	if u == nil {
+		return u
+	}
+	u.Pass = ""
+	u.DATA2fa = ""
+	u.EmailVerifyCode = ""
+	return u
+}
+
 // # User/Route_User_2FA_Get
 func Route_User_2FA_Get(r *http.Request, param map[string]interface{}) Response {
 	user_id := Func_User_ID(r)
@@ -9699,6 +10210,11 @@ func Route_User_2FA_Get(r *http.Request, param map[string]interface{}) Response 
 		return Error(nil, "user not logined")
 	}
 	user := Model_Private_User(user_id)
+	// Kurulum tamamlanmissa (2fa_verify=1) sir bir daha istemciye verilmez;
+	// yalnizca kurulumu yarim kalan hesaplar sirri tekrar alabilir.
+	if len(user.DATA2fa) >= 1 && user.DATA2faVerify == 1 {
+		return Error(nil, "your account have 2fa")
+	}
 	if len(user.DATA2fa) < 1 {
 		key, err := totp.Generate(totp.GenerateOpts{
 			Issuer:      "Topluyo",
@@ -9725,6 +10241,9 @@ func Route_User_2FA_Verify(r *http.Request, param map[string]interface{}) Respon
 	user_id := Func_User_ID(r)
 	if user_id < 1 {
 		return Error(nil, "user not logined")
+	}
+	if !Limiter("user/2fa/verify", user_id, 5, 600) {
+		return Error(nil, "rate limit error")
 	}
 	user := Model_Private_User(user_id)
 
@@ -9862,8 +10381,7 @@ func Route_User_Info(r *http.Request, param map[string]interface{}) Response {
 
 	user_id := Func_User_ID(r)
 	if user_id > 0 {
-		response_user := Model_Private_User(user_id)
-		response_user.DATA2fa = ""
+		response_user := clearPrivateSecrets(Model_Private_User(user_id))
 		return Success(response_user, "user")
 	}
 	return Error(nil, "user not logined")
@@ -9883,7 +10401,7 @@ func Route_User_Lang_Set(r *http.Request, param map[string]interface{}) Response
 
 // # User/Route_User_List
 func Route_User_List(r *http.Request, param map[string]interface{}) Response {
-	user_ids := FixIntList(String(param, "user_ids"))
+	user_ids := SplitInt(FixIntList(String(param, "user_ids")))
 	items := List_Users(user_ids)
 	return Success(items)
 }
@@ -9912,6 +10430,12 @@ func Route_User_Login(r *http.Request, param map[string]interface{}) Response {
 		}
 		if email_verify == 0 {
 			return Error(nil, "your email not verified")
+		}
+		// 2FA kuruluysa ikinci faktor zorunludur; oturum ancak dogru kodla acilir.
+		if twofaSecret := SelectString("SELECT `2fa` FROM `user` WHERE `id`=? LIMIT 1", id); len(twofaSecret) > 0 {
+			if !Verify2FACode(twofaSecret, String(param, "code")) {
+				return Error(nil, "2fa required")
+			}
 		}
 		token := login(r, id)
 		return Success(token, "login success")
@@ -9978,6 +10502,9 @@ func login(r *http.Request, userID int) string {
       VALUES (?, ?, ?, ?, ?, ?)
   `, userID, token, ip, string(info), createdAt, expire)
 
+	// Toplu (/!apis) isteklerin geri kalaninda eski misafir kimligi tasinmasin.
+	*r = *r.WithContext(context.WithValue(r.Context(), userIDKey, userID))
+
 	return token
 }
 
@@ -9985,6 +10512,11 @@ func login(r *http.Request, userID int) string {
 func Route_User_Logout(r *http.Request, param map[string]interface{}) Response {
 
 	user_id := Func_User_ID(r)
+	if user_id < 1 {
+		return Error(nil, "user not logined")
+	}
+	// Toplu isteklerde oturum silindikten sonra eski kimlik onbellekte kalmasin.
+	defer func() { *r = *r.WithContext(context.WithValue(r.Context(), userIDKey, 0)) }()
 
 	// Cihaz listesinden çıkış: yalnızca kendi oturumları üzerinde işlem yapılabilir
 	device_id := Int(param, "device_id")
@@ -10009,8 +10541,25 @@ func Route_User_Logout(r *http.Request, param map[string]interface{}) Response {
 	token := String(param, "token")
 
 	if token == "" {
-		token = Func_Client_Key(r)
-		Delete("DELETE FROM `session` WHERE `token` = ? AND `user_id`=?", token, user_id)
+		// Sunulan tum belirtec kaynaklari kapatilir (Bearer + cerezler);
+		// boylece yalnizca istemci anahtariyla eslesmeyen oturum da kapanir.
+		candidates := map[string]bool{}
+		if k := Func_Client_Key(r); k != "" {
+			candidates[k] = true
+		}
+		for _, name := range []string{"TopluyoACCESS", "auth_session"} {
+			if c, err := r.Cookie(name); err == nil && c.Value != "" {
+				candidates[c.Value] = true
+			}
+		}
+		if auth := r.Header.Get("Authorization"); strings.HasPrefix(auth, "Bearer ") {
+			if b := strings.TrimSpace(strings.TrimPrefix(auth, "Bearer ")); b != "" {
+				candidates[b] = true
+			}
+		}
+		for t := range candidates {
+			Delete("DELETE FROM `session` WHERE `token` = ? AND `user_id`=?", t, user_id)
+		}
 		return Success(1, "logged out of the device")
 	} else {
 		if len(token) < 10 {
@@ -10066,14 +10615,39 @@ func Route_User_Notification_Set(r *http.Request, param map[string]interface{}) 
 
 // # User/Route_User_Pass
 func Route_User_Pass(r *http.Request, param map[string]interface{}) Response {
+	if !Limiter("user/pass", Func_User_ID(r), 5, 600) {
+		return Error(nil, "rate limit error")
+	}
 	code := String(param, "code")
-	user_id := SelectInt("SELECT user_id FROM `pass_user` WHERE code=? AND TIMESTAMPDIFF(HOUR, created_at, NOW()) < 24", code)
-	if user_id < 1 {
+	if len(code) < 16 {
 		return Error(nil, "code not found")
 	}
 
-	go Delete("DELETE FROM `pass_user` WHERE user_id=?", user_id)
+	// Kod tek kullanimliktir: satir kilitlenip ayni transaction'da silinerek
+	// eszamanli tekrar kullanimi (replay yarisi) engellenir.
+	tx, err := db.Begin()
+	if err != nil {
+		return Error(nil, "system error")
+	}
+	defer tx.Rollback()
+
+	var user_id int
+	var blocked int
+	err = tx.QueryRow("SELECT `pass_user`.`user_id`,`user`.`blocked` FROM `pass_user` JOIN `user` ON `user`.`id`=`pass_user`.`user_id` WHERE `pass_user`.`code`=? AND TIMESTAMPDIFF(HOUR, `pass_user`.`created_at`, NOW()) < 24 FOR UPDATE", code).Scan(&user_id, &blocked)
+	if err != nil || user_id < 1 {
+		return Error(nil, "code not found")
+	}
+	if _, err := tx.Exec("DELETE FROM `pass_user` WHERE `user_id`=?", user_id); err != nil {
+		return Error(nil, "system error")
+	}
+	if err := tx.Commit(); err != nil {
+		return Error(nil, "system error")
+	}
 	go Delete("DELETE FROM `pass_user` WHERE TIMESTAMPDIFF(HOUR, created_at, NOW()) > 24")
+
+	if blocked != 0 {
+		return Error(nil, "you are blocked")
+	}
 
 	token := login(r, user_id)
 	return Success(token, "login success")
@@ -10145,6 +10719,9 @@ func Route_User_Register(r *http.Request, param map[string]interface{}) Response
 	user_id := Func_User_ID(r)
 	if user_id > 0 {
 		return Error(nil, "you are logined already")
+	}
+	if !Limiter("user/register", user_id, 3, 3600) {
+		return Error(nil, "rate limit error")
 	}
 
 	email := String(param, "email")
@@ -10330,6 +10907,10 @@ func RandomUsername() string {
 // # User/Route_User_Register_Verify
 func Route_User_Register_Verify(r *http.Request, param map[string]interface{}) Response {
 
+	if !Limiter("user/register/verify", Func_User_ID(r), 10, 600) {
+		return Error(nil, "rate limit error")
+	}
+
 	code := String(param, "code")
 	if code == "" {
 		return Error(nil, "verify code is not working")
@@ -10343,7 +10924,11 @@ func Route_User_Register_Verify(r *http.Request, param map[string]interface{}) R
 		return Error(nil, "verify code is not working")
 	}
 
-	Update("UPDATE `user` SET `email_verify_code`='', `email_verify`=1 WHERE `email_verify_code`=?", code)
+	// Kod tek kullanimliktir: yalnizca kodu ilk sahiplenen guncelleme oturum acar.
+	claimed := Update("UPDATE `user` SET `email_verify_code`='', `email_verify`=1 WHERE `email_verify_code`=?", code)
+	if claimed < 1 {
+		return Error(nil, "verify code is not working")
+	}
 
 	token := login(r, user_id)
 
@@ -10470,9 +11055,9 @@ func Route_User_Set_Profile(r *http.Request, param map[string]interface{}) Respo
 	}
 
 	if error_messages != "" {
-		return Error(Model_Private_User(user_id), error_messages)
+		return Error(clearPrivateSecrets(Model_Private_User(user_id)), error_messages)
 	} else {
-		return Success(Model_Private_User(user_id), "user profile changed")
+		return Success(clearPrivateSecrets(Model_Private_User(user_id)), "user profile changed")
 	}
 }
 
@@ -10624,7 +11209,8 @@ func Bot(action string, group_id int, channel_id int, post_id int, user_id int, 
 	url := fmt.Sprintf("http://127.0.0.1:33300/!message?action=%s&group_id=%d&channel_id=%d&post_id=%d&user_id=%d&source_id=%d&message=%s",
 		action, group_id, channel_id, post_id, user_id, source_id, message)
 
-	resp, err := http.Get(url)
+	client := &http.Client{Timeout: 5 * time.Second}
+	resp, err := client.Get(url)
 	if err != nil {
 		fmt.Println("Error sending bot message:", err)
 		return 0
@@ -11327,6 +11913,36 @@ func setAuthSessionCookie(w http.ResponseWriter, r *http.Request, token string) 
 	})
 }
 
+// logoutShouldClearCookies: tam cikista (belirli bir cihaz hedeflenmeden)
+// tarayici oturum cerezlerinin silinip silinmeyecegini belirler.
+func logoutShouldClearCookies(r *http.Request, res Response, param map[string]interface{}) bool {
+	if res.Status != "success" {
+		return false
+	}
+	if Int(param, "device_id") != 0 || String(param, "other") != "" || Int(param, "other_id") != 0 {
+		return false
+	}
+	token := String(param, "token")
+	return token == "" || token == Func_Client_Key(r)
+}
+
+// clearAuthSessionCookies: cikista oturum cerezlerini gecmise donuk siler.
+func clearAuthSessionCookies(w http.ResponseWriter, r *http.Request) {
+	secure := r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+	for _, name := range []string{"auth_session", "TopluyoACCESS"} {
+		http.SetCookie(w, &http.Cookie{
+			Name:     name,
+			Value:    "",
+			Path:     "/",
+			HttpOnly: name == "auth_session",
+			SameSite: http.SameSiteLaxMode,
+			Secure:   secure,
+			MaxAge:   -1,
+			Expires:  time.Unix(0, 0),
+		})
+	}
+}
+
 // maybeSetAuthSessionCookie: yalnizca oturum belirteci donduren yanitlarda cerezi yazar.
 func maybeSetAuthSessionCookie(w http.ResponseWriter, r *http.Request, res Response) {
 	if res.Status != "success" {
@@ -11407,12 +12023,23 @@ func ErrorResponse(w http.ResponseWriter, data interface{}, message ...string) {
 }
 
 // # _Utils/Signal
+// direct servisine yalnizca paylasimli gizli anahtar tasiyan istekler kabul
+// edilir (DIRECT_SIGNAL_SECRET); anahtar server.ps1 tarafindan her acilista
+// uretilip iki surece de ortam degiskeniyle verilir.
 func Signal(group_id int, channel_id int, user_id int, message string) int {
 	encoded := url.QueryEscape(message)
-	url := fmt.Sprintf("http://0.0.0.0:3041/!direct-signal?part=%d,%d,%d&message=%s",
+	url := fmt.Sprintf("http://127.0.0.1:3041/!direct-signal?part=%d,%d,%d&message=%s",
 		group_id, channel_id, user_id, encoded)
 
-	resp, err := http.Get(url)
+	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return 0
+	}
+	if secret := strings.TrimSpace(os.Getenv("DIRECT_SIGNAL_SECRET")); secret != "" {
+		req.Header.Set("X-Signal-Secret", secret)
+	}
+	client := &http.Client{Timeout: 3 * time.Second}
+	resp, err := client.Do(req)
 	if err != nil {
 		fmt.Println("Error sending signal:", err)
 		return 0
@@ -12237,6 +12864,14 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	user_id := Func_User_ID(r)
+	if user_id < 1 {
+		AnswerResponse(w, Error(0, "user not logined"))
+		return
+	}
+	if !Limiter("upload", user_id, 30, 60) {
+		AnswerResponse(w, Error(0, "rate limit error"))
+		return
+	}
 
 	// Max File Upload Limit 2 MB
 	r.Body = http.MaxBytesReader(w, r.Body, 2<<20)
@@ -12279,9 +12914,27 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 	}
 
 	group_id := StringToInt(r.FormValue("group_id"))
-	if type_code == "role" || type_code == "crew" || type_code == "group" || type_code == "channel" {
+	if type_code == "role" || type_code == "crew" || type_code == "group" || type_code == "channel" || type_code == "badge" {
 		if group_id < 1 {
 			AnswerResponse(w, Error(group_id, "group not found"))
+			return
+		}
+		// Topluluk kapsaml yuklemeler topluluk yetkisi ister; uye olmayan
+		// veya yetkisiz kullanici baskasinin grubuna dosya birakamaz.
+		power := Func_Permission_Power(group_id, user_id)
+		allowed := false
+		switch type_code {
+		case "group", "badge":
+			allowed = power.Group == 1
+		case "channel":
+			allowed = power.Channel == 1
+		case "role":
+			allowed = power.Role == 1
+		case "crew":
+			allowed = power.Member == 1
+		}
+		if !allowed {
+			AnswerResponse(w, Error(group_id, "permission denied"))
 			return
 		}
 	}
@@ -12356,6 +13009,13 @@ func Upload(w http.ResponseWriter, r *http.Request) {
 	if int64(len(data)) > max_size {
 		AnswerResponse(w, Error(group_id, "file too large"))
 		return
+	}
+	if file_format == ".webp" {
+		// Uzanti tek basina yeterli degil: RIFF/WEBP imzasi dogrulanir.
+		if len(data) < 12 || string(data[0:4]) != "RIFF" || string(data[8:12]) != "WEBP" {
+			AnswerResponse(w, Error(group_id, "invalid image content"))
+			return
+		}
 	}
 	if file_format == ".svg" {
 		data = []byte(SanitizeSVG(string(data)))

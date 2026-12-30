@@ -235,7 +235,7 @@
       <h2>Özel Tema</h2>
       <textarea aria-label="Özel tema"
         onkeydown="if (event.key === 'Tab') { event.preventDefault(); };"
-        onkeyup="localStorage.setItem('my_topluyo_theme',this.value);$('[my_topluyo_theme]').innerHTML=this.value"
+        onkeyup="Theme.Save(this.value)"
         style="font-family:monospace;width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">{{ localStorage.getItem("my_topluyo_theme") || "" }}</textarea>
     </div>
   </div>
@@ -243,10 +243,7 @@
 
 
 <script>
-  let theme = document.createElement("style")
-  theme.setAttribute('my_topluyo_theme','my_topluyo_theme')
-  theme.textContent = localStorage.getItem("my_topluyo_theme") || ""
-  document.head.append(theme)
+  Theme.Apply(localStorage.getItem("my_topluyo_theme") || "")
 </script>
 
 <rendex Form.Profile.Notification>

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/subtle"
 	"database/sql"
 	"fmt"
 	"hash/fnv"
@@ -14,6 +15,7 @@ import (
 	"time"
 	"os"
 	"encoding/json"
+	"net/url"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/gorilla/websocket"
 	"github.com/hashicorp/go-memdb"
@@ -202,6 +204,33 @@ func ToJson(data interface{}) string {
 	return string(bytes)
 }
 
+// mysqlDSNFromEnv, MYSQL_DSN ortam degiskeninden surucu DSN'i uretir.
+func mysqlDSNFromEnv(dbName string) string {
+	v := strings.TrimSpace(os.Getenv("MYSQL_DSN"))
+	if v == "" {
+		return ""
+	}
+	if strings.HasPrefix(v, "mysql://") {
+		u, err := url.Parse(v)
+		if err != nil || u.Host == "" || u.User == nil {
+			return ""
+		}
+		name := strings.TrimPrefix(u.Path, "/")
+		if dbName != "" {
+			name = dbName
+		}
+		query := u.RawQuery
+		if query == "" {
+			query = "parseTime=true"
+		}
+		return fmt.Sprintf("%s@tcp(%s)/%s?%s", u.User.String(), u.Host, name, query)
+	}
+	if !strings.Contains(v, "?") {
+		v += "?parseTime=true"
+	}
+	return v
+}
+
 // ── Main ─────────────────────────────────────────────────────────
 
 func main() {
@@ -220,11 +249,11 @@ func main() {
 	}
   
   
-  //db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db")
-  db, err = sql.Open(
-    "mysql", 
-    "master:master@tcp(127.0.0.1:3306)/db?parseTime=true",
-  )
+  mainDSN := mysqlDSNFromEnv("")
+  if mainDSN == "" {
+      log.Fatal("MYSQL_DSN ortam degiskeni tanimli degil (bkz. .env.local); servis baslatilamiyor")
+  }
+  db, err = sql.Open("mysql", mainDSN)
 
   db.SetMaxOpenConns(50)
   db.SetMaxIdleConns(50)
@@ -236,20 +265,36 @@ func main() {
   defer db.Close()
 
 
-	http.HandleFunc("/!direct-signal", func(w http.ResponseWriter, r *http.Request) {
+	http.HandleFunc("/!direct-signal", directSignalHandler(broadcast))
+	http.HandleFunc("/!direct", onlineHandler)
+	port := argument("port")
+	log.Println("Server started at :" + port)
+	log.Fatal((&http.Server{Addr: ":" + port, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 120 * time.Second, MaxHeaderBytes: 1 << 20}).ListenAndServe())
+}
+
+// directSignalHandler: apis -> direct sinyal yayin ucu. Yalnizca apis
+// surecinin bildigi paylasimli anahtarla yayin yapilir; anahtar yoksa ucu
+// fail-closed kapanir (server.ps1 anahtari uretir).
+func directSignalHandler(signal func(groupID, channelID, userID int, message string)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		secret := strings.TrimSpace(os.Getenv("DIRECT_SIGNAL_SECRET"))
+		if secret == "" || subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Signal-Secret")), []byte(secret)) != 1 {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
 		query := r.URL.Query()
 		part := query.Get("part")
 		parts := strings.Split(part, ",")
+		if len(parts) < 3 {
+			http.Error(w, "bad part", http.StatusBadRequest)
+			return
+		}
 		group_id := ToInt(parts[0])
 		channel_id := ToInt(parts[1])
 		user_id := ToInt(parts[2])
 		message := query.Get("message")
-		broadcast(group_id, channel_id, user_id, message)
-	})
-	http.HandleFunc("/!direct", onlineHandler)
-	port := argument("port")
-	log.Println("Server started at :" + port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+		signal(group_id, channel_id, user_id, message)
+	}
 }
 
 // ── WebSocket Handler ────────────────────────────────────────────
@@ -303,27 +348,210 @@ func onlineHandler(w http.ResponseWriter, r *http.Request) {
 		request := string(message)
 		parts := strings.Split(request, ",")
 		if(len(parts)>1){
-			setConn(ws, userID, ToInt(parts[0]), ToInt(parts[1]))
+			gid := ToInt(parts[0])
+			cid := ToInt(parts[1])
+			if cid != 0 {
+				// Kanal aboneligi yalnizca yetkili kullaniciya acilir;
+				// kanal kimligini bilmek yetki saglamaz.
+				if CanSubscribeChannel(userID, gid, cid) {
+					setConn(ws, userID, gid, cid)
+				} else {
+					log.Println("WS kanal aboneligi reddedildi user:", userID, "group:", gid, "channel:", cid)
+				}
+			} else if gid != 0 {
+				if CanViewGroupWS(userID, gid) {
+					setConn(ws, userID, gid, 0)
+				}
+			} else {
+				setConn(ws, userID, 0, 0)
+			}
 		}
 	}
 }
 
-// ── User Identification ──────────────────────────────────────────
+// ── Topluluk kanal aboneligi yetkilendirmesi ─────────────────────
+// Kurallar apis servisindeki Func_Permission_Channel ile aynidir:
+// sahip tum kanallari, topluluk yoneticisi/moderatoru tum kanallari,
+// diger uyeler read_role_ids/read_plus kurallarini kullanir.
+// Acik yasak (read_minus) listesi sabit rol yetkisini de engeller.
 
-func Func_User_IP_Address(r *http.Request) string {
-	headers := []string{"CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"}
-	for _, h := range headers {
-		ips := r.Header.Get(h)
-		if ips != "" {
-			return strings.TrimSpace(strings.Split(ips, ",")[0])
+func SplitIntsWS(s string) []int {
+	list := []int{}
+	for _, part := range strings.Split(s, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		if v, err := strconv.Atoi(part); err == nil {
+			list = append(list, v)
+		}
+	}
+	return list
+}
+
+func ContainsIntWS(list []int, value int) bool {
+	for _, item := range list {
+		if item == value {
+			return true
+		}
+	}
+	return false
+}
+
+func IntersectWS(a []int, b []int) bool {
+	for _, x := range a {
+		if ContainsIntWS(b, x) {
+			return true
+		}
+	}
+	return false
+}
+
+func CommunityRoleWS(groupID int, userID int) string {
+	if groupID < 1 || userID < 1 {
+		return ""
+	}
+	var ownerID int
+	if err := db.QueryRow("SELECT `owner_id` FROM `group` WHERE `id`=? LIMIT 1", groupID).Scan(&ownerID); err != nil {
+		return ""
+	}
+	var userBlocked int
+	if err := db.QueryRow("SELECT `blocked` FROM `user` WHERE `id`=? LIMIT 1", userID).Scan(&userBlocked); err != nil || userBlocked != 0 {
+		return ""
+	}
+	var memberBlock int
+	if err := db.QueryRow("SELECT `block` FROM `member` WHERE `group_id`=? AND `user_id`=? LIMIT 1", groupID, userID).Scan(&memberBlock); err != nil || memberBlock != 0 {
+		return ""
+	}
+	if ownerID == userID {
+		return "owner"
+	}
+	var role string
+	err := db.QueryRow("SELECT `role` FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=? LIMIT 1", groupID, userID).Scan(&role)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return "member"
+		}
+		return ""
+	}
+	if role == "admin" || role == "moderator" {
+		return role
+	}
+	return ""
+}
+
+func CanViewGroupWS(userID int, groupID int) bool {
+	if groupID < 1 {
+		return false
+	}
+	var ownerID, everyoneMember, blocked int
+	if err := db.QueryRow("SELECT `owner_id`,`everyone_member`,`blocked` FROM `group` WHERE `id`=? LIMIT 1", groupID).Scan(&ownerID, &everyoneMember, &blocked); err != nil {
+		return false
+	}
+	if blocked != 0 {
+		return userID >= 1 && userID == ownerID
+	}
+	if CommunityRoleWS(groupID, userID) != "" {
+		return true
+	}
+	return everyoneMember == 1
+}
+
+func CanSubscribeChannel(userID int, groupID int, channelID int) bool {
+	if channelID < 1 {
+		return false
+	}
+	var channelGroupID int
+	var readRoles, readPlusUsers, readMinusUsers string
+	if err := db.QueryRow("SELECT `group_id`,`read_role_ids`,`read_plus_user_ids`,`read_minus_user_ids` FROM `channel` WHERE `id`=? LIMIT 1", channelID).
+		Scan(&channelGroupID, &readRoles, &readPlusUsers, &readMinusUsers); err != nil {
+		return false
+	}
+	if groupID != 0 && channelGroupID != groupID {
+		return false
+	}
+	groupID = channelGroupID
+
+	if userID >= 1 {
+		var userBlocked int
+		if err := db.QueryRow("SELECT `blocked` FROM `user` WHERE `id`=? LIMIT 1", userID).Scan(&userBlocked); err != nil || userBlocked != 0 {
+			return false
 		}
 	}
 
+	var ownerID int
+	if err := db.QueryRow("SELECT `owner_id` FROM `group` WHERE `id`=? LIMIT 1", groupID).Scan(&ownerID); err != nil {
+		return false
+	}
+
+	var roleIDs string
+	var memberBlock int
+	memberErr := db.QueryRow("SELECT `role_ids`,`block` FROM `member` WHERE `group_id`=? AND `user_id`=? LIMIT 1", groupID, userID).Scan(&roleIDs, &memberBlock)
+	isMember := memberErr == nil
+	if isMember && memberBlock != 0 {
+		return false
+	}
+
+	if userID >= 1 && ownerID == userID {
+		return true
+	}
+	if ContainsIntWS(SplitIntsWS(readMinusUsers), userID) {
+		return false
+	}
+
+	role := CommunityRoleWS(groupID, userID)
+	if role == "admin" || role == "moderator" {
+		return true
+	}
+	if ContainsIntWS(SplitIntsWS(readPlusUsers), userID) {
+		return true
+	}
+
+	readList := SplitIntsWS(readRoles)
+	if ContainsIntWS(readList, -1) {
+		return true
+	}
+	if isMember && ContainsIntWS(readList, 0) {
+		return true
+	}
+	if isMember && IntersectWS(SplitIntsWS(roleIDs), readList) {
+		return true
+	}
+	return false
+}
+
+// ── User Identification ──────────────────────────────────────────
+
+// Func_User_IP_Address: ilerletilmis istemci IP basliklari yalnizca baglanti
+// yerel/ozel agdan (guvenilir ters proxy) geliyorsa dikkate alinir.
+func Func_User_IP_Address(r *http.Request) string {
+	if isTrustedProxyRemote(r.RemoteAddr) {
+		for _, h := range []string{"CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"} {
+			ips := r.Header.Get(h)
+			if ips != "" {
+				if parsed := net.ParseIP(strings.TrimSpace(strings.Split(ips, ",")[0])); parsed != nil {
+					return parsed.String()
+				}
+			}
+		}
+	}
 	ip, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		return r.RemoteAddr
 	}
 	return ip
+}
+
+func isTrustedProxyRemote(remote string) bool {
+	host := remote
+	if h, _, err := net.SplitHostPort(remote); err == nil {
+		host = h
+	}
+	ip := net.ParseIP(strings.TrimSpace(host))
+	if ip == nil {
+		return false
+	}
+	return ip.IsLoopback() || ip.IsPrivate()
 }
 
 func Func_User_New_Negative_Hash_Number(s string) int {

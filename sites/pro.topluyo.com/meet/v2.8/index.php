@@ -80,7 +80,17 @@ body{
 <script source="/peer.js">
 <?= file_get_contents(__DIR__.'/peer.js'); ?>
 
-;Peer.SERVER = <?= file_get_contents('/web/config/public.turn.json'); ?>;
+<?php
+// TURN yapilandirmasi JSON olarak cozulup kacislanmis sekilde gomulur;
+// ham dosya icerigi </script> veya JS enjeksiyonuna yol acamaz.
+$__turnRaw = @file_get_contents('/web/config/public.turn.json');
+$__turnData = is_string($__turnRaw) ? json_decode($__turnRaw, true) : null;
+$__turnJson = is_array($__turnData)
+    ? json_encode($__turnData, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
+    : 'null';
+if (!is_string($__turnJson)) { $__turnJson = 'null'; }
+?>
+;Peer.SERVER = <?= $__turnJson ?>;
 
 
 //Peer.SERVER.iceTransportPolicy="relay";

@@ -1,0 +1,82 @@
+<rendex CommunityAdmin.MemberRow>
+  $> let u = $_ || {}
+  <div community-member flex-x center gap wrap data-user-id="{{ u.user_id }}" data-role="{{ u.role }}" data-block="{{ u.block }}">
+    <img community-member-avatar src="{{ Components.DefaultAvatar(u.user_id, u.image) }}" onerror="this.src='/_logo.svg'" alt=""/>
+    <div flex-y style="min-width:0">
+      <b community-member-name>{{ u.name }}</b>
+      <span muted>@{{ u.nick }} · #{{ u.user_id }}</span>
+    </div>
+    <div flex-x gap wrap>
+      <span community-role-badge>{{ u.role }}</span>
+      @if(u.role_ids)
+        <span muted community-custom-roles>özel: {{ u.role_ids }}</span>
+      @end
+      <span muted community-restricted-note style="display:none">kısıtlı</span>
+    </div>
+    <space></space>
+    <div community-member-actions flex-x gap wrap>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" community-act="assign-moderator" onclick="App.CommunityAdmin.Role({{ u.user_id }},'moderator',true)">Moderatör yap</button>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" community-act="assign-admin" onclick="App.CommunityAdmin.Role({{ u.user_id }},'admin',true)">Yönetici yap</button>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" community-act="revoke" onclick="App.CommunityAdmin.Role({{ u.user_id }},'member',false)">Rolü kaldır</button>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" community-act="restrict" onclick="App.CommunityAdmin.RestrictToggle(this)">Kısıtla</button>
+      <button type="button" class="em-btn em-btn--ghost em-btn--sm" community-act="transfer" onclick="App.CommunityAdmin.Transfer({{ u.user_id }})">Sahipliği devret</button>
+    </div>
+  </div>
+</rendex>
+
+
+<rendex CommunityAdmin.AuditRow>
+  $> let a = $_ || {}
+  <div community-audit-row flex-y gap>
+    <div flex-x center gap wrap>
+      <span community-audit-action>{{ a.action }}</span>
+      <span muted>{{ (a.old_role || '-') + ' → ' + (a.new_role || '-') }}</span>
+      <space></space>
+      <span muted>{{ TimeDiff(a.created_at) }}</span>
+    </div>
+    <div flex-x center gap wrap muted style="font-size:.85em">
+      <span>İşlem: #{{ a.actor_user_id }} → Hedef: #{{ a.target_user_id }}</span>
+      @if(a.reason)
+        <span community-audit-reason>{{ a.reason }}</span>
+      @end
+    </div>
+  </div>
+</rendex>
+
+
+<rendex CommunityAdmin.ChannelRow>
+  $> let c = $_ || {}
+  $> let reads = String(c.read_role_ids || '').split(',').map(function(x){ return parseInt(x, 10) })
+  $> let visibility = reads.includes(-1) ? 'Herkese açık' : (reads.includes(0) ? 'Topluluk' : 'Özel')
+  <div community-channel-row flex-x center gap wrap>
+    <div flex-y style="min-width:0">
+      <b>{{ c.title || c.nick }}</b>
+      <span muted>#{{ c.nick }}</span>
+    </div>
+    <space></space>
+    <span community-visibility>{{ visibility }}</span>
+  </div>
+</rendex>
+
+
+<rendex CommunityAdmin.AbuseRow>
+  $> let a = $_ || {}
+  <div community-abuse-row flex-y gap>
+    <div flex-x center gap wrap>
+      <span muted>Şikâyet #{{ a.id }}</span>
+      <span muted>{{ TimeDiff(a.created_at) }}</span>
+      <space></space>
+      <label flex-x center gap>
+        <span style="font-size:.85em">Durum</span>
+        <select community-abuse-status aria-label="Şikâyet durumu" onchange="App.CommunityAdmin.SetAbuse(this,{{ a.id }})">
+          <option value="open" {{ a.status == 'open' ? 'selected' : '' }}>Açık</option>
+          <option value="reviewing" {{ a.status == 'reviewing' ? 'selected' : '' }}>İnceleniyor</option>
+          <option value="resolved" {{ a.status == 'resolved' ? 'selected' : '' }}>Çözüldü</option>
+          <option value="rejected" {{ a.status == 'rejected' ? 'selected' : '' }}>Reddedildi</option>
+        </select>
+      </label>
+    </div>
+    <div community-abuse-text>{{ a.reporter_user_text }}</div>
+    <div muted style="font-size:.85em">Bildiren: #{{ a.reporter_user_id }} · Gönderi: #{{ a.source_id }}</div>
+  </div>
+</rendex>
