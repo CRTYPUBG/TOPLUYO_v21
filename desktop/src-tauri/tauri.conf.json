@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Engelsiz Meydan",
+  "version": "0.1.0",
+  "identifier": "com.engelsizmeydan.app",
+  "build": {
+    "frontendDist": "../../App"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Engelsiz Meydan",
+        "url": "http://127.0.0.1:8080/",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 360,
+        "minHeight": 640,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

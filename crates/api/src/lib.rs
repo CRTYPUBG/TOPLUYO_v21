@@ -12,9 +12,10 @@ use axum::{
 };
 use em_store::DbPool;
 use serde::{Deserialize, Serialize};
+use std::time::Duration;
 use thiserror::Error;
+use tower_http::{compression::CompressionLayer, timeout::TimeoutLayer};
 use tracing::info;
-use validator::Validate;
 
 /// Uygulama genel hata türü. Tüm hata kaynaklarını tek tek buraya eşler.
 #[derive(Debug, Error)]
@@ -67,10 +68,17 @@ pub struct ApiResponse<T> {
 }
 
 /// Sunucu arama sorgusu.
-#[derive(Debug, Deserialize, Validate)]
+#[derive(Debug, Deserialize)]
 pub struct SearchQuery {
-    #[validate(length(min = 2, message = "en az 2 karakter gerekli"))]
     pub q: String,
+}
+
+/// Sorgu doğrulama: boşluklar kırpıldıktan sonra en az 2 karakter.
+fn validate_query(q: &str) -> Result<(), String> {
+    if q.trim().chars().count() < 2 {
+        return Err("en az 2 karakter gerekli".to_string());
+    }
+    Ok(())
 }
 
 /// Tek sunucu kaydı (Go `Struct_List_Group_Popular` ile eşleştiriliyor).
@@ -96,9 +104,7 @@ pub async fn search_servers(
     Query(query): Query<SearchQuery>,
 ) -> Result<Json<ApiResponse<SearchResponse>>, AppError> {
     info!("sunucu arama: q={}", query.q);
-    query
-        .validate()
-        .map_err(|e| AppError::Validation(e.to_string()))?;
+    validate_query(&query.q).map_err(AppError::Validation)?;
 
     let mut servers: Vec<SearchServer> = vec![];
     if let Some(pool) = &state.db {
@@ -125,28 +131,39 @@ pub async fn search_servers(
     }))
 }
 
+/// Basit sağlık kontrolü (yük dengeleyici / izleme için).
+async fn health() -> &'static str {
+    "ok"
+}
+
 /// Tüm API rotaları. State `with_state` ile en dışta verilir.
+/// Katmanlar: gzip sıkıştırma (ağ tasarrufu) + 30 sn zaman aşımı (takılan isteği keser).
 pub fn routes() -> Router<AppState> {
-    Router::new().route("/servers/search", get(search_servers))
+    Router::new()
+        .route("/servers/search", get(search_servers))
+        .route("/health", get(health))
+        .layer(CompressionLayer::new())
+        .layer(TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            Duration::from_secs(30),
+        ))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use validator::Validate;
 
     #[test]
     fn query_validation_rejects_short() {
-        let q = SearchQuery { q: "a".to_string() };
-        assert!(q.validate().is_err());
+        assert!(validate_query("a").is_err());
+        assert!(validate_query(" ").is_err());
+        assert!(validate_query("").is_err());
     }
 
     #[test]
     fn query_validation_accepts_valid() {
-        let q = SearchQuery {
-            q: "topluluk".to_string(),
-        };
-        assert!(q.validate().is_ok());
+        assert!(validate_query("topluluk").is_ok());
+        assert!(validate_query(" ab ").is_ok());
     }
 
     #[test]

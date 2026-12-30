@@ -14,6 +14,9 @@
 | RSS bellek | 18.81 MB (apis, Private Memory) | Go'dan daha iyi veya eşit |
 | Eşzamanlı WebSocket bağlantı | ölçülmedi | — |
 
+Rust release ölçümü (2026-12-21, `/servers/search`, 100 istek, MariaDB bağlı): ortalama 1.01 ms, p95 1.37 ms.
+Not: Go satırı `group/popular` (daha ağır JOIN) üzerinden ölçüldüğü için birebir karşılaştırma değil, yön göstergesidir.
+
 ## Stack
 | Katman | Crate |
 |---|---|

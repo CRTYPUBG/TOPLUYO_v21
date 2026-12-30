@@ -1,0 +1,44 @@
+# cargo-deny politikası (cargo-deny 0.20)
+# Çalıştır: cargo deny check
+
+[graph]
+targets = []
+
+[advisories]
+# Düzeltmesi doğrudan kontrolümüzde olmayan / kod derlenmeyen istisnalar (deny.toml + .cargo/audit.toml aynı gerekçeler):
+ignore = [
+    { id = "RUSTSEC-2023-0071", reason = "rsa: sqlx-mysql MySQL kimlik doğrulamasından gelir; 0.9 dalında upstream düzeltme yok" },
+    { id = "RUSTSEC-2026-0459", reason = "libsqlite3-sys: sqlx'in sqlite özelliği etkin değil, kod derlenmiyor" },
+    { id = "RUSTSEC-2024-0370", reason = "proc-macro-error: yalnızca derleme zamanı proc-macro, çalışma zamanı riski yok" },
+]
+
+[licenses]
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+    "OpenSSL",
+    "Unlicense",
+    "CC0-1.0",
+    "BSL-1.0",
+]
+confidence-threshold = 0.8
+
+[bans]
+multiple-versions = "warn"
+wildcards = "warn"
+# Aynı crate'in iki sürümü: gerekçeli istisnalar buraya.
+skip = [
+    # { crate = "ornek@0.4.0", reason = "neden sabit kaldigini yaz" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

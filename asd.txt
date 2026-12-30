@@ -1,0 +1,234 @@
+Rust tabanlı medya işleyici (rust-media-worker), VDS sunucunuzda FFmpeg kullanarak video sıkıştırma ve görsel optimizasyonu yaparken, işlenen dosyaları doğrudan Cloudflare R2 (ücretsiz çıkış trafiğine sahip S3 uyumlu CDN depolama) üzerine yükleyecek şekilde tasarlanmalıdır.
+Bu mimaride Go sunucunuz kullanıcıdan gelen ham dosyayı geçici olarak alır, Rust servisine bir iş emri gönderir ve Rust işlemi bitirdiğinde MySQL veritabanındaki media_status alanını 'ready' olarak güncelleyip CDN adresini (https://siteniz.com...) kaydeder.
+
+1. CDN ve Depolama Mimarisi (Neden Cloudflare R2?)
+
+VDS diskinizin dolmasını önlemek ve videoların Türkiye dahil tüm dünyada donmadan açılmasını sağlamak için Cloudflare R2 kullanın:
+• Sıfır Egress (Çıkış) Maliyeti: Kullanıcılarınız milyonlarca kez video izlese bile bant genişliği (trafik) ücreti ödemezsiniz.
+• Otomatik CDN: R2'ye bağladığınız özel alt alan adı (https://alanadiniz.com), Cloudflare'in global önbellek ağını otomatik kullanır.
+• S3 Uyumluluğu: Rust tarafında resmi aws-sdk-s3 kütüphanesi ile tek seferde bağlantı kurulur.
+
+2. rust-media-worker Proje Yapısı ve Kod Taslağı
+
+rust-media-worker klasörünün içine aşağıdaki Cargo.toml ve src/main.rs dosyalarını yerleştirin.
+
+rust-media-worker/Cargo.toml
+
+toml
+[package]
+name = "rust-media-worker"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1.40", features = ["full"] }
+axum = "0.7"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sqlx = { version = "0.8", features = ["runtime-tokio", "mysql"] }
+aws-config = "1.5"
+aws-sdk-s3 = "1.50"
+image = "0.25"       # Resimleri WebP formatına çevirmek ve küçültmek için
+uuid = { version = "1.10", features = ["v4"] }
+dotenvy = "0.15"
+Kodu dikkatli kullanın.
+
+rust-media-worker/src/main.rs
+
+Bu servis localhost:3001 portunda sadece Go sunucunuzun erişebileceği dahili bir API olarak çalışır.
+rust
+use axum::{extract::State, http::StatusCode, routing::post, Json, Router};
+use aws_sdk_s3::{primitives::ByteStream, Client as S3Client};
+use serde::Deserialize;
+use sqlx::MySqlPool;
+use std::{path::Path, process::Command, sync::Arc};
+use tokio::fs;
+use uuid::Uuid;
+
+struct AppState {
+    db: MySqlPool,
+    s3: S3Client,
+    bucket_name: String,
+    cdn_base_url: String,
+}
+
+#[derive(Deserialize)]
+struct MediaJobRequest {
+    post_id: u64,
+    temp_file_path: String,
+    media_type: String, // "video" veya "image"
+}
+
+#[tokio::main]
+async fn main() {
+    dotenvy::dotenv().ok();
+
+    let db_url = std::env::var("DATABASE_URL").expect("DATABASE_URL eksik");
+    let pool = MySqlPool::connect(&db_url).await.expect("MySQL baglantisi basarisiz");
+
+    // Cloudflare R2 (S3 Uyumlu) Yapilandirmasi
+    let r2_endpoint = std::env::var("R2_ENDPOINT").expect("R2_ENDPOINT eksik");
+    let config = aws_config::from_env()
+        .endpoint_url(r2_endpoint)
+        .region(aws_sdk_s3::config::Region::new("auto"))
+        .load()
+        .await;
+    let s3_client = S3Client::new(&config);
+
+    let state = Arc::new(AppState {
+        db: pool,
+        s3: s3_client,
+        bucket_name: std::env::var("R2_BUCKET").unwrap_or_else(|_| "sosyal-medya".to_string()),
+        cdn_base_url: std::env::var("CDN_BASE_URL").expect("CDN_BASE_URL eksik"),
+    });
+
+    let app = Router::new()
+        .route("/process", post(handle_media_job))
+        .with_state(state);
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3001").await.unwrap();
+    println!("Rust Media Worker 127.0.0.1:3001 uzerinde dinliyor...");
+    axum::serve(listener, app).await.unwrap();
+}
+
+async fn handle_media_job(
+    State(state): State<Arc<AppState>>,
+    Json(payload): Json<MediaJobRequest>,
+) -> StatusCode {
+    // Go sunucusunu bekletmemek icin islemi arka plan gorevine (spawn) atiyoruz
+    tokio::spawn(async move {
+        let result = match payload.media_type.as_str() {
+            "video" => process_and_upload_video(&state, &payload.temp_file_path).await,
+            "image" => process_and_upload_image(&state, &payload.temp_file_path).await,
+            _ => Err("Gecersiz medya turu".into()),
+        };
+
+        // Gecici ham dosyayi VDS diskinden sil
+        let _ = fs::remove_file(&payload.temp_file_path).await;
+
+        match result {
+            Ok(cdn_url) => {
+                let _ = sqlx::query("UPDATE posts SET media_url = ?, media_status = 'ready' WHERE id = ?")
+                    .bind(cdn_url)
+                    .bind(payload.post_id)
+                    .execute(&state.db)
+                    .await;
+            }
+            Err(e) => {
+                eprintln!("Medya isleme hatasi (Post {}): {}", payload.post_id, e);
+                let _ = sqlx::query("UPDATE posts SET media_status = 'failed' WHERE id = ?")
+                    .bind(payload.post_id)
+                    .execute(&state.db)
+                    .await;
+            }
+        }
+    });
+
+    StatusCode::ACCEPTED
+}
+
+async fn process_and_upload_video(
+    state: &AppState,
+    input_path: &str,
+) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
+    let file_id = Uuid::new_v4();
+    let output_path = format!("/tmp/{}.mp4", file_id);
+
+    // FFmpeg ile H.264 / AAC formatinda hizli acilan (faststart) web optimizasyonu
+    let status = Command::new("ffmpeg")
+        .args([
+            "-i", input_path,
+            "-vcodec", "libx264",
+            "-crf", "26",              // Kalite/Boyut dengesi (23-28 arasi idealdir)
+            "-preset", "veryfast",     // VDS islemcisini yormadan hizli sikistirma
+            "-vf", "scale='min(1280,iw)':-2", // Maksimum 720p genislik
+            "-acodec", "aac",
+            "-b:a", "128k",
+            "-movflags", "+faststart", // Video tamamen inmeden oynatmaya baslar
+            "-y",
+            &output_path,
+        ])
+        .status()?;
+
+    if !status.success() {
+        return Err("FFmpeg video donusturme basarisiz".into());
+    }
+
+    let s3_key = format!("videos/{}.mp4", file_id);
+    upload_to_r2(state, &output_path, &s3_key, "video/mp4").await?;
+    let _ = fs::remove_file(&output_path).await;
+
+    Ok(format!("{}/{}", state.cdn_base_url, s3_key))
+}
+
+async fn process_and_upload_image(
+    state: &AppState,
+    input_path: &str,
+) -> Result<String, Box<dyn std::error::Error + Send + Sync>> {
+    let file_id = Uuid::new_v4();
+    let output_path = format!("/tmp/{}.webp", file_id);
+    let in_path = input_path.to_string();
+    let out_path = output_path.clone();
+
+    // CPU yogun resim islemini ayri thread'e aliyoruz
+    tokio::task::spawn_blocking(move || -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+        let img = image::open(Path::new(&in_path))?;
+        // Maksimum 1600px genislige oranli kucult
+        let resized = img.resize(1600, 1600, image::imageops::FilterType::Lanczos3);
+        resized.save(&out_path)?;
+        Ok(())
+    })
+    .await??;
+
+    let s3_key = format!("images/{}.webp", file_id);
+    upload_to_r2(state, &output_path, &s3_key, "image/webp").await?;
+    let _ = fs::remove_file(&output_path).await;
+
+    Ok(format!("{}/{}", state.cdn_base_url, s3_key))
+}
+
+async fn upload_to_r2(
+    state: &AppState,
+    file_path: &str,
+    s3_key: &str,
+    content_type: &str,
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    let body = ByteStream::from_path(Path::new(file_path)).await?;
+    state
+        .s3
+        .put_object()
+        .bucket(&state.bucket_name)
+        .key(s3_key)
+        .body(body)
+        .content_type(content_type)
+        .cache_control("public, max-age=31536000") // Tarayici ve CDN 1 yil onbellekler
+        .send()
+        .await?;
+    Ok(())
+}
+Kodu dikkatli kullanın.
+
+3. VDS Sunucunuzda Yapmanız Gereken 3 Kurulum Adımı
+
+1. FFmpeg ve Rust Kurulumu (VDS SSH Terminalinden):bash
+# FFmpeg kurulumu (AlmaLinux / Rocky Linux / CloudLinux - cPanel standart OS)
+dnf install epel-release -y
+dnf install ffmpeg -y
+
+# Rust derleyicisi kurulumu
+curl --proto '=https' --tlsv1.2 -sSf https://rustup.rs | sh
+Kodu dikkatli kullanın.
+2. Ortam Değişkenleri (.env):
+Rust klasörüne ekleyeceğiniz .env dosyasında şu bilgiler yer almalıdır:env
+DATABASE_URL="mysql://kullanici_adi:sifre@127.0.0.1:3306/sosyal_medya"
+AWS_ACCESS_KEY_ID="cloudflare_r2_access_key"
+AWS_SECRET_ACCESS_KEY="cloudflare_r2_secret_key"
+R2_ENDPOINT="https://<HESAP_ID>.r2.cloudflarestorage.com"
+R2_BUCKET="sosyal-medya"
+CDN_BASE_URL="https://alanadiniz.com"
+Kodu dikkatli kullanın.
+3. Go İle Haberleşme Akışı:
+Kullanıcı Go sitenize bir video yüklediğinde, Go dosyayı /tmp/ham_video.mp4 olarak kaydeder, MySQL'e media_status = 'processing' olarak yazar ve Rust'ın http://127.0.0 adresine JSON isteği atar. HTMX tarafında ise gönderi kartı her 3 saniyede bir (hx-trigger="every 3s") durumu kontrol eder; Rust işlemi bitirdiği an video otomatik olarak ekranda belirir.
+İsterseniz bir sonraki adımda size:
+• Go tarafında dosyayı alıp Rust'a gönderen ve HTMX ile "İşleniyor..." bilgisini otomatik videoya çeviren Go + HTML kodunu yazabilirim
+• cPanel + VDS üzerinde hem Go hem de Rust servislerini kesintisiz çalıştıran systemd ve Apache/Nginx yönlendirme ayarlarını hazırlayabilirim

@@ -2,8 +2,10 @@
 name = "em_core"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 description = "Engelsiz Meydan — pure domain logic, no I/O"
 
 [dependencies]
-uuid = { version = "1", features = ["v4", "serde"] }
-time = { version = "0.3", features = ["serde"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+[advisories]
+# Gerekçeli istisnalar: düzeltmesi doğrudan kontrolümüzde değil veya kod derlenmiyor.
+ignore = [
+  # rsa: sqlx-mysql'ten gelir (MySQL auth). 0.9 dalında düzeltme yok; 0.10 sqlx ile uyumsuz.
+  "RUSTSEC-2023-0071",
+  # libsqlite3-sys: sqlx'in opsiyonel sqlite özelliğinden lockfile'da; sqlite özelliği etkin değil, kod derlenmiyor.
+  "RUSTSEC-2026-0459",
+  # proc-macro-error: yalnızca derleme zamanı proc-macro; çalışma zamanı riski yok.
+  "RUSTSEC-2024-0370",
+]

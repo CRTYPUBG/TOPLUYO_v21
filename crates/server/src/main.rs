@@ -39,6 +39,19 @@ async fn main() {
         addr
     );
 
-    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
-    axum::serve(listener, app).await.unwrap();
+    let listener = match tokio::net::TcpListener::bind(addr).await {
+        Ok(listener) => listener,
+        Err(e) => {
+            tracing::error!("{addr} dinlenemiyor: {e}");
+            tracing::error!(
+                "Port baska bir surec tarafindan kullaniliyor olabilir: netstat -ano | findstr :{}",
+                addr.port()
+            );
+            std::process::exit(1);
+        }
+    };
+    if let Err(e) = axum::serve(listener, app).await {
+        tracing::error!("sunucu hatasi: {e}");
+        std::process::exit(1);
+    }
 }

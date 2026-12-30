@@ -1,8 +1,9 @@
 //! Engelsiz Meydan — sqlx + redis storage layer.
 
-use sqlx::mysql::{MySqlConnectOptions, MySqlPool};
+use sqlx::mysql::{MySqlConnectOptions, MySqlPool, MySqlPoolOptions};
 use sqlx::Row;
 use std::str::FromStr;
+use std::time::Duration;
 
 pub type DbPool = MySqlPool;
 
@@ -10,7 +11,13 @@ pub type DbPool = MySqlPool;
 /// Örn: `kullanici:parola@tcp(127.0.0.1:3306)/db?charset=utf8mb4`
 pub async fn connect(dsn: &str) -> Result<DbPool, sqlx::Error> {
     let opts = MySqlConnectOptions::from_str(dsn)?;
-    DbPool::connect_with(opts).await
+    MySqlPoolOptions::new()
+        .max_connections(10)
+        .min_connections(1)
+        .acquire_timeout(Duration::from_secs(10))
+        .idle_timeout(Duration::from_secs(600))
+        .connect_with(opts)
+        .await
 }
 
 /// `group` tablosundan kısa sunucu listesi (Go `List_Group_Popular` alanlarının alt kümesi).
@@ -40,12 +47,4 @@ pub async fn search_groups(pool: &DbPool, limit: i64) -> Result<Vec<GroupRow>, s
             description: row.try_get("description").unwrap_or_default(),
         })
         .collect())
-}
-
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn workspace_compiles() {
-        assert!(true);
-    }
 }
