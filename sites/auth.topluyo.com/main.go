@@ -72,10 +72,17 @@ func randHex(n int) string {
 	return hex.EncodeToString(b)
 }
 
+// sessionToken: oturum belirteci. 32 bayt kriptografik rastgele = 64 hex.
+// Eski oturumlar 128 hex olabilir; session.token varchar(128) kaldigi ve
+// dogrulama tam eslesmeyle yapildigi surece her iki uzunluk da kabul edilir.
+func sessionToken() string {
+	return randHex(32)
+}
+
 func main() {
 	loadEnv()
 	var err error
-	db, err = sql.Open("mysql", env("MYSQL_DSN", "master:master@tcp(127.0.0.1:3306)/db?parseTime=true"))
+	db, err = sql.Open("mysql", env("MYSQL_DSN", "master:master@tcp(127.0.0.1:3306)/db_crty?parseTime=true"))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -425,7 +432,7 @@ func googleCallback(w http.ResponseWriter, r *http.Request) {
 		userID = int(id)
 	}
 
-	token := randHex(64)
+	token := sessionToken()
 	now := time.Now().Unix()
 	_, err = db.Exec("INSERT INTO session (user_id, token, ip, info, created_at, expire) VALUES (?,?,?,?,?,?)",
 		userID, token, r.RemoteAddr, `{"browser":"Google OAuth","os":"Web"}`, now, now+86400*365)
@@ -554,7 +561,7 @@ func kickCallback(w http.ResponseWriter, r *http.Request) {
 		userID = int(id)
 	}
 
-	token := randHex(64)
+	token := sessionToken()
 	now := time.Now().Unix()
 	if _, err := db.Exec("INSERT INTO session (user_id, token, ip, info, created_at, expire) VALUES (?,?,?,?,?,?)",
 		userID, token, r.RemoteAddr, `{"browser":"Kick OAuth","os":"Web"}`, now, now+86400*365); err != nil {

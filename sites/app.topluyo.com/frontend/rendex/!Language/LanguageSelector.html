@@ -1,6 +1,6 @@
 <div>
-  <div flex-x center gap hover down data-set-lang="tr" style="padding:.5em 1em;"><div documenter-icon="flag-tr"></div>Türkçe</div>
-  <div flex-x center gap hover down data-set-lang="az" style="padding:.5em 1em;"><div documenter-icon="flag-az"></div>Azərbaycanca</div>
+  <button type="button" flex-x center gap hover down data-set-lang="tr" style="padding:.5em 1em;border:0;background:none;text-align:left;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-flag-tr"/></svg>Türkçe</button>
+  <button type="button" flex-x center gap hover down data-set-lang="az" style="padding:.5em 1em;border:0;background:none;text-align:left;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-flag-az"/></svg>Azərbaycanca</button>
 </div>
 
 <script>
@@ -15,6 +15,8 @@
 
   documenter.on("click","[data-set-lang]",function(){
     Lang.lang = this.attr("data-set-lang")
+    document.documentElement.attr("lang",Lang.lang)
+    if(typeof App !== "undefined" && App.LocalizeLabels) App.LocalizeLabels()
     Route.api({api:"/!api/user/lang/set",data:{lang:Lang.lang}}).then(e=>{documenter.alert.status(e)})
     Components.Modal.hide()
   })
@@ -22,6 +24,7 @@
   $Base.on("user.lang",function(){
     Lang.lang = $Base.get("user.lang")
     document.documentElement.attr("lang",Lang.lang)
+    if(typeof App !== "undefined" && App.LocalizeLabels) App.LocalizeLabels()
     Route.refresh()
     ContextMenu["#Refresh"]()
     $Rendex['Footer.Notification.Panel']["#Refresh"]()

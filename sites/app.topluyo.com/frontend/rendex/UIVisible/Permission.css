@@ -24,6 +24,7 @@ body[user="0"] [hide-user-0]{
 
 
 
+body[page="group"]:not([permission-is-member]) [hide-permission-is-member-1],
 body[page="group"][permission-is-member="1"] [hide-permission-is-member-1],
 body[permission-group="1"] [hide-permission-group-1],
 body[permission-role="1"] [hide-permission-role-1],
@@ -35,6 +36,13 @@ body[permission-team="1"] [hide-permission-team-1],
 body[permission-block="1"] [hide-permission-block-1],
 body[user="1"] [hide-user-1]{
   display: none;
+}
+
+/* Topluluk moderatörleri ayarlar menusunu yalnizca moderator rolunde gorur.
+   permission-community-role, /!api/permission/power yanitindaki
+   community_role alanindan App.js ile body'e yazilir. */
+body:not([permission-community-role="moderator"]) [hide-community-moderator]{
+  display: none !important;
 }
 
 

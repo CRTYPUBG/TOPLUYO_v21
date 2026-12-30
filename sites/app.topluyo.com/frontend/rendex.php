@@ -337,6 +337,40 @@ class Rendex{
 
   public static function bundle($source){
     $libs = self::globRecursive($source."/*");
+
+    // Ayni sira her isletim sisteminde ciksin: PHP glob alt klasorleri
+    // GLOB_NOSORT ile gezdigi icin Windows/Linux sirasi farkli olabiliyordu.
+    // Ayrica temel CSS dosyalari bilesen <css> bloklarindan once yuklenir.
+    $sourceNorm = str_replace('\\', '/', rtrim($source, '/\\'));
+    $cssFirst = [
+      '!/Standart.css',
+      '!/Layout.css',
+      '!/theme.css',
+      '!/menu.css',
+      '!/Scrollbar.css',
+      '!/favicon.css',
+      '!/markdown.css',
+    ];
+    $relative = function ($file) use ($sourceNorm) {
+      return ltrim(substr(str_replace('\\', '/', $file), strlen($sourceNorm)), '/');
+    };
+    // Onemli: kok dosyalar (ornek $Data.js -> documenter.then) alt klasorlerden
+    // ONCE yuklenmeli. Eski globRecursive davranisi buydu; siralama bunu korur:
+    // once temel CSS, sonra dizin derinligi, sonra alfabetik yol.
+    $depth = function ($file) use ($relative) {
+      return substr_count(str_replace('\\', '/', $relative($file)), '/');
+    };
+    usort($libs, function ($a, $b) use ($cssFirst, $relative, $depth) {
+      $ra = array_search($relative($a), $cssFirst, true);
+      $rb = array_search($relative($b), $cssFirst, true);
+      $ra = ($ra === false) ? PHP_INT_MAX : $ra;
+      $rb = ($rb === false) ? PHP_INT_MAX : $rb;
+      if ($ra != $rb) return $ra <=> $rb;
+      $da = $depth($a);
+      $db = $depth($b);
+      if ($da != $db) return $da <=> $db;
+      return strcmp(str_replace('\\', '/', $relative($a)), str_replace('\\', '/', $relative($b)));
+    });
     $css = "";
     $js  = "";
     $php = 'function length($_){return count($_);};function concat(...$s) { return implode("", $s); }; $Rendex = [];';

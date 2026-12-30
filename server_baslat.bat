@@ -36,6 +36,7 @@ call :build access "sites\access.topluyo.com" 3031
 call :build direct "sites\direct.topluyo.com" 3041
 call :build cable "sites\cable.topluyo.com" 3051
 call :build auth "sites\auth.topluyo.com" 3061
+call :build phalanxd "phalanx-master" 8079 "./cmd/phalanxd"
 
 if defined FAILED echo UYARI: Bazi servisler derlenemedi, mevcut exe varsa onlar da denenecek.
 
@@ -56,7 +57,9 @@ exit /b 0
 
 rem ============================================================
 :build
-rem %~1 exe adi, %~2 kaynak klasoru (koke gore), %~3 port (varsa)
+rem %~1 exe adi, %~2 kaynak klasoru (koke gore), %~3 port (varsa), %~4 paket yolu (varsayilan .)
+set "PKG=%~4"
+if "%PKG%"=="" set "PKG=."
 if "%~3"=="" goto build_devam
 call :port_busy %~3
 if errorlevel 1 goto build_devam
@@ -65,7 +68,7 @@ goto :eof
 :build_devam
 echo Derleniyor: %~1  ^(%~2^)
 pushd "%~dp0%~2" >nul 2>&1
-"%GOEXE%" build -o "%BIN%\%~1.exe" .
+"%GOEXE%" build -o "%BIN%\%~1.exe" %PKG%
 if errorlevel 1 goto build_hata
 popd
 echo   OK: %BIN%\%~1.exe

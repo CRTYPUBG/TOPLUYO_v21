@@ -4,7 +4,7 @@
   animation-iteration-count: infinite;
   animation-name: loading-box;
   animation-timing-function: linear;
-  background: linear-gradient(to right, #8881 8%, #8882 38%, #8881 54%);
+  background: linear-gradient(to right, var(--light) 8%, color-mix(in srgb, var(--text) 8%, transparent) 38%, var(--light) 54%);
   background-size: 500px 100%;
   position: relative;
   color: transparent;
@@ -17,4 +17,11 @@
 @keyframes loading-box{
     0%{ background-position: -250px 0; }
     100%{ background-position: 250px 0; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .loading-box, [loading-box]:not([loading-box=loading-box]), [\$\$loading-box]:not([loading-box=loading-box]){
+    animation: none;
+    background: var(--surface-3);
+  }
 }

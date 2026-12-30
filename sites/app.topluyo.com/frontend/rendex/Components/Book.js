@@ -33,6 +33,7 @@ window.addEventListener("resize",function(){
 
 
 Components.Book = function(button,book,direction){
+  if(!button || !book) return
   button.book = book
   book.show = function(_button=button,_book=book){
     Components.Book.show(_button,_book)
@@ -65,9 +66,11 @@ Components.Book.show = function(button,book,direction){
 
   //if( Components.Book.isDisconnected(book, document.body) )  document.body.append(book);
   if(book.parent!=document.body) document.body.append(book);
-  book.style.position = "fixed";
-  book.style.zIndex = 9999;
-  book.style.display = null
+  book.style.setProperty('position','fixed','important')
+  book.style.setProperty('z-index','9999','important')
+  book.style.setProperty('transform','none','important')
+  book.style.setProperty('margin','0','important')
+  book.style.display = 'block'
   
   Components.Book.book.button = button
 
@@ -75,9 +78,13 @@ Components.Book.show = function(button,book,direction){
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
 
   let bound = button.getBoundingClientRect()
+  if(!bound || [bound.top,bound.left,bound.width,bound.height,bound.bottom,bound.right].some(v=>typeof v!=='number' || Number.isNaN(v))){
+    book.style.display = "none"
+    return
+  }
 
   // Yatay boyut sınırı: dar ekranlarda menü taşmasın
-  book.style.maxWidth = (window.innerWidth - 2 * MARGIN) + "px"
+  book.style.maxWidth = "min(" + (window.innerWidth - 2 * MARGIN) + "px, calc(100vw - 24px))"
   let bookBound = book.getBoundingClientRect()
 
   if (direction == null) {
@@ -101,44 +108,58 @@ Components.Book.show = function(button,book,direction){
   if (direction == "down") availableY = Math.min(availableY, Math.max(96, spaceDown))
   book.style.maxHeight = availableY + "px"
   book.style.overflowY = "auto"
+  bookBound = book.getBoundingClientRect()
 
   if (direction == "up") {
-    book.style.bottom = (window.innerHeight - bound.top) + "px"
+    const topPos = Math.max(MARGIN, bound.top - bookBound.height)
     let x = (bound.left + bound.width / 2) - bookBound.width / 2
     x = clamp(x, MARGIN, Math.max(MARGIN, window.innerWidth - bookBound.width - MARGIN))
-    book.style.left = x + "px"
-    book.style.top = null
-    book.style.right = null
+    book.style.setProperty('top', topPos + 'px', 'important')
+    book.style.setProperty('left', x + 'px', 'important')
+    book.style.setProperty('bottom', 'auto', 'important')
+    book.style.setProperty('right', 'auto', 'important')
   }
 
   if (direction == "down") {
-    book.style.top = (bound.bottom) + "px"
+    const topPos = Math.min(window.innerHeight - bookBound.height - MARGIN, bound.bottom)
     let x = (bound.left + bound.width / 2) - bookBound.width / 2
     x = clamp(x, MARGIN, Math.max(MARGIN, window.innerWidth - bookBound.width - MARGIN))
-    book.style.left = x + "px"
-    book.style.bottom = null
-    book.style.right = null
+    book.style.setProperty('top', topPos + 'px', 'important')
+    book.style.setProperty('left', x + 'px', 'important')
+    book.style.setProperty('bottom', 'auto', 'important')
+    book.style.setProperty('right', 'auto', 'important')
   }
 
   if (direction == "left") {
-    book.style.right = (window.innerWidth - bound.left) + "px"
+    const leftPos = Math.max(MARGIN, bound.left - bookBound.width)
     let y = (bound.top + bound.height / 2) - bookBound.height / 2
     y = clamp(y, MARGIN, Math.max(MARGIN, window.innerHeight - bookBound.height - MARGIN))
-    book.style.top = y + "px"
-    book.style.bottom = null
-    book.style.left = null
+    book.style.setProperty('top', y + 'px', 'important')
+    book.style.setProperty('left', leftPos + 'px', 'important')
+    book.style.setProperty('bottom', 'auto', 'important')
+    book.style.setProperty('right', 'auto', 'important')
   }
 
   if (direction == "right") {
-    book.style.left = (bound.right) + "px"
+    const leftPos = Math.min(window.innerWidth - bookBound.width - MARGIN, bound.right)
     let y = (bound.top + bound.height / 2) - bookBound.height / 2
     y = clamp(y, MARGIN, Math.max(MARGIN, window.innerHeight - bookBound.height - MARGIN))
-    book.style.top = y + "px"
-    book.style.bottom = null
-    book.style.right = null
+    book.style.setProperty('top', y + 'px', 'important')
+    book.style.setProperty('left', leftPos + 'px', 'important')
+    book.style.setProperty('bottom', 'auto', 'important')
+    book.style.setProperty('right', 'auto', 'important')
   }
 
 }
+
+Components.Book._onRelayout = function(){
+  if(Components.Book.book && Components.Book.book.style && Components.Book.book.style.display !== "none"){
+    Components.Book.hide()
+  }
+}
+window.addEventListener('resize', ()=>Components.Book._onRelayout())
+window.addEventListener('scroll', ()=>Components.Book._onRelayout(), true)
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') Components.Book.hide() })
 
 Components.Book.hide = function(){
   if(Components.Book.book){

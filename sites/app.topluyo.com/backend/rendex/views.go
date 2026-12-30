@@ -13,7 +13,7 @@ func write(values ...interface{}) {
 func init() {
 	Rendex = map[string]func(interface{}) string{}
 
-;// /web/sites/app.topluyo.com/frontend/rendex/!INDEX/index.go.html
+;// D:\TOPLUYO_v21-ajan-duzeltmeler\sites\app.topluyo.com\frontend/rendex/!INDEX/index.go.html
 Rendex["index"] = func(DATA interface{}) string{
 var CODE strings.Builder
 
@@ -21,8 +21,9 @@ var CODE strings.Builder
 
 
 CODE.WriteString("<!DOCTYPE html>\n")
-CODE.WriteString("<html lang=\""+ PROPS["AppLanguage"] +"\">\n")
+CODE.WriteString("<html lang=\""+ PROPS["AppLanguage"] +"\" class=\"theme-dark\" style=\"background:#131210;color-scheme:dark\">\n")
 CODE.WriteString("<head>\n")
+CODE.WriteString("<script id=\"theme-init\">(function(){try{var t=localStorage.getItem('_theme');var light=t==='theme-light';var root=document.documentElement;root.classList.toggle('theme-light',light);root.classList.toggle('theme-dark',!light);root.style.background=light?'#F6F3EC':'#131210';root.style.colorScheme=light?'light':'dark';var meta=document.querySelector('meta[name=\"theme-color\"]');if(meta)meta.setAttribute('content',light?'#F6F3EC':'#131210');}catch(e){}})();</script>\n")
 
 CODE.WriteString("<meta charset=\"utf8\"/>\n")
 CODE.WriteString("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\">\n")
@@ -41,11 +42,11 @@ CODE.WriteString("<link rel=\"mask-icon\" href=\"/icons/safari-pinned-tab.svg\" 
 CODE.WriteString("<link rel=\"manifest\" href=\"/icons/site.webmanifest\">\n")
 CODE.WriteString("<meta name=\"msapplication-config\" content=\"/icons/browserconfig.xml\">\n")
 CODE.WriteString("<meta name=\"theme-color\" content=\"#131210\">\n")
-CODE.WriteString("<meta property=\"og:image\" content=\"/icons/og-image.png\">\n")
+CODE.WriteString("<meta property=\"og:image\" content=\"/icons/og-image.png?v=20261227\">\n")
 CODE.WriteString("<meta property=\"og:image:width\" content=\"1200\">\n")
 CODE.WriteString("<meta property=\"og:image:height\" content=\"630\">\n")
 CODE.WriteString("<meta name=\"twitter:card\" content=\"summary_large_image\">\n")
-CODE.WriteString("<meta name=\"twitter:image\" content=\"/icons/og-image.png\">\n")
+CODE.WriteString("<meta name=\"twitter:image\" content=\"/icons/og-image.png?v=20261227\">\n")
 CODE.WriteString("<link rel=\"stylesheet\" href=\"/icons/ui/icons.css\">\n")
 
 CODE.WriteString("<script> const API_END_POINT = "+ PROPS["API_END_POINT"] +"</script>\n")
@@ -129,18 +130,46 @@ CODE.WriteString("}\n")
 CODE.WriteString("</style>\n")
 
 
+CODE.WriteString("<style>\n")
+CODE.WriteString("/* Ilk boya: koyu tema + sabit kabuk (FOUC/kayma onleme) */\n")
+CODE.WriteString("html.theme-dark, html.theme-dark body { background:#131210; color:#F4F1EA; }\n")
+CODE.WriteString("html.theme-light, html.theme-light body { background:#F6F3EC; color:#1A1815; }\n")
+CODE.WriteString("/* Giris yapilmamisken uygulama kabugunu gizle (Discord ana sayfa mantigi) */\n")
+CODE.WriteString("body.logged-out > header,\n")
+CODE.WriteString("body.logged-out > footer,\n")
+CODE.WriteString("body.logged-out .main > .groups,\n")
+CODE.WriteString("body.logged-out .main > .left-menu,\n")
+CODE.WriteString("body.logged-out .main > .right-menu { display:none !important; }\n")
+CODE.WriteString("body.logged-out .main { gap:0; top:0 !important; bottom:0 !important; height:auto !important; }\n")
+CODE.WriteString("body.logged-out .content { left:0 !important; right:0 !important; width:auto !important; max-width:100% !important; height:100%; }\n")
+CODE.WriteString("/* Logged-out ilk boya: landing gorunsun, explore gizli (JS sonradan da dogrular) */\n")
+CODE.WriteString("body.logged-out #landing-page { display:block; }\n")
+CODE.WriteString("body.logged-out #explore-home { display:none; }\n")
+CODE.WriteString("/* Kritik ray/avatar rezervasyonu: ilk boyamada boyut sabit */\n")
+CODE.WriteString(".groups .group{\n")
+CODE.WriteString("width:44px; height:44px; min-width:44px; min-height:44px;\n")
+CODE.WriteString("flex:0 0 44px; border-radius:12px; overflow:hidden;\n")
+CODE.WriteString("display:flex; align-items:center; justify-content:center; box-sizing:border-box;\n")
+CODE.WriteString("}\n")
+CODE.WriteString(".groups .group img, .groups .group svg{ width:100%; height:100%; display:block; }\n")
+CODE.WriteString(".groups .group img{ object-fit:cover; aspect-ratio:1/1; border-radius:12px; }\n")
+CODE.WriteString("#user-profile-dock [favicon]{\n")
+CODE.WriteString("width:1.9em; height:1.9em; min-width:1.9em; min-height:1.9em;\n")
+CODE.WriteString("flex:0 0 1.9em; overflow:hidden; border-radius:25%;\n")
+CODE.WriteString("}\n")
+CODE.WriteString("#user-profile-dock [favicon] img{ width:100%; height:100%; object-fit:cover; display:block; aspect-ratio:1/1; }\n")
+CODE.WriteString("@media (min-width: 901px){\n")
+CODE.WriteString(".main .groups{ width:64px; min-width:64px; padding-top:.5em; gap:.35em; }\n")
+CODE.WriteString("body .content{ left:64px; }\n")
+CODE.WriteString("}\n")
+CODE.WriteString("</style>\n")
 CODE.WriteString("</head>\n")
 CODE.WriteString("<body\n")
 CODE.WriteString("debug=\"disabled\"\n")
 CODE.WriteString("spellcheck=\"false\"\n")
-CODE.WriteString("class=\"allow-animation theme-dark disable-error opening\"\n")
-CODE.WriteString("onload='\n")
-CODE.WriteString("document.body.classList.remove(\"theme-dark\");\n")
-CODE.WriteString("document.body.classList.remove(\"theme-light\");\n")
-CODE.WriteString("document.documentElement.classList.add(localStorage._theme==\"theme-light\"?\"theme-light\":\"theme-dark\");\n")
-CODE.WriteString("setTimeout(()=>document.body.classList.remove(\"opening\"),5000);\n")
-CODE.WriteString("'\n")
+CODE.WriteString("class=\"allow-animation disable-error "+ PROPS["BodyAuthClass"] +"\"\n")
 CODE.WriteString(">\n")
+
 CODE.WriteString("<a class=\"skip-link\" href=\"#main\">Ana içeriğe geç</a>\n")
 
 
@@ -150,14 +179,14 @@ CODE.WriteString("<a class=\"skip-link\" href=\"#main\">Ana içeriğe geç</a>\n
 
 CODE.WriteString("<header body-class=\"show-menu theme-dark tab-system disable-error\">\n")
 
-CODE.WriteString("<div icon-button down aria-label=\"Menü\" onclick=\"setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-left-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-right-menu');document.body.classList.add('open-left-menu'); }else{ document.body.classList.remove('open-left-menu'); }\" desktop-style=\"x-display:none\">\n")
+CODE.WriteString("<div icon-button down aria-label=\"Menü\" aria-controls=\"left-drawer\" onclick=\"setTimeout(e=>AttachElement.update(),250);window.AppDrawer&&AppDrawer.toggle('left',this)\" desktop-style=\"x-display:none\">\n")
 CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-menu\"/></svg>\n")
 CODE.WriteString("</div>\n")
 
 
 CODE.WriteString("<div down flex-cx gap style=\"background:transparent;color:inherit;\" onclick=\"Components.Book.show(this,ContextMenu.GroupProfile)\">\n")
 CODE.WriteString("<div favicon style=\"font-size:2.5em;\">\n")
-CODE.WriteString("<img $src=\"#header.image\" alt=\"Engelsiz Meydan logo\" src=\"/_logo.svg\">\n")
+CODE.WriteString("<img $src=\"#header.image\" alt=\"Engelsiz Meydan logo\" src=\"/_logo.svg\" width=\"40\" height=\"40\" decoding=\"async\" draggable=\"false\" style=\"width:100%;height:100%;object-fit:cover;display:block;\">\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("<h1 style=\"margin:0;font-size:1em;\" hide-on-mobile $html=\"#header.name\">Engelsiz Meydan</h1>\n")
 CODE.WriteString("</div>\n")
@@ -269,6 +298,7 @@ CODE.WriteString("font-weight:700; text-decoration:none;\n")
 CODE.WriteString("transition:top .15s;\n")
 CODE.WriteString("}\n")
 CODE.WriteString(".skip-link:focus{ top:8px; }\n")
+
 CODE.WriteString("/* ---- Stitch kabuk olculeri (masaustu) ---- */\n")
 CODE.WriteString("@media (min-width: 991px){\n")
 CODE.WriteString("body > header{ height: 56px; padding: 0 16px; gap: 8px; }\n")
@@ -279,10 +309,15 @@ CODE.WriteString(".main .groups .group{ width: 44px; height: 44px; min-width: 44
 CODE.WriteString(".main .left-menu, .main .right-menu{ width: 240px; min-width: 240px; }\n")
 CODE.WriteString("footer{ height: 56px; }\n")
 CODE.WriteString("}\n")
+
 CODE.WriteString("/* ---- DM (ana mesaj) giris butonu ---- */\n")
 CODE.WriteString(".main .groups .rail-message{ cursor:pointer; }\n")
 CODE.WriteString(".main .groups .rail-message:focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }\n")
-CODE.WriteString("body:has([message-home]) .main .groups .rail-message{ box-shadow: inset 0 0 0 2px var(--primary); background: color-mix(in srgb, var(--primary) 16%, var(--surface-2)); }\n")
+CODE.WriteString("body:has([message-home]) .main .groups .rail-message{\n")
+CODE.WriteString("box-shadow: inset 0 0 0 2px var(--primary);\n")
+CODE.WriteString("background: color-mix(in srgb, var(--primary) 16%, var(--surface-2));\n")
+CODE.WriteString("}\n")
+CODE.WriteString("/* DM acikken uye paneli dugmesi alt dock'ta (sag alttaki ikonlarin solunda) */\n")
 CODE.WriteString("#footer-button-members{ display:none; }\n")
 CODE.WriteString("body:has([message-home]) #footer-button-members{ display:inline-flex; }\n")
 CODE.WriteString("body:has([message-home]) #button-members{ display:none !important; }\n")
@@ -366,6 +401,7 @@ CODE.WriteString("margin: 0 .5em .5em 0;\n")
 CODE.WriteString("margin-left: auto;\n")
 CODE.WriteString("}\n")
 CODE.WriteString("#footer-actions .widgets{ flex: 0 1 auto !important; height: auto !important; }\n")
+CODE.WriteString("#footer-actions:not(:has(.widgets > *)){ display: none; }\n")
 
 CODE.WriteString("/* Icerik en alta kadar uzansin; paneller kartlarin altinda kalmasin */\n")
 CODE.WriteString("body .main{ bottom: 0 !important; }\n")
@@ -376,15 +412,19 @@ CODE.WriteString("}\n")
 CODE.WriteString("</style>\n")
 
 
-CODE.WriteString("<div down icon-button id=\"button-members\" aria-label=\"Üyeler\" onclick=\"setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }\" desktop-style=\"x-display:none\">\n")
+CODE.WriteString("<div icon-button id=\"button-notification\" aria-label=\"Bildirimler\">\n")
+CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-bell\"/></svg>\n")
+CODE.WriteString("<div badge=\"notifications\"></div>\n")
+CODE.WriteString("</div>\n")
+CODE.WriteString("<div down icon-button id=\"button-members\" aria-label=\"Üyeler\" aria-controls=\"right-drawer\" onclick=\"setTimeout(e=>AttachElement.update(),250);window.AppDrawer&&AppDrawer.toggle('right',this)\" desktop-style=\"x-display:none\">\n")
 CODE.WriteString("<svg xmlns=\"http://www.w3.org/2000/svg\" height=\"20px\" viewBox=\"0 -960 960 960\" width=\"20px\" fill=\"currentColor\"><path d=\"M0-240v-63q0-43 44-70t116-27q13 0 25 .5t23 2.5q-14 21-21 44t-7 48v65H0Zm240 0v-65q0-32 17.5-58.5T307-410q32-20 76.5-30t96.5-10q53 0 97.5 10t76.5 30q32 20 49 46.5t17 58.5v65H240Zm540 0v-65q0-26-6.5-49T754-397q11-2 22.5-2.5t23.5-.5q72 0 116 26.5t44 70.5v63H780Zm-455-80h311q-10-20-55.5-35T480-370q-55 0-100.5 15T325-320ZM160-440q-33 0-56.5-23.5T80-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T160-440Zm640 0q-33 0-56.5-23.5T720-520q0-34 23.5-57t56.5-23q34 0 57 23t23 57q0 33-23 56.5T800-440Zm-320-40q-50 0-85-35t-35-85q0-51 35-85.5t85-34.5q51 0 85.5 34.5T600-600q0 50-34.5 85T480-480Zm0-80q17 0 28.5-11.5T520-600q0-17-11.5-28.5T480-640q-17 0-28.5 11.5T440-600q0 17 11.5 28.5T480-560Zm1 240Zm-1-280Z\"/></svg>\n")
 CODE.WriteString("</div>\n")
 
-CODE.WriteString("<div down electron-app-button icon-button onclick=\"location.reload()\">\n")
+CODE.WriteString("<div down electron-app-button icon-button aria-label=\"Yenile\" onclick=\"location.reload()\">\n")
 CODE.WriteString("<svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\" width=\"24px\" fill=\"currentColor\"><path d=\"M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z\"/></svg>\n")
 CODE.WriteString("</div>\n")
 
-CODE.WriteString("<div down electron-app-button icon-button onclick=\"(()=>{\n")
+CODE.WriteString("<div down electron-app-button icon-button aria-label=\"Küçült\" onclick=\"(()=>{\n")
 CODE.WriteString("if (typeof minimizeWindow === 'function') minimizeWindow();\n")
 CODE.WriteString("if (window.electronAPI && typeof window.electronAPI.minimizeWindow === 'function') window.electronAPI.minimizeWindow();\n")
 CODE.WriteString("})()\">\n")
@@ -392,7 +432,7 @@ CODE.WriteString("<svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" view
 CODE.WriteString("</div>\n")
 
 
-CODE.WriteString("<div down electron-app-button icon-button onclick=\"(()=>{\n")
+CODE.WriteString("<div down electron-app-button icon-button aria-label=\"Büyüt\" onclick=\"(()=>{\n")
 CODE.WriteString("if (typeof maximizeWindow === 'function') maximizeWindow();\n")
 CODE.WriteString("if (window.electronAPI && typeof window.electronAPI.maximizeWindow === 'function') window.electronAPI.maximizeWindow();\n")
 CODE.WriteString("})()\">\n")
@@ -400,7 +440,7 @@ CODE.WriteString("<svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" view
 CODE.WriteString("</div>\n")
 
 
-CODE.WriteString("<div down electron-app-button icon-button      onclick=\"(()=>{\n")
+CODE.WriteString("<div down electron-app-button icon-button aria-label=\"Kapat\" onclick=\"(()=>{\n")
 CODE.WriteString("if (typeof closeWindow === 'function') closeWindow();\n")
 CODE.WriteString("if (window.electronAPI && typeof window.electronAPI.closeWindow === 'function') window.electronAPI.closeWindow();\n")
 CODE.WriteString("})()\">\n")
@@ -421,7 +461,7 @@ CODE.WriteString("<!-- Kullanıcı paneli: Discord'daki gibi sol altta -->\n")
 CODE.WriteString("<div id=\"user-profile-dock\" $on=\"#logined\" $call=\"this.style.display=$Data['#logined']?null:'none'\">\n")
 CODE.WriteString("<div down $on=\"#logined\" $call=\"this.style.display=$Data['#logined']?null:'none'\" onclick=\"App.Menu.ShowOwnProfile(this)\" id=\"user-profile\" aria-haspopup=\"menu\" aria-expanded=\"false\" flex-x center gap>\n")
 CODE.WriteString("<div favicon style=\"font-size:2em;\">\n")
-CODE.WriteString("<img $on=\"user.image\" $call=\"this.src = Components.DefaultAvatar($Base.get('user.id'), $Base.get('user.image'))\" src=\"/_logo.svg\" alt=\"\"/>\n")
+CODE.WriteString("<img $on=\"user.image\" $call=\"this.src = Components.DefaultAvatar($Base.get('user.id'), $Base.get('user.image'))\" src=\"/_logo.svg\" alt=\"\" width=\"32\" height=\"32\" decoding=\"async\" draggable=\"false\" style=\"width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:1/1;\"/>\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("<div flex-y mobile-style=\"display:none;\" style=\"min-width:0;line-height:1.15;text-align:left;\">\n")
 CODE.WriteString("<div style=\"font-size:.85em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\" $html=\"user.name\">•••</div>\n")
@@ -444,59 +484,10 @@ CODE.WriteString("</style>\n")
 CODE.WriteString("</div>\n")
 
 CODE.WriteString("<div id=\"footer-actions\" flex-x center gap>\n")
-
-CODE.WriteString("<div enable-on-debug icon-button onclick=\"\n")
-CODE.WriteString("Components.Modal({\n")
-CODE.WriteString("text:'<button onclick=Components.Icons()>Components.Icons()</button><pre padding style=cursor:text;user-select:text; >'+Route.messages+'</pre>'\n")
-CODE.WriteString("})\n")
-CODE.WriteString("\">\n")
-CODE.WriteString("<div aria-hidden=\"true\"><svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-info\"/></svg></div>\n")
-CODE.WriteString("</div>\n")
-
-CODE.WriteString("<div enable-on-debug icon-button onclick=\"\n")
-CODE.WriteString("Components.Modal({\n")
-CODE.WriteString("text:$Rendex['Api'](),\n")
-CODE.WriteString("button:false\n")
-CODE.WriteString("})\n")
-CODE.WriteString("\">\n")
-CODE.WriteString("<div documenter-icon=\"help\"></div>\n")
-CODE.WriteString("</div>\n")
-
-CODE.WriteString("<div enable-on-debug icon-button onclick=\"\n")
-CODE.WriteString("Components.Modal({\n")
-CODE.WriteString("text:$Rendex['Base'](),\n")
-CODE.WriteString("button:false\n")
-CODE.WriteString("})\n")
-CODE.WriteString("\">\n")
-CODE.WriteString("<div documenter-icon=\"help\"></div>\n")
-CODE.WriteString("</div>\n")
-
-
 CODE.WriteString("<space class=\"widgets\" flex-x center style=\"height:100%\"></space>\n")
-
-
-CODE.WriteString("<div icon-button id=\"footer-button-members\" aria-label=\"Üyeler\" onclick=\"setTimeout(e=>AttachElement.update(),250);if(!document.body.classList.contains('open-right-menu')){ if(window.innerWidth<900) document.body.classList.remove('open-left-menu');document.body.classList.add('open-right-menu'); }else{ document.body.classList.remove('open-right-menu'); }\">\n")
-CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-users\"/></svg>\n")
-CODE.WriteString("</div>\n")
-CODE.WriteString("<div icon-button button-language-selector aria-label=\"Dil\">\n")
-CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-globe\"/></svg>\n")
-CODE.WriteString("</div>\n")
-
-CODE.WriteString("<div icon-button id=\"button-widget\" aria-label=\"Widgetlar\">\n")
+CODE.WriteString("<div icon-button id=\"button-widget\" role=\"button\" tabindex=\"0\" aria-label=\"Widgetlar\">\n")
 CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-plus\"/></svg>\n")
 CODE.WriteString("<div badge=\"widget\"></div>\n")
-CODE.WriteString("</div>\n")
-
-
-CODE.WriteString("<div icon-button id=\"button-search\" aria-label=\"Ara\">\n")
-CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-search\"/></svg>\n")
-CODE.WriteString("</div>\n")
-
-
-
-CODE.WriteString("<div icon-button id=\"button-notification\" aria-label=\"Bildirimler\">\n")
-CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-bell\"/></svg>\n")
-CODE.WriteString("<div badge=\"notifications\"></div>\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("</footer>\n")
@@ -506,11 +497,15 @@ CODE.WriteString("</footer>\n")
 CODE.WriteString("<div class=\"main\" flex-x>\n")
 CODE.WriteString("<div class=\"groups\">\n")
 CODE.WriteString("<!-- Anasayfa -->\n")
-CODE.WriteString("<a down over class=\"group\" href=\"/\" aria-label=\"Ana sayfa\" data-lang-aria-label=\"home\"><svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-house\"/></svg></a>\n")
+CODE.WriteString("<a down over class=\"group\" href=\"/app\" aria-label=\"Ana sayfa\" data-lang-aria-label=\"home\"><svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-house\"/></svg></a>\n")
 CODE.WriteString("<!-- Mesajlar (DM) -->\n")
 CODE.WriteString("<div down over class=\"group rail-message\" id=\"button-message\" role=\"button\" tabindex=\"0\" title=\"Mesajlar (DM)\" aria-label=\"Mesajlar (DM)\">\n")
 CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-mail\"/></svg>\n")
 CODE.WriteString("<div badge=\"messages\"></div>\n")
+CODE.WriteString("</div>\n")
+CODE.WriteString("<!-- Ara -->\n")
+CODE.WriteString("<div down over class=\"group\" id=\"button-search-rail\" role=\"button\" tabindex=\"0\" title=\"Ara\" aria-label=\"Ara\" onclick=\"event.stopPropagation(); Route.go('/ara')\">\n")
+CODE.WriteString("<svg class=\"em-icon\" aria-hidden=\"true\"><use href=\"/icons/ui/sprite.svg#i-search\"/></svg>\n")
 CODE.WriteString("</div>\n")
 CODE.WriteString("<div class=\"groups-separator\"></div>\n")
 CODE.WriteString("<!-- Market -->\n")
@@ -522,13 +517,14 @@ CODE.WriteString("<div class=\"group-list\" $set=\"mygroups\" $rendex=\"MyGroups
 CODE.WriteString("</div>\n")
 
 
-CODE.WriteString("<div class=\"left-menu\"></div>\n")
+CODE.WriteString("<div class=\"left-menu\" id=\"left-drawer\" tabindex=\"-1\"></div>\n")
 
 CODE.WriteString("<div id=\"main\" tabindex=\"-1\" class=\"content\" space>"+ PROPS["Content"] +"</div>\n")
 
-CODE.WriteString("<div class=\"right-menu\" flex-y></div>\n")
+CODE.WriteString("<div class=\"right-menu\" id=\"right-drawer\" tabindex=\"-1\" flex-y></div>\n")
 
 CODE.WriteString("</div>\n")
+
 
 CODE.WriteString("</body>\n")
 CODE.WriteString("</html>\n")

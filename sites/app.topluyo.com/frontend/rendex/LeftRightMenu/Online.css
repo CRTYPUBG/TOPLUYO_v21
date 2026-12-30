@@ -9,7 +9,6 @@
 }
 
 [online]:not([online=null]) img{
-  x-outline: 2px solid var(--primary);
   x-outline-offset: -2px;
   padding: 1px;
 }
@@ -21,7 +20,6 @@
 }
 
 [is-online]:not([is-online="0"]) img{
-  x-outline: 2px solid var(--primary);
   x-outline-offset: -2px;
   padding: 1px;
 }

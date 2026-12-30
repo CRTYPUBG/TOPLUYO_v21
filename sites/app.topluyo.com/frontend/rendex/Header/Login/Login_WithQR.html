@@ -4,9 +4,9 @@
 </div>
 
 <div flex-cx style="padding-bottom:10%;">
-  <div button down onclick="
+  <button type="button" button down onclick="
     Components.Question({title:Lang('register'),text:$Rendex['Login_WithQR_Camera'](),button:false})
-  ">{{ Lang('scan with camera') }}</div>
+  ">{{ Lang('scan with camera') }}</button>
 </div>
 
 <style>
@@ -20,9 +20,10 @@
     padding: 10%;
     position:relative;
     aspect-ratio:1;
-    background: white;
+    /* QR her temada beyaz zemin uzerinde siyah kalir (DESIGN.md 3.4). */
+    background: #FFFFFF;
     margin: 1em;
-    border-radius: 1em;
+    border-radius: var(--radius-md);
 
   }
   [login-with-qr] canvas{
@@ -36,13 +37,6 @@
     transform:translate(-50%,-50%);
     z-index:2;
   }
-  body.theme-dark [login-with-qr] canvas{
-    filter:invert(1);
-  }
-  .topluyo-modal-footer{
-    display:none;
-  }
-
 </style>
 
 <script>

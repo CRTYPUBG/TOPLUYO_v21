@@ -48,6 +48,41 @@ function isAllowedOrigin(origin) {
 	}
 }
 
+// Bir URL'nin gercek origin'i; cozulemezse (data:, srcdoc, "null"...) null.
+function originOf(url) {
+	try {
+		const origin = new URL(url, location.href).origin;
+		return origin && origin !== "null" ? origin : null;
+	} catch {
+		return null;
+	}
+}
+
+// iframe'in hedef origin'i. src yoksa/about:blank ise iframe parent origin'ini miras alir.
+function iframeOrigin(iframe) {
+	const src = iframe.getAttribute("src");
+	if (!src || src === "about:blank") return location.origin;
+	return originOf(src);
+}
+
+// Ust pencereye "gercek" origin ile gonderir. MESSAGE.up ile ayni hedef listesi
+// kullanilir; eslesmeyen origin'lere gonderim tarayici tarafindan sessizce atilir.
+MESSAGE.postToParent = function (message) {
+	const targets = [
+		location.origin,
+		MY_HOST_NAME,
+		"https://topluyo.com",
+		"https://alfa.topluyo.com",
+		"https://app.topluyo.com"
+	];
+
+	[...new Set(targets)].forEach((targetOrigin) => {
+		try {
+			window.parent.postMessage(message, targetOrigin);
+		} catch (e) {}
+	});
+};
+
 window.addEventListener("message", (event) => {
 	//! HACK
 	console.log("event.origin", event.origin);
@@ -62,14 +97,17 @@ window.addEventListener("message", (event) => {
 
 		if (message.action == "<signal/join") {
 			inframe.useSIGNAL = true;
-			inframe.contentWindow.postMessage(
-				MESSAGE.BigIntFix([
-					{ action: ">signal/user", parameters: { source: 0n, data: MESSAGE.user } },
-					{ action: ">signal/connected", parameters: { source: 0n, data: MESSAGE.user } },
-					{ action: ">signal/room", parameters: { source: 0n, data: MESSAGE.$users } }
-				]),
-				"*"
-			);
+			const inframeTarget = iframeOrigin(inframe);
+			if (inframeTarget) {
+				inframe.contentWindow.postMessage(
+					MESSAGE.BigIntFix([
+						{ action: ">signal/user", parameters: { source: 0n, data: MESSAGE.user } },
+						{ action: ">signal/connected", parameters: { source: 0n, data: MESSAGE.user } },
+						{ action: ">signal/room", parameters: { source: 0n, data: MESSAGE.$users } }
+					]),
+					inframeTarget
+				);
+			}
 
 			let join_message = {};
 			join_message.action = "<signal/message";
@@ -78,9 +116,9 @@ window.addEventListener("message", (event) => {
 				source: MESSAGE.user.id,
 				data: MESSAGE.user
 			};
-			window.parent.postMessage(MESSAGE.BigIntFix(join_message), "*");
+			MESSAGE.postToParent(MESSAGE.BigIntFix(join_message));
 		} else {
-			window.parent.postMessage(MESSAGE.BigIntFix(message), "*");
+			MESSAGE.postToParent(MESSAGE.BigIntFix(message));
 		}
 		return;
 	}
@@ -101,7 +139,10 @@ window.addEventListener("message", (event) => {
 				data: event.data.parameters.data[key]
 			};
 			debugger;
-			upframe.contentWindow.postMessage(MESSAGE.BigIntFix(message), "*");
+			const upframeTarget = iframeOrigin(upframe);
+			if (upframeTarget) {
+				upframe.contentWindow.postMessage(MESSAGE.BigIntFix(message), upframeTarget);
+			}
 			return;
 		}
 	}
@@ -116,7 +157,10 @@ window.addEventListener("message", (event) => {
 		iframes
 			.filter((e) => e.useSIGNAL)
 			.forEach((e) => {
-				e.contentWindow.postMessage(MESSAGE.BigIntFix(event.data), "*");
+				const signalTarget = iframeOrigin(e);
+				if (signalTarget) {
+					e.contentWindow.postMessage(MESSAGE.BigIntFix(event.data), signalTarget);
+				}
 			});
 	}
 
@@ -143,19 +187,7 @@ window.addEventListener("message", (event) => {
 
 MESSAGE.up = function (action, data) {
 	const message = MESSAGE.BigIntFix({ action, parameters: data });
-	const targets = [
-		MY_HOST_NAME,
-		"https://topluyo.com",
-		"https://alfa.topluyo.com",
-		"https://app.topluyo.com"
-	];
-
-	// Tekrarlayan hedef varsa tekilleştir
-	[...new Set(targets)].forEach((targetOrigin) => {
-		try {
-			window.parent.postMessage(message, targetOrigin);
-		} catch (e) {}
-	});
+	MESSAGE.postToParent(message);
 };
 
 document.addEventListener("DOMContentLoaded", function () {

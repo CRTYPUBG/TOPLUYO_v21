@@ -352,7 +352,10 @@
 })();
 
 const MARKTOP = function(code){
-
+  if (typeof code === "string" && code.indexOf("CDN::/") !== -1) {
+    const _cdn = (typeof CDN_END_POINT !== "undefined" ? CDN_END_POINT : "");
+    code = code.replace(/CDN::\//g, _cdn + "/");
+  }
   let parts = MARKTOP.PARSE(code)
 
   for(let i in parts){
@@ -534,7 +537,7 @@ MARKTOP.fixurl = function(input) {
   // Control characters engelle (CRLF vs)
   if (/[\u0000-\u001F\u007F]/.test(input)) return null;
 
-  input = input.replace(/^CDN::\//, `${CDN_END_POINT}/`);
+  input = input.replace(/CDN::\//g, `${CDN_END_POINT}/`);
 
   try {
     const url = new URL(input, window.location.origin);

@@ -1,4 +1,4 @@
-<div tab-panel style="border-top: 1.5px solid var(--light);" type="{{ $_ ? $_.app_type_id : "" }}">
+<div tab-panel style="border-top: 1.5px solid var(--border);" type="{{ $_ ? $_.app_type_id : "" }}">
   <div tab-title></div>
   <div tab-menus>
     <div tab-menu>
@@ -130,7 +130,7 @@
           <div flex-x center gap>
             <b space>APP_ID</b>
             <div icon-button aria-label="Kopyala" onclick="Input.copyToClipboard(this.next)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-copy"/></svg></div>
-            <input readonly type="text" value="{{ $Base.get('#revision.id') }}">
+            <input readonly type="text" aria-label="APP_ID" value="{{ $Base.get('#revision.id') }}">
           </div>
           <div flex-x center gap>
             <b space>APP_KEY</b>

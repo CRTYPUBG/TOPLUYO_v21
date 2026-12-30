@@ -42,6 +42,41 @@ const Cookie = {
 }
 
 
+Route.safeNext = function(next){
+  try{
+    if(typeof next !== 'string') return null
+    next = next.trim()
+    if(!next) return null
+    // allow only same-origin relative paths
+    if(!next.startsWith('/')) return null
+    if(next.startsWith('//')) return null
+    if(next.includes('\\')) return null
+    // block protocol-ish / javascript:
+    if(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(next)) return null
+    // normalize via URL
+    const u = new URL(next, window.location.origin)
+    if(u.origin !== window.location.origin) return null
+    return u.pathname + u.search + u.hash
+  }catch(e){ return null }
+}
+
+Route.handleAuthError = function(source){
+  try{
+    const wasLogged = !!($Base.get("user") || $Base.get("#logined") || document.body.classList.contains("logged-in"))
+    if(!wasLogged || Route._authHandling) return
+    Route._authHandling = true
+    console.warn("Auth/session lost:", source || "")
+    $Base.set("user", null)
+    $Base.set("#logined", false)
+    document.body.classList.remove("logged-in")
+    document.body.classList.add("logged-out")
+    if(typeof Components!=="undefined" && Components.Landing && Components.Landing.ShowAuth){
+      Components.Landing.ShowAuth('login')
+    }
+    setTimeout(()=>{ Route._authHandling=false }, 1500)
+  }catch(e){ console.warn(e); Route._authHandling=false }
+}
+
 Route.sync = function(){
   let order = [];
   let item;
@@ -60,7 +95,10 @@ Route.sync = function(){
     },
     body: JSON.stringify( body ),
   })
-  .then(res => res.json())
+  .then(res => {
+    if(res.status === 401){ Route.handleAuthError('http-401'); }
+    return res.json()
+  })
   .then(e=>{
     //console.log("RESPONSE:",e)
     let store = []
@@ -70,6 +108,21 @@ Route.sync = function(){
         if(order.length==0){
           console.error("Route Order Length is ZERO")
         }else{
+          const reqApi = (order[0] && order[0][0] && order[0][0].api) || ''
+          const msg = (d && (d.message || d.error || '') + '').toLowerCase()
+          // HTTP 401 is handled above; JSON-level session/auth errors handled centrally.
+          const isSessionError = (
+            msg.includes('not logined') || msg.includes('not logged in') || msg.includes('not logged') ||
+            msg.includes('session expired') || msg.includes('session not found') ||
+            msg.includes('csrf token invalid') || msg.includes('invalid session') ||
+            msg.includes('giriş yapılmadı') || msg.includes('giris yapilmadi') || msg.includes('oturum bulunamad')
+          )
+          const isPermissionError = (
+            msg.includes('permission') || msg.includes('forbidden') || msg.includes('yetki')
+          )
+          if(d && d.status === 'error' && isSessionError && !isPermissionError){
+            Route.handleAuthError(reqApi + ':' + msg)
+          }
           if( order[0][0].callify!=null){
             order[0][0].callify(d.data)
           }
@@ -251,7 +304,8 @@ Route.route = function(url=location){
   
 
 
-  if(path=="/" || path==""){
+  const isHomePath = path=="/" || path=="" || path=="/app" || path=="/channels/@me" || path=="/channels/me" || path=="/kanallar/@ben" || path=="/kanallar/@me";
+  if(isHomePath){
     Route.api([
       {"api": "/!api/group/popular"}
     ]).then(response=>{
@@ -263,6 +317,10 @@ Route.route = function(url=location){
     $Base.set("#header.name","Engelsiz Meydan")
     Route.onlineWS.send("0,0")
   }else{
+    if(group=="mesajlar" || group=="dm" || group=="ara"){
+      Route.view()
+      return
+    }
     if(group.startsWith("@")){
       Route.api({"api":"/!api/user/info",data:{nick:group.substring(1)},setify:"#user"}).then(e=>{
         Route.view()
@@ -313,6 +371,12 @@ Route.route = function(url=location){
           console.log("=ready")
           if(response[0] && response[0].data && response[0].data.id) $Base.set("groups."+response[0].data.id+".=ready",response[0].data.id)
           Cookie.set("lang",$Base.get("user.lang"))
+          if(!action){
+            const gid = Route.group_id || (response[0] && response[0].data && response[0].data.id)
+            const channels = gid ? Object.values($Base.get("groups."+gid+".$channel",{})) : []
+            const def = channels.filter(c=>c && c.nick).sort((a,b)=> (Number(a.sort)||0)-(Number(b.sort)||0) || (a.id||0)-(b.id||0)).find(c=>c.type==1 || c.type==0) || channels.filter(c=>c && c.nick)[0]
+            if(def && def.nick){ Route.go('/'+Route.group_nick+'/'+def.nick); return; }
+          }
           Route.view()
         })
       }
@@ -329,6 +393,10 @@ Route.route = function(url=location){
         })
       }else{
         $Base.remove("#show")
+        const _gid = Route.group_id
+        const _channels = _gid ? Object.values($Base.get("groups."+_gid+".$channel",{})) : []
+        const _def = _channels.filter(c=>c && c.nick).sort((a,b)=> (Number(a.sort)||0)-(Number(b.sort)||0) || (a.id||0)-(b.id||0)).find(c=>c.type==1 || c.type==0) || _channels.filter(c=>c && c.nick)[0]
+        if(_def && _def.nick){ Route.go('/'+group+'/'+_def.nick); return; }
       }
     }
   }
@@ -339,9 +407,10 @@ Route.route = function(url=location){
 Route.view = function(hardReset=false){
   const start = performance.now();
   let {path,group,action,value} = Route.parameters(location)
+  const isHomePath = path=="/" || path=="" || path=="/app" || path=="/channels/@me" || path=="/channels/me" || path=="/kanallar/@ben" || path=="/kanallar/@me";
 
 
-  if ( location.pathname == "/" && location.hash != "") {
+  if ( isHomePath && location.hash != "") {
     let rawHash = location.hash.substring(1);
     
     try {
@@ -355,7 +424,7 @@ Route.view = function(hardReset=false){
           .then(response => response.json())
           .then(data => {
             console.log("Success:", data);
-            history.replaceState(null, '', '/');
+            history.replaceState(null, '', '/app');
             location.reload();
           });
         
@@ -375,19 +444,44 @@ Route.view = function(hardReset=false){
   }
 
 
-  if(path=="/" || path==""){//@ main
+  if(isHomePath){//@ main
     if($Base.get("populars")){  
       $(".content").innerHTML = $Rendex["Explore.Index"]($Base.get("populars"))
-      $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
-      console.log("Drawing:favorites")
-      $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
+      $(".left-menu").innerHTML = ""
+      $(".right-menu").innerHTML = ""
     }
+    document.body.classList.remove("open-left-menu","open-right-menu")
     document.body.attr("page","main")
     Route.header()
+  }else if(group=="mesajlar" || group=="dm"){ //@ DM
+    App.Message.Show()
+    if(action){
+      const nick = action.startsWith("@") ? action.substring(1) : action
+      const openById = (id)=>{
+        if(!id) return
+        setTimeout(()=>App.Message.Open(id), 120)
+      }
+      let _u = Route.userByNick(nick)
+      if(_u && _u.id){ openById(_u.id) }
+      else {
+        Route.api({"api":"/!api/user/info",data:{nick:nick}}).then(e=>{
+          if(e && e.status=="success" && e.data && e.data.id) openById(e.data.id)
+        })
+      }
+    }
+    return
+  }else if(group=="ara"){ //@ SEARCH
+    Route.group_nick = null
+    $Base.remove("#show")
+    $Base.set("#header.image","/_logo.svg")
+    $Base.set("#header.name","Ara")
+    Route.onlineWS.send("0,0")
+    if(App.Search && App.Search.Show) { App.Search.Show() }
+    return
   }else if(group.startsWith("@")){  //@ @user
     $(".content").innerHTML = $Rendex['User.Home']( $Base.get('#user') )
     if(Route.firstParameters.group==null){ 
-      $(".left-menu").innerHTML = $Rendex['Favorites']($Base.get('$favorite',{}))
+      $(".left-menu").innerHTML = ""
       $(".right-menu").innerHTML = $Rendex['UserRightMenu']()
     }
 
@@ -483,33 +577,31 @@ function Fit(element, html, callback) {
 documenter.on("ready",function(e){
   Route.firstParameters = Route.parameters()
 
-  setTimeout(e=>{
-    Route.api([
-      {"api": "/!api/user/info","setify":"user"},
-      {"api": "/!api/group/list","idfy":"mygroups"},
-      {"api": "/!api/group/popular","idfy":"populars"},
-      {"api": "/!api/user/friends","idfy":"friends"},
-      {"api": "/!api/user/blocked/users","idfy":"blocked"},
-      {"api": "/!api/favorite/list","idfy":"$favorite"},
-      {"api": "/!api/market/myapps","idfy":"$myapps"},
-      {"api": "/!api/market/library/list","idfy":"$app_library"},
-      {"api": "/!api/user/groups", "idfy":"$mygroups"},
-      {"api": "/!api/message/list/user", "idfy":"$messages::message_code"},
-      {"api": "/!api/notification/list", "idfy":"$notification::id"},
-      {"api": "/!api/user/waiting/list", "idfy":"$waiting_list::id"},
-      {"api": "/!api/user/notification/info", "setify":"user/notification/info"},
-    ]).then(e=>{
-      Route.view()
+  Route.api([
+    {"api": "/!api/user/info","setify":"user"},
+    {"api": "/!api/group/list","idfy":"mygroups"},
+    {"api": "/!api/group/popular","idfy":"populars"},
+    {"api": "/!api/user/friends","idfy":"friends"},
+    {"api": "/!api/user/blocked/users","idfy":"blocked"},
+    {"api": "/!api/favorite/list","idfy":"$favorite"},
+    {"api": "/!api/market/myapps","idfy":"$myapps"},
+    {"api": "/!api/market/library/list","idfy":"$app_library"},
+    {"api": "/!api/user/groups", "idfy":"$mygroups"},
+    {"api": "/!api/message/list/user", "idfy":"$messages::message_code"},
+    {"api": "/!api/notification/list", "idfy":"$notification::id"},
+    {"api": "/!api/user/waiting/list", "idfy":"$waiting_list::id"},
+    {"api": "/!api/user/notification/info", "setify":"user/notification/info"},
+  ]).then(e=>{
+    Route.view()
+  })
+  if(!["","/"].includes(Route.parameters().path)){ 
+    Route.route()
+  }else{
+    $Base.set("#header",{
+      image:"/_logo.svg",
+      name:"Engelsiz Meydan"
     })
-    if(!["","/"].includes(Route.parameters().path)){ 
-      Route.route()
-    }else{
-      $Base.set("#header",{
-        image:"/_logo.svg",
-        name:"Engelsiz Meydan"
-      })
-    }
-  },1000)
+  }
 })
 
 //@ ROUTE SET @//
@@ -580,11 +672,34 @@ $Base.on("-groups._.$member._",function(source,parameters,oldValue,newValue){
 })
 
 $Base.on("user",function(){
-  $Base.set("#logined",$Base.get("user") ? true : false)
-  if($Base.get("user",false)==false) $Base.set("mygroups",$Base.get("populars"))
-  if($Base.get("user",false)!=false) $Base.set("user.address", "/@"+$Base.get('user.nick'))
+  const logged = !!$Base.get("user")
+  $Base.set("#logined", logged)
+  document.body.classList.toggle("logged-in", logged)
+  document.body.classList.toggle("logged-out", !logged)
+  // Uygulama yolu: giris yapinca /app
+  try {
+    const p = location.pathname;
+    const isAppHome = p === '/' || p === '/app' || p === '/channels/@me' || p === '/channels/me' || p === '/kanallar/@ben' || p === '/kanallar/@me';
+    if (logged) {
+      const next = Route.safeNext(localStorage.getItem('post_next') || sessionStorage.getItem('post_next'))
+      localStorage.removeItem('post_next'); sessionStorage.removeItem('post_next')
+      if(next){ if(location.pathname + location.hash !== next) { location.href = next; return; } }
+      if (isAppHome || p === '/') history.replaceState({}, '', '/app');
+    } else {
+      if (p.startsWith('/channels/') || p.startsWith('/kanallar/')) history.replaceState({}, '', '/');
+      if (p === '/app') {
+        const next = Route.safeNext(localStorage.getItem('post_next') || sessionStorage.getItem('post_next'))
+        if(!next){
+          history.replaceState({}, '', '/app');
+          if (window.Components && Components.Landing && Components.Landing.ShowAuth) Components.Landing.ShowAuth('login');
+        }
+      }
+    }
+  } catch(e) {}
+  if(!logged) $Base.set("mygroups",$Base.get("populars"))
+  if(logged) $Base.set("user.address", "/@"+$Base.get('user.nick'))
   // profil resmi yoksa varsayilan logoyu kullan (/null istegini onler)
-  if($Base.get("user",false)!=false && !$Base.get("user.image")) $Base.set("user.image","/_logo.svg")
+  if(logged && !$Base.get("user.image")) $Base.set("user.image","/_logo.svg")
 })
 
 //+ using when join group, role setted, leave and kick
@@ -726,18 +841,117 @@ Route.set = function(message){
 
 //-------------- Direct Socket ---------------//
 
+Route._wsState = Route._wsState || {}
+Route._wsStatus = function(name, status){
+  const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
+  s.status = status
+  try{
+    document.body.dataset['ws'+name.charAt(0).toUpperCase()+name.slice(1)] = status
+  }catch(e){}
+  try{
+    let el = document.getElementById('ws-status-bar')
+    if(!el){
+      el = document.createElement('div')
+      el.id = 'ws-status-bar'
+      el.setAttribute('role','status')
+      el.setAttribute('aria-live','polite')
+      el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:99999;padding:8px 12px;border-radius:10px;font-size:12px;line-height:1.2;background:#1f1f1f;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);display:none;max-width:calc(100vw - 24px);text-align:center;'
+      document.body.appendChild(el)
+    }
+    const states = Route._wsState
+    const vals = ['direct','online'].map(k => (states[k]&&states[k].status) || 'unknown')
+    const bad = vals.some(v => v==='connecting' || v==='reconnecting' || v==='closed' || v==='error')
+    if(bad){
+      const reconnecting = vals.some(v=>v==='reconnecting' || v==='connecting')
+      el.textContent = reconnecting ? 'Bağlantı kopuk, yeniden bağlanıyor…' : 'Bağlantı koptu.'
+      el.style.display = 'block'
+    } else {
+      if(el.dataset.showConnected === '1'){
+        el.textContent = 'Bağlantı yeniden kuruldu.'
+        el.style.display = 'block'
+        clearTimeout(el._hideT)
+        el._hideT = setTimeout(()=>{ el.style.display='none'; el.dataset.showConnected='0' }, 2000)
+      } else {
+        el.style.display = 'none'
+      }
+    }
+  }catch(e){}
+}
+Route._wsResync = function(name){
+  try{
+    if(name === 'direct' && Route.group_id){
+      if(Route.direct && Route.direct.readyState===1){
+        Route.direct.send(Route.group_id+","+0)
+      }
+    }
+    if(name === 'online' && Route.group_id){
+      if(Route.onlineWS && Route.onlineWS.readyState===1){
+        Route.onlineWS.send(Route.group_id+","+0)
+      }
+    }
+  }catch(e){ console.warn('ws resubscribe failed', name, e) }
+  // soft state refresh (debounced)
+  try{
+    clearTimeout(Route._wsResyncTimer)
+    Route._wsResyncTimer = setTimeout(()=>{
+      try{
+        if(document.visibilityState !== 'visible') return
+        if(typeof Route.refresh === 'function') Route.refresh()
+      }catch(e){ console.warn('ws resync refresh failed', e) }
+    }, 800)
+  }catch(e){}
+}
+Route._wsReconnect = function(name, connectFn){
+  const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
+  if(s.timer){ clearTimeout(s.timer); s.timer=null }
+  if(s.manual) return
+  if(typeof navigator !== 'undefined' && navigator.onLine === false){ Route._wsStatus(name,'closed'); return }
+  const attempt = Math.min(s.attempt || 0, 6)
+  const delay = Math.min(30000, 1000 * Math.pow(2, attempt)) + Math.floor(Math.random()*400)
+  s.attempt = attempt + 1
+  Route._wsStatus(name,'reconnecting')
+  s.timer = setTimeout(()=>{ s.timer=null; if(!s.manual) { Route._wsStatus(name,'connecting'); connectFn() } }, delay)
+}
+Route._wsOpened = function(name){
+  const s = Route._wsState[name] = Route._wsState[name] || {attempt:0,timer:null,manual:false}
+  const wasReconnect = (s.attempt||0) > 0
+  s.attempt = 0
+  if(s.timer){ clearTimeout(s.timer); s.timer=null }
+  // mark connected; show brief "reconnected" when this was a reconnect
+  try{
+    const el = document.getElementById('ws-status-bar')
+    if(wasReconnect && el) el.dataset.showConnected = '1'
+  }catch(e){}
+  Route._wsStatus(name,'connected')
+  if(wasReconnect){
+    Route._wsResync(name)
+  }
+}
+
 Route.connectDirect = function(){
   let token = "NONE";
+  const state = Route._wsState.direct = Route._wsState.direct || {attempt:0,timer:null,manual:false}
+  state.manual = false
+  Route._wsStatus('direct','connecting')
 
+  if(Route.direct){
+    try{ Route.direct.onclose=null; Route.direct.onerror=null; Route.direct.close() }catch(e){}
+  }
 
-  if(Route.direct) Route.direct.close()
+  let ws
+  try{
+    ws = new WebSocket(DIRECT_SOCKET_END_POINT);
+  }catch(e){
+    console.error("Direct WS create error:", e)
+    Route._wsReconnect('direct', Route.connectDirect)
+    return
+  }
+  Route.direct = ws;
 
-  Route.direct = new WebSocket(DIRECT_SOCKET_END_POINT);
-
-  let send = Route.direct.send.bind(Route.direct)
+  let send = ws.send.bind(ws)
   let list = []
-  Route.direct.send = function(data){
-    if(Route.direct.readyState==1){
+  ws.send = function(data){
+    if(ws.readyState==1){
       send(data)
     }else{
       list.push(data)
@@ -746,11 +960,12 @@ Route.connectDirect = function(){
 
 
 
-  Route.direct.onopen = () => {
+  ws.onopen = () => {
     console.log("Connected to /!direct server");
-    Route.direct.send(token);
+    Route._wsOpened('direct')
+    ws.send(token);
     if(Route.group_id){
-      Route.direct.send(Route.group_id+","+0)
+      ws.send(Route.group_id+","+0)
     }
     if(list.length){
       for(let data of list){
@@ -759,7 +974,7 @@ Route.connectDirect = function(){
     }
   };
 
-  Route.direct.onmessage = (event) => {
+  ws.onmessage = (event) => {
     
     //documenter.info(event.data)
 
@@ -770,17 +985,15 @@ Route.connectDirect = function(){
     }//@ END MESSAGES
   };
 
-  Route.direct.onclose = (event) => {
-    console.log("Disconnected, retrying in 3s...", event.code, event.reason);
-    setTimeout(()=>{
-      if(Route.direct) Route.direct.close()
-      Route.connectDirect()
-    }, 3000);
+  ws.onclose = (event) => {
+    console.log("Disconnected, reconnecting...", event.code, event.reason);
+    if(!state.manual) { Route._wsStatus('direct','reconnecting'); Route._wsReconnect('direct', Route.connectDirect) }
+    else { Route._wsStatus('direct','closed') }
   };
 
-  Route.direct.onerror = (err) => {
+  ws.onerror = (err) => {
     console.error("WebSocket error:", err);
-    Route.direct.close();
+    try{ ws.close(); }catch(e){}
   };
 }
 Route.connectDirect()
@@ -791,28 +1004,41 @@ Route.connectDirect()
 
 Route.connectOnlineWS = function(){
   let token = "NONE";
+  const state = Route._wsState.online = Route._wsState.online || {attempt:0,timer:null,manual:false}
+  state.manual = false
+  Route._wsStatus('online','connecting')
+
+  if(Route.onlineWS){
+    try{ Route.onlineWS.onclose=null; Route.onlineWS.onerror=null; Route.onlineWS.close() }catch(e){}
+  }
+
+  let ws
+  try{
+    ws = new WebSocket(ONLINE_SOCKET_END_POINT);
+  }catch(e){
+    console.error("Online WS create error:", e)
+    Route._wsReconnect('online', Route.connectOnlineWS)
+    return
+  }
+  Route.onlineWS = ws;
 
 
-  if(Route.onlineWS) Route.onlineWS.close()
-
-  Route.onlineWS = new WebSocket(ONLINE_SOCKET_END_POINT);
-
-
-  let send = Route.onlineWS.send.bind(Route.onlineWS)
+  let send = ws.send.bind(ws)
   let list = []
-  Route.onlineWS.send = function(data){
-    if(Route.onlineWS.readyState==1){
+  ws.send = function(data){
+    if(ws.readyState==1){
       send(data)
     }else{
       list.push(data)
     }
   }
 
-  Route.onlineWS.onopen = () => {
+  ws.onopen = () => {
     console.log("Connected to /!online server");
-    Route.onlineWS.send(token);
+    Route._wsOpened('online')
+    ws.send(token);
     if(Route.group_id){
-      Route.onlineWS.send(Route.group_id+","+0)
+      ws.send(Route.group_id+","+0)
     }
     if(list.length){
       for(let data of list){
@@ -821,7 +1047,7 @@ Route.connectOnlineWS = function(){
     }
   };
 
-  Route.onlineWS.onmessage = (event) => {
+  ws.onmessage = (event) => {
     let messages = event.data
     for(let message of messages.split("\n") ){
       if(message.trim()=="") continue;
@@ -829,20 +1055,32 @@ Route.connectOnlineWS = function(){
     }//@ END MESSAGES
   };
 
-  Route.onlineWS.onclose = (event) => {
-    console.log("Disconnected onlineWS, retrying in 3s...", event.code, event.reason);
-    setTimeout(()=>{
-      if(Route.onlineWS) Route.onlineWS.close()
-      Route.connectOnlineWS()
-    }, 3000);
+  ws.onclose = (event) => {
+    console.log("Disconnected onlineWS, reconnecting...", event.code, event.reason);
+    if(!state.manual) { Route._wsStatus('online','reconnecting'); Route._wsReconnect('online', Route.connectOnlineWS) }
+    else { Route._wsStatus('online','closed') }
   };
 
-  Route.onlineWS.onerror = (err) => {
+  ws.onerror = (err) => {
     console.error("WebSocket onlineWS error:", err);
-    Route.onlineWS.close();
+    try{ ws.close(); }catch(e){}
   };
 }
 Route.connectOnlineWS()
+
+// Reconnect WS when browser comes back online / tab becomes visible
+if(!Route._wsNetworkBound){
+  Route._wsNetworkBound = true
+  window.addEventListener('online', ()=>{
+    if(!Route.direct || Route.direct.readyState > 1) Route.connectDirect()
+    if(!Route.onlineWS || Route.onlineWS.readyState > 1) Route.connectOnlineWS()
+  })
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.visibilityState !== 'visible') return
+    if(!Route.direct || Route.direct.readyState > 1) Route.connectDirect()
+    if(!Route.onlineWS || Route.onlineWS.readyState > 1) Route.connectOnlineWS()
+  })
+}
 
 
 
@@ -1116,3 +1354,171 @@ documenter.on("ready", function(){
 
 
   
+
+
+
+App.Emoji = App.Emoji || {}
+App.Emoji.list = [
+  ['😀','gülümse smile happy mutlu'],['😃','gül smile'],['😄','gül smile'],['😁','sırıt grin'],['😆','kahkaha laugh'],['😅','ter gül sweat'],['😂','kahkaha laugh cry'],['🤣','kahkaha lol'],['😊','mutlu blush'],['🙂','smile'],
+  ['😉','göz kırp wink'],['😍','aşk love heart'],['🥰','aşk love'],['😘','öpücük kiss'],['😋','lezzet yum'],['😎','havalı cool'],['🤩','yıldız star'],['🥳','parti party'],['🤔','düşün think'],['🤨','şüphe'],
+  ['😐','nötr neutral'],['😴','uyku sleep'],['😪','uykulu tired'],['😮','şaşkın wow'],['😲','şaşkın surprised'],['😢','üzgün sad cry'],['😭','ağla cry'],['😡','kızgın angry'],['😤','sinir'],['🤯','şok mindblown'],
+  ['😱','korku scream'],['🤗','sarıl hug'],['🤭','giggle'],['🤫','sus shh'],['🤫','sessiz quiet'],['😬','grimace'],['🫡','selam salute'],['😇','melek angel'],['🥺','yalvar please'],['😤','öfke'],
+  ['👍','beğen like ok'],['👎','beğenme dislike'],['👏','alkış clap'],['🙏','rica thanks dua'],['🤝','el sıkış handshake'],['💪','güç strong'],['🙌','kutla celebrate'],['👌','tamam ok'],['✌️','zafer peace'],['🤞','şans luck'],
+  ['👋','merhaba wave hi'],['🫶','kalp love'],['❤️','kalp heart love'],['🧡','turuncu heart'],['💛','sarı heart'],['💚','yeşil heart'],['💙','mavi heart'],['💜','mor heart'],['🖤','siyah heart'],['🤍','beyaz heart'],
+  ['💔','kırık kalp broken'],['💯','yüz hundred'],['✅','tamam check'],['❌','hayır x'],['⚠️','uyarı warning'],['🔥','ateş fire'],['✨','parıltı sparkle'],['⭐','yıldız star'],['🌟','yıldız glow'],['🎉','kutlama party'],
+  ['🎊','kutlama confetti'],['🎈','balon balloon'],['🎁','hediye gift'],['🎮','oyun game'],['🎵','müzik music'],['🎶','müzik notes'],['📌','sabitle pin'],['📷','foto photo'],['📎','dosya clip'],['🔗','link'],
+  ['💬','mesaj chat'],['👀','göz look'],['🧠','beyin brain'],['💡','fikir idea'],['☕','kahve coffee'],['🍕','pizza'],['🍔','burger'],['🍎','elma apple'],['🌙','ay moon'],['☀️','güneş sun'],
+  ['🌈','gökkuşağı rainbow'],['⚡','şimşek lightning'],['❄️','kar snow'],['🌸','çiçek flower'],['🐱','kedi cat'],['🐶','köpek dog'],['🦊','tilki fox'],['🐻','ayı bear'],['🦁','aslan lion'],['🐼','panda'],
+  ['🚀','roket rocket'],['✈️','uçak plane'],['🚗','araba car'],['🏠','ev home'],['📱','telefon phone'],['💻','bilgisayar computer'],['⌚','saat watch'],['🔔','zil bell'],['🔒','kilit lock'],['🛠️','ayar tool']
+]
+App.Emoji.Toggle = function(btn){
+  const picker = btn.parentElement.querySelector('.emoji-picker')
+  if(!picker) return
+  if(!picker.hidden){ picker.hidden = true; return }
+  document.querySelectorAll('.emoji-picker').forEach(p=>p.hidden=true)
+  picker.hidden = false
+  picker.innerHTML = '<input class="emoji-search" type="text" placeholder="Emoji ara..." aria-label="Emoji ara"><div class="emoji-grid"></div>'
+  const grid = picker.querySelector('.emoji-grid')
+  const render = (q='') => {
+    const qq = q.trim().toLowerCase()
+    const items = App.Emoji.list.filter(([e,n]) => !qq || e.includes(qq) || n.toLowerCase().includes(qq)).slice(0,120)
+    grid.innerHTML = items.map(([e])=>`<button type="button" class="emoji-item" title="${e}">${e}</button>`).join('') || '<div style="padding:.5em;opacity:.7;font-size:.8em;">Bulunamadı</div>'
+  }
+  render()
+  const search = picker.querySelector('.emoji-search')
+  search.addEventListener('input', ()=>render(search.value))
+  if(!picker.dataset.ready){
+    picker.dataset.ready='1'
+    picker.addEventListener('click', (ev)=>{
+      const b = ev.target.closest('.emoji-item'); if(!b) return
+      const root = picker.closest('[flex-x][gap][padding]') || picker.closest('div')
+      const ta = root ? root.querySelector('textarea[message-panel-text-input], textarea#post-send-text-area, textarea#post-message-text') : null
+      if(ta){
+        const start = ta.selectionStart ?? ta.value.length
+        const end = ta.selectionEnd ?? ta.value.length
+        ta.value = ta.value.slice(0,start) + b.textContent + ta.value.slice(end)
+        ta.focus()
+        ta.dispatchEvent(new Event('input',{bubbles:true}))
+      }
+      picker.hidden = true
+    })
+  }
+  setTimeout(()=>search.focus(), 0)
+}
+document.addEventListener('click', (e)=>{
+  if(e.target.closest('.emoji-wrap')) return
+  document.querySelectorAll('.emoji-picker').forEach(p=>p.hidden=true)
+})
+
+
+
+App.Search = App.Search || {}
+App.Search._debounce = null
+App.Search.Show = function(){
+  const content = $('.content'); if(!content) return;
+  Components.Book.hide();
+  document.body.classList.remove("open-left-menu","open-right-menu");
+  document.body.attr("page","main");
+  content.innerHTML = `
+  <div class="search-page" style="padding:1.2em;max-width:48rem;margin:0 auto;min-height:100%;box-sizing:border-box;">
+    <h2 style="margin:0 0 .8em 0;font-family:'Space Grotesk',sans-serif;">Ara</h2>
+    <div style="position:relative;">
+      <svg class="em-icon" aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>
+      <input id="search-page-input" type="search" autocomplete="off" placeholder="Sunucu, kanal veya kullanıcı ara..." aria-label="Ara"
+        style="width:100%;padding:.8em 2.6em .8em 2.4em;border-radius:.8em;border:1px solid #8883;background:#8881;color:inherit;font-size:1em;box-sizing:border-box;">
+      <button type="button" id="search-page-clear" aria-label="Temizle" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:inherit;cursor:pointer;opacity:.7;display:none;">✕</button>
+    </div>
+    <div id="search-page-tabs" style="display:flex;gap:.5em;margin:.9em 0 .6em;flex-wrap:wrap;">
+      <button type="button" class="dm-tab active" data-stab="all">Tümü</button>
+      <button type="button" class="dm-tab" data-stab="groups">Sunucular</button>
+      <button type="button" class="dm-tab" data-stab="users">Kullanıcılar</button>
+    </div>
+    <div id="search-page-status" muted style="font-size:.85em;opacity:.75;min-height:1.2em;margin:.2em 0 .6em;">Aramak için yazmaya başla.</div>
+    <div id="search-page-results" style="display:flex;flex-direction:column;gap:.35em;min-height:4em;"></div>
+  </div>`;
+  if(!location.pathname.startsWith('/ara')) history.pushState({},'','/ara');
+
+  const input = document.getElementById('search-page-input');
+  const clear = document.getElementById('search-page-clear');
+  const status = document.getElementById('search-page-status');
+  const results = document.getElementById('search-page-results');
+  App.Search._tab = 'all';
+
+  const render = (items) => {
+    const q = (input.value||'').trim();
+    if(!q){ results.innerHTML=''; status.textContent='Aramak için yazmaya başla.'; return; }
+    const list = Array.isArray(items) ? items : [];
+    if(!list.length){ results.innerHTML=''; status.textContent='Sonuç bulunamadı.'; return; }
+    status.textContent = list.length + ' sonuç';
+    if(typeof $Rendex!=='undefined' && $Rendex['Footer.Search.Users']){
+      results.innerHTML = $Rendex['Footer.Search.Users'](list);
+      return;
+    }
+    results.innerHTML = list.map(u=>`<a href="/@${u.nick||''}" style="display:flex;gap:.6em;align-items:center;padding:.5em;border-radius:.6em;text-decoration:none;color:inherit;background:#8881;"><img src="${(u.image||'').replace(/^CDN::\//,(typeof CDN_END_POINT!=='undefined'?CDN_END_POINT:'')+'/')}" style="width:2em;height:2em;border-radius:50%;object-fit:cover;"><div><div>${u.name||''}</div><div style="opacity:.7;font-size:.85em">@${u.nick||''}</div></div></a>`).join('');
+  };
+
+  const run = () => {
+    const q = (input.value||'').trim();
+    clear.style.display = q ? 'block' : 'none';
+    if(!q){ render([]); return; }
+    status.textContent = 'Aranıyor...';
+    Route.api({api:"/!api/public/search",data:{text:q}}).then(e=>{
+      if((input.value||'').trim() !== q) return;
+      if(e && e.status=="success") render(e.data||[]);
+      else { results.innerHTML=''; status.textContent='Sonuç bulunamadı.'; }
+    }).catch(()=>{ status.textContent='Arama sırasında hata oluştu.'; });
+  };
+
+  input.addEventListener('input', ()=>{
+    clear.style.display = (input.value||'').trim() ? 'block' : 'none';
+    clearTimeout(App.Search._debounce);
+    App.Search._debounce = setTimeout(run, 280);
+  });
+  clear.addEventListener('click', ()=>{ input.value=''; clear.style.display='none'; render([]); input.focus(); });
+  document.querySelectorAll('[data-stab]').forEach(b=>b.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-stab]').forEach(x=>x.classList.toggle('active', x===b));
+    App.Search._tab = b.getAttribute('data-stab');
+    run();
+  }));
+  input.focus();
+}
+
+window.AppDrawer = window.AppDrawer || {
+  toggle(which, trigger){
+    const now = Date.now();
+    if(this._last && this._last.which===which && (now-this._last.t)<350) return;
+    this._last = {which, t: now};
+    const left='open-left-menu', right='open-right-menu';
+    const cls = which==='right'?right:left;
+    const other = which==='right'?left:right;
+    const isOpen = document.body.classList.contains(cls);
+    if(!isOpen){
+      document.body.classList.remove(left);
+      document.body.classList.remove(right);
+      document.body.classList.add(cls);
+      this._trigger = trigger || document.activeElement;
+      setTimeout(()=>this.focusFirst(cls),50);
+    } else {
+      document.body.classList.remove(left);
+      document.body.classList.remove(right);
+      this.restore();
+    }
+  },
+  closeAll(){ document.body.classList.remove('open-left-menu'); document.body.classList.remove('open-right-menu'); this.restore(); },
+  current(){ return document.body.classList.contains('open-right-menu')?'.right-menu':(document.body.classList.contains('open-left-menu')?'.left-menu':null); },
+  focusFirst(cls){ const sel = cls==='open-right-menu'?'.main .right-menu':'.main .left-menu'; const c=document.querySelector(sel); if(!c) return; const items=this.items(c); (items[0]||c).focus&& (items[0]||c).focus(); },
+  items(c){ return Array.from(c.querySelectorAll('a,button,input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]')).filter(el=>!el.disabled && el.offsetParent!==null && getComputedStyle(el).visibility!=='hidden'); },
+  restore(){ const t=this._trigger; this._trigger=null; if(t&&t.focus&&document.contains(t)) try{t.focus();}catch(_){} }
+};
+document.addEventListener('keydown',function(e){
+  const cur = AppDrawer.current(); if(!cur) return;
+  if(window.innerWidth>=900) return;
+  if(e.key==='Escape'){ e.preventDefault(); AppDrawer.closeAll(); return; }
+  if(e.key==='Tab'){
+    const c=document.querySelector('.main '+cur); if(!c) return;
+    const items=AppDrawer.items(c); if(!items.length){ e.preventDefault(); c.focus&&c.focus(); return; }
+    const first=items[0], last=items[items.length-1];
+    if(e.shiftKey){ if(document.activeElement===first||!c.contains(document.activeElement)){ e.preventDefault(); last.focus(); } }
+    else { if(document.activeElement===last){ e.preventDefault(); first.focus(); } }
+  }
+});

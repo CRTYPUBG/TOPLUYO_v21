@@ -1,4 +1,16 @@
 <div page="posts" app="posts" view="posts" flex-y style="width:100%;height:100%;" channel-type="{{ $_.channel.type }}">
+@if(!$Data['#logined'])
+  <div class="post-link-bar" flex-x center gap style="padding:.7em 1em;margin:.5em;border:1px solid #8883;border-radius:.8em;background:#8881;">
+    <span style="flex:1;">Bu mesaja erişmek için giriş yap.</span>
+    <button type="button" class="em-btn em-btn--primary" onclick="sessionStorage.setItem('post_next', location.pathname + location.hash); location.href='/app'">Giriş Yap</button>
+  </div>
+@end
+@if($Data['#logined'] && $Base.get('group.id') && !$Base.get('groups.' + $Base.get('group.id') + '.$member.' + ($Data.user && $Data.user.id)))
+  <div class="post-link-bar" flex-x center gap style="padding:.7em 1em;margin:.5em;border:1px solid #8883;border-radius:.8em;background:#8881;">
+    <span style="flex:1;">Bu mesajı görmek için sunucuya katıl.</span>
+    <button type="button" class="em-btn em-btn--primary" onclick="Route.api({api:'/!api/group/join',data:{group_id:$Base.get('group.id')}}).then(e=>{ if(e && (e.status=='success' || e.status=='ok')) location.reload(); else documenter.alert.status(e); })">Sunucuya Katıl</button>
+  </div>
+@end
 <div flex-x padding gap class="title-bar" style="font-weight:bold;">
   <div flex-y space>
     <div flex-x center gap>{{$_.channel.title}} <div muted>#{{ $_.channel.id }}</div></div>
@@ -32,7 +44,8 @@
     {{ $Rendex['Posts.Single']($post, '$post.' + $_.channel.id + '.') }}
   @end
   <rendex Posts.Single>
-    <div class="post" $del="{{$_1}}{{$_.id}}" user-nick="{{$_.nick}}" post-id="{{$_.id}}" style="order:{{$_.id}};">
+    <div class="post" $del="{{$_1}}{{$_.id}}" user-nick="{{$_.nick}}" post-id="{{$_.id}}" style="order:{{$_.id}};position:relative;">
+      <div class="post-more-btn" icon-button down aria-label="Diğer" onclick="App.PostMenu.Open(this, '{{$_1}}{{$_.id}}'); event.stopPropagation();" style="position:absolute;right:.2em;top:.2em;opacity:.55;font-size:.85em;"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-ellipsis"/></svg></div>
       <div flex-x center gap posts-user-view style="margin-top:1em">
         <img src="{{$_.image}}" icon style="font-size:1.5em;border-radius:100%;">
         <b style="opacity:.8;font-weight:bold;">{{$_.nick}}</b>
@@ -56,7 +69,7 @@
         on-call="{{$_1}}{{$_.id}}.text -> this.innerHTML=MARKTOP(MARKTOP.unescapeHtml(value))"
         oncontextmenu="
           event.preventDefault()
-          App.PostMenu.Open($Rendex['Posts'].EditButton, '{{$_1}}{{$_.id}}');
+          App.PostMenu.Open(event.currentTarget, '{{$_1}}{{$_.id}}');
         ">{{mark($_.text)}}</div>
       <div post-reactions $set="{{$_1}}{{$_.id}}.reactions" $parameter="{{$_.id}}" $rendex="Post.Reactions">
         @foreach((($_['reactions']) || {}) ; $emoji ; $users)
@@ -80,6 +93,10 @@
       oninput="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');"
       onkeyup="$('#hidden-post-send-text-area').value = this.value; this.style.setProperty('--height',$('#hidden-post-send-text-area').scrollHeight+'px');" style="--line:1;border-radius: 1.25rem;resize:none;height: min( var(--height, 2.5em), 8.5em);box-shadow:none;background: #8882;padding-right:4em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
   <textarea id="hidden-post-send-text-area" aria-hidden="true" aria-label="Mesaj önizleme" tabindex="-1" space style="position: absolute;left: .5em;width: calc(100% - 4em);visibility: hidden;border-radius: 1.25rem;resize: none;box-shadow: none;background: #8882;padding-right: 4em;height: 2.5em;" placeholder="{{Lang('write your post...')}}" text-area-channel-id="{{$_.channel.id}}"></textarea>
+  <div class="emoji-wrap" style="position:absolute;right:6.2em;bottom:.5em;">
+    <button type="button" class="emoji-btn" down aria-label="Emoji" onclick="App.Emoji.Toggle(this)" style="width:2.5em;height:2.5em;border-radius:1.25rem;background:transparent;border:0;cursor:pointer;font-size:1em;">😀</button>
+    <div class="emoji-picker" hidden></div>
+  </div>
   <img ui="textarea-inside-image-selector" over hover id="post-image-selector" image-selector="posts,1080,100" favicon down src="" alt="">
   <input id="post-send-image-input" aria-hidden="true" aria-label="Gönderi görseli" style="display:none" type="text" name="image" value="">
   <button id="post-send-button" button-channel-id="{{$_.channel.id}}" down aria-label="Gönder" onclick="$Rendex['Posts'].send({{$_.channel.id}}, this.parent.prev,this.prev.children[1],this)"><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-send-horizontal"/></svg></button>
@@ -107,6 +124,10 @@
     right: 3.5em!important;
     bottom: .5em!important;
   }
+  [ui="textarea-inside-image-selector"]:focus-visible{
+    outline: 2px solid var(--primary, #F3B335)!important;
+    outline-offset: 2px;
+  }
   [ui="textarea-inside-image-selector"][over]:hover{
     background:#8884!important;
   }
@@ -120,6 +141,7 @@
     height: 2.5em;
     align-self: end;
   }
+.post-highlight{outline:2px solid var(--primary); border-radius:.5em; background:#8881;}
 </css>
 
 <css>
@@ -239,19 +261,27 @@
     let id = App.PostMenu.Current().id
     Components.Modal({
       title: Lang('report message'),
-      text: '<div flex-y gap style="min-width:16em;">'
+      text: '<div flex-y gap style="min-width:18em;">'
         + '<div muted>' + Lang('report reason') + '</div>'
-        + '<textarea report-reason style="min-height:5em;"></textarea>'
+        + '<label flex-x gap center><input type="radio" name="report_reason_pick" value="Taciz veya zorbalama"> <span>Taciz veya zorbalama</span></label>'
+        + '<label flex-x gap center><input type="radio" name="report_reason_pick" value="Nefret söylemi"> <span>Nefret söylemi</span></label>'
+        + '<label flex-x gap center><input type="radio" name="report_reason_pick" value="Spam"> <span>Spam</span></label>'
+        + '<label flex-x gap center><input type="radio" name="report_reason_pick" value="Uygunsuz içerik"> <span>Uygunsuz içerik</span></label>'
+        + '<label flex-x gap center><input type="radio" name="report_reason_pick" value="Diğer"> <span>Diğer</span></label>'
+        + '<textarea report-reason style="min-height:5em;" placeholder="Ek açıklama (isteğe bağlı)"></textarea>'
         + '<div flex-x><space></space><button down onclick="App.PostMenu.ReportSend(' + id + ', this)">' + Lang('send report') + '</button></div>'
         + '</div>',
       button: false
     })
   }
   App.PostMenu.ReportSend = function(id, button){
-    let reason = $('[report-reason]') ? $('[report-reason]').value : ''
+    let pick = document.querySelector('[name="report_reason_pick"]:checked')
+    let extra = $('[report-reason]') ? $('[report-reason]').value.trim() : ''
+    let reason = (pick ? pick.value : '') + (extra ? (pick ? ' - ' : '') + extra : '')
+    if(!reason){ documenter.alert.error('Lütfen bir neden seçin veya açıklama yazın.'); return; }
     Button.loader(button, Route.api({api:'/!api/abuse/post', data:{post_id:id, reason_text:reason}}).then(e=>{
       documenter.alert.status(e)
-      Components.Modal.hide()
+      if(e && (e.status=='success' || e.status=='ok')) Components.Modal.hide()
     }))
   }
 
@@ -302,6 +332,24 @@
       }
     },500)
   })
+  App.PostHash = App.PostHash || {}
+  App.PostHash.Apply = function(){
+    const m = (location.hash||'').match(/^#post-(\d+)$/)
+    if(!m) return
+    const id = m[1]
+    let tries = 0
+    const t = setInterval(()=>{
+      tries++
+      const el = document.querySelector('[post-id="'+id+'"]')
+      if(el){
+        clearInterval(t)
+        el.scrollIntoView({block:'center'})
+        el.classList.add('post-highlight')
+        setTimeout(()=>el.classList.remove('post-highlight'), 1800)
+      } else if(tries>20){ clearInterval(t) }
+    }, 250)
+  }
+  setTimeout(()=>App.PostHash.Apply(), 100)
 </script>
 
 

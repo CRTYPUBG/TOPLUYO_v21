@@ -4,11 +4,11 @@ $> let $groups = $_ || {}
     $del="mygroups.{{$gr['id']}}"
     href-path="group"
     title="{{$gr["name"]}}" 
-    style="--order:{{ $gr['order'] }}"
+    style="--order:{{ $gr['order'] }};width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;"
     group-id="{{ $gr['id'] }}"
     oncontextmenu="Components.Book.show(this,ContextMenuGroup,'right');event.preventDefault();"
   >
-    <img src="{{$gr["image"]}}" alt="{{$gr["name"]}}">
+    <img src="{{$gr["image"]}}" alt="{{$gr["name"]}}" width="44" height="44" decoding="async" draggable="false" loading="lazy" onerror="this.src='/_logo.svg'" style="width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:1/1;border-radius:12px;">
   </a>
 @end
 

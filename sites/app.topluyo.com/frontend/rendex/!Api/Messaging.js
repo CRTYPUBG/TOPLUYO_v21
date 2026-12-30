@@ -2,14 +2,11 @@ Components.IframeMessaging = Components.IframeMessaging || {}
 
 Components.IframeMessaging.FindIframe = function(event){
   const iframes = document.getElementsByTagName('iframe');
-  const url = event.data.url
   for (let iframe of iframes) {
     try {
+      // Yalnizca gercek kaynak pencere eslesmesi; event.data.url guvenilmez.
       if (iframe.contentWindow === event.source) {
         return iframe;
-      }
-      if(iframe.src==url){
-        return iframe
       }
     } catch (error) {
       return null
@@ -18,9 +15,9 @@ Components.IframeMessaging.FindIframe = function(event){
   return null
 }
 window.addEventListener('message', function(event) {
-  //var allowedOrigins = ['https://market.topluyo.com','https://room.topluyo.com', 'https://meet.topluyo.com','https://alfa.topluyo.com','https://topluyo.com'];
-  //if (!allowedOrigins.includes(event.origin)) return;
+  if(!Components.IsTrustedMessage(event)) return
   let data = event.data
+  if(!data || typeof data !== "object") return
   let iframe = Components.IframeMessaging.FindIframe(event)
   //console.log(data,iframe)
   console.log(data)
@@ -30,10 +27,10 @@ window.addEventListener('message', function(event) {
 
   if(iframe){
     var channel_id = parseInt(iframe.getAttribute("channel-id"));
-    let AppAccess = iframe.getAttribute("app-access")?.split(",").map(e=>e.trim()).filter(e=>e)
+    let AppAccess = (iframe.getAttribute("app-access")||"").split(",").map(e=>e.trim()).filter(e=>e)
     if(data.action=="<auth" && AppAccess.includes("auth") ){
       debugger
-      event.source.postMessage( {">auth":iframe.getAttribute("auth")},iframe.src);
+      event.source.postMessage( {">auth":iframe.getAttribute("auth")},Components.IframeOrigin(iframe));
     }
 
     //! Add access 
@@ -41,14 +38,14 @@ window.addEventListener('message', function(event) {
     if( data.action=="<post/list" ){
       data.parameters = data.parameters||{}; data.parameters.group_nick=Route.parameters().group; data.parameters.channel_nick=Route.parameters().action;
       Route.api({api:'/!api/post/list',data:data.parameters}).then(e=>{
-        //event.source.postMessage({action:">post/list",parameters:e.data || []}, iframe.src)
+        //event.source.postMessage({action:">post/list",parameters:e.data || []}, Components.IframeOrigin(iframe))
         if(e.data){
           for(let post of e.data){
-            iframe.contentWindow.postMessage({action:">post/list+",parameters: {data:post, source:"TOPLUYO"}  } , iframe.src)
+            iframe.contentWindow.postMessage({action:">post/list+",parameters: {data:post, source:"TOPLUYO"}  } , Components.IframeOrigin(iframe))
           }
         }
 
-        iframe.contentWindow.postMessage({action:">post/list",parameters: {data:e.data,source:"TOPLUYO"}},iframe.src)
+        iframe.contentWindow.postMessage({action:">post/list",parameters: {data:e.data,source:"TOPLUYO"}},Components.IframeOrigin(iframe))
       })
     }
     if( data.action=="<post/add" ){
@@ -70,7 +67,7 @@ window.addEventListener('message', function(event) {
       data.parameters = data.parameters||{}; 
       data.parameters.channel_id = channel_id;
       Route.api({api:'/!api/park/list',data:data.parameters}).then(e=>{
-        //event.source.postMessage({action:">post/list",parameters:e.data || []}, iframe.src)
+        //event.source.postMessage({action:">post/list",parameters:e.data || []}, Components.IframeOrigin(iframe))
         let mycsv = ParseMyCSV(e.data)
         for(let index in mycsv){
           let park = mycsv[index]
@@ -78,7 +75,7 @@ window.addEventListener('message', function(event) {
           $Base.set("$park."+channel_id+"."+park.id, park)
         }
         //$Data["$park"][channel_id]=idfy(mycsv)
-        //iframe.contentWindow.postMessage({action:">park/list",parameters: {data:mycsv,source:"TOPLUYO"}},iframe.src)
+        //iframe.contentWindow.postMessage({action:">park/list",parameters: {data:mycsv,source:"TOPLUYO"}},Components.IframeOrigin(iframe))
       })
     }
     if( data.action=="<park/set" ){
@@ -95,7 +92,7 @@ window.addEventListener('message', function(event) {
     //+ Pass API
     if( data.action=="<pass/get" ){
       Route.api({api:'/!api/pass/get',data:{}}).then(e=>{
-        iframe.contentWindow.postMessage({action:">pass/get",parameters: {data:e.data,source:"TOPLUYO"}},iframe.src)
+        iframe.contentWindow.postMessage({action:">pass/get",parameters: {data:e.data,source:"TOPLUYO"}},Components.IframeOrigin(iframe))
       })
     }
 
@@ -121,37 +118,37 @@ window.addEventListener('message', function(event) {
       //!! HERE WILL UPDATE
       // Signal broadcast
       Cable.channels[channel_id].on("message",function(data,source){
-        iframe.contentWindow.postMessage({action:">signal/message",parameters: {data,source}},iframe.src)
+        iframe.contentWindow.postMessage({action:">signal/message",parameters: {data,source}},Components.IframeOrigin(iframe))
       })
 
       Cable.channels[channel_id].on("room",function(data,source){
         data.map(e=>e.image=MARKTOP.fixurl(e.image))
-        iframe.contentWindow.postMessage({action:">signal/room",parameters: {data,source}},iframe.src)
+        iframe.contentWindow.postMessage({action:">signal/room",parameters: {data,source}},Components.IframeOrigin(iframe))
       })
 
       Cable.channels[channel_id].on("user",function(data,source){
         data.image=MARKTOP.fixurl(data.image)
-        iframe.contentWindow.postMessage({action:">signal/user",parameters: {data,source}},iframe.src)
+        iframe.contentWindow.postMessage({action:">signal/user",parameters: {data,source}},Components.IframeOrigin(iframe))
       })
       
       Cable.channels[channel_id].on("user",function(data,source){
         data.image=MARKTOP.fixurl(data.image)
-        iframe.contentWindow.postMessage({action:">signal/user",parameters: {data,source}},iframe.src)
+        iframe.contentWindow.postMessage({action:">signal/user",parameters: {data,source}},Components.IframeOrigin(iframe))
       })
       
       Cable.channels[channel_id].on("connected",function(data,source){
         data.image=MARKTOP.fixurl(data.image)
-        iframe.contentWindow.postMessage({action:">signal/connected",parameters: {data,source}},iframe.src)
+        iframe.contentWindow.postMessage({action:">signal/connected",parameters: {data,source}},Components.IframeOrigin(iframe))
       })
 
       Cable.channels[channel_id].on("disconnected",function(data,source){
         data.image=MARKTOP.fixurl(data.image)
-        iframe.contentWindow.postMessage({action:">signal/disconnected",parameters: {data,source}},iframe.src)
+        iframe.contentWindow.postMessage({action:">signal/disconnected",parameters: {data,source}},Components.IframeOrigin(iframe))
       })
       
       Cable.channels[channel_id].on("kicked",function(data,source){
         data.image=MARKTOP.fixurl(data.image)
-        iframe.contentWindow.postMessage({action:">signal/kicked",parameters: {data,source}},iframe.src)
+        iframe.contentWindow.postMessage({action:">signal/kicked",parameters: {data,source}},Components.IframeOrigin(iframe))
       })
       
 
@@ -198,7 +195,7 @@ window.addEventListener('message', function(event) {
 
     if(data.kick && AppAccess.includes("kick")){
       documenter.post(base("!api/room/kick",Parameters.group_nick,Parameters.channel_nick),{member_nick:data.kick}).then(e=>e.json()).then(e=>{
-        event.source.postMessage( {kick:data.kick,response:e.data} ,iframe.src );
+        event.source.postMessage( {kick:data.kick,response:e.data} , Components.IframeOrigin(iframe) );
       })
     }
     if(data.del && AppAccess.includes("del")){
@@ -238,7 +235,7 @@ documenter.when("iframe[channel-id]", function (iframe) {
       "Electron": window.Electron != null,
       "Flutter": window.Flutter != null,
       "Browser": !window.Electron && window.Flutter,
-    },source:"TOPLUYO"}},iframe.src)
+    },source:"TOPLUYO"}},Components.IframeOrigin(iframe))
   }, { once: true });
 });
 
@@ -266,7 +263,7 @@ $Base.on("$post._._",function(source,parameters,oldValue,newValue){
   let post_id    = parseInt(parameters[1])
   let iframe     = $("iframe[channel-id='"+channel_id+"']")
   if(iframe){
-    iframe.contentWindow.postMessage({action:">post/list+",parameters: {data:$Base.get('$post.'+channel_id+'.'+post_id), source:"TOPLUYO"}  } , iframe.src)
+    iframe.contentWindow.postMessage({action:">post/list+",parameters: {data:$Base.get('$post.'+channel_id+'.'+post_id), source:"TOPLUYO"}  } , Components.IframeOrigin(iframe))
   }
 })
 $Base.ondel("$post._._",function(source,parameters,oldValue){
@@ -274,7 +271,7 @@ $Base.ondel("$post._._",function(source,parameters,oldValue){
   let post_id    = parseInt(parameters[1])
   let iframe     = $("iframe[channel-id='"+channel_id+"']")
   if(iframe){
-    iframe.contentWindow.postMessage({action:">post/list-",parameters: {data:post_id,source:"TOPLUYO"}} , iframe.src)
+    iframe.contentWindow.postMessage({action:">post/list-",parameters: {data:post_id,source:"TOPLUYO"}} , Components.IframeOrigin(iframe))
   }
 })
 
@@ -292,7 +289,7 @@ $Base.on("$park._._",function(source,parameters,oldValue,newValue){
   }
   
   if(iframe){
-    iframe.contentWindow.postMessage({action:">park/list+",parameters: {data:mycsv, source:"TOPLUYO"}  } , iframe.src)
+    iframe.contentWindow.postMessage({action:">park/list+",parameters: {data:mycsv, source:"TOPLUYO"}  } , Components.IframeOrigin(iframe))
   }
 })
 $Base.ondel("$park._._",function(source,parameters,oldValue){
@@ -302,7 +299,7 @@ $Base.ondel("$park._._",function(source,parameters,oldValue){
   if(iframe){
     let val = oldValue || {id:park_id}
     
-    iframe.contentWindow.postMessage({action:">park/list-",parameters: {data:val,source:"TOPLUYO"}} , iframe.src)
+    iframe.contentWindow.postMessage({action:">park/list-",parameters: {data:val,source:"TOPLUYO"}} , Components.IframeOrigin(iframe))
   }
 })
 

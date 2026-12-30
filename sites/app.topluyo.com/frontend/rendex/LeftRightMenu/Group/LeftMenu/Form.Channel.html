@@ -54,7 +54,6 @@
   <select type="number" channel-type-box channel-dropdown-type name="type" value="{{ $_?($_['type']==20?10:$_['type']):$_1 }}">
     <!-- <div value="-20">📄 market uygulaması</div> -->
     <option value="1">💬 {{ Lang('channel type:message')}} </option>
-    <option value="2">🔊 {{ Lang('channel type:voice')}}</option>
     <option value="10">🖥️ {{ Lang('channel type:website application')}}</option>
     <option value="0">📄 {{ Lang('channel type:page')}}</option>
     <!--<div value="3">⬆️ soru-cevap [İLERDE]</div>-->
@@ -441,6 +440,10 @@ customElements.define("base-search", BaseSearch);
     margin: 0!important;
     border: none!important;
     outline: none!important;
+  }
+  base-search input:focus-visible{
+    outline: 2px solid var(--primary, #F3B335)!important;
+    outline-offset: 2px;
     background: transparent!important;
     box-shadow: none!important;
     width:100%;

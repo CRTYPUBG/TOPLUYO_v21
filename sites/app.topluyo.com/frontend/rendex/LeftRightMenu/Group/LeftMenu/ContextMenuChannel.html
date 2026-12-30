@@ -9,15 +9,15 @@
     $on="#channel"
     $call="
       if($Base.get('$favorite.'+$Base.get('#channel.id'))){
-        this.attr('auto-color','#FF0000')
+        this.attr('auto-color','var(--danger-text)')
         this.attr('text',Lang('remove my favorite'))
       }else{
-        this.attr('auto-color','#000000')
+        this.attr('auto-color','var(--text-muted)')
         this.attr('text',Lang('add my favorite'))
       }
     "
   >
-    <div documenter-icon="favorite"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-heart"/></svg>
     <div text>{{ Lang('add my favorite') }}</div>
   </div>
   
@@ -28,12 +28,12 @@
     Components.Modal({title:Lang('edit channel'),text:$Rendex['Form.Channel']( $Base.get('#channel') ),button:false})
     Route.api({'api':'/!api/channel/detail', data:{channel_id:$Base.get('#channel').id}, setify:'#channel-details' })
   ">
-    <div documenter-icon="edit"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>
     {{ Lang('edit channel') }}
   </div>
     
 
-  <div hide-permission-channel-0 class="context-menu-item" auto-color="#FF0000" style="color:var(--color);" onclick="
+  <div hide-permission-channel-0 class="context-menu-item" style="color:var(--danger-text);" onclick="
     Components.Question.alert.action({
       title: Lang('are you sure?'),
       text : Lang('are you sure remove $0 channel',$Base.get('#channel.nick')),
@@ -43,7 +43,7 @@
     });
     Components.Book.hide();
   ">
-    <div documenter-icon="remove"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>
     {{ Lang('remove channel') }}
   </div>
   

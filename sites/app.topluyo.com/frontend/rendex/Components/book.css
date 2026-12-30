@@ -1,8 +1,8 @@
 [book]{
-  border: 1px solid #8884;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  background: var(--back, #1a1a1a);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+  background: var(--surface-1);
   padding:.8em;
-  border-radius:.5em;
-  animation: bam .2s forwards;
+  border-radius:var(--radius-md);
+  animation: bam var(--dur-enter) var(--ease) forwards;
 }

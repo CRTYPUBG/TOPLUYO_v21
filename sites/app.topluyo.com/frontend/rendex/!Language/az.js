@@ -1,4 +1,5 @@
 Lang.az = {
+  "mention everyone helper":"Bütün server üzvlərinə bildiriş göndərir",
   "group not found": "Server tapılmadı.",
   "api not found": "API tapılmadı!",
   "rate limit error": "Sürət limiti xətası, bu IP ünvanından çox sayda əməliyyat aparılır.",
@@ -441,5 +442,10 @@ Lang.az = {
   "$0 day ago": "$0 gün əvvəl",
   "$0 week ago": "$0 həftə əvvəl",
   "$0 month ago": "$0 ay əvvəl",
-  "$0 year ago": "$0 il əvvəl"
+  "$0 year ago": "$0 il əvvəl",
+
+  "quantity too large": "Miqdar çox böyükdür.",
+  "turbo limit exceeded": "Turbo yuxarı həddi aşıldı.",
+  "turbo load success": "Turbo uğurla yükləndi.",
+  "audit failed": "Audit qeydi yazıla bilmədi."
 }

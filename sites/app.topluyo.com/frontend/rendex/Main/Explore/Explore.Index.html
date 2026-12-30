@@ -15,6 +15,11 @@
       line-height:1.5;
     }
     #landing-page .lp-shell{ max-width:1100px; margin:0 auto; }
+    #landing-page .lp-nav{display:flex;align-items:center;justify-content:space-between;gap:1em;padding:1.1em 0 1.6em;flex-wrap:wrap;}
+    #landing-page .lp-nav-brand{display:inline-flex;align-items:center;gap:.7em;color:var(--lp-text);text-decoration:none;font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:1.1em;}
+    #landing-page .lp-nav-brand img{width:2.2em;height:2.2em;}
+    #landing-page .lp-nav-actions{display:flex;align-items:center;gap:.7em;flex-wrap:wrap;}
+    @media (max-width:600px){#landing-page .lp-nav{flex-direction:column;align-items:flex-start;}#landing-page .lp-nav-actions{width:100%;}#landing-page .lp-nav-actions .lp-btn{flex:1;}}
     #landing-page h1,#landing-page h2{
       font-family:"Space Grotesk",sans-serif;
       text-transform:uppercase;
@@ -86,6 +91,8 @@
     #landing-page .lp-feature.alt{ background:linear-gradient(120deg,#1f1a22,#241a1d); }
     #landing-page .lp-feature.amber{ background:linear-gradient(120deg,#2a2114,#33270f); }
     #landing-page .lp-feature-text{ flex:1 1 300px; min-width:0; }
+    #landing-page .lp-feature-text h2{ margin:0 0 .45em; line-height:1.15; }
+    #landing-page .lp-feature-text p{ font-size:1.02em; }
     #landing-page .lp-feature-art{ flex:1 1 320px; min-width:0; }
     #landing-page .lp-feature.rev{ flex-direction:row-reverse; }
     @media (max-width:900px){
@@ -238,60 +245,134 @@
 
   <div class="lp-shell" id="landing-marketing">
 
+    <nav class="lp-nav" aria-label="Engelsiz Meydan">
+      <a class="lp-nav-brand" href="/" aria-label="Engelsiz Meydan ana sayfa">
+        <img src="/_logo.svg" alt="" width="36" height="36">
+        <span>Engelsiz Meydan</span>
+      </a>
+      <div class="lp-nav-actions">
+        <button type="button" class="em-btn em-btn--ghost lp-btn" onclick="Components.Landing.ShowAuth('login')">Giriş Yap</button>
+        <button type="button" class="em-btn em-btn--primary lp-btn" onclick="location.href='/app'">Engelsiz Meydan'a Gir</button>
+      </div>
+    </nav>
+
     <!-- HERO -->
     {{ $Rendex['Hero']() }}
 
-    <!-- ÖZELLİK KARTLARI -->
-    <section class="em-features" id="ozellikler" data-deal>
-      <article class="em-card">
-        <header class="em-card__head">
-          <div>
-            <h2 class="em-card__title">Akıcı Metin Kanalları</h2>
-            <p class="em-card__sub">Yanıtlar, tepkiler ve net okuma düzeni</p>
+    <!-- ÖZELLİKLER (Discord-benzeri dönüşümlü düzen, Engelsiz Meydan'a uyarlanmış) -->
+    <section class="lp-feature" id="ozellikler">
+      <div class="lp-feature-text">
+        <h2>Grup sohbetlerin daha düzenli, daha sıcak</h2>
+        <p>Metin kanallarında arkadaşlarınla sohbet et, yanıt ver, tepki bırak. Engelsiz Meydan; kalabalıkta bile neyin kime yazıldığını kolay takip edebileceğin sakin bir düzen sunar.</p>
+      </div>
+      <div class="lp-feature-art">
+        <div class="lp-window" aria-label="Sohbet önizlemesi">
+          <div class="lp-window-bar">
+            <span class="lp-dot amber"></span><span class="lp-dot rose"></span><span class="lp-dot"></span>
+            <span style="margin-left:.4em;"># genel-sohbet</span>
           </div>
-          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-message-circle"/></svg>
-        </header>
-        <p class="em-card__text">Her gönderi klavye ile gezilebilir, ekran okuyucuya uyumlu menüler taşır ve yüksek kontrastlı mürekkep-kâğıt yüzeyinde sunulur.</p>
-      </article>
+          <div class="lp-chat">
+            <div class="lp-msg">
+              <div class="lp-avatar"></div>
+              <div class="lp-msg-body">
+                <div class="lp-msg-name">Elif <span>bugün 14:12</span></div>
+                <div class="lp-bubble">Akşam sesli odaya geliyor musunuz? 🎧</div>
+                <div class="lp-reactions"><span class="lp-reaction mine">👍 3</span><span class="lp-reaction">🎉 1</span></div>
+              </div>
+            </div>
+            <div class="lp-msg">
+              <div class="lp-avatar g2"></div>
+              <div class="lp-msg-body">
+                <div class="lp-msg-name">Mert <span>bugün 14:13</span></div>
+                <div class="lp-reply-line">Elif: Akşam sesli odaya geliyor musunuz?</div>
+                <div class="lp-bubble">Geliyorum, 21:00'da oradayım.</div>
+              </div>
+            </div>
+            <div class="lp-msg">
+              <div class="lp-avatar g3"></div>
+              <div class="lp-msg-body">
+                <div class="lp-msg-name">Zeynep <span>bugün 14:14</span></div>
+                <div class="lp-bubble">Ben de varım 🙌</div>
+              </div>
+            </div>
+          </div>
+          <div class="lp-composer"><span>#genel-sohbet kanalına mesaj gönder</span><span class="lp-send">➤</span></div>
+        </div>
+      </div>
+    </section>
 
-      <article class="em-card">
-        <header class="em-card__head">
-          <div>
-            <h2 class="em-card__title">Sesli Odalar</h2>
-            <p class="em-card__sub">Tek tuşla mikrofon ve konuşmacı kontrolü</p>
+    <section class="lp-feature alt rev">
+      <div class="lp-feature-text">
+        <h2>Sesli odalarda aynı odadaymış gibi</h2>
+        <p>Tek tıkla sesli odaya katıl, arkadaşlarınla düşük gecikmeyle konuş. Aramak yok, beklemek yok; uygun olduğunda gir, sohbet et, çıktığında yoluna devam et.</p>
+        <div class="lp-platforms" aria-label="Desteklenen platformlar">
+          <span class="lp-platform">Tarayıcı</span>
+          <span class="lp-platform">Masaüstü</span>
+          <span class="lp-platform">Mobil</span>
+        </div>
+      </div>
+      <div class="lp-feature-art">
+        <div class="lp-window" aria-label="Sesli oda önizlemesi">
+          <div class="lp-window-bar">
+            <span class="lp-dot amber"></span><span class="lp-dot rose"></span><span class="lp-dot"></span>
+            <span style="margin-left:.4em;">🔊 Sohbet Odası</span>
           </div>
-          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg>
-        </header>
-        <p class="em-card__text">Toplantı kodu ile anında başlayın, canlı katılımcı listesini sesli bildirimlerle takip edin ve gürültüsüz sohbet edin.</p>
-      </article>
+          <div class="lp-voice">
+            <div class="lp-voice-channel"><svg class="em-icon em-icon--amber em-icon--sm" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-volume-2"/></svg> Genel Sesli Oda <span muted style="font-weight:400;font-size:.85em;">· 3 kişi</span></div>
+            <div class="lp-voice-user"><div class="lp-avatar" style="width:1.8em;height:1.8em;font-size:.7em;"></div><b>Elif</b><span>konuşuyor</span><span class="lp-status" style="margin-left:auto;"></span></div>
+            <div class="lp-voice-user"><div class="lp-avatar g2" style="width:1.8em;height:1.8em;font-size:.7em;"></div><b>Mert</b><span>dinliyor</span><span class="lp-status off" style="margin-left:auto;"></span></div>
+            <div class="lp-voice-user"><div class="lp-avatar g3" style="width:1.8em;height:1.8em;font-size:.7em;"></div><b>Zeynep</b><span>dinliyor</span><span class="lp-status off" style="margin-left:auto;"></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <article class="em-card" id="erisilebilirlik">
-        <header class="em-card__head">
-          <div>
-            <h2 class="em-card__title">Önce Erişilebilirlik</h2>
-            <p class="em-card__sub">Hareket azaltma ve amber odak halkası</p>
+    <section class="lp-feature amber" id="erisilebilirlik">
+      <div class="lp-feature-text">
+        <h2>Erişilebilirlik sonradan değil, en baştan</h2>
+        <p>Engelsiz Meydan; klavye ile tam gezinme, ekran okuyucu uyumu, yüksek kontrast ve hareket azaltma desteğiyle herkes için düşünülerek tasarlandı.</p>
+      </div>
+      <div class="lp-feature-art">
+        <div class="lp-window" aria-label="Erişilebilirlik önizlemesi">
+          <div class="lp-window-bar">
+            <span class="lp-dot amber"></span><span class="lp-dot rose"></span><span class="lp-dot"></span>
+            <span style="margin-left:.4em;">Erişilebilirlik</span>
           </div>
-          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-eye"/></svg>
-        </header>
-        <p class="em-card__text">ESC ile kapanan menüler, eksiksiz ARIA etiketleri ve sistem düzeyinde hareket azaltma desteği her bileşende standarttır.</p>
-      </article>
+          <div class="lp-a11y">
+            <div class="lp-a11y-row focus"><span>Klavye ile gezinme</span><span class="lp-toggle"></span></div>
+            <div class="lp-a11y-row"><span>Yüksek kontrast</span><span class="lp-toggle"></span></div>
+            <div class="lp-a11y-row"><span>Hareketi azalt</span><span class="lp-toggle off"></span></div>
+            <div class="lp-a11y-row"><span>Kısayollar</span><span><span class="lp-key">Tab</span> <span class="lp-key">Esc</span></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      <article class="em-card" id="topluluklar">
-        <header class="em-card__head">
-          <div>
-            <h2 class="em-card__title">Gruplar ve Market</h2>
-            <p class="em-card__sub">Topluluk eklentileri ve özel temalar</p>
+    <section class="lp-feature rev" id="topluluklar">
+      <div class="lp-feature-text">
+        <h2>Topluluğunu bul, hemen katıl</h2>
+        <p>Oyun, teknoloji, sanat ya da gündelik sohbet… İlgi alanına göre bir sunucu bul ya da kendininkini kur. Engelsiz Meydan'da herkes için bir yer var.</p>
+      </div>
+      <div class="lp-feature-art">
+        <div class="lp-window" aria-label="Topluluk önizlemesi">
+          <div class="lp-window-bar">
+            <span class="lp-dot amber"></span><span class="lp-dot rose"></span><span class="lp-dot"></span>
+            <span style="margin-left:.4em;">Sunucuları Keşfet</span>
           </div>
-          <svg class="em-icon em-icon--amber em-icon--lg" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>
-        </header>
-        <p class="em-card__text">Kendi sunucunuzu kurun, kanalları düzenleyin ve Engelsiz Meydan Market üzerinden erişilebilir araçlar ile temalar ekleyin.</p>
-      </article>
+          <div class="lp-groups">
+            <div class="lp-group-card"><div class="lp-group-icon"></div><div class="lp-group-info"><b>EngelsizMeydan</b><span>Topluluk buluşma noktası</span></div><span class="lp-online-pill">● çevrimiçi</span></div>
+            <div class="lp-group-card"><div class="lp-group-icon b"></div><div class="lp-group-info"><b>Oyun Odası</b><span>Birlikte oynayalım</span></div><span class="lp-online-pill">● çevrimiçi</span></div>
+            <div class="lp-group-card"><div class="lp-group-icon c"></div><div class="lp-group-info"><b>Teknoloji Sohbet</b><span>Yeni gelişmeleri konuşalım</span></div><span class="lp-online-pill">● çevrimiçi</span></div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ALT CTA -->
-    <section class="em-cta">
-      <h2>Daha fazla kaydıramazsın.<br>Sohbete geçsen iyi olur.</h2>
-      <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing.ShowAuth()">Hemen Katıl</button>
+    <section class="lp-cta">
+      <h2>Daha fazla kaydıracak bir şey yok.<br>Sohbete başlasan iyi olur.</h2>
+      <p>Arkadaşlarınla takılacağın, topluluğunu bulacağın yer hazır.</p>
+      <button type="button" class="em-btn em-btn--primary lp-btn lp-btn-primary" onclick="location.href='/app'">Tarayıcıda Engelsiz Meydan'ı Aç</button>
     </section>
 
     <!-- ALT BİLGİ -->
@@ -691,7 +772,7 @@
   Components.Landing.closed = false
 
   Components.Landing.Update = function(){
-    let logged = !!$Base.get("#logined")
+    let logged = !!$Base.get("#logined") || document.body.classList.contains("logged-in")
     let show = !logged && !Components.Landing.closed
     let landing = $("#landing-page")
     let explore = $("#explore-home")

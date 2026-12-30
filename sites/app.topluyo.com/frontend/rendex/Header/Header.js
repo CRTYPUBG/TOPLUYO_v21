@@ -11,8 +11,35 @@ App.Header.socialLinkStarts = {
   "linkedin"  : "",
   "website"   : "",
 }
-App.Header.update = function(){
-  for(let social of ["instagram","youtube","x","twitch","kick","linkedin","tiktok","steam","github"]){
+
+// Mobil/tablet drawer ac/kapa; tetikleyicinin aria-expanded durumunu gunceller.
+App.Header.ToggleDrawer = function(button, side){
+  let cls = side=="left" ? "open-left-menu" : "open-right-menu"
+  let other = side=="left" ? "open-right-menu" : "open-left-menu"
+  let open = !document.body.classList.contains(cls)
+  if(open && window.innerWidth<1024) document.body.classList.remove(other)
+  document.body.classList.toggle(cls, open)
+  if(button && button.setAttribute) button.setAttribute("aria-expanded", open ? "true" : "false")
+  if(open){
+    let panel = side=="left" ? $("#left-menu") : $("#right-menu")
+    if(panel && panel.focus) panel.focus()
+  }
+}
+
+document.addEventListener("keydown", function(e){
+  if(e.key !== "Escape" || window.innerWidth >= 1024) return
+  let cls = document.body.classList.contains("open-right-menu") ? "open-right-menu"
+    : (document.body.classList.contains("open-left-menu") ? "open-left-menu" : null)
+  if(!cls) return
+  document.body.classList.remove(cls)
+  let trigger = $(cls=="open-left-menu" ? "#button-menu" : "#footer-button-members") || $(cls=="open-left-menu" ? "#button-menu" : "#button-members")
+  if(trigger){
+    trigger.setAttribute("aria-expanded","false")
+    trigger.focus()
+  }
+})
+
+App.Header.update = function(){  for(let social of ["instagram","youtube","x","twitch","kick","linkedin","tiktok","steam","github"]){
     let src = App.Header.socialLinkStarts
     let el = $("[\\$data-source=\"group."+social+"\"]")
     if(el==null) continue;

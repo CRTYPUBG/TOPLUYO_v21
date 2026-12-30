@@ -463,6 +463,7 @@ Lang.tr = {
   "you have not permission for write this channel": "Bu kanala yazma yetkiniz yoktur",
 
   "messages": "Mesajlar",
+  "you": "(siz)",
   "select a chat": "Sohbet seçin",
   "profile": "Profil",
   "mention": "Bahset",
@@ -521,5 +522,10 @@ Lang.tr = {
   "badge not found":"Rozet bulunamadı",
 
   "background show ground": "Arkaplan önizlemesi",
-  "setup slide": "Arkaplanı Kur"
+  "setup slide": "Arkaplanı Kur",
+
+  "quantity too large": "Miktar çok büyük.",
+  "turbo limit exceeded": "Turbo üst sınırı aşıldı.",
+  "turbo load success": "Turbo başarıyla yüklendi.",
+  "audit failed": "Denetim kaydı yazılamadı."
 }

@@ -127,12 +127,60 @@ $Base.ondel = function(patterns,func){
 }
 
 
+// Guvenli URL: goreli (/ , ./ , # , ? , ad) veya http(s).
+$Base.isSafeUrl = function(value){
+  if(value==null) return true
+  let url = String(value).trim()
+  if(url=="") return true
+  if(!/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) return true
+  return /^https?:/i.test(url)
+}
+
+// Beyaz liste: yalnizca metin/gezinme icin guvenli oznitelikler.
+$Base.SAFE_HTML_ATTRS = ["href","src","alt","title","class","id","name","role","type","value","placeholder","for","disabled","checked","readonly","required","min","max","step","target","rel","colspan","rowspan","width","height","tabindex","lang","dir","hidden","datetime","cite","start","reversed","download","hreflang","media","sizes","loading","decoding","referrerpolicy","autocomplete","inputmode","minlength","maxlength","pattern","multiple","selected","accept"]
+
+// Icerik akisi icin HTML temizligi.
+// trustedTemplate: yalnizca kendi rendex sablon ciktimiz icin; olay oznitelikleri korunur.
+$Base.sanitizeHTML = function(html, options){
+  options = options || {}
+  let trusted = options.trustedTemplate === true
+  let tpl = document.createElement("template")
+  tpl.innerHTML = String(html == null ? "" : html)
+  tpl.content.querySelectorAll("script,object,embed,link,meta,base").forEach(e=>e.remove())
+  tpl.content.querySelectorAll("*").forEach(el=>{
+    for(let attr of Array.from(el.attributes)){
+      let name = attr.name.toLowerCase()
+      let value = String(attr.value || "")
+      if(name.startsWith("on")){
+        if(!trusted) el.removeAttribute(attr.name)
+        continue
+      }
+      if(name=="style"){
+        if(!trusted) el.removeAttribute(attr.name)
+        continue
+      }
+      if(name=="href"||name=="src"||name=="xlink:href"||name=="action"||name=="formaction"||name=="poster"){
+        if(!$Base.isSafeUrl(value)) el.removeAttribute(attr.name)
+        continue
+      }
+      if(trusted) continue
+      let allowed = $Base.SAFE_HTML_ATTRS.indexOf(name) >= 0 || name.startsWith("aria-") || name.startsWith("data-")
+      if(!allowed) el.removeAttribute(attr.name)
+    }
+    if(!trusted && el.getAttribute("target")=="_blank" && !el.getAttribute("rel")){
+      el.setAttribute("rel","noopener noreferrer")
+    }
+  })
+  return tpl.innerHTML
+}
+
 $Base.tidySet = function(e){
   var el = e.el, key = e.attr, val = e.val
   if(key=="on-call"){
     (new Function("value", e.call )).call(e.el,$Base.get(val))
   }else if(key=="html"){
-    el.innerHTML = $Base.get( el.attr("set-"+key) )
+    // set-html metin dugumu icin kullanilir; kullanici verisi asla innerHTML'e girmez.
+    el.textContent = $Base.get( el.attr("set-"+key) )
   }else{
     el.setAttribute(key,$Base.get( el.attr("set-"+key) ))
   }
@@ -141,7 +189,11 @@ $Base.tidySet = function(e){
 $Base.tidyUse = function(e){
   var el = e.el, key = e.attr, val = e.val
   if(key=="use-rendex"){
-    e.el.innerHTML = $Rendex[e.call]($Base.get(e.val))
+    // Not: ciktinin tamami kendi rendex sablonlarimizdan gelir (guvenilir kaynak).
+    // Sablonlar kullanici verisini kacissiz basmamali; burada script ve tehlikeli URL'ler temizlenir.
+    let tpl = document.createElement("template")
+    tpl.innerHTML = $Base.sanitizeHTML($Rendex[e.call]($Base.get(e.val)), {trustedTemplate:true})
+    e.el.replaceChildren(tpl.content.cloneNode(true))
     if(e.order){
       Orderify(e.el,e.order)
     }
@@ -262,7 +314,9 @@ $Base.set = function(data,value,skip=false){
       let parameter = e.el.getAttribute("$parameter") || e.val
       e.el.innerHTML = $Rendex[rendex].bind(e.el)($Base.get(e.val),parameter)
     }else if(e.attr=="html"){
-      e.el.innerHTML = $Base.get(e.val)
+      // $html yalnizca metin icerigi icin: kullanici verisi innerHTML'e girmez.
+      let deger = $Base.get(e.val)
+      e.el.textContent = deger == null ? "" : deger
     }else if(e.attr=="visible"){
       e.el.attr("visible", $Base.get(e.val) ? 'true' : 'false')
     }else if(e.attr=="unvisible"){
@@ -442,13 +496,15 @@ documenter.when("*",function(){
   }
 })
 
+// Bagli olmayan ogeleri periyodik olarak temizle (dusuk maliyet: 2 sn, bos listede erken cikis)
 setInterval(e=>{
+  if($Base.$.length==0) return
   for(let i=$Base.$.length-1; i>-1; i--){
     if($Base.$[i].el.isConnected==false){
       $Base.$.splice(i,1)
     }
   }
-},100)
+},2000)
 
 
 

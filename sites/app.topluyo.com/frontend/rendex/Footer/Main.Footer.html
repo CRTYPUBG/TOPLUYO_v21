@@ -1,37 +1,22 @@
 <hr>
-<div startup-footer grid-2 gap mobile-style="display:flex;flex-direction:column;" style="opacity:.8" box>
-  <style>
-  [startup-footer] b{
-    border-bottom:2px solid var(--light);
-    margin-bottom:.5em;
-    font-weight:bold;
-    width:100%;
-    display:block;
-  }
-  [startup-footer] a:hover{
-    text-decoration:underline;
-  }
-  </style>
-  <div grid-2 gap>
-    <div flex-y gap>
-      <b>Kurumsal</b>
-      <a href="/privacy-policy.html">Gizlilik Politikası</a>
-      <a href="/~library">Uygulama Kütüphanesi</a>
-      <br>
-      <b>Uygulama</b>
-      <a target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com">engelsizforum.com</a>
-    </div>
-    <div flex-y gap>
-      <b>Geliştirici</b>
-      <a target="_blank" rel="noopener noreferrer" href="/!api">Api Dökümantasyonu</a>
-      <a href="#" onclick="(()=>{ 
-        if (typeof ossOpen === 'function') ossOpen(); 
-        if (window.electronAPI && typeof window.electronAPI.ossOpen === 'function') window.electronAPI.ossOpen(); 
-      })()">3. Taraf Lisanslar</a>
-    </div>
+<div startup-footer class="em-footer" aria-label="Site alt bilgisi">
+  <div class="em-footer__col">
+    <div class="em-footer__title">Kurumsal</div>
+    <a href="/privacy-policy.html">Gizlilik Politikası</a>
+    <a href="/~library">Uygulama Kütüphanesi</a>
+    <div class="em-footer__title">Uygulama</div>
+    <a target="_blank" rel="noopener noreferrer" href="https://engelsizforum.com">engelsizforum.com</a>
   </div>
-  <div>
-    <b>Hakkımızda</b>
+  <div class="em-footer__col">
+    <div class="em-footer__title">Geliştirici</div>
+    <a target="_blank" rel="noopener noreferrer" href="/!api">Api Dökümantasyonu</a>
+    <button type="button" class="em-btn--link" onclick="(()=>{ 
+      if (typeof ossOpen === 'function') ossOpen(); 
+      if (window.electronAPI && typeof window.electronAPI.ossOpen === 'function') window.electronAPI.ossOpen(); 
+    })()">3. Taraf Lisanslar</button>
+  </div>
+  <div class="em-footer__col">
+    <div class="em-footer__title">Hakkımızda</div>
     <div markdown>**Engelsiz Meydan**, herkes için erişilebilir bir topluluk ve sohbet platformudur. Engelsiz yaşam için geliştirilir; kanallar, gruplar, market ve mesajlaşma tek yerde. Topluluğun parçası olduğun için teşekkürler!</div>
   </div>
 </div>

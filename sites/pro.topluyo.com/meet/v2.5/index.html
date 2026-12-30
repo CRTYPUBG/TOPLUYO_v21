@@ -74,6 +74,15 @@ Peer.SERVER.iceTransportPolicy="relay";
 */
 </script>
 
+<script>
+  // Kisa omurlu TURN kimligi: sunucu ucu varsa sabit yedek yerine onu kullan.
+  // Uc yoksa/yanit vermezse peer.js sabit yedegine duser; kimlik loglanmaz.
+  window.PEER_SERVER_ENDPOINT = "/!pro/meet/turn-credentials";
+  if (typeof Peer !== "undefined" && Peer.loadServer) {
+    Peer.loadServer(window.PEER_SERVER_ENDPOINT);
+  }
+</script>
+
 
 <script source="/medias.js">
 <? medias.js ?>

@@ -381,6 +381,8 @@ Baser.ondel = function(patterns,func){
 
 Baser.set = function(data,value,skip=false){
   let keys = data.split(".").filter(e=>e.trim()!="");
+  // Prototype kirletmeyi engelle ($Data.js ile ayni kural)
+  for(const key of keys){ if(key==="__proto__" || key==="constructor" || key==="prototype") return }
   data = keys.join(".")
   let oldValue = Baser.get(data)
   let is_new = true

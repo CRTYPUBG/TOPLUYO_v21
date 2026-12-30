@@ -1,5 +1,5 @@
 $> let code = $_.code
-<div widget="{{code}}" icon-button xonclick="Components.Book.show(this,$('[widget-panel={{code}}]'));Components.Book.book = null">
+<div widget="{{code}}" icon-button role="button" tabindex="0" aria-label="Widget" xonclick="Components.Book.show(this,$('[widget-panel={{code}}]'));Components.Book.book = null">
   <div widget-icon flex-cx>
     <div class="loading" style="width:1em;height:1em;"></div>
   </div>
@@ -246,9 +246,12 @@ $> let code = $_.code
     localStorage.setItem( "widgets", JSON.stringify(widgets) )
   }
 
+  $Rendex.Widget.OpenMenu = function(button){
+    Components.Book.show(button,documenter.render($Rendex["AddWidgetMenu"]()))
+  }
+
   documenter.on("click","#button-widget",function(){
-    Components.Book.show(this,documenter.render($Rendex["AddWidgetMenu"]()))
-    //let url = prompt("url?","https://topluyo.com/!app/bozkurt/v2")
+    $Rendex.Widget.OpenMenu(this)
   })
 
   documenter.on("ready",function(){

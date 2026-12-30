@@ -3,17 +3,29 @@
   <div message-home flex-x>
     <!-- Sol: sohbet listesi -->
     <div message-home-list flex-y>
-      <div message-home-list-head flex-x center gap>
-        <b>{{ Lang('messages') }}</b>
-        <space></space>
-        <div style="position:relative;min-width:0;flex:1;max-width:14em;">
-          <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>
-          <input message-home-search aria-label="{{ Lang('search') }}" placeholder="{{ Lang('search') }}" oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;"/>
+      <div message-home-list-head flex-y gap style="height:auto;min-height:3.2em;padding:.5em .4em;">
+        <div flex-x center gap style="min-width:0;">
+          <b style="flex:0 0 auto;">{{ Lang('messages') }}</b>
+          <div style="position:relative;min-width:0;flex:1 1 8em;">
+            <svg class="em-icon em-icon--sm" aria-hidden="true" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none;"><use href="/icons/ui/sprite.svg#i-search"/></svg>
+            <input message-home-search aria-label="{{ Lang('search') }}" placeholder="Ara..." oninput="App.Message.Search(this.value)" style="padding-left:2em;width:100%;min-width:0;box-sizing:border-box;"/>
+          </div>
+        </div>
+        <div flex-x gap style="padding-top:.2em;">
+          <button type="button" class="dm-tab active" data-dm-tab="messages" onclick="App.Message.SwitchTab('messages')">Mesajlar</button>
+          <button type="button" class="dm-tab" data-dm-tab="friends" onclick="App.Message.SwitchTab('friends')">Arkadaşlar</button>
+          <button type="button" class="dm-tab" data-dm-tab="requests" onclick="App.Message.SwitchTab('requests')">İstekler</button>
         </div>
       </div>
       <div use-rendex="user/notification/info -> Footer.EnableNotificationRequest"></div>
-      <div space style="overflow:auto;min-height:0;" message-home-list-items>
+      <div space style="overflow:auto;min-height:0;" message-home-list-items data-dm-panel="messages">
         {{ $Rendex['Footer.Message.Panel.Preview'](messageList) }}
+      </div>
+      <div space style="overflow:auto;min-height:0;display:none;padding:0 .5em;" data-dm-panel="friends">
+        {{ $Rendex['Message.FriendsPanel']($Base.get('friends') || {}) }}
+      </div>
+      <div space style="overflow:auto;min-height:0;display:none;padding:0 .5em;" data-dm-panel="requests">
+        {{ $Rendex['Message.RequestsPanel']($Base.get('friends') || {}) }}
       </div>
     </div>
 
@@ -36,6 +48,42 @@
   </div>
 </rendex>
 
+<rendex Message.FriendsPanel>
+  <div flex-x center menu-title>
+    <div style="opacity:.7;font-size:.8em;">ÇEVRİMİÇİ</div>
+  </div>
+  <div>
+    @foreach($_ ; $k ; $f)
+      @if($f.accept==1 && $f.online)
+        {{ $Rendex['Friend.Item']($f) }}
+      @end
+    @end
+  </div>
+  <div flex-x center menu-title>
+    <div style="opacity:.7;font-size:.8em;">ÇEVRİMDIŞI</div>
+  </div>
+  <div>
+    @foreach($_ ; $k ; $f)
+      @if($f.accept==1 && !$f.online)
+        {{ $Rendex['Friend.Item']($f) }}
+      @end
+    @end
+  </div>
+</rendex>
+
+<rendex Message.RequestsPanel>
+  <div flex-x center menu-title>
+    <div style="opacity:.7;font-size:.8em;">ARKADAŞLIK İSTEKLERİ</div>
+  </div>
+  <div>
+    @foreach($_ ; $k ; $f)
+      @if($f.accept!=1)
+        {{ $Rendex['Friend.Item']($f) }}
+      @end
+    @end
+  </div>
+</rendex>
+
 <css>
   [message-home]{
     height:100%;
@@ -49,10 +97,7 @@
     overflow:hidden;
   }
   [message-home-list-head]{
-    padding:0 .4em;
     border-bottom:1px solid #8883;
-    height:3.2em;
-    min-height:3.2em;
   }
   [message-home-list-head] b{
     font-size:.95em;
@@ -67,6 +112,16 @@
     box-shadow:none;
     border:none;
   }
+  .dm-tab{
+    background:#8882;
+    border:0;
+    color:inherit;
+    padding:.35em .7em;
+    border-radius:1em;
+    font-size:.75em;
+    cursor:pointer;
+  }
+  .dm-tab.active{ background:var(--primary); color:var(--ink, #131210); }
   [message-home-chat]{
     min-width:0;
     min-height:0;
@@ -150,6 +205,21 @@
     return $("[message-home]") != null
   }
 
+  App.Message.SwitchTab = function(tab){
+    App.Message.tab = tab
+    $$("[data-dm-tab]").forEach(b=>b.classList.toggle("active", b.getAttribute("data-dm-tab")==tab))
+    $$("[data-dm-panel]").forEach(p=>p.style.display = p.getAttribute("data-dm-panel")==tab ? null : "none")
+    if(tab=="friends" || tab=="requests") App.Message.RefreshFriends()
+  }
+
+  App.Message.RefreshFriends = function(){
+    let f = $Base.get('friends') || {}
+    let friendsEl = $("[data-dm-panel='friends']")
+    let reqEl = $("[data-dm-panel='requests']")
+    if(friendsEl) friendsEl.innerHTML = $Rendex['Message.FriendsPanel'](f)
+    if(reqEl) reqEl.innerHTML = $Rendex['Message.RequestsPanel'](f)
+  }
+
   App.Message.Show = function(){
     let content = $(".content")
     if(!content) return
@@ -161,6 +231,7 @@
     App.Message.active = null
     App.Message.search = ""
     App.Message.UpdateList()
+    if(!location.pathname.startsWith('/mesajlar')) history.pushState({}, '', '/mesajlar')
   }
 
   App.Message.UpdateList = function(){
@@ -203,16 +274,19 @@
     let image = user.user_image || user.image || ""
     let name  = user.user_name  || user.name  || ""
     let nick  = user.user_nick  || user.nick  || ""
+    let isMe  = String(user.user_id || user.id || '') == String(($Data.user && $Data.user.id) || '')
+    let you   = isMe ? " <span muted style='font-size:.85em;'>" + Lang('you') + "</span>" : ""
     header.innerHTML =
       "<a href='/@"+nick+"' flex-x center gap style='min-width:0;'>"+
         "<img src='"+image+"'>"+
-        "<b style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'>"+name+"</b>"+
+        "<b style='overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'>"+name+you+"</b>"+
         "<span muted style='font-size:.8em;'>@"+nick+"</span>"+
       "</a>"
   }
 
   App.Message.Open = function(id){
     let home = $("[message-home]")
+    if(!home){ App.Message.Show(); home = $("[message-home]"); }
     if(!home) return
     id = parseInt(id)
     App.Message.active = id
@@ -220,7 +294,7 @@
     App.Message.MarkActive(id)
 
     let preview = Object.values($Base.get('$messages',{})).find(e=>parseInt(e.user_id)==id)
-    App.Message.Header(preview)
+    if(preview) App.Message.Header(preview)
 
     $Base.define("messages.u"+id)
     Route.api({api:"/!api/message/get",data:{user_id:id},setify:"messages.u"+id}).then(e=>{
@@ -230,8 +304,13 @@
         if(conversation){
           conversation.innerHTML = $Rendex["Footer.Message.Panel.Messages"](e.data,id)
         }
-        let remoteUSER = idfy(e.data.users)[id]
-        if(remoteUSER) App.Message.Header(remoteUSER)
+        let remoteUSER = e.data && e.data.users ? idfy(e.data.users)[id] : null
+        if(remoteUSER){
+          App.Message.Header(remoteUSER)
+          if(remoteUSER.nick) history.replaceState({}, '', '/mesajlar/@' + remoteUSER.nick)
+        } else if(preview && preview.user_nick){
+          history.replaceState({}, '', '/mesajlar/@' + preview.user_nick)
+        }
       }
       let input = $("[message-home] [message-panel-text-input]")
       if(input) input.focus()
@@ -240,5 +319,8 @@
 
   $Base.on("$messages,$messages._", function(){
     if(App.Message.isOpen()) App.Message.UpdateList()
+  })
+  $Base.on("friends,friends._", function(){
+    if(App.Message.isOpen()) App.Message.RefreshFriends()
   })
 </script>

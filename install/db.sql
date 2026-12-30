@@ -4,7 +4,13 @@ CREATE TABLE IF NOT EXISTS `abuse` (
   `post_id` int(11) NOT NULL,
   `reporter_user_id` int(11) NOT NULL,
   `reporter_user_text` text NOT NULL,
-  PRIMARY KEY (`id`)
+  `status` varchar(16) NOT NULL DEFAULT 'open',
+  `resolved_by` int(11) DEFAULT NULL,
+  `resolved_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_abuse_status_id` (`status`,`id`),
+  KEY `idx_abuse_queue` (`type`,`status`,`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -33,7 +39,9 @@ CREATE TABLE IF NOT EXISTS `app` (
   `blocked` int(11) NOT NULL DEFAULT 0,
   `blocked_reason` varchar(256) NOT NULL DEFAULT '',
   `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_app_user_id` (`user_id`),
+  KEY `idx_app_verify_hide` (`verify`,`hide`,`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `app_comment` (
@@ -147,6 +155,23 @@ CREATE TABLE IF NOT EXISTS `channel` (
   KEY `group_id` (`group_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `channel_role_permission` (
+  `channel_id` int(11) NOT NULL,
+  `permission` enum('read','write','control') NOT NULL,
+  `role_id` int(11) NOT NULL,
+  PRIMARY KEY (`channel_id`,`permission`,`role_id`),
+  KEY `idx_channel_role_permission_role` (`role_id`,`permission`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `channel_user_permission` (
+  `channel_id` int(11) NOT NULL,
+  `permission` enum('read','write','control') NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `is_allow` tinyint(1) NOT NULL COMMENT '1=plus (izin), 0=minus (yasak)',
+  PRIMARY KEY (`channel_id`,`permission`,`user_id`,`is_allow`),
+  KEY `idx_channel_user_permission_user` (`user_id`,`permission`,`channel_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `crew` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `group_id` int(11) NOT NULL,
@@ -162,9 +187,15 @@ CREATE TABLE IF NOT EXISTS `email_list` (
   `address` varchar(255) NOT NULL,
   `subject` text NOT NULL,
   `body` text NOT NULL,
-  `from` varchar(255) NOT NULL,
+  `sender` varchar(255) NOT NULL DEFAULT '',
+  `status` tinyint(4) NOT NULL DEFAULT 0,
+  `attempts` int(11) NOT NULL DEFAULT 0,
+  `error` varchar(512) NOT NULL DEFAULT '',
+  `sent_at` datetime DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_email_list_status_id` (`status`,`id`),
+  KEY `idx_email_list_created_at` (`created_at`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `favorite` (
@@ -181,7 +212,9 @@ CREATE TABLE IF NOT EXISTS `follow` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `accepted_at` datetime DEFAULT NULL ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
-  UNIQUE KEY `source_id` (`source_id`,`target_id`)
+  UNIQUE KEY `source_id` (`source_id`,`target_id`),
+  KEY `idx_follow_target_source` (`target_id`,`source_id`),
+  KEY `idx_follow_source_accept` (`source_id`,`accept`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `group` (
@@ -226,7 +259,8 @@ CREATE TABLE IF NOT EXISTS `group` (
   `readonly_joinlist_count` int(11) NOT NULL DEFAULT 0,
   `readonly_group_level` float NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `nick` (`nick`)
+  UNIQUE KEY `nick` (`nick`),
+  KEY `idx_group_owner_id` (`owner_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `group_joinlist` (
@@ -253,7 +287,9 @@ CREATE TABLE IF NOT EXISTS `limit` (
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `user_id` (`user_id`),
-  KEY `namespace` (`namespace`)
+  KEY `namespace` (`namespace`),
+  KEY `idx_limit_user_ns_created` (`user_id`,`namespace`,`created_at`),
+  KEY `idx_limit_created_at` (`created_at`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `login_qr` (
@@ -280,6 +316,20 @@ CREATE TABLE IF NOT EXISTS `member` (
   KEY `group_id` (`group_id`),
   KEY `user_id` (`user_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `member_crew` (
+  `member_id` int(11) NOT NULL,
+  `crew_id` int(11) NOT NULL,
+  PRIMARY KEY (`member_id`,`crew_id`),
+  KEY `idx_member_crew_crew_id` (`crew_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `member_role` (
+  `member_id` int(11) NOT NULL,
+  `role_id` int(11) NOT NULL,
+  PRIMARY KEY (`member_id`,`role_id`),
+  KEY `idx_member_role_role_id` (`role_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `mention` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -313,7 +363,9 @@ CREATE TABLE IF NOT EXISTS `message` (
   KEY `source_group_id` (`source_group_id`),
   KEY `target_user_id` (`target_user_id`),
   KEY `target_team_id` (`target_team_id`),
-  KEY `target_group_id` (`target_group_id`)
+  KEY `target_group_id` (`target_group_id`),
+  KEY `idx_message_source_target_id` (`source_user_id`,`target_user_id`,`id`),
+  KEY `idx_message_target_source` (`target_user_id`,`source_user_id`,`seen`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `nick_name_log` (
@@ -340,7 +392,10 @@ CREATE TABLE IF NOT EXISTS `notification` (
   `source_group_id` int(11) NOT NULL DEFAULT 0,
   `source_channel_id` int(11) NOT NULL DEFAULT 0,
   `source_post_id` int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_notification_user_id_id` (`user_id`,`id`),
+  KEY `idx_notification_source_post_id` (`source_post_id`,`id`),
+  KEY `idx_notification_source_group_id` (`source_group_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `notifications` (
@@ -379,6 +434,65 @@ CREATE TABLE IF NOT EXISTS `pass_user` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `platform_user_roles` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `role` varchar(32) NOT NULL,
+  `assigned_by` int(11) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_platform_user_role` (`user_id`,`role`),
+  KEY `idx_platform_role` (`role`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS `platform_role_audit` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `actor_user_id` int(11) NOT NULL DEFAULT 0,
+  `target_user_id` int(11) NOT NULL,
+  `action` varchar(16) NOT NULL,
+  `role` varchar(32) NOT NULL,
+  `old_role` varchar(32) NOT NULL DEFAULT '',
+  `new_role` varchar(32) NOT NULL DEFAULT '',
+  `reason` varchar(255) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_audit_created` (`created_at`),
+  KEY `idx_audit_target` (`target_user_id`),
+  KEY `idx_audit_actor` (`actor_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS `community_user_roles` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `community_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `role` varchar(16) NOT NULL,
+  `assigned_by` int(11) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_community_user_role` (`community_id`,`user_id`),
+  KEY `idx_community_role` (`community_id`,`role`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE IF NOT EXISTS `community_role_audit` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `community_id` int(11) NOT NULL,
+  `actor_user_id` int(11) NOT NULL DEFAULT 0,
+  `target_user_id` int(11) NOT NULL,
+  `action` varchar(16) NOT NULL,
+  `old_role` varchar(16) NOT NULL DEFAULT '',
+  `new_role` varchar(16) NOT NULL DEFAULT '',
+  `reason` varchar(255) NOT NULL DEFAULT '',
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_community_audit_created` (`created_at`),
+  KEY `idx_community_audit_target` (`community_id`,`target_user_id`),
+  KEY `idx_community_audit_community` (`community_id`,`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 CREATE TABLE IF NOT EXISTS `post` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `code` varchar(128) NOT NULL DEFAULT '',
@@ -392,7 +506,9 @@ CREATE TABLE IF NOT EXISTS `post` (
   `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   PRIMARY KEY (`id`),
   KEY `channel_id` (`channel_id`),
-  KEY `user_id` (`user_id`)
+  KEY `user_id` (`user_id`),
+  KEY `idx_post_channel_hide_id` (`channel_id`,`hide`,`id`),
+  KEY `idx_post_channel_code` (`channel_id`,`code`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `post_log` (
@@ -401,7 +517,8 @@ CREATE TABLE IF NOT EXISTS `post_log` (
   `user_id` int(11) NOT NULL,
   `editor_user_id` int(11) NOT NULL,
   `text` text NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_post_log_post_id` (`post_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `post_seen` (
@@ -451,6 +568,9 @@ CREATE TABLE IF NOT EXISTS `role` (
   KEY `group_id` (`group_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- session.token: yeni oturumlar 64 hex (32 bayt); eski 128 hex oturumlar
+-- süreleri dolana kadar varchar(128) içinde geçerli. Daraltma ayrı iş.
+-- session.ip: bazı kayıtlarda "ip:port" (r.RemoteAddr) tutuluyor; ayırma ayrı iş.
 CREATE TABLE IF NOT EXISTS `session` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `user_id` int(11) NOT NULL,
@@ -491,6 +611,13 @@ CREATE TABLE IF NOT EXISTS `team` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `team_member` (
+  `team_id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  PRIMARY KEY (`team_id`,`user_id`),
+  KEY `idx_team_member_user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `title` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `group_id` int(11) NOT NULL,
@@ -522,7 +649,9 @@ CREATE TABLE IF NOT EXISTS `turbo_transfer_history` (
   `quantity` decimal(7,2) NOT NULL DEFAULT 9000.00,
   `message` varchar(256) NOT NULL DEFAULT 'TURBO BASIMI',
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_tth_source_id` (`source_user_id`,`id`),
+  KEY `idx_tth_target_id` (`target_user_id`,`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `user` (
@@ -543,6 +672,8 @@ CREATE TABLE IF NOT EXISTS `user` (
   `2fa_verify` int(11) NOT NULL DEFAULT 0,
   `email_verify` int(11) NOT NULL DEFAULT 0,
   `email_verify_code` varchar(128) NOT NULL DEFAULT '',
+  `email_verify_expire` int(11) NOT NULL DEFAULT 0,
+  `email_verify_sent_at` int(11) NOT NULL DEFAULT 0,
   `last_seen` int(11) NOT NULL DEFAULT 0,
   `nick_name_change_time` int(11) NOT NULL DEFAULT 0,
   `disable_email_notification` int(11) NOT NULL DEFAULT 1,
@@ -571,10 +702,18 @@ CREATE TABLE IF NOT EXISTS `user` (
   `closed` int(11) NOT NULL DEFAULT 0,
   `blocked` int(11) NOT NULL DEFAULT 0,
   `blocked_reason` varchar(255) NOT NULL DEFAULT '',
-  `created_ip` varchar(128) NOT NULL DEFAULT '-',
+  `created_ip` varchar(128) NOT NULL DEFAULT '-', -- Not: bazi kayitlarda "ip:port" tutuluyor; ayirma ayri is.
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`),
   UNIQUE KEY `nick` (`nick`),
-  UNIQUE KEY `hash` (`hash`)
+  UNIQUE KEY `hash` (`hash`),
+  KEY `idx_user_email_verify_code` (`email_verify_code`)
 ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `user_badge` (
+  `user_id` int(11) NOT NULL,
+  `badge_id` int(11) NOT NULL,
+  PRIMARY KEY (`user_id`,`badge_id`),
+  KEY `idx_user_badge_badge_id` (`badge_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

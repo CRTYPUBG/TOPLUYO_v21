@@ -4,17 +4,17 @@
     text : $Rendex['Form.Crew']($Base.get($$GROUP+'.$crew.'+Components.Book.book.button.attr('crew-id'))),
     button: Lang('update')
   });Components.Book.hide()">
-    <div documenter-icon="edit"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-pencil"/></svg>
     {{ Lang('edit crew') }}
   </div>
-  <div class="context-menu-item" style="color:#D22" onclick="Components.Question.alert.action({
+  <div class="context-menu-item" style="color:var(--danger-text)" onclick="Components.Question.alert.action({
     title: Lang('are you sure?'),
     text : Lang('are you sure delete $0 crew?', $Base.get($$GROUP+'.$crew.'+Components.Book.book.button.attr('crew-id')+'.name') ),
     button: Lang('delete'),
     api: '/!api/crew/del',
     data: { 'crew_id': parseInt(Components.Book.book.button.attr('crew-id')) }
   });Components.Book.hide()">
-    <div documenter-icon="delete"></div>
+    <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-trash-2"/></svg>
     {{ Lang('delete crew') }}
   </div>
 </div>

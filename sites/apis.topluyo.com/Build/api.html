@@ -207,6 +207,25 @@ let html = `
 
 
 # Abuse
+## abuse/get<space></space><div button='test'>Test</div>
+Get one abuse record with target summary (group moderator or site admin)
+```
+/!api/abuse/get
+{
+  "id": 12
+}
+```
+## abuse/list<space></space><div button='test'>Test</div>
+List abuse queue with pagination. `status` filter works only after `abuse.status` column is installed
+```
+/!api/abuse/list
+{
+  "group_id": 1,
+  "status": "open",
+  "limit": 20,
+  "offset": 0
+}
+```
 ## abuse/market<space></space><div button='test'>Test</div>
 Report Market App
 ```
@@ -214,6 +233,24 @@ Report Market App
 {
   "app_id":659,
   "reason_text":"This is not legal"
+}
+```
+## abuse/post<space></space><div button='test'>Test</div>
+Report Post
+```
+/!api/abuse/post
+{
+  "post_id":123,
+  "reason_text":"This is not legal"
+}
+```
+## abuse/set<space></space><div button='test'>Test</div>
+Set abuse status: open, reviewed, actioned, rejected (requires `abuse.status` column)
+```
+/!api/abuse/set
+{
+  "id": 12,
+  "status": "reviewed"
 }
 ```
 # Badge

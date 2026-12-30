@@ -1,35 +1,64 @@
-@if(!$Base.get('$market'))
-
-  <div class="loading" style="width:100%;height:100%">
-
-  </div>
-
-@end
-
 <div view="Market.Index" page="market" padding>
 
-  <div class="em-tabs" role="tablist" aria-label="Uygulama türleri">
+  <h1 class="em-uygulama-ad" style="margin-bottom:.5em;">Market</h1>
+
+  <nav class="em-tabs" aria-label="Uygulama türleri">
     
     @foreach( App.Market.Types ; $i ; $type )
-      <a class="em-tab" flex-x center gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}">
-        @if(documenter.icons[$type])
-          <div documenter-icon="{{$type}}"></div>
-        @end
+      <a class="em-tab" flex-x center gap down over href="{{ $i==0 ? base("~market/")  : base("~market/type/",($i)) }}"
+      @if( ($i==0 && Route.parameters().action!="type" && Route.parameters().action!="app" && Route.parameters().action!="publisher") || (Route.parameters().action=="type" && parseInt(Route.parameters().value||0)==$i) )
+        aria-current="page"
+      @end
+      >
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-{{ App.Market.TypeIcons[$type] || "package" }}"/></svg>
         <b>{{Lang($type)}}</b>
       </a>
     @end
-  </div>
+  </nav>
 
-  <div class="em-app-grid">
-    @foreach($Base.get("$market",{}) ; $i  ; $app)
-      {{ $Rendex["Market_Item"]($app) }}
-    @end
-  </div>
+  @if(!$Base.get('$market'))
+    <div role="status" aria-busy="true">
+      <span class="em-sr-only">Yükleniyor…</span>
+      <div class="loading" aria-hidden="true" style="width:100%;height:10em"></div>
+    </div>
+  @elseif(Object.keys($Base.get('$market',{})).length==0)
+    <div class="em-empty" role="status" aria-busy="false">
+      <svg class="em-icon em-icon--xl" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-store"/></svg>
+      <h2>Henüz uygulama yok</h2>
+      <p>Bu türde yayınlanmış uygulama bulunmuyor.</p>
+      @if(!$Base.get('user'))
+        <button type="button" class="em-btn em-btn--primary" onclick="Components.Landing && Components.Landing.ShowAuth ? Components.Landing.ShowAuth() : Components.Auth.Open()">Giriş yap</button>
+      @end
+      <a class="em-btn em-btn--secondary" href="/~market">Tüm uygulamalar</a>
+    </div>
+  @else
+    <div class="em-app-grid" aria-busy="false">
+      @foreach($Base.get("$market",{}) ; $i  ; $app)
+        {{ $Rendex["Market_Item"]($app) }}
+      @end
+    </div>
+  @endif
 </div>
 
 <script>
 
   App.Market = App.Market || {}
   App.Market.Types = ["all apps","theme","education","service","game","business","friendship","tools","tuition","application","demo","bot","turbostore","profile slide"]
+  App.Market.TypeIcons = {
+    "all apps":"layout-grid",
+    "theme":"palette",
+    "education":"graduation-cap",
+    "service":"headset",
+    "game":"gamepad-2",
+    "business":"briefcase",
+    "friendship":"users",
+    "tools":"wrench",
+    "tuition":"school",
+    "application":"app-window",
+    "demo":"flask-conical",
+    "bot":"bot",
+    "turbostore":"zap",
+    "profile slide":"id-card"
+  }
 
 </script>

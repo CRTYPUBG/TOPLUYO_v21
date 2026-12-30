@@ -1,14 +1,16 @@
 <div class="topluyo-modal topluyo-question" id="{{$_.id ? $_.id : 'topluyo-modal'}}">
-  <div class="topluyo-modal-container" bam>
+  <div class="topluyo-modal-container" bam role="dialog" aria-modal="true" aria-label="{{$_.title}}">
     <div class="topluyo-modal-header" padding-1>
       <div class="topluyo-modal-title">{{$_.title}}</div>
-      <div down over topluyo-modal-close-button documenter-icon="close" style="padding:.53em 1.4em"></div>
+      <button type="button" class="em-icon-btn topluyo-modal-close-button" aria-label="Kapat">
+        <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-x"/></svg>
+      </button>
     </div>
     <div class="topluyo-modal-content" style="padding:0 1em"></div>
     @if($_.footer===true)
     <div class="topluyo-modal-footer" padding-1>
-      <div down light over topluyo-modal-close-button style="min-width: 5em;text-align: center;padding:.33em .66em;">{{ Lang("cancel") }}</div>
-      <div down over topluyo-modal-confirm-button style="min-width: 5em;text-align: center;padding:.33em .66em;background:{{$_.back}};color:{{$_.front}};--front:var(--primary-text);">{{$_.button}}</div>
+      <button type="button" class="em-btn em-btn--secondary topluyo-modal-close-button">{{ Lang("cancel") }}</button>
+      <button type="button" class="em-btn {{ $_.tone == 'danger' ? 'em-btn--danger' : 'em-btn--primary' }} topluyo-modal-confirm-button">{{$_.button}}</button>
     </div>
     @else
      {{ $_.footer }}

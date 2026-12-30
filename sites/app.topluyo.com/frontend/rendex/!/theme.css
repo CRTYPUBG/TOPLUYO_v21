@@ -10,12 +10,16 @@ body:before{
   height: 100%;
   pointer-events: none;
   background:
-    radial-gradient(70% 55% at 50% 0%, rgba(242, 178, 51, .06) 0%, rgba(242, 178, 51, 0) 100%),
+    radial-gradient(70% 55% at 50% 0%, color-mix(in srgb, var(--brand) 6%, transparent) 0%, transparent 100%),
     var(--back);
 }
 
 :root.theme-light body:before{
   background:
-    radial-gradient(70% 55% at 50% 0%, rgba(242, 178, 51, .08) 0%, rgba(242, 178, 51, 0) 100%),
+    radial-gradient(70% 55% at 50% 0%, color-mix(in srgb, var(--brand) 8%, transparent) 0%, transparent 100%),
     var(--back);
+}
+
+:root[data-theme="contrast"] body:before{
+  background: var(--back);
 }

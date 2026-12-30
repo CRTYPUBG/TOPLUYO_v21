@@ -1,6 +1,6 @@
 .title-bar{
-  border-bottom:2px solid #8882;
-  height: 3em;
+  border-bottom:1px solid var(--border);
+  height: var(--titlebar-h);
   width: 100%;
   padding: 0 1rem;
   display: flex;

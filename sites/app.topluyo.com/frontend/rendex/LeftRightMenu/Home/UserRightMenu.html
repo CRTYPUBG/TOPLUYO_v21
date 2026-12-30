@@ -1,6 +1,6 @@
 <div view="friends" $reload="friends" $rendex="UserRightMenu" style="height:100%;width:100%;overflow-y:auto;padding:0 .5em;">
   <div flex-x center menu-title>
-    <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("online")) }} </div>
+    <div style="opacity: .7;font-size: 0.8em;">{{ Lang("online") }} </div>
     <space></space>
     <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
   </div>
@@ -11,7 +11,7 @@
   </div>
 
   <div flex-x center menu-title>
-    <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("offline")) }} </div>
+    <div style="opacity: .7;font-size: 0.8em;">{{ Lang("offline") }} </div>
     <space></space>
     <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
   </div>
@@ -22,7 +22,7 @@
   </div>
 
   <div flex-x center menu-title>
-    <div style="opacity: .7;font-size: 0.8em;">{{ uppercase(Lang("friend want list")) }} </div>
+    <div style="opacity: .7;font-size: 0.8em;">{{ Lang("friend want list") }} </div>
     <space></space>
     <div toggle-next-button menu-settings aria-label="Menüyü aç/kapat" over><svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-chevron-down"/></svg></div>
   </div>
@@ -52,13 +52,13 @@
     display:none;
   }
 
-  [view="online-friends"] [documenter-icon="check"],
-  [view="offline-friends"] [documenter-icon="check"]{
+  [view="online-friends"] .friend-accept,
+  [view="offline-friends"] .friend-accept{
     display:none;
   }
 
-  [view="online-friends"] [documenter-icon="waiting"],
-  [view="offline-friends"] [documenter-icon="waiting"]{
+  [view="online-friends"] .friend-waiting,
+  [view="offline-friends"] .friend-waiting{
     display:none;
   }
 </css>

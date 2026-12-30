@@ -104,6 +104,16 @@ if (Test-Path -LiteralPath $envFile) {
   }
 }
 
+# Rust safety-engine varsa yolunu ver (yoksa API ucu "unavailable" doner).
+if (-not $env:SAFETY_ENGINE_BIN) {
+  foreach ($candidate in @(
+    (Join-Path $Root 'crates\target\release\safety-engine.exe'),
+    (Join-Path $Root 'crates\target\debug\safety-engine.exe')
+  )) {
+    if (Test-Path -LiteralPath $candidate) { $env:SAFETY_ENGINE_BIN = $candidate; break }
+  }
+}
+
 # @{Name; Proc; Logs=[out,err]; Port; Exited}
 $script:Procs = @()
 $script:Offsets = @{}   # key = log file path
@@ -116,7 +126,10 @@ function Start-EmProcess {
     [string[]]$ArgumentList = @(),
     [string]$WorkingDirectory = $Root,
     [int]$Port = 0,
-    [hashtable]$EnvExtra = @{}
+    [hashtable]$EnvExtra = @{},
+    [int]$RestartDelaySeconds = 3,
+    # Verilirse yeni kayit acmak yerine bu girdiyi (yeniden baslatma) gunceller.
+    [hashtable]$RestartEntry = $null
   )
   if ($Port -gt 0 -and (Test-PortListening $Port)) {
     Write-Host "[host] $Name :$Port zaten acik, atlandi."
@@ -149,12 +162,39 @@ function Start-EmProcess {
     foreach ($k in $EnvExtra.Keys) { [Environment]::SetEnvironmentVariable($k, $oldEnv[$k], 'Process') }
   }
   if ($job -ne [IntPtr]::Zero) { [void][EmJob]::Assign($job, $proc) }
-  $entry = @{ Name = $Name; Proc = $proc; Logs = @($outLog, $errLog); Port = $Port; Exited = $false }
-  $script:Procs += $entry
+  if ($RestartEntry) {
+    # Yeniden baslatma: ayni girdiyi guncelle, Procs'a ikinci kayit ekleme.
+    $RestartEntry.Proc = $proc
+    $RestartEntry.Logs = @($outLog, $errLog)
+    $RestartEntry.Exited = $false
+    $entry = $RestartEntry
+  } else {
+    $entry = @{
+      Name = $Name; Proc = $proc; Logs = @($outLog, $errLog); Port = $Port; Exited = $false
+      FilePath = $FilePath; ArgumentList = $ArgumentList; WorkingDirectory = $WorkingDirectory
+      EnvExtra = $EnvExtra; RestartDelaySeconds = [Math]::Max(1, $RestartDelaySeconds)
+      Restart = $true; RestartCount = 0; NextRestartAt = [datetime]::MinValue
+    }
+    $script:Procs += $entry
+  }
   foreach ($l in $entry.Logs) { $script:Offsets[$l] = 0; $script:Buffers[$l] = '' }
   $portText = if ($Port -gt 0) { " :$Port" } else { '' }
   Write-Host "[host] $Name baslatildi (PID $($proc.Id))$portText"
   return $true
+}
+
+# Yeniden baslatmalar arasi bekleme: ustel geri cekilme, en fazla 120 sn.
+function Get-RestartDelay([hashtable]$Entry) {
+  $exp = [Math]::Min([Math]::Max(0, $Entry.RestartCount - 1), 6)
+  return [int][Math]::Min($Entry.RestartDelaySeconds * [Math]::Pow(2, $exp), 120)
+}
+
+function Write-HostLog([string]$Message) {
+  Write-Host $Message
+  try {
+    $line = "[{0}] {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Message
+    Add-Content -LiteralPath (Join-Path $LogDir 'host.log') -Value $line -Encoding UTF8
+  } catch { }
 }
 
 function Show-NewLogLines {
@@ -218,7 +258,9 @@ try {
   for ($i = 0; $i -lt 20 -and -not (Test-PortListening 3306); $i++) { Start-Sleep -Milliseconds 500 }
 
   # --- Go servisleri (hepsi gizli pencerede) ---
-  [void](Start-EmProcess -Name 'app'    -FilePath (Join-Path $Bin 'app.exe')    -ArgumentList @('port=3001')  -WorkingDirectory (Join-Path $Root 'sites\app.topluyo.com\backend') -Port 3001)
+  $mysqlDsn = $env:MYSQL_DSN
+  if (-not $mysqlDsn) { $mysqlDsn = 'master:master@tcp(127.0.0.1:3306)/db_crty' }
+  [void](Start-EmProcess -Name 'app'    -FilePath (Join-Path $Bin 'app.exe')    -ArgumentList @('port=3001')  -WorkingDirectory (Join-Path $Root 'sites\app.topluyo.com\backend') -Port 3001 -EnvExtra @{ MYSQL_DSN = $mysqlDsn })
   [void](Start-EmProcess -Name 'apis'   -FilePath (Join-Path $Bin 'apis.exe')   -ArgumentList @('port=30301') -WorkingDirectory (Join-Path $Root 'sites\apis.topluyo.com\Build')    -Port 30301)
   [void](Start-EmProcess -Name 'online' -FilePath (Join-Path $Bin 'online.exe') -ArgumentList @('port=3021')  -WorkingDirectory (Join-Path $Root 'sites\online.topluyo.com')     -Port 3021)
   [void](Start-EmProcess -Name 'access' -FilePath (Join-Path $Bin 'access.exe') -ArgumentList @('port=3031')  -WorkingDirectory (Join-Path $Root 'sites\access.topluyo.com')     -Port 3031)
@@ -233,6 +275,9 @@ try {
   } else {
     Write-Host "[host] Node.js bulunamadi, router atlandi."
   }
+
+  # --- Phalanx L7 koruma :8079 (upstream router :8080) ---
+  [void](Start-EmProcess -Name 'phalanx' -FilePath (Join-Path $Bin 'phalanxd.exe') -ArgumentList @('-config', 'config.yaml') -WorkingDirectory (Join-Path $Root 'phalanx-master') -Port 8079)
 
   # --- Cloudflare tuneli ---
   if ($env:SERVER_NO_TUNNEL) {
@@ -292,13 +337,36 @@ try {
     while (-not $global:EmStop) {
       Show-NewLogLines
       $allExited = $true
+      $restartQueue = @()
       foreach ($entry in $script:Procs) {
         if (-not $entry.Exited -and $entry.Proc.HasExited) {
           $entry.Exited = $true
           Show-NewLogLines -FlushBuffers
-          Write-Host ("[host] '{0}' kapandi (kod {1})." -f $entry.Name, $entry.Proc.ExitCode)
+          Write-HostLog ("[host] '{0}' kapandi (kod {1})." -f $entry.Name, $entry.Proc.ExitCode)
+          if ($entry.Restart -and -not $global:EmStop) {
+            $entry.RestartCount++
+            $delay = Get-RestartDelay $entry
+            $entry.NextRestartAt = (Get-Date).AddSeconds($delay)
+            Write-HostLog ("[host] '{0}' {1} sn sonra yeniden baslatilacak ({2}. deneme)." -f $entry.Name, $delay, $entry.RestartCount)
+          }
         }
-        if (-not $entry.Exited) { $allExited = $false }
+        if ($entry.Exited -and $entry.Restart -and -not $global:EmStop -and (Get-Date) -ge $entry.NextRestartAt) {
+          $restartQueue += $entry
+        }
+        if (-not $entry.Exited -or ($entry.Restart -and -not $global:EmStop)) { $allExited = $false }
+      }
+      foreach ($entry in $restartQueue) {
+        $ok = Start-EmProcess -Name $entry.Name -FilePath $entry.FilePath `
+          -ArgumentList $entry.ArgumentList -WorkingDirectory $entry.WorkingDirectory `
+          -Port $entry.Port -EnvExtra $entry.EnvExtra -RestartEntry $entry
+        if ($ok) {
+          Write-HostLog ("[host] '{0}' yeniden baslatildi (PID {1})." -f $entry.Name, $entry.Proc.Id)
+        } else {
+          $entry.RestartCount++
+          $delay = Get-RestartDelay $entry
+          $entry.NextRestartAt = (Get-Date).AddSeconds($delay)
+          Write-HostLog ("[host] '{0}' yeniden baslatilamadi; {1} sn sonra tekrar denenecek ({2}. deneme)." -f $entry.Name, $delay, $entry.RestartCount)
+        }
       }
       if ($allExited) {
         Write-Host "[host] Tum servisler kapandi, cikiliyor."
