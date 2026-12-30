@@ -104,6 +104,30 @@ if (Test-Path -LiteralPath $envFile) {
   }
 }
 
+# Kok .env.local de yuklenir (MYSQL_DSN vb. servisler ayni ortami miras alir).
+$envLocalFile = Join-Path $Root '.env.local'
+if (Test-Path -LiteralPath $envLocalFile) {
+  foreach ($line in Get-Content -LiteralPath $envLocalFile -Encoding UTF8) {
+    $t = $line.Trim()
+    if ($t -eq '' -or $t.StartsWith('#')) { continue }
+    $i = $t.IndexOf('=')
+    if ($i -lt 1) { continue }
+    $k = $t.Substring(0, $i).Trim()
+    $v = $t.Substring($i + 1).Trim()
+    if ($v.Length -ge 2 -and (($v[0] -eq '"' -and $v[-1] -eq '"') -or ($v[0] -eq "'" -and $v[-1] -eq "'"))) {
+      $v = $v.Substring(1, $v.Length - 2)
+    }
+    if ([regex]::IsMatch($k, '^[A-Za-z_][A-Za-z0-9_]*$')) {
+      [Environment]::SetEnvironmentVariable($k, $v, 'Process')
+    }
+  }
+}
+
+# apis <-> direct sinyal anahtari: her acilista uretilir, cocuk sureclere miras kalir.
+if (-not $env:DIRECT_SIGNAL_SECRET) {
+  $env:DIRECT_SIGNAL_SECRET = ([guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N'))
+}
+
 # Rust safety-engine varsa yolunu ver (yoksa API ucu "unavailable" doner).
 if (-not $env:SAFETY_ENGINE_BIN) {
   foreach ($candidate in @(

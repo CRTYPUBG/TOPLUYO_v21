@@ -1,5 +1,11 @@
-<?php 
+<?php
 
+// Guvenlik: bu dosya yalnizca CLI'dan (build.sh/rebuild.sh) calistirilmalidir.
+// Web uzerinden erisilirse kosulsuz rebuild tetiklenmesini engelle.
+if (php_sapi_name() !== 'cli') {
+    http_response_code(404);
+    exit;
+}
 
 class Rendex{
 

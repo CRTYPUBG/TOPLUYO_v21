@@ -2,6 +2,8 @@ package main
 
 import (
 	"database/sql"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 )
 
@@ -115,3 +117,67 @@ func TestCanViewGroupWS(t *testing.T) {
 		t.Fatal("olmayan grup goruntulenememeli")
 	}
 }
+
+func TestDirectSignalSharedSecret(t *testing.T) {
+	called := false
+	handler := directSignalHandler(func(groupID, channelID, userID int, message string) {
+		called = true
+		if groupID != 1 || channelID != 2 || userID != 3 || message != "merhaba" {
+			t.Errorf("sinyal parametreleri yanlis: %d %d %d %q", groupID, channelID, userID, message)
+		}
+	})
+
+	// Anahtar tanimli degilse fail-closed: 401.
+	t.Setenv("DIRECT_SIGNAL_SECRET", "")
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest("GET", "/!direct-signal?part=1,2,3&message=merhaba", nil)
+	req.Header.Set("X-Signal-Secret", "herhangi")
+	handler(rec, req)
+	if rec.Code != http.StatusUnauthorized || called {
+		t.Fatalf("anahtarsiz istek 401 olmaliydi: code=%d called=%v", rec.Code, called)
+	}
+
+	// Yanlis anahtar: 401.
+	t.Setenv("DIRECT_SIGNAL_SECRET", "dogru-anahtar")
+	rec = httptest.NewRecorder()
+	req = httptest.NewRequest("GET", "/!direct-signal?part=1,2,3&message=merhaba", nil)
+	req.Header.Set("X-Signal-Secret", "yanlis-anahtar")
+	handler(rec, req)
+	if rec.Code != http.StatusUnauthorized || called {
+		t.Fatalf("yanlis anahtar 401 olmaliydi: code=%d called=%v", rec.Code, called)
+	}
+
+	// Dogru anahtar: yayin yapilir.
+	rec = httptest.NewRecorder()
+	req = httptest.NewRequest("GET", "/!direct-signal?part=1,2,3&message=merhaba", nil)
+	req.Header.Set("X-Signal-Secret", "dogru-anahtar")
+	handler(rec, req)
+	if rec.Code != http.StatusOK || !called {
+		t.Fatalf("dogru anahtarla yayin yapilmaliydi: code=%d called=%v", rec.Code, called)
+	}
+
+	// Eksik part: 400.
+	rec = httptest.NewRecorder()
+	req = httptest.NewRequest("GET", "/!direct-signal?part=1", nil)
+	req.Header.Set("X-Signal-Secret", "dogru-anahtar")
+	handler(rec, req)
+	if rec.Code != http.StatusBadRequest {
+		t.Fatalf("eksik part 400 olmaliydi: code=%d", rec.Code)
+	}
+}
+
+func TestDirectIPAddressTrust(t *testing.T) {
+	req := httptest.NewRequest("GET", "/", nil)
+	req.RemoteAddr = "203.0.113.9:5555"
+	req.Header.Set("X-Forwarded-For", "1.2.3.4")
+	if got := Func_User_IP_Address(req); got != "203.0.113.9" {
+		t.Fatalf("genel IP'de sahte XFF kabul edildi: %s", got)
+	}
+	req = httptest.NewRequest("GET", "/", nil)
+	req.RemoteAddr = "127.0.0.1:5555"
+	req.Header.Set("CF-Connecting-IP", "198.51.100.7")
+	if got := Func_User_IP_Address(req); got != "198.51.100.7" {
+		t.Fatalf("guvenilir proxy basligi kullanilmadi: %s", got)
+	}
+}
+

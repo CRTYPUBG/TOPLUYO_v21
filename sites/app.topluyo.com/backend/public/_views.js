@@ -711,7 +711,7 @@ _ += `          <div flex-y style="min-width:0;overflow:hidden;">
 \n`;
 _ += `            <b style="font-size:.85em;">${ repliedPost.nick || ('#' + $_['reply_to']) }</b>
 \n`;
-_ += `            <div single muted style="font-size:.8em;">${ $Rendex['Posts'].DecodeHTML(repliedPost.text || '') }</div>
+_ += `            <div single muted style="font-size:.8em;">${ $Rendex['Posts'].EscapeHTML($Rendex['Posts'].DecodeHTML(repliedPost.text || '')) }</div>
 \n`;
 _ += `          </div>
 \n`;
@@ -5839,8 +5839,6 @@ if ($_.app_type_id==1) {
  // THEME
 _ += `            <button down flex-x center gap onclick="
 \n`;
-_ += `              $('[my_topluyo_theme]').innerHTML=Decoder.HTML($Data['#current_app'].css)
-\n`;
 _ += `              Components.Question({
 \n`;
 _ += `                title:Lang('are you sure?'),
@@ -5848,14 +5846,6 @@ _ += `                title:Lang('are you sure?'),
 _ += `                text:$Rendex['Market_Theme_Install'](),
 \n`;
 _ += `                footer: ''
-\n`;
-_ += `              },()=>{
-\n`;
-_ += `                console.log('action')
-\n`;
-_ += `              },()=>{
-\n`;
-_ += `                $('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';
 \n`;
 _ += `              })
 \n`;
@@ -6150,15 +6140,15 @@ _ += `              <div flex-x gap style="padding-bottom:1em;">
 \n`;
 _ += `                <space></space>
 \n`;
-_ += `                <div button down onclick="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();">
+_ += `                <div button down onclick="Components.Question.hide();">
 \n`;
 _ += `                  ${ Lang('cancel') } 
 \n`;
-_ += `                  (<div on-countdown-second="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();" countdown-second="10"></div>s)
+_ += `                  (<div on-countdown-second="Components.Question.hide();" countdown-second="10"></div>s)
 \n`;
 _ += `                </div>
 \n`;
-_ += `                <div button down onclick="localStorage.setItem('my_topluyo_theme',Decoder.HTML($Data['#current_app'].css));Components.Question.hide();">${ Lang('accept') }</div>
+_ += `                <div button down onclick="Theme.Save($Data['#current_app'].css);Components.Question.hide();">${ Lang('accept') }</div>
 \n`;
 _ += `              </div>
 \n`;
@@ -7616,7 +7606,7 @@ _ += `      <textarea aria-label="Özel tema"
 \n`;
 _ += `        onkeydown="if (event.key === 'Tab') { event.preventDefault(); };"
 \n`;
-_ += `        onkeyup="localStorage.setItem('my_topluyo_theme',this.value);$('[my_topluyo_theme]').innerHTML=this.value"
+_ += `        onkeyup="Theme.Save(this.value)"
 \n`;
 _ += `        style="font-family:monospace;width: 100%;height: calc(100% - 5em);resize: none;overflow: auto;">${ localStorage.getItem("my_topluyo_theme") || "" }</textarea>
 \n`;

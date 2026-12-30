@@ -132,8 +132,13 @@ sunucuda doğrulanır, istemci rol alanına güvenilmez.
   grup-only abonelik `CanViewGroupWS` ister. Kurallar apis
   `Func_Permission_Channel` ile aynıdır (sahip/admin/moderator override,
   açık yasaklar, `-1/0/rol` semantiği). Reddedilen abonelik sessizce yok sayılır.
-- **`cable`** (ses): mevcut kendi izin kopyasını kullanır; sabit roller
-  tanınmaz (bilinen sınır).
+- **`cable`** (ses): `TOPLUYO_User_Permission_IN_Channel` sabit rolleri tanır
+  (`admin → 7`, `moderator → 5`); açık yasak listesi (`*_minus`) sabit rol
+  yetkisini de engeller (`TestCableChannelPermissionFixedRoles`).
+- **`direct` `/!direct-signal`**: yalnız `DIRECT_SIGNAL_SECRET` +
+  `X-Signal-Secret` sabit zamanlı doğrulamasıyla kabul edilir; anahtar yoksa
+  401 (fail-closed). `apis` `Signal()` bu başlığı taşır
+  (`TestDirectSignalSharedSecret`).
 
 ## Veritabanı
 
@@ -193,9 +198,12 @@ Gerçek MariaDB scratch DB (`db_community_test`), `community_roles_test.go`:
 | 16 | Üyelik/rol tutarlılığı | `TestCommunityKickConsistency`, `TestCommunityRestrictFlow` |
 | 17 | Eşzamanlı değişiklikte yükseltme yok | `TestCommunityTransferConcurrent` (tam 1 başarılı devir) |
 
-Ayrıca: Go paketinin tamamı (30 test), `direct` WS testleri, `cargo test`
-(15 test) yeşil. Tarayıcıda uçtan uca: katılım → moderatör atama →
-kısıtlama/kaldırma → sekmeler → denetim kaydı doğrulandı.
+Ayrıca: Go paketinin tamamı (7. dilim sonrası tam koşu PASS), `direct` WS
+testleri, `cable` sabit rol testi, `cargo test` yeşil. Tarayıcıda uçtan uca
+(6. dilim): katılım → moderatör atama → kısıtlama/kaldırma → sekmeler → denetim
+kaydı doğrulandı. 7. dilimde eklenen güvenlik regresyon testleri:
+`TestCommunityCrossGroupAndPlatformIsolation` (kanal god-mode kaldırıldı),
+`TestCableChannelPermissionFixedRoles`, `TestDirectSignalSharedSecret`.
 
 ## Bilinen sınırlar
 
@@ -203,12 +211,15 @@ kısıtlama/kaldırma → sekmeler → denetim kaydı doğrulandı.
   hâlâ geçerli. Sabit roller bunların üzerine eklenir; tamamen kaldırılmadı.
 - `/!api/member/role/set` eski ucu korunuyor (kısıtlı: kendine atama yok,
   `power_role` veya sabit admin/sahip şartı).
-- `cable` ses servisi kendi izin kopyasını kullanır; sabit topluluk rolleri
-  ses kanallarında tanınmaz (özel rol/plus listeleri geçerli).
-- `direct` `/!direct-signal` ucu kimlik doğrulamasızdır (yalnızca yerel
-  ağdaki apis süreci kullanır; mevcut tasarım, bu dilimde değiştirilmedi).
-- Tekil API rotalarının CSRF durumu önceki dilimlerle aynıdır (toplu `/!apis`
-  dağıtıcı `checkCSRF` uygular; tekil rotalar mevcut desenle kayıtlıdır).
+- `cable` ses servisi kendi izin kopyasını kullanır; sabit roller artık
+  tanınır ancak kural kümesi apis `Can_*_Channel` ile birebir ortak fonksiyon
+  değildir (kopya; gelecekte tek kaynağa taşınması önerilir).
+- `direct` `/!direct-signal` ucu artık kimlik doğrulamasız değildir:
+  `DIRECT_SIGNAL_SECRET` yoksa 401 döner (fail-closed); secret yalnız
+  `apis`/`direct` süreç ortamındadır.
+- CSRF: toplu `/!apis` dağıtıcısı ve `/!upload` çift gönderim belirteci
+  doğrular; tekil `POST /!api/<ad>` rotaları bu kontrolü ayrıca çağırmaz
+  (SameSite=Lax birincil savunma; kalan risk `SECURITY-AUDIT.md` R-01).
 - Topluluk silme (`Route_Group_Del`) üyelik/rol/gönderi satırlarını yetim
   bırakır (mevcut davranış); audit kayıtları geçmiş olarak korunur.
 - Audit değişmezliği uygulama düzeyindedir (API salt okunur); DB yetkisi

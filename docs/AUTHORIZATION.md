@@ -125,3 +125,27 @@ grup yetkisi (`Func_Permission_Power`).
 - Audit tablosunun değişmezliği uygulama düzeyindedir; veritabanı yetkileri gerçek sınırdır.
 - Platform yöneticisinin topluluk içine destek erişimi uygulanmadı (ayrı,
   gerekçeli ve audit'li bir yol gerekir; bkz. COMMUNITY-AUTHORIZATION.md).
+
+## 7. dilim güvenlik notları
+
+- **Kanal izni:** `Func_Permission_Channel` içindeki `Is_Moderator → 7`
+  erken dönüşü kaldırıldı; platform moderatörü topluluk kanallarında otomatik
+  yetki almaz (`TestCommunityCrossGroupAndPlatformIsolation`).
+- **Ses kanalı (`cable`):** `TOPLUYO_User_Permission_IN_Channel` artık topluluk
+  sabit rollerini tanır (`admin → 7`, `moderator → 5`); açık yasak listesi
+  (`*_minus`) önceliklidir (`TestCableChannelPermissionFixedRoles`).
+- **İç sinyal:** `apis → direct` `/!direct-signal` çağrısı `DIRECT_SIGNAL_SECRET`
+  ve `X-Signal-Secret` sabit zamanlı doğrulaması ister; anahtar yoksa 401
+  (fail-closed, `TestDirectSignalSharedSecret`). Bu uç yetki modeli değil,
+  servisler arası kimlik doğrulamadır.
+- **CSRF:** `/!apis` toplu dağıtıcısı ve `/!upload` çerez tabanlı isteklerde
+  `csrf_token` çerezi + `X-CSRF-Token` başlığı ister; `Authorization: Bearer`
+  kullanan istemciler muaftır. Oturum öncesi uçlar (`login`, `register`,
+  `register/verify`, `pass`, `qr/*`, `logout`) muaf tutulur. Tekil
+  `POST /!api/<ad>` handler'ları bu kontrolü ayrıca çağırmaz; bu kalan risk
+  olarak `SECURITY-AUDIT.md` (R-01) içinde kayıtlıdır.
+- **Gizli alanlar:** Kullanıcı yanıtları `clearPrivateSecrets` ile `pass`,
+  `2fa`, `email_verify_code` alanlarından arındırılır; çıkışta oturum
+  çerezleri `clearAuthSessionCookies` ile silinir.
+- Ayrıntılı bulgu listesi, kanıtlar ve kalan riskler:
+  [`SECURITY-AUDIT.md`](SECURITY-AUDIT.md).

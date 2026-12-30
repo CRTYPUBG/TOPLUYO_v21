@@ -1405,6 +1405,13 @@ Components.ServersPanel.Load = function(button){
   })
 }
 
+// Sunucu adi/gorseli HTML'e yazilmadan once kacislanir (depolanmis XSS onlemi).
+Components.ServersPanel.Escape = function(value){
+  return String(value == null ? "" : value).replace(/[&<>"'`]/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;", "`": "&#96;"
+  })[ch])
+}
+
 // Yazarken her tus vurusunda istek atma, 300ms bekle
 Components.ServersPanel.Search = function(value){
   clearTimeout(Components.ServersPanel.filterTimer)
@@ -1432,13 +1439,14 @@ Components.ServersPanel.Filter = function(query){
   }
   query = String(query || "").trim()
   let list = Components.ServersPanel.List(query)
+  const esc = Components.ServersPanel.Escape
   box.innerHTML = list.map(g => {
     let img = g.image || "/_logo.svg"
-    return '<a class="context-menu-item" role="menuitem" href="/' + g.nick + '" onclick="Components.Book.hide()">'
-      + '<img src="' + img + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
+    return '<a class="context-menu-item" role="menuitem" href="/' + esc(encodeURIComponent(g.nick || "")) + '" onclick="Components.Book.hide()">'
+      + '<img src="' + esc(img) + '" onerror="this.src=\'/_logo.svg\'" style="width:1.6em;height:1.6em;border-radius:.4em;object-fit:cover;flex:none">'
       + '<div flex-y style="min-width:0;line-height:1.2">'
-      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + (g.name || "") + '</b>'
-      + '<span muted style="font-size:.75em">● ' + (g.actives || 0) + ' çevrimiçi · ' + (g.readonly_member_count || 0) + ' üye</span>'
+      + '<b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(g.name || "") + '</b>'
+      + '<span muted style="font-size:.75em">● ' + esc(Number(g.actives || 0)) + ' çevrimiçi · ' + esc(Number(g.readonly_member_count || 0)) + ' üye</span>'
       + '</div></a>'
   }).join("")
   if(list.length == 0){
@@ -1686,6 +1694,44 @@ Decoder.HTML = function(val){
   let textarea = document.createElement("textarea")
   textarea.innerHTML = val
   return textarea.textContent
+}
+
+// Ozel tema CSS'i: kullanici onayi olmadan uygulanmaz; uygulanmadan once
+// harici stil/script vektorleri temizlenir.
+const Theme = {}
+
+Theme.Sanitize = function(css){
+  let out = String(css == null ? "" : css)
+  out = out.replace(/\u0000/g, "")
+  out = out.replace(/\/\*[\s\S]*?\*\//g, "")
+  // CSS kacis dizileri (\75rl gibi) regex filtrelerini atlatamaz: ters bolu
+  // tamamen kaldirilir, boylece kacisli @import/url/expression olusamaz.
+  out = out.replace(/\\/g, "")
+  out = out.replace(/@import[^;]*;?/gi, "")
+  out = out.replace(/@namespace[^;]*;?/gi, "")
+  // Dis kaynaga istek atan url(...) kullanimi engellenir (veri sizintisi/takip).
+  out = out.replace(/url\s*\(\s*(['"]?)\s*(?:[a-z][a-z0-9+.-]*:)?\/\/[^)]*\)/gi, "none")
+  out = out.replace(/expression\s*\(/gi, "(")
+  out = out.replace(/(javascript|vbscript)\s*:/gi, "")
+  out = out.replace(/-moz-binding\s*:/gi, "x-binding:")
+  out = out.replace(/behavior\s*:/gi, "x-behavior:")
+  return out
+}
+
+Theme.Apply = function(css){
+  let el = $("[my_topluyo_theme]")
+  if(!el){
+    el = document.createElement("style")
+    el.setAttribute("my_topluyo_theme", "my_topluyo_theme")
+    document.head.append(el)
+  }
+  el.textContent = Theme.Sanitize(css)
+}
+
+Theme.Save = function(css){
+  const clean = Theme.Sanitize(css)
+  try { localStorage.setItem("my_topluyo_theme", clean) } catch(_) {}
+  Theme.Apply(clean)
 }
 
 ;// /web/sites/app.topluyo.com/frontend/rendex/FCM.js
@@ -4127,7 +4173,11 @@ App.Channel.Show = function(show){
   if(show.channel.type==-20 || show.channel.type==10 || show.channel.type==20){
     //Route.signalWS.send("<signal/leave")
     //1d791c42d8af96d5b5428453a186c2cf.kodluyo.com
-    $(".content").innerHTML = `<iframe page="app" app="app" channel-id="${show.channel.id}" src="${ documenter.fixurl(show.link) }" 
+    // Ucuncu taraf uygulama iframe'i sandbox'lanir: ust pencereye gezinme ve
+    // ebeveyn DOM'a erisim engellenir; uygulama calismasi icin gerekli izinler acik.
+    $(".content").innerHTML = `<iframe page="app" app="app" channel-id="${show.channel.id}" src="${ documenter.fixurl(show.link) }"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-presentation"
+      referrerpolicy="origin"
       allow="autoplay; camera ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; microphone ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; display-capture ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com;"
     ></iframe>`
     App.Channel.Iframe = $("[channel-id='"+show.channel.id+"']")
@@ -4546,6 +4596,12 @@ Object.defineProperty(HTMLTextAreaElement.prototype,"word",{
     let textarea = document.createElement("textarea")
     textarea.innerHTML = code
     return textarea.value
+  };
+
+  $Rendex["Posts"].EscapeHTML = function(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   };
 
 
@@ -9823,10 +9879,7 @@ documenter.when("#install-2fa",function(){
 
 
 
-  let theme = document.createElement("style")
-  theme.setAttribute('my_topluyo_theme','my_topluyo_theme')
-  theme.textContent = localStorage.getItem("my_topluyo_theme") || ""
-  document.head.append(theme)
+  Theme.Apply(localStorage.getItem("my_topluyo_theme") || "")
 
 
 

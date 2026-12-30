@@ -9,6 +9,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"runtime"
 	"strconv"
@@ -199,10 +200,11 @@ func main() {
 	write("base", BASE)
 
 	var err error
-	db, err = sql.Open(
-		"mysql",
-		"master:master@tcp(127.0.0.1:3306)/db?parseTime=true",
-	)
+	mainDSN := mysqlDSNFromEnv("")
+	if mainDSN == "" {
+		log.Fatal("MYSQL_DSN ortam degiskeni tanimli degil (bkz. .env.local); servis baslatilamiyor")
+	}
+	db, err = sql.Open("mysql", mainDSN)
 	db.SetMaxOpenConns(50)
 	db.SetMaxIdleConns(50)
 	db.SetConnMaxLifetime(5 * time.Minute)
@@ -233,8 +235,11 @@ func main() {
 	server := &http.Server{
 		Addr:         ":" + PORT,
 		Handler:      loggedMux, // Handler olarak log mekanizmalı mux'u veriyoruz
-		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 15 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       120 * time.Second,
+		MaxHeaderBytes:    1 << 20,
 	}
 
 	write("Server listening on http://localhost:" + PORT)
@@ -249,6 +254,33 @@ func main() {
 
 	server.ListenAndServe()
 	select {}
+}
+
+// mysqlDSNFromEnv, MYSQL_DSN ortam degiskeninden surucu DSN'i uretir.
+func mysqlDSNFromEnv(dbName string) string {
+	v := strings.TrimSpace(os.Getenv("MYSQL_DSN"))
+	if v == "" {
+		return ""
+	}
+	if strings.HasPrefix(v, "mysql://") {
+		u, err := url.Parse(v)
+		if err != nil || u.Host == "" || u.User == nil {
+			return ""
+		}
+		name := strings.TrimPrefix(u.Path, "/")
+		if dbName != "" {
+			name = dbName
+		}
+		query := u.RawQuery
+		if query == "" {
+			query = "parseTime=true"
+		}
+		return fmt.Sprintf("%s@tcp(%s)/%s?%s", u.User.String(), u.Host, name, query)
+	}
+	if !strings.Contains(v, "?") {
+		v += "?parseTime=true"
+	}
+	return v
 }
 
 func argument(key string, defaults ...string) string {

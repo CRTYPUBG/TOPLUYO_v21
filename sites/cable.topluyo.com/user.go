@@ -13,11 +13,17 @@ import(
 
 
 func TOPLUYO_User_IP_Address(r *http.Request) string {
-	headers := []string{"CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"}
-	for _, h := range headers {
-		ips := r.Header.Get(h)
-		if ips != "" {
-			return strings.TrimSpace(strings.Split(ips, ",")[0])
+	// Istemci IP basliklarina yalnizca baglanti yerel/ozel agdaki ters
+	// proxy'den geldiyse guvenilir; aksi halde istemci bu basliklari uydurabilir.
+	if isTrustedProxyRemote(r.RemoteAddr) {
+		for _, h := range []string{"CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"} {
+			ips := r.Header.Get(h)
+			if ips == "" {
+				continue
+			}
+			if parsed := net.ParseIP(strings.TrimSpace(strings.Split(ips, ",")[0])); parsed != nil {
+				return parsed.String()
+			}
 		}
 	}
 
@@ -26,6 +32,18 @@ func TOPLUYO_User_IP_Address(r *http.Request) string {
 		return r.RemoteAddr
 	}
 	return ip
+}
+
+func isTrustedProxyRemote(remote string) bool {
+	host := remote
+	if h, _, err := net.SplitHostPort(remote); err == nil {
+		host = h
+	}
+	ip := net.ParseIP(strings.TrimSpace(host))
+	if ip == nil {
+		return false
+	}
+	return ip.IsLoopback() || ip.IsPrivate()
 }
 
 func TOPLUYO_Negative_Hash(s string) int {
@@ -193,6 +211,19 @@ func TOPLUYO_User_Permission_IN_Channel(db *sql.DB,user_id int, channel_id int) 
   for _, uid := range minusUsers {
     if uid == user_id {
       return 0
+    }
+  }
+
+  // Topluluk sabit rolleri (apis Func_Permission_Channel ile ayni):
+  // yonetici tum yetkileri, moderator okuma+kontrolu alir.
+  {
+    var fixed_role string
+    role_err := db.QueryRow("SELECT `role` FROM `community_user_roles` WHERE `community_id`=? AND `user_id`=? LIMIT 1", group_id, user_id).Scan(&fixed_role)
+    if role_err == nil && fixed_role == "admin" {
+      return 7
+    }
+    if role_err == nil && fixed_role == "moderator" {
+      return 5
     }
   }
 

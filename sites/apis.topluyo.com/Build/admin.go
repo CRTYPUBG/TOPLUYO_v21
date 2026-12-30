@@ -39,6 +39,9 @@ func Route_Admin_Users_List(r *http.Request, param map[string]interface{}) Respo
 	if page < 1 {
 		page = 1
 	}
+	if page > 100000 {
+		page = 100000
+	}
 	limit := Int(param, "limit")
 	if limit < 1 {
 		limit = 20
@@ -51,7 +54,7 @@ func Route_Admin_Users_List(r *http.Request, param map[string]interface{}) Respo
 	args := []interface{}{}
 	if search != "" {
 		where += " AND (`id`=? OR `nick` LIKE ? OR `name` LIKE ?)"
-		args = append(args, StringToInt(search), "%"+search+"%", "%"+search+"%")
+		args = append(args, StringToInt(search), "%"+escapeLike(search)+"%", "%"+escapeLike(search)+"%")
 	}
 
 	total := SelectInt("SELECT COUNT(*) FROM `user` WHERE "+where, args...)
@@ -156,6 +159,9 @@ func Route_Admin_Roles_Audit(r *http.Request, param map[string]interface{}) Resp
 	page := Int(param, "page")
 	if page < 1 {
 		page = 1
+	}
+	if page > 100000 {
+		page = 100000
 	}
 	limit := Int(param, "limit")
 	if limit < 1 {

@@ -20,7 +20,11 @@ App.Channel.Show = function(show){
   if(show.channel.type==-20 || show.channel.type==10 || show.channel.type==20){
     //Route.signalWS.send("<signal/leave")
     //1d791c42d8af96d5b5428453a186c2cf.kodluyo.com
-    $(".content").innerHTML = `<iframe page="app" app="app" channel-id="${show.channel.id}" src="${ documenter.fixurl(show.link) }" 
+    // Ucuncu taraf uygulama iframe'i sandbox'lanir: ust pencereye gezinme ve
+    // ebeveyn DOM'a erisim engellenir; uygulama calismasi icin gerekli izinler acik.
+    $(".content").innerHTML = `<iframe page="app" app="app" channel-id="${show.channel.id}" src="${ documenter.fixurl(show.link) }"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads allow-presentation"
+      referrerpolicy="origin"
       allow="autoplay; camera ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; microphone ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com; display-capture ${ AllowURL(MEET_END_POINT) } https://topluyo.com https://alfa.topluyo.com https://app.topluyo.com;"
     ></iframe>`
     App.Channel.Iframe = $("[channel-id='"+show.channel.id+"']")

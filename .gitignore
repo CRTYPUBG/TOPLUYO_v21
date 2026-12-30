@@ -2,3 +2,8 @@ sites/auth.topluyo.com/.env
 .playwright-mcp/
 .yedek/
 .env.local
+.env
+.env.*
+!.env.example
+.cloudflared-token.txt
+sites.rar

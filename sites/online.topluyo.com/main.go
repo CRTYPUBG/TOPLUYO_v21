@@ -2,12 +2,13 @@ package main
 
 import (
 	"database/sql"
-	//"fmt"
 	"encoding/json"
+	"fmt"
 	"hash/fnv"
 	"log"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -125,9 +126,40 @@ var (
 	//groups        = make(map[int][]websocket.Conn)
 )
 
+// mysqlDSNFromEnv, MYSQL_DSN ortam degiskeninden surucu DSN'i uretir.
+func mysqlDSNFromEnv(dbName string) string {
+	v := strings.TrimSpace(os.Getenv("MYSQL_DSN"))
+	if v == "" {
+		return ""
+	}
+	if strings.HasPrefix(v, "mysql://") {
+		u, err := url.Parse(v)
+		if err != nil || u.Host == "" || u.User == nil {
+			return ""
+		}
+		name := strings.TrimPrefix(u.Path, "/")
+		if dbName != "" {
+			name = dbName
+		}
+		query := u.RawQuery
+		if query == "" {
+			query = "parseTime=true"
+		}
+		return fmt.Sprintf("%s@tcp(%s)/%s?%s", u.User.String(), u.Host, name, query)
+	}
+	if !strings.Contains(v, "?") {
+		v += "?parseTime=true"
+	}
+	return v
+}
+
 func main() {
 	var err error
-	db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db?parseTime=true")
+	mainDSN := mysqlDSNFromEnv("")
+	if mainDSN == "" {
+		log.Fatal("MYSQL_DSN ortam degiskeni tanimli degil (bkz. .env.local); servis baslatilamiyor")
+	}
+	db, err = sql.Open("mysql", mainDSN)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -135,7 +167,7 @@ func main() {
 	db.Exec(`DELETE FROM online`)
 	http.HandleFunc("/!online", onlineHandler)
 	port := argument("port")
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+	log.Fatal((&http.Server{Addr: ":" + port, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 120 * time.Second, MaxHeaderBytes: 1 << 20}).ListenAndServe())
 }
 
 func onlineHandler(w http.ResponseWriter, r *http.Request) {
@@ -432,20 +464,36 @@ func CanSubscribeChannel(userID int, groupID int, channelID int) bool {
 	return false
 }
 
+// Func_User_IP_Address: ilerletilmis istemci IP basliklari yalnizca baglanti
+// yerel/ozel agdan (guvenilir ters proxy) geliyorsa dikkate alinir.
 func Func_User_IP_Address(r *http.Request) string {
-	headers := []string{"CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"}
-	for _, h := range headers {
-		ips := r.Header.Get(h)
-		if ips != "" {
-			return strings.TrimSpace(strings.Split(ips, ",")[0])
+	if isTrustedProxyRemote(r.RemoteAddr) {
+		for _, h := range []string{"CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"} {
+			ips := r.Header.Get(h)
+			if ips != "" {
+				if parsed := net.ParseIP(strings.TrimSpace(strings.Split(ips, ",")[0])); parsed != nil {
+					return parsed.String()
+				}
+			}
 		}
 	}
-
 	ip, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		return r.RemoteAddr
 	}
 	return ip
+}
+
+func isTrustedProxyRemote(remote string) bool {
+	host := remote
+	if h, _, err := net.SplitHostPort(remote); err == nil {
+		host = h
+	}
+	ip := net.ParseIP(strings.TrimSpace(host))
+	if ip == nil {
+		return false
+	}
+	return ip.IsLoopback() || ip.IsPrivate()
 }
 
 func Func_User_New_Negative_Hash_Number(s string) int {

@@ -123,6 +123,45 @@ func seedCommunityRoles(t *testing.T) {
 	mustCommunityRole(t, 1, 10, 3, CommunityRoleModerator)
 }
 
+// TestCommunityRoleInvariantsExhaustive, rol hiyerarsi kurallarinin tum
+// kombinasyonlarda korundugunu dogrular (property/invariant testi).
+func TestCommunityRoleInvariantsExhaustive(t *testing.T) {
+	roles := []string{"", CommunityRoleMember, CommunityRoleModerator, CommunityRoleAdmin, CommunityRoleOwner}
+	newRoles := []string{"", CommunityRoleMember, CommunityRoleModerator, CommunityRoleAdmin, CommunityRoleOwner, "root"}
+	for _, actorRole := range roles {
+		for _, targetRole := range roles {
+			for _, newRole := range newRoles {
+				for _, sameUser := range []bool{false, true} {
+					actorID, targetID := 10, 20
+					if sameUser {
+						targetID = actorID
+					}
+					ok, _ := Can_Change_Community_Role(actorID, actorRole, targetID, targetRole, newRole)
+					if !ok {
+						continue
+					}
+					ctx := "actor=%q target=%q new=%q same=%v" 
+					if Community_Role_Rank(newRole) >= Community_Role_Rank(actorRole) {
+						t.Errorf("invariant ihlali (yukselme): "+ctx, actorRole, targetRole, newRole, sameUser)
+					}
+					if sameUser {
+						t.Errorf("invariant ihlali (kendi rolu): "+ctx, actorRole, targetRole, newRole, sameUser)
+					}
+					if targetRole == CommunityRoleOwner {
+						t.Errorf("invariant ihlali (sahip degisimi): "+ctx, actorRole, targetRole, newRole, sameUser)
+					}
+					if newRole == CommunityRoleAdmin && actorRole != CommunityRoleOwner {
+						t.Errorf("invariant ihlali (admin atama): "+ctx, actorRole, targetRole, newRole, sameUser)
+					}
+					if targetRole == CommunityRoleAdmin && actorRole != CommunityRoleOwner {
+						t.Errorf("invariant ihlali (yonetici hedef): "+ctx, actorRole, targetRole, newRole, sameUser)
+					}
+				}
+			}
+		}
+	}
+}
+
 func TestCommunityRoleResolution(t *testing.T) {
 	openCommunityScratchDB(t)
 	seedCommunityRoles(t)
@@ -346,6 +385,19 @@ func TestCommunityChannelPermissions(t *testing.T) {
 	// Kanal URL'sini/kimid bilmek yetki vermez: bilinmeyen kanal herkese kapali
 	if Can_View_Channel(999999, 1) || Can_View_Channel(999999, 4) {
 		t.Fatal("olmayan kanal goruntulenememeli")
+	}
+
+	// Platform moderatoru (kullanici 8) kanal yetkisi de kazanamaz:
+	// Func_Permission_Channel icindeki eski god-mode regresyonu.
+	if Func_Permission_Channel(1002, 8) != 0 || Func_Permission_Channel(1001, 8) != 0 {
+		t.Fatal("platform moderatoru topluluk kanallarinda yetki almamis olmali")
+	}
+	if Can_View_Channel(1002, 8) || Can_Send_Channel_Message(1002, 8) || Can_Control_Channel(1002, 8) {
+		t.Fatal("platform moderatoru ozel kanalda hicbir yetki almamis olmali")
+	}
+	// Herkese acik kanal (read=-1) platform moderatoru icin de gorunur (uye kurali)
+	if !Can_View_Channel(1000, 8) {
+		t.Fatal("herkese acik kanal herkes gibi goruntulenebilmeli")
 	}
 }
 

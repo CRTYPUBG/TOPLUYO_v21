@@ -143,6 +143,9 @@ func Route_Moderation_Abuse_List(r *http.Request, param map[string]interface{}) 
 	if page < 1 {
 		page = 1
 	}
+	if page > 100000 {
+		page = 100000
+	}
 	limit := Int(param, "limit")
 	if limit < 1 {
 		limit = 20

@@ -67,14 +67,36 @@ function serveStatic(req, res, prefix, baseDir) {
     res.writeHead(400); res.end('bad request'); return true;
   }
   if (rel === '' || rel === '/') rel = '/index.html';
+  // Nokta ile baslayan segmentler (.env, .git vb.) ve MIME haritasinda
+  // olmayan uzantilar (or. .php kaynak dosyalari) statik servis edilmez.
+  const segments = rel.split(/[\\/]+/);
+  if (segments.some(s => s.startsWith('.'))) {
+    res.writeHead(404); res.end('not found'); return true;
+  }
+  const mime = MIME[path.extname(rel).toLowerCase()];
+  if (!mime) {
+    res.writeHead(404); res.end('not found'); return true;
+  }
   const filePath = path.join(baseDir, path.normalize('/' + rel));
   if (filePath !== baseDir && !filePath.startsWith(baseDir + path.sep)) {
     res.writeHead(404); res.end('not found'); return true;
   }
-  fs.readFile(filePath, (err, data) => {
-    if (err) { res.writeHead(404); res.end('not found'); return; }
-    res.writeHead(200, { 'content-type': MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream' });
-    res.end(data);
+  let realBase;
+  try { realBase = fs.realpathSync(baseDir); } catch (_) { realBase = baseDir; }
+  // Symlink uzerinden kok dizin disina cikma denetimi.
+  fs.realpath(filePath, (rpErr, realPath) => {
+    if (rpErr || (realPath !== realBase && !realPath.startsWith(realBase + path.sep))) {
+      res.writeHead(404); res.end('not found'); return;
+    }
+    fs.readFile(realPath, (err, data) => {
+      if (err) { res.writeHead(404); res.end('not found'); return; }
+      res.writeHead(200, {
+        'content-type': mime,
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+      });
+      res.end(data);
+    });
   });
   return true;
 }

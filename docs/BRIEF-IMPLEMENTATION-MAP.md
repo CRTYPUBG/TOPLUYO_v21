@@ -205,3 +205,27 @@ Testler: `TestParseSafetyInfo`, `TestIsModerator` (go test) + tarayici (mod menu
 | Topluluk moderasyonu | `/!api/community/moderation/abuse/list` + genisletilmis set | Mevcut | Yalnizca ilgili toplulugun moderator+ uyeleri |
 | Arayuz sekmeleri | `Main/CommunityAdmin/*` + Form.Group (Uyeler/Roller/Kanallar/Moderasyon/Denetim) | Mevcut | Tarayici: uye katildi, moderator atandi, kisitlandi/kaldirildi, audit gorundu |
 | Testler | `community_roles_test.go` (13), direct WS (2), cargo (15) | Mevcut | apis paketi 30/30 PASS; cargo PASS |
+
+## 14. Dilim 7 - CRTY SECURITY FORTRESS (tam yigin guvenlik denetimi)
+
+Ayrintili raporlar: [`SECURITY-AUDIT.md`](SECURITY-AUDIT.md),
+[`SECURITY-THREAT-MODEL.md`](SECURITY-THREAT-MODEL.md),
+[`SECURITY-ARCHITECTURE.md`](SECURITY-ARCHITECTURE.md),
+[`SECURITY-ASSET-INVENTORY.md`](SECURITY-ASSET-INVENTORY.md).
+
+| Ozellik | Yer | Durum | Kanit |
+|---|---|---|---|
+| Gömülü DSN kaldirildi | `mysqlDSNFromEnv` (6 DB kullanan Go servisi; `access` stateless), `server.ps1` `.env.local` | Mevcut | `MYSQL_DSN` yoksa fail-closed; `go build ./...` |
+| Secret hijyeni | `.gitignore`, `sites.rar` index silme, `deploy.bat` guard, `App/.env.example` | Mevcut | Staged `.env`/token/`sites.rar` guard; rotasyon/gecmis temizligi kalan is |
+| Ic sinyal korumasi | `directSignalHandler`, `Signal()` | Mevcut | `DIRECT_SIGNAL_SECRET` + `X-Signal-Secret`; `TestDirectSignalSharedSecret` |
+| SSRF savunmasi | `IsValidPushEndpoint`, `IsValidURL`, WebPush timeout/redirect | Mevcut | `TestIsValidPushEndpoint`, `TestIsValidURLBlocksPrivateTargets` |
+| IP guveni | `isTrustedProxyRemote` (apis/direct/online/cable) | Mevcut | `TestFuncUserIPAddressTrust`, direct/online/cable IP testleri |
+| Upload sertlestirme | `Upload` (oturum+CSRF+hiz+yetki+magic-byte) | Mevcut | `TestUploadRequiresAuthAndCommunityPermission` |
+| Kimlik dogrulama | 2FA kapisi, `Route_User_Pass` kilit/limiter, register/verify, `clearPrivateSecrets`, cikis cerez silme, `Limiter` GET_LOCK | Mevcut | `TestLoginTwoFactorGate`, `TestPassCodeSingleUse`, `TestClearPrivateSecrets` |
+| OAuth sertlestirme | state host bagi + nonce, Kick PKCE, Google RS256/JWKS/claim, `safeReturnHost`, `fail` kacis | Mevcut | `TestSafeReturnHost`, `TestOAuthStateBindsHostAndIsSingleUse`, `TestVerifyGoogleIDTokenKeyFilterAndClaims` |
+| Yetki tutarliligi | `Func_Permission_Channel` god-mode kaldirildi; `cable` sabit roller | Mevcut | `TestCommunityCrossGroupAndPlatformIsolation`, `TestCableChannelPermissionFixedRoles` |
+| XSS/tema/iframe | `Posts` EscapeHTML, `ServersPanel.Escape`, `Theme.Sanitize/Apply`, iframe sandbox | Mevcut | Bundle senkron + `node --check`; otomatik DOM testi yok |
+| CSRF | `csrf_token` + `X-CSRF-Token` (`/!apis`, `/!upload`), `Route.api` | Mevcut | Upload testi Bearer yolu; tekil rotalar kalan risk |
+| SQL/HTTP/PHP/Rust sertlestirme | parametreli SQL, escapeLike, basliklar/CORS/timeout, `router.js`, `meet` v2.5/v2.8, `rendex.php`, `safety-engine` 1 MiB | Mevcut | `TestEscapeLike`, `cargo test -p safety-engine`, `php -l`, smoke |
+| Phalanx secret | placeholder reddi, env override, bos YAML | Mevcut | `phalanx-master/internal/config/placeholder_test.go` |
+| Raporlar | `docs/SECURITY-*.md` | Mevcut | Kaynak satir referanslari + test adlari + kalan riskler |

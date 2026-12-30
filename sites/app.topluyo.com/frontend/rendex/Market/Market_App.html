@@ -80,15 +80,10 @@ $> $Base.set("#current_app",$_)
           @if($_.app_type_id==1)
             $> // THEME
             <button down flex-x center gap onclick="
-              $('[my_topluyo_theme]').innerHTML=Decoder.HTML($Data['#current_app'].css)
               Components.Question({
                 title:Lang('are you sure?'),
                 text:$Rendex['Market_Theme_Install'](),
                 footer: ''
-              },()=>{
-                console.log('action')
-              },()=>{
-                $('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';
               })
             ">
               <svg class="em-icon" aria-hidden="true"><use href="/icons/ui/sprite.svg#i-library"/></svg>
@@ -98,11 +93,11 @@ $> $Base.set("#current_app",$_)
             <rendex Market_Theme_Install>
               <div flex-x gap style="padding-bottom:1em;">
                 <space></space>
-                <div button down onclick="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();">
+                <div button down onclick="Components.Question.hide();">
                   {{ Lang('cancel') }} 
-                  (<div on-countdown-second="$('[my_topluyo_theme]').innerHTML=localStorage.getItem('my_topluyo_theme') || '';Components.Question.hide();" countdown-second="10"></div>s)
+                  (<div on-countdown-second="Components.Question.hide();" countdown-second="10"></div>s)
                 </div>
-                <div button down onclick="localStorage.setItem('my_topluyo_theme',Decoder.HTML($Data['#current_app'].css));Components.Question.hide();">{{ Lang('accept') }}</div>
+                <div button down onclick="Theme.Save($Data['#current_app'].css);Components.Question.hide();">{{ Lang('accept') }}</div>
               </div>
             </rendex>
 

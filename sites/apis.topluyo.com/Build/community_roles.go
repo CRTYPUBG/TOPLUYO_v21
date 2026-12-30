@@ -609,6 +609,9 @@ func Route_Community_Members_List(r *http.Request, param map[string]interface{})
 	if page < 1 {
 		page = 1
 	}
+	if page > 100000 {
+		page = 100000
+	}
 	limit := Int(param, "limit")
 	if limit < 1 {
 		limit = 20
@@ -623,7 +626,7 @@ func Route_Community_Members_List(r *http.Request, param map[string]interface{})
 	args := []interface{}{group_id}
 	if search != "" {
 		where += " AND (`member`.`user_id`=? OR `user`.`nick` LIKE ? OR `user`.`name` LIKE ?)"
-		args = append(args, StringToInt(search), "%"+search+"%", "%"+search+"%")
+		args = append(args, StringToInt(search), "%"+escapeLike(search)+"%", "%"+escapeLike(search)+"%")
 	}
 
 	total := SelectInt("SELECT COUNT(*) FROM `member` LEFT JOIN `user` ON `member`.`user_id`=`user`.`id` WHERE "+where, args...)
@@ -873,6 +876,9 @@ func Route_Community_Audit_List(r *http.Request, param map[string]interface{}) R
 	if page < 1 {
 		page = 1
 	}
+	if page > 100000 {
+		page = 100000
+	}
 	limit := Int(param, "limit")
 	if limit < 1 {
 		limit = 20
@@ -977,6 +983,9 @@ func Route_Community_Moderation_Abuse_List(r *http.Request, param map[string]int
 	page := Int(param, "page")
 	if page < 1 {
 		page = 1
+	}
+	if page > 100000 {
+		page = 100000
 	}
 	limit := Int(param, "limit")
 	if limit < 1 {

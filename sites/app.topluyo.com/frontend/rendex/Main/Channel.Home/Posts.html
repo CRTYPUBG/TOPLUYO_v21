@@ -48,7 +48,7 @@
           <div post-reply-stick></div>
           <div flex-y style="min-width:0;overflow:hidden;">
             <b style="font-size:.85em;">{{ repliedPost.nick || ('#' + $_['reply_to']) }}</b>
-            <div single muted style="font-size:.8em;">{{ $Rendex['Posts'].DecodeHTML(repliedPost.text || '') }}</div>
+            <div single muted style="font-size:.8em;">{{ $Rendex['Posts'].EscapeHTML($Rendex['Posts'].DecodeHTML(repliedPost.text || '')) }}</div>
           </div>
         </div>
       @end
@@ -331,6 +331,14 @@
     let textarea = document.createElement("textarea")
     textarea.innerHTML = code
     return textarea.value
+  };
+
+  // DecodeHTML ile cozulen metni HTML'e basmadan once kacislamak sarttir;
+  // aksi halde yanit onizlemesi sakli XSS'e donusur.
+  $Rendex["Posts"].EscapeHTML = function(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   };
 
 

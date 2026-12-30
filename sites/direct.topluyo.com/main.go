@@ -1,6 +1,7 @@
 package main
 
 import (
+	"crypto/subtle"
 	"database/sql"
 	"fmt"
 	"hash/fnv"
@@ -14,6 +15,7 @@ import (
 	"time"
 	"os"
 	"encoding/json"
+	"net/url"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/gorilla/websocket"
 	"github.com/hashicorp/go-memdb"
@@ -202,6 +204,33 @@ func ToJson(data interface{}) string {
 	return string(bytes)
 }
 
+// mysqlDSNFromEnv, MYSQL_DSN ortam degiskeninden surucu DSN'i uretir.
+func mysqlDSNFromEnv(dbName string) string {
+	v := strings.TrimSpace(os.Getenv("MYSQL_DSN"))
+	if v == "" {
+		return ""
+	}
+	if strings.HasPrefix(v, "mysql://") {
+		u, err := url.Parse(v)
+		if err != nil || u.Host == "" || u.User == nil {
+			return ""
+		}
+		name := strings.TrimPrefix(u.Path, "/")
+		if dbName != "" {
+			name = dbName
+		}
+		query := u.RawQuery
+		if query == "" {
+			query = "parseTime=true"
+		}
+		return fmt.Sprintf("%s@tcp(%s)/%s?%s", u.User.String(), u.Host, name, query)
+	}
+	if !strings.Contains(v, "?") {
+		v += "?parseTime=true"
+	}
+	return v
+}
+
 // ── Main ─────────────────────────────────────────────────────────
 
 func main() {
@@ -220,11 +249,11 @@ func main() {
 	}
   
   
-  //db, err = sql.Open("mysql", "master:master@tcp(127.0.0.1:3306)/db")
-  db, err = sql.Open(
-    "mysql", 
-    "master:master@tcp(127.0.0.1:3306)/db?parseTime=true",
-  )
+  mainDSN := mysqlDSNFromEnv("")
+  if mainDSN == "" {
+      log.Fatal("MYSQL_DSN ortam degiskeni tanimli degil (bkz. .env.local); servis baslatilamiyor")
+  }
+  db, err = sql.Open("mysql", mainDSN)
 
   db.SetMaxOpenConns(50)
   db.SetMaxIdleConns(50)
@@ -236,20 +265,36 @@ func main() {
   defer db.Close()
 
 
-	http.HandleFunc("/!direct-signal", func(w http.ResponseWriter, r *http.Request) {
+	http.HandleFunc("/!direct-signal", directSignalHandler(broadcast))
+	http.HandleFunc("/!direct", onlineHandler)
+	port := argument("port")
+	log.Println("Server started at :" + port)
+	log.Fatal((&http.Server{Addr: ":" + port, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 120 * time.Second, MaxHeaderBytes: 1 << 20}).ListenAndServe())
+}
+
+// directSignalHandler: apis -> direct sinyal yayin ucu. Yalnizca apis
+// surecinin bildigi paylasimli anahtarla yayin yapilir; anahtar yoksa ucu
+// fail-closed kapanir (server.ps1 anahtari uretir).
+func directSignalHandler(signal func(groupID, channelID, userID int, message string)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		secret := strings.TrimSpace(os.Getenv("DIRECT_SIGNAL_SECRET"))
+		if secret == "" || subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Signal-Secret")), []byte(secret)) != 1 {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
 		query := r.URL.Query()
 		part := query.Get("part")
 		parts := strings.Split(part, ",")
+		if len(parts) < 3 {
+			http.Error(w, "bad part", http.StatusBadRequest)
+			return
+		}
 		group_id := ToInt(parts[0])
 		channel_id := ToInt(parts[1])
 		user_id := ToInt(parts[2])
 		message := query.Get("message")
-		broadcast(group_id, channel_id, user_id, message)
-	})
-	http.HandleFunc("/!direct", onlineHandler)
-	port := argument("port")
-	log.Println("Server started at :" + port)
-	log.Fatal(http.ListenAndServe(":"+port, nil))
+		signal(group_id, channel_id, user_id, message)
+	}
 }
 
 // ── WebSocket Handler ────────────────────────────────────────────
@@ -477,20 +522,36 @@ func CanSubscribeChannel(userID int, groupID int, channelID int) bool {
 
 // ── User Identification ──────────────────────────────────────────
 
+// Func_User_IP_Address: ilerletilmis istemci IP basliklari yalnizca baglanti
+// yerel/ozel agdan (guvenilir ters proxy) geliyorsa dikkate alinir.
 func Func_User_IP_Address(r *http.Request) string {
-	headers := []string{"CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"}
-	for _, h := range headers {
-		ips := r.Header.Get(h)
-		if ips != "" {
-			return strings.TrimSpace(strings.Split(ips, ",")[0])
+	if isTrustedProxyRemote(r.RemoteAddr) {
+		for _, h := range []string{"CF-Connecting-IP", "X-Forwarded-For", "X-Real-IP"} {
+			ips := r.Header.Get(h)
+			if ips != "" {
+				if parsed := net.ParseIP(strings.TrimSpace(strings.Split(ips, ",")[0])); parsed != nil {
+					return parsed.String()
+				}
+			}
 		}
 	}
-
 	ip, _, err := net.SplitHostPort(r.RemoteAddr)
 	if err != nil {
 		return r.RemoteAddr
 	}
 	return ip
+}
+
+func isTrustedProxyRemote(remote string) bool {
+	host := remote
+	if h, _, err := net.SplitHostPort(remote); err == nil {
+		host = h
+	}
+	ip := net.ParseIP(strings.TrimSpace(host))
+	if ip == nil {
+		return false
+	}
+	return ip.IsLoopback() || ip.IsPrivate()
 }
 
 func Func_User_New_Negative_Hash_Number(s string) int {

@@ -6,7 +6,7 @@ upstream: "http://127.0.0.1:8080" # Korunacak uygulama (Topluyo router/app)
 
 admin:
   listen: "127.0.0.1:9099"        # Yalnizca yerel yonetim ucu
-  token: "change-me-local-token"  # Authorization: Bearer <token>
+  token: ""  # PHALANX_ADMIN_TOKEN ortam degiskeni ile verilir (Authorization: Bearer <token>)
 
 # Gercek istemci IP'si yalnizca bu CIDR'lardan gelenlerden kabul edilir.
 # Cloudflare + yerel ters proxy araliklari.
@@ -102,7 +102,7 @@ challenge:
   difficulty: 4                  # Kac adet bas sifir hex (4 ~ 65k hash ortalamasi)
   ttl: "30m"                     # Cozum gecerlilik suresi
   cookie_name: "phalanx_pass"
-  secret: "change-me-random-secret"
+  secret: ""  # PHALANX_CHALLENGE_SECRET ortam degiskeni ile verilir (en az 16 karakter)
   exempt_paths: ["/!api/", "/_", "/favicon.ico"]
 
 jail:
